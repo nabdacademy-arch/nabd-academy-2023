@@ -13,11 +13,12 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
  let enabled=false;
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
-  if(u.hostname!=="nabd.test")return route.abort();
+  if(u.hostname==="www.youtube-nocookie.com")return route.fulfill({contentType:"text/html",body:"<!doctype html><title>Mock external player</title>"});
+ if(u.hostname!=="nabd.test")return route.abort();
   const file=path.resolve(root,"."+decodeURIComponent(u.pathname));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
   // Isolate layout from remote APIs and shared application initialization.
-  if(file.endsWith(".js")&&(!enabled||!file.endsWith("academy-explorer-compact.js")))return route.fulfill({contentType:"application/javascript",body:""});
+  if(file.endsWith(".js")&&(!enabled||!file.endsWith("academy-explorer-compact.js")&&!file.endsWith("med-minute-video.js")))return route.fulfill({contentType:"application/javascript",body:""});
   await route.fulfill({path:file,contentType:file.endsWith(".html")?"text/html":file.endsWith(".css")?"text/css":file.endsWith(".js")?"application/javascript":undefined});
  });
  const snapshot=()=>page.evaluate(()=>({sections:[...document.querySelectorAll("main section[id]")].map(x=>x.id).sort(),links:[...document.querySelectorAll("a[href]")].map(x=>x.getAttribute("href")).sort(),fields:[...document.querySelectorAll("form input,form textarea,form select")].map(x=>x.id).sort(),height:document.documentElement.scrollHeight}));
@@ -62,8 +63,21 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
  assert.equal(new Set(await page.locator(".topic .topic-photo").evaluateAll(els=>els.map(e=>e.getAttribute("src")))).size,5);
  assert.equal(await page.locator(".topic .care.urgent").count(),2);
  assert.ok(await page.locator(".hero img").evaluate(img=>img.complete&&img.naturalWidth>0));
+ assert.equal(await page.locator(".video-reference").count(),5);
+ assert.equal(await page.locator(".video-player iframe").count(),0);
+ for(const video of await page.locator(".video-reference").all()){
+   const id=await video.getAttribute("data-video");
+   assert.match(id,/^[A-Za-z0-9_-]{11}$/);
+   assert.equal(await video.locator(".video-external").getAttribute("href"),"https://www.youtube.com/watch?v="+id);
+   await video.locator("summary").click();
+   await video.locator("iframe").waitFor();
+   assert.equal(await page.locator(".video-player iframe").count(),1);
+   assert.equal(await video.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1");
+   await video.locator("summary").click();
+   await video.locator("iframe").waitFor({state:"detached"});
+ }
  for(const topic of await page.locator(".topic").all()){
-   await topic.locator("summary").click();
+   await topic.locator("details:not(.video-reference) > summary").click();
    assert.ok(await topic.locator(".care").isVisible());
    assert.ok(await topic.locator(".sources a").count()>0);
  }
