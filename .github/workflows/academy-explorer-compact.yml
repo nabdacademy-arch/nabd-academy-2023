@@ -4,6 +4,7 @@ on:
     paths:
       - 'academy-full.html'
       - 'med-minute.html'
+      - 'assets/js/med-minute-video.js'
       - 'assets/css/med-minute.css'
       - 'assets/images/med-minute/**'
       - 'assets/css/academy-explorer-compact.css'
