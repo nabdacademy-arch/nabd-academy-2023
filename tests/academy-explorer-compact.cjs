@@ -63,7 +63,14 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
  assert.equal(new Set(await page.locator(".topic .topic-photo").evaluateAll(els=>els.map(e=>e.getAttribute("src")))).size,5);
  assert.equal(await page.locator(".topic .care.urgent").count(),2);
  assert.ok(await page.locator(".hero img").evaluate(img=>img.complete&&img.naturalWidth>0));
- assert.equal(await page.locator(".video-reference").count(),5);
+ assert.equal(await page.locator(".video-reference").count(),10);
+ assert.equal(await page.locator('.video-reference[data-language="ar"]').count(),5);
+ assert.equal(await page.locator('.video-reference[data-language="en"]').count(),5);
+ assert.equal(new Set(await page.locator(".video-reference").evaluateAll(els=>els.map(e=>e.dataset.video))).size,10);
+ for(const topic of await page.locator(".topic").all()){
+   assert.equal(await topic.locator('.video-languages [data-language="ar"]').count(),1);
+   assert.equal(await topic.locator('.video-languages [data-language="en"]').count(),1);
+ }
  assert.equal(await page.locator(".video-player iframe").count(),0);
  for(const video of await page.locator(".video-reference").all()){
    const id=await video.getAttribute("data-video");
@@ -76,6 +83,16 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
    await video.locator("summary").click();
    await video.locator("iframe").waitFor({state:"detached"});
  }
+ const firstArabic=page.locator('#meningitis [data-language="ar"]');
+ const firstEnglish=page.locator('#meningitis [data-language="en"]');
+ await firstArabic.locator("summary").click();
+ await firstArabic.locator("iframe").waitFor();
+ await firstEnglish.locator("summary").click();
+ await firstEnglish.locator("iframe").waitFor();
+ assert.equal(await page.locator(".video-player iframe").count(),1);
+ assert.equal(await firstArabic.evaluate(el=>el.open),false);
+ await firstEnglish.locator("summary").click();
+ await firstEnglish.locator("iframe").waitFor({state:"detached"});
  for(const topic of await page.locator(".topic").all()){
    await topic.locator("details:not(.video-reference) > summary").click();
    assert.ok(await topic.locator(".care").isVisible());
