@@ -13,7 +13,7 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
  let enabled=false;
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
-  if(u.hostname==="www.youtube-nocookie.com")return route.fulfill({contentType:"text/html",body:"<!doctype html><title>Mock external player</title>"});
+  if(u.hostname==="www.youtube-nocookie.com"||u.hostname==="www.youtube.com")return route.fulfill({contentType:"text/html",body:"<!doctype html><title>Mock external player</title>"});
  if(u.hostname!=="nabd.test")return route.abort();
   const file=path.resolve(root,"."+decodeURIComponent(u.pathname));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.abort();
@@ -64,6 +64,14 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
  assert.equal(await page.locator(".topic .care.urgent").count(),2);
  assert.ok(await page.locator(".hero img").evaluate(img=>img.complete&&img.naturalWidth>0));
  assert.equal(await page.locator(".video-reference").count(),10);
+ const arabicExpected={meningitis:"I6IFak9UW_E",asthma:"hIhmYcZGZLc",pcos:"k39KftzRO5M",orthostatic:"oD5VrHiSdyM",phantom:"DNDk64fT65I"};
+ for(const [topic,id] of Object.entries(arabicExpected)){
+   const ref=page.locator("#"+topic+' [data-language="ar"]');
+   assert.equal(await ref.getAttribute("data-video"),id);
+   const source=await ref.locator(".video-source").getAttribute("href");
+   assert.equal(new URL(source).hostname,"altibbi.com");
+ }
+ assert.equal(await page.locator(".video-alternative").count(),3);
  assert.equal(await page.locator('.video-reference[data-language="ar"]').count(),5);
  assert.equal(await page.locator('.video-reference[data-language="en"]').count(),5);
  assert.equal(new Set(await page.locator(".video-reference").evaluateAll(els=>els.map(e=>e.dataset.video))).size,10);
@@ -78,6 +86,8 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
    assert.equal(await video.locator(".video-external").getAttribute("href"),"https://www.youtube.com/watch?v="+id);
    await video.locator("summary").click();
    await video.locator("iframe").waitFor();
+   assert.ok(await video.locator(".video-external").isVisible());
+   const size=await video.locator("iframe").boundingBox();assert.ok(size.width>=200&&size.height>=200,JSON.stringify(size));
    assert.equal(await page.locator(".video-player iframe").count(),1);
    assert.equal(await video.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1");
    await video.locator("summary").click();
@@ -87,6 +97,13 @@ assert.ok(!fs.readFileSync("index.html","utf8").includes("academy-explorer-compa
  const firstEnglish=page.locator('#meningitis [data-language="en"]');
  await firstArabic.locator("summary").click();
  await firstArabic.locator("iframe").waitFor();
+ await page.setViewportSize({width:320,height:844});
+ const mobilePlayer=await firstArabic.locator("iframe").boundingBox();assert.ok(mobilePlayer.width>=200&&mobilePlayer.height>=200);
+ await firstArabic.locator(".video-retry").click();
+ assert.equal(await firstArabic.locator("iframe").getAttribute("src"),"https://www.youtube.com/embed/I6IFak9UW_E?playsinline=1");
+ await firstArabic.locator(".video-retry").click();
+ assert.equal(await firstArabic.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/I6IFak9UW_E?playsinline=1");
+ await page.setViewportSize({width:390,height:844});
  await firstEnglish.locator("summary").click();
  await firstEnglish.locator("iframe").waitFor();
  assert.equal(await page.locator(".video-player iframe").count(),1);
