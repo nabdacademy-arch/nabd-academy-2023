@@ -9,7 +9,7 @@ for(const item of items){
   for(const other of items)if(other!==item){other.open=false;other.querySelector(".video-player")?.replaceChildren();}
   if(host.firstElementChild)return;
   const frame=document.createElement("iframe");
-  frame.title="فيديو توعوي خارجي: "+(item.closest(".topic")?.querySelector("h3")?.textContent??"Med Minute");
+  frame.title="فيديو توعوي خارجي "+(item.dataset.language==="ar"?"بالعربية: ":"بالإنجليزية: ")+(item.closest(".topic")?.querySelector("h3")?.textContent??"Med Minute");
   frame.src="https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1";
   frame.referrerPolicy="strict-origin-when-cross-origin";
   frame.allow="encrypted-media; fullscreen; picture-in-picture";
