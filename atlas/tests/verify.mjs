@@ -26,9 +26,10 @@ assert.match(html,/heart-lab.html/);
 const version=sw.match(/const CACHE\s*=\s*"([^"]+)"/)?.[1];
 assert.ok(/^nabd-atlas-foundation-v\d+(?:-deep-labs)?$/.test(version));
 assert.equal(app.match(/const CACHE\s*=\s*"([^"]+)"/)?.[1],version);
-for(const file of ["deep-labs.html","deep-labs.css","deep-labs.mjs","deep-labs-core.mjs","advanced-labs.html","advanced-labs.mjs","advanced-core.mjs"]){assert.ok(existsSync(new URL(file,root)),file);assert.ok(sw.includes(`"./${file}"`),file);assert.ok(app.includes(`"./${file}"`),file);}
+for(const file of ["deep-labs.html","deep-labs.css","deep-labs.mjs","deep-labs-core.mjs","advanced-labs.html","advanced-labs.mjs","advanced-core.mjs","frontier-core.mjs","frontier-labs.mjs","local-model-worker.mjs"]){assert.ok(existsSync(new URL(file,root)),file);assert.ok(sw.includes(`"./${file}"`),file);assert.ok(app.includes(`"./${file}"`),file);}
 await import("../deep-labs.test.mjs");
 await import("./advanced.mjs");
+await import("./frontier.mjs");
 assert.match(html,/clinical-hub.html/);
 assert.match(html,/hospital-3d.html/);
 assert.match(app,/hospital-3d\.mjs/);
