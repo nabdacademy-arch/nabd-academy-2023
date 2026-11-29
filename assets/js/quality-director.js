@@ -16,9 +16,9 @@ function field(name,value,onchange,tag="input"){const label=el("label","",name);
 function isoDate(x){try{return new Intl.DateTimeFormat("ar-PS",{dateStyle:"medium",timeStyle:"short"}).format(new Date(x))}catch{return ""}}
 function freshQuestion(type){
  const q={id:crypto.randomUUID(),type,prompt:"",source_excerpt:"",rubric:"",answer_key:null};
- if(type==="mcq"){q.options=["","","",""];q.answer_key=0;}
- if(type==="true_false")q.answer_key=true;
- if(type==="matching"){q.left_items=["","",""];q.right_items=["","",""];q.answer_key=[0,1,2];}
+ if(type==="mcq"){q.options=["","","",""];q.answer_key=null;}
+ if(type==="true_false")q.answer_key=null;
+ if(type==="matching"){q.left_items=["","",""];q.right_items=["","",""];q.answer_key=[null,null,null];}
  if(type==="fill_blank")q.answer_key="";
  if(type==="essay")q.answer_key="";
  return q;
@@ -87,6 +87,7 @@ $("ql-jump-missing")?.addEventListener("click",jumpToMissing);
 $("ql-apply-keys")?.addEventListener("click",()=>{
  try{
    const changes=parseBulkKeys($("ql-bulk-keys").value,questions);
+   if(!window.confirm("اعتماد وتطبيق "+changes.length+" مفتاح تصحيح على الأسئلة الحالية؟ راجع ترتيب الأسئلة والخيارات أولًا."))return;
    for(const [i,value] of changes)questions[i].answer_key=value;
    renderEditor();$("ql-bulk-keys").value="";
    status("ql-bulk-status","تم تطبيق "+changes.length+" مفتاحًا. راجعها قبل الحفظ.","success");
@@ -828,7 +829,7 @@ function renderExams(){
    if(x.status==="draft"){
      actions.append(btn("مراجعة وتعديل",()=>editExam(x)));
      const publish=btn("✓ اعتماد ونشر الآن",async()=>{
-       if(!window.confirm("اعتماد ونشر الامتحان «"+x.title+"» الآن لمدة "+x.duration_minutes+" دقيقة؟ سيتمكن طلاب الأكاديمية من دخوله فورًا ولا يمكن التراجع عن تسليماتهم."))return;
+       if(!window.confirm("اعتماد مفاتيح التصحيح ونشر الامتحان «"+x.title+"» الآن لمدة "+x.duration_minutes+" دقيقة؟ سيتمكن طلاب الأكاديمية من دخوله فورًا ولا يمكن التراجع عن تسليماتهم."))return;
        publish.disabled=true;
        status("ql-list-status","جارٍ طلب الاعتماد والتحقق من حالة الامتحان…");
        try{
