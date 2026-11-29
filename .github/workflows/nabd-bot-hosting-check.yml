@@ -1,0 +1,43 @@
+name: NABD Bot-Hosting connection check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nabd-bot-hosting-check.yml'
+permissions: {}
+concurrency:
+  group: nabd-bot-hosting-check
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify read-only API access
+        env:
+          BH_API_KEY: ${{ secrets.BOT_HOSTING_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BH_API_KEY" ]]; then
+            echo 'Missing BOT_HOSTING_API_KEY repository secret.' >&2
+            exit 1
+          fi
+          response=$(mktemp)
+          trap 'rm -f "$response"' EXIT
+          status=$(curl --silent --show-error --connect-timeout 10 --max-time 30 --output "$response" --write-out '%{http_code}' --header "Authorization: Bearer $BH_API_KEY" --header 'Accept: application/json' 'https://bot-hosting.net/api/v1/deployments?brief=true')
+          if [[ "$status" != 200 ]]; then
+            echo "Bot-Hosting API returned HTTP $status; connection not verified." >&2
+            exit 1
+          fi
+          python3 - "$response" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as f:
+              data = json.load(f)
+          deployments = data.get('deployments') if isinstance(data, dict) else None
+          if not isinstance(deployments, list):
+              raise SystemExit('Unexpected API response schema')
+          print(f'Bot-Hosting authenticated successfully; accessible deployments: {len(deployments)}')
+          PY
