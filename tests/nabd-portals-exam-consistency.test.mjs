@@ -63,3 +63,17 @@ assert.match(deleteSQL,/revoke all on function public\.nabd_quality_delete_exam\
   "RPC has no anonymous privileges");
 
 console.log("NABD homepage, student portal links, grading notices, score limits and transactional deletion safeguards: OK");
+
+const moodle=read("assets/js/nabd-moodle.js");
+for(const code of [moodle,student]){
+ const helper=code.slice(code.indexOf("function gradeSummary("),code.indexOf(code===moodle?"function renderGrades(":"function resultLabel("));
+ const evaluate=new Script(helper+";gradeSummary");
+ const fn=evaluate.runInNewContext();
+ const base={question_count:2,ai_status:"needs_review",ai_score:null,human_score:null,ai_breakdown:[{number:1,maximum_points:1,earned_points:0.5},{number:2,maximum_points:1,earned_points:null}]};
+ assert.equal(JSON.stringify(fn(base)),JSON.stringify({kind:"partial",score:0.5,max:1,pending:1}));
+ assert.equal(fn({...base,human_score:0}).kind,"final");
+ assert.equal(fn({...base,ai_score:1}).kind,"auto");
+ assert.equal(fn({...base,ai_breakdown:[]}).kind,"review");
+ assert.equal(fn({...base,ai_breakdown:[base.ai_breakdown[0],base.ai_breakdown[0]]}).kind,"review");
+}
+assert.match(moodle,/nabd_quality_student_history_v2/);
