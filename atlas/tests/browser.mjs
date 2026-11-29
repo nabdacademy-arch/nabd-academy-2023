@@ -164,12 +164,6 @@ try{
   assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
   await page.goto(url+"/advanced-labs.html");
   await page.waitForFunction(()=>document.querySelector("#metrics")?.textContent.includes("5.25"));
-  await page.waitForFunction(()=>document.querySelector("#pressureMetrics")?.textContent.includes("Mean"));
-  await page.waitForFunction(()=>document.querySelector("#diffusionMetrics")?.textContent.includes("Total 100.0"));
-  await page.locator("#inside").fill("60");
-  await page.waitForFunction(()=>document.querySelector("#diffusionMetrics")?.textContent.includes("Total 80.0"));
-  await page.locator("#aiRun").click();
-  assert.match(await page.locator("#aiStatus").textContent(),/وافق/);
   await page.locator("#tissue").selectOption("blood");
   await page.locator("#zoom").fill("3");
   await page.locator("#localQuery").fill("Heart");
@@ -180,6 +174,9 @@ try{
   await page.goto(url+"/frontier-lab.html");
   await page.waitForFunction(()=>document.querySelector("#pressureSummary")?.textContent.includes("mmHg"));
   assert.match(await page.locator("#diffusionSummary").textContent(),/Total 100\.00/);
+  await page.locator("#inside").fill("60");
+  assert.match(await page.locator("#diffusionSummary").textContent(),/Total 80\.00/);
+  await page.locator("#inside").fill("80");
   await page.locator("#permeability").fill("0");
   assert.match(await page.locator("#diffusionSummary").textContent(),/Inside 80\.00/);
   await page.goto(url+"/local-ai.html");
