@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 import {clinicalCases} from "../clinical-cases.mjs";
 
 const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
-const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".webp":"image/webp"};
+const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".webp":"image/webp",".mp3":"audio/mpeg"};
 const server=createServer((req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -157,6 +157,12 @@ try{
   await page.goto(url+"/visual-studio.html");
   await page.waitForFunction(()=>document.querySelectorAll("#lessonCards article").length===5);
   assert.equal(await page.locator("#lessonCards img").count(),5);
+  await page.waitForFunction(()=>{const i=document.querySelector("#lessonCards img");return i?.naturalWidth>0&&i.getAttribute("src")?.includes("media-hd/");});
+  const storedAudio=await page.evaluate(async()=>{const a=await fetch("./audio/lesson-asthma-ar.mp3");const bytes=new Uint8Array(await a.arrayBuffer());return {ok:a.ok,size:bytes.length,header:String.fromCharCode(...bytes.slice(0,3))};});
+  assert.ok(storedAudio.ok&&storedAudio.size>1000&&storedAudio.header==="ID3");
+  await page.locator("#lessonCards article").first().getByRole("button",{name:"استمع للشرح"}).click();
+  await page.waitForFunction(()=>document.querySelector("#studioStatus")?.textContent.includes("تشغيل التسجيل"),{timeout:10000});
+  await page.locator("#studioStop").click();
   await page.locator("#lessonCards .options button").first().click();
   assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/صحيحة/);
   assert.equal(await page.locator("[data-media-id]").count(),5);
