@@ -1,4 +1,4 @@
-name: NABD one-time narration asset build
+name: NABD one-time reference image build
 on:
   push:
     branches: [visual-hd-audio-20261129]
@@ -6,26 +6,38 @@ on:
 permissions:
   contents: write
 jobs:
-  audio:
+  images:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: visual-hd-audio-20261129
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install free speech engine
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
-      - name: Generate and validate public audio
-        run: node atlas/build-narration.mjs
-      - name: Commit only generated public audio
+      - name: Install image conversion
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Fetch licensed references and make lightweight copies
+        run: |
+          set -eu
+          mkdir -p atlas/media-hd
+          fetch() {
+            curl -fLsS --retry 2 --max-time 60 --max-filesize 15000000 -A 'NABD-Academy-education-media/1.0 (https://nabdacademy-arch.github.io/nabd-academy-2023/)' "https://upload.wikimedia.org/wikipedia/commons/$2" -o /tmp/nabd-image
+            ffmpeg -hide_banner -loglevel error -y -i /tmp/nabd-image -vf 'scale=1400:1400:force_original_aspect_ratio=decrease' -frames:v 1 -c:v libwebp -quality 85 "atlas/media-hd/$1.webp"
+            test -s "atlas/media-hd/$1.webp"
+            sleep 2
+          }
+          fetch asthma-ar 0/0c/Asthma_attack-illustration_NIH-ar.jpg
+          fetch asthma-en 4/4a/Asthma_attack-illustration_NIH.jpg
+          fetch heart d/d9/Blausen_0452_Heart_BloodFlow.png
+          fetch diffusion 4/45/0305_Simple_Diffusion_Across_Plasma_Membrane_labeled.jpg
+          fetch blood 2/28/Human_Blood_Smear.png
+          fetch neuron 1/10/Blausen_0657_MultipolarNeuron.png
+          fetch neuron-photo 4/4a/Human_neuron.jpg
+      - name: Commit only generated public references
         run: |
           git config user.name 'nabd-media-builder[bot]'
           git config user.email 'nabd-media-builder@users.noreply.github.com'
-          git add atlas/audio/
+          git add atlas/media-hd/
           if ! git diff --cached --quiet; then
-            git commit -m 'Generate bilingual public MP3 narration assets'
+            git commit -m 'Store seven licensed reference images as optimized WebP'
             git push origin HEAD:visual-hd-audio-20261129
           fi
