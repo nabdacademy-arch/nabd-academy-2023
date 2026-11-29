@@ -386,7 +386,7 @@ $("ql-exit-paper").addEventListener("click",()=>{
  $("ql-student-paper").hidden=true;$("ql-student-dashboard").hidden=false;load();
 });
 // Refresh while the dashboard is visible, never while an exam is being answered.
-setInterval(()=>{if(student&&!exam&&!openingPaper&&!submitting&&document.visibilityState==="visible"&&window.navigator?.onLine!==false&&
+if(typeof setInterval==="function")setInterval(()=>{if(student&&!exam&&!openingPaper&&!submitting&&document.visibilityState==="visible"&&window.navigator?.onLine!==false&&
   [...attempted.values()].some(g=>["pending","partial","review"].includes(gradeSummary(g).kind)))load();},15000);
 auth();
 })();
