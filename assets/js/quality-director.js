@@ -55,7 +55,7 @@ function refreshKeySummary(){
 function jumpToMissing(){
  const i=questions.findIndex(missingKey);if(i<0)return;
  const card=$("ql-question-editor").children[i];
- card?.scrollIntoView({behavior:"smooth",block:"center"});card?.querySelector("select,input,textarea")?.focus({preventScroll:true});
+ card?.scrollIntoView({behavior:"smooth",block:"center"});const key=card?.querySelector("select")||card?.querySelectorAll("textarea")[1];key?.focus({preventScroll:true});
 }
 function parseBulkKeys(input,items){
  const parts=input.trim().split(/[\s,;،]+/).filter(Boolean);
