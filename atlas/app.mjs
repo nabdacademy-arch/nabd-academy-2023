@@ -26,8 +26,8 @@ const COPY = {
     online:"Network detected",offline:"Offline",step:"Decision",of:"of",next:"Next decision",finish:"Complete simulation",showReport:"View report",good:"Appropriate choice",review:"Review this choice",reportTitle:"Simulation report",total:"Educational score",outOf:"out of 6 points",replay:"Replay this decision",old:"Previous points",new:"New points",compare:"Decision replay comparison",ready:"Offline pack ready",notReady:"Not downloaded",unsupported:"Storage unsupported",downloading:"Saving offline files...",downloaded:"Core files are saved. To test, disconnect and open this URL again.",downloadError:"Some files could not be saved. Check your connection and storage, then retry.",complete:"Case complete. Review your decisions or replay a step to compare choices.",stepResult:"Decision points",noStorage:"Your result could not be saved on this device.",notReviewed:"Pilot content requires clinical review before use in formal assessments."
   }
 };
-const PACK = ["./","./index.html","./heart-lab.html","./clinical-hub.html","./hospital-3d.html","./hospital-3d.css","./hospital-3d.mjs","./styles.css","./clinical-hub.css","./app.mjs","./clinical-hub.mjs","./clinical-cases.mjs","./clinical-authoring.mjs","./cases-critical.mjs","./cases-general.mjs","./cases-specialist.mjs","./cases-injury.mjs","./clinical-engine.mjs","./scenario-data.mjs","./manifest.webmanifest","./icon.svg","./sw.js","./images/hero.webp","./images/emergency.webp","./images/pediatrics.webp","./images/simulation.webp"];
-const CACHE = "nabd-atlas-foundation-v6";
+const PACK = ["./","./index.html","./heart-lab.html","./deep-labs.html","./deep-labs.css","./deep-labs.mjs","./deep-labs-core.mjs","./advanced-labs.html","./advanced-labs.mjs","./advanced-core.mjs","./frontier-lab.html","./frontier-lab.mjs","./frontier-core.mjs","./local-ai.html","./local-ai.mjs","./local-ai-worker.mjs","./clinical-hub.html","./hospital-3d.html","./genesis-fhir-example.json","./hospital-3d.css","./hospital-3d.mjs","./styles.css","./clinical-hub.css","./app.mjs","./clinical-hub.mjs","./clinical-cases.mjs","./clinical-authoring.mjs","./cases-critical.mjs","./cases-general.mjs","./cases-specialist.mjs","./cases-injury.mjs","./clinical-engine.mjs","./scenario-data.mjs","./manifest.webmanifest","./icon.svg","./sw.js","./images/hero.webp","./images/emergency.webp","./images/pediatrics.webp","./images/simulation.webp"];
+const CACHE = "nabd-atlas-foundation-v13-deep-labs";
 const STORAGE = "nabd_atlas_demo_scores_v1";
 const $ = (id) => document.getElementById(id);
 let lang = "ar";
@@ -184,7 +184,8 @@ async function checkPack(){
   const badge=$("cacheBadge");
   if(!("caches" in window)){badge.textContent=t("unsupported");return;}
   try{
-    const ok=await Promise.all(PACK.map(async path=>Boolean(await caches.match(new URL(path,location.href)))));
+    const cache=await caches.open(CACHE);
+    const ok=await Promise.all(PACK.map(async path=>Boolean((await cache.match(new URL(path,location.href)))?.ok)));
     badge.textContent=t(ok.every(Boolean)?"ready":"notReady");
   }catch{badge.textContent=t("notReady");}
 }
@@ -197,7 +198,9 @@ async function prepareOffline(){
     const registration=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
     await navigator.serviceWorker.ready;
     const cache=await caches.open(CACHE);
-    await cache.addAll(PACK);
+    const missing=[];
+    for(const path of PACK){if(!(await cache.match(new URL(path,location.href)))?.ok)missing.push(path);}
+    if(missing.length)await cache.addAll(missing);
     if(registration.waiting)registration.waiting.postMessage({type:"SKIP_WAITING"});
     message.textContent=t("downloaded");
   }catch(error){
