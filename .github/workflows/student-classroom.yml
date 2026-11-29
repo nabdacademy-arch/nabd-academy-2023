@@ -1,0 +1,28 @@
+name: NABD student classroom
+on:
+  pull_request:
+    paths:
+      - 'portal.html'
+      - 'assets/js/portal.js'
+      - 'assets/js/student-classroom.js'
+      - 'assets/css/student-classroom.css'
+      - 'tests/student-classroom*'
+      - '.github/workflows/student-classroom.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classroom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/student-classroom.test.cjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/student-classroom-browser.cjs
