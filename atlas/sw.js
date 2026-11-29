@@ -1,5 +1,5 @@
 /* Scope is restricted to /atlas/; never cache student or admin pages. */
-const CACHE="nabd-atlas-foundation-v12-deep-labs";
+const CACHE="nabd-atlas-foundation-v13-deep-labs";
 const FILES = ["./","./index.html","./heart-lab.html","./deep-labs.html","./deep-labs.css","./deep-labs.mjs","./deep-labs-core.mjs","./advanced-labs.html","./advanced-labs.mjs","./advanced-core.mjs","./frontier-lab.html","./frontier-lab.mjs","./frontier-core.mjs","./local-ai.html","./local-ai.mjs","./local-ai-worker.mjs","./clinical-hub.html","./hospital-3d.html","./genesis-fhir-example.json","./hospital-3d.css","./hospital-3d.mjs","./styles.css","./clinical-hub.css","./app.mjs","./clinical-hub.mjs","./clinical-cases.mjs","./clinical-authoring.mjs","./cases-critical.mjs","./cases-general.mjs","./cases-specialist.mjs","./cases-injury.mjs","./clinical-engine.mjs","./scenario-data.mjs","./manifest.webmanifest","./icon.svg","./sw.js","./images/hero.webp","./images/emergency.webp","./images/pediatrics.webp","./images/simulation.webp"];
 self.addEventListener("install",(event)=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
@@ -25,7 +25,7 @@ self.addEventListener("fetch",(event)=>{
     }));
     return;
   }
-  event.respondWith(caches.match(request).then(hit=>hit||fetch(request).then(response=>{
+  event.respondWith(caches.open(CACHE).then(cache=>cache.match(request)).then(hit=>hit?.ok?hit:fetch(request).then(response=>{
     if(response.ok && response.type==="basic" && FILES.some(file=>new URL(file,self.registration.scope).href===url.href)){
       const clone=response.clone();
       event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,clone)));
