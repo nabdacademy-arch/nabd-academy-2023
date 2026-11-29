@@ -4,3 +4,5 @@
 .nsc-external-paths{display:grid;gap:8px;padding:10px;border:1px solid #218b8a80;border-radius:10px;min-width:0}.nsc-external-paths h4{margin:0;color:inherit}.nsc-language-path{min-width:0}.nsc-language-path>.nsc-summary{background:#22506b;border-radius:8px}.nsc-language-path .nsc-lesson{margin-top:8px}.nsc-teacher{font-size:.86rem;font-weight:800;margin:10px 0!important;overflow-wrap:anywhere}
 
 .nsc-track-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.nsc-count{border:1px solid #7ba9ad75;border-radius:8px;padding:8px;display:grid;gap:4px}.nsc-count strong{font-size:1.05rem;font-variant-numeric:tabular-nums}.nsc-count span{font-size:.75rem;overflow-wrap:anywhere}.nsc-lecture-number{display:flex;gap:7px;flex-wrap:wrap;align-items:center;font-size:.76rem;opacity:.9;margin-bottom:4px}.nsc-lecture-number strong{font-variant-numeric:tabular-nums}
+
+.nsc-attachment{margin-top:10px;border:1px solid #218b8a80;border-radius:8px;padding:9px;overflow-wrap:anywhere}.nsc-attachment .nsc-media{margin-top:8px}
