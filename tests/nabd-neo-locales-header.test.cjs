@@ -30,11 +30,13 @@ test("the ten locale files actually translate every original homepage phrase",()
  assert.ok(sourceMatch,"source text manifest missing");
  const manifest=JSON.parse(sourceMatch[1]);
  assert.deepEqual(manifest,sources,"translation source manifest must not drift from homepage markup");
- assert.equal(manifest.length,135);
+ assert.equal(manifest.length,136);
+ assert.ok(manifest.includes("♡ Med Minute · Health awareness"));
  for(const lang of locales){
   const file=JSON.parse(read("assets/i18n/neo-home/"+lang+".json"));
   assert.equal(file.lang,lang);
   assert.equal(file.translations.length,manifest.length,"Incomplete "+lang);
+  assert.notEqual(file.translations[manifest.indexOf("♡ Med Minute · Health awareness")],"♡ Med Minute · Health awareness","Translate new shortcut in "+lang);
   assert.ok(file.translations.every(t=>typeof t==="string"&&t.trim().length>0),"empty "+lang);
   assert.ok(file.translations.filter((t,i)=>t!==manifest[i]).length>=112,"Locale not genuinely translated: "+lang);
   assert.ok(file.translations[manifest.indexOf("Our proposed goal: support 100 students across Gaza with tuition, transport, devices and learning essentials. The program is in preparation; this is not a funded award count.")].includes("100"),"The proposed (not funded) 100-student goal must remain in "+lang);
@@ -51,7 +53,7 @@ test("language support is self-hosted, no personal content is sent to external t
 test("responsive header uses earlier breakpoint and does not change other page components",()=>{
  const css=read("assets/css/nabd-neo-mobile-languages.css");
  assert.match(page,/href="assets\/css\/nabd-neo-mobile-languages\.css\?v=1"/);
- assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=1"/);
+ assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=2"/);
  assert.match(css,/@media\(max-width:1240px\)/);
  assert.match(css,/\.neo-site \.neo-nav\.neo-open/);
  assert.match(css,/\.neo-site \.neo-lang-menu:not\(\[hidden\]\)/);
