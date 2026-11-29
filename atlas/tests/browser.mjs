@@ -177,6 +177,16 @@ try{
   assert.ok(await page.locator("#localResults li").count()>0);
   await page.locator("#language").click();
   assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
+  await page.goto(url+"/frontier-lab.html");
+  await page.waitForFunction(()=>document.querySelector("#pressureSummary")?.textContent.includes("mmHg"));
+  assert.match(await page.locator("#diffusionSummary").textContent(),/Total 100\.00/);
+  await page.locator("#permeability").fill("0");
+  assert.match(await page.locator("#diffusionSummary").textContent(),/Inside 80\.00/);
+  await page.goto(url+"/local-ai.html");
+  assert.equal(await page.locator("#load").isDisabled(),true);
+  await page.locator("#consent").check();
+  assert.equal(await page.locator("#load").isEnabled(),true);
+  assert.equal(await page.locator("#generate").isDisabled(),true);
   const offlineImage=await page.evaluate(async()=>{
     const response=await fetch("./images/hero.webp");
     return {ok:response.ok,type:response.headers.get("content-type")};
