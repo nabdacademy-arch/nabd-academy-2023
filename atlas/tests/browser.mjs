@@ -152,6 +152,16 @@ try{
   assert.equal(await page.locator("#chambers button").count(),4);
   await page.goto(url+"/clinical-hub.html");
   assert.equal(await page.locator("#caseList button").count(),22);
+  await page.waitForFunction(()=>document.querySelector("#caseVisual")?.naturalWidth>0);
+  assert.equal(await page.locator("#speakCase").isEnabled(),true);
+  await page.goto(url+"/visual-studio.html");
+  await page.waitForFunction(()=>document.querySelectorAll("#lessonCards article").length===5);
+  assert.equal(await page.locator("#lessonCards img").count(),5);
+  await page.locator("#lessonCards .options button").first().click();
+  assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/صحيحة/);
+  await page.locator("#studioLanguage").click();
+  assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
+  assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/Correct/);
   await page.goto(url+"/hospital-3d.html");
   assert.equal(await page.locator("#wingList button").count(),13);
   await page.goto(url+"/deep-labs.html");
