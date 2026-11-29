@@ -28,7 +28,8 @@ on:
       - '.github/workflows/nabd-campus-check.yml'
 jobs:
   integrity:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04, not the 26.04 latest image.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

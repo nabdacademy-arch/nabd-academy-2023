@@ -37,7 +37,8 @@ jobs:
           node --check assets/js/nabd-2050.js
           node tests/nabd-2050-integrity.test.mjs
   browser:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04, not the 26.04 latest image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4
