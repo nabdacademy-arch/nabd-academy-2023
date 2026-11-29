@@ -77,3 +77,17 @@ for(const code of [moodle,student]){
  assert.equal(fn({...base,ai_breakdown:[base.ai_breakdown[0],base.ai_breakdown[0]]}).kind,"review");
 }
 assert.match(moodle,/nabd_quality_student_history_v2/);
+
+const mobileCSS=read("assets/css/nabd-moodle.css");
+const examCSS=read("assets/css/quality-exams.css");
+for(const code of [moodle,student]){
+ const start=code.indexOf("function readableExamTitle(");
+ const end=code.indexOf("\n}",start)+2;
+ assert.ok(start>=0&&end>start);
+ const fn=new Script(code.slice(start,end)+";readableExamTitle").runInNewContext();
+ assert.equal(fn("Human_Biology_Practice_Exam_Pages_1-75.pdf"),"Human Biology Practice Exam Pages 1-75");
+ assert.equal(fn("اختبار الأحياء – الخلية"),"اختبار الأحياء – الخلية");
+}
+assert.match(mobileCSS,/\.mdl-exam-grid>\.mdl-exam-card:only-child\{grid-column:1\/-1\}/);
+assert.match(mobileCSS,/pointer:coarse/);
+assert.match(examCSS,/\[data-quality-student\].*\.ql-choices label\{.*min-height:50px/);
