@@ -11,7 +11,7 @@ const html=read("student-exams.html");
 const gradeBot=read("supabase/functions/nabd-quality-autograde/index.ts");
 const migration=read("supabase/migrations/20261115_nabd_quality_reliable_exam_submit.sql");
 new vm.Script(student);
-assert.match(html,/quality-student\.js\?v=10/);
+assert.match(html,/quality-student\.js\?v=11/);
 assert.match(student,/rpc\("nabd_quality_submit_exam"/,"student must use server-side transactional submit");
 assert.match(student,/p_answers:answers/);
 assert.match(student,/confirmSavedSubmission\(currentExam\.id\)/,"reconcile after dropped network response");

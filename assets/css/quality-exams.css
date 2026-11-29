@@ -29,3 +29,19 @@
 .ql-proctor-notice[data-state=on]{border-color:#e5bd77;background:#493d2850;color:#ffefc4}
 .ql-proctor-notice[data-state=error]{border-color:#d99883;background:#5d322c70;color:#ffe1d4}
 @media(max-width:720px){.ql-proctor-control .ql-actions{width:100%}.ql-proctor-control .ql-actions .ql-button{width:100%}}
+
+/* Student examination paper only: readable bilingual questions and large answer targets. */
+[data-quality-student]{-webkit-text-size-adjust:100%}
+[data-quality-student] .ql-list-item h3,[data-quality-student] #ql-paper-title{font-size:clamp(1.25rem,2.5vw,1.75rem);line-height:1.45;overflow-wrap:anywhere;unicode-bidi:plaintext}
+[data-quality-student] #ql-paper-questions .ql-question{border-radius:16px;padding:clamp(16px,3vw,26px);border:1px solid #507887}
+[data-quality-student] #ql-paper-questions .ql-question h3{font-size:1.12rem;line-height:1.7;font-weight:700;overflow-wrap:anywhere;margin:0 0 16px}
+[data-quality-student] #ql-paper-questions .ql-choices{gap:10px}
+[data-quality-student] #ql-paper-questions .ql-choices label{display:flex;min-height:50px;padding:12px 14px;background:#15394b;border:1px solid #426b7c;border-radius:11px;gap:12px;font-size:1rem;line-height:1.6;cursor:pointer}
+[data-quality-student] #ql-paper-questions .ql-choices input[type=radio]{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:#71e1d0;padding:0}
+[data-quality-student] #ql-paper-questions .ql-choices label:has(input:checked){background:#164b50;border-color:#71e1d0;box-shadow:inset 0 0 0 1px #71e1d0}
+[data-quality-student] #ql-paper-questions .ql-choices label span{min-width:0;overflow-wrap:anywhere}
+[data-quality-student] #ql-paper-questions textarea{min-height:150px;line-height:1.65}
+[data-quality-student] #ql-paper-questions select{min-height:48px}
+[data-quality-student] .ql-list-meta{font-size:.94rem}
+[data-quality-student] .ql-list-actions .ql-button{min-height:48px;font-size:1rem}
+@media(max-width:720px){[data-quality-student] .ql-wrap{padding-inline:12px}[data-quality-student] .ql-panel{padding:15px}[data-quality-student] #ql-paper-questions .ql-question{padding:15px}[data-quality-student] .ql-list-actions .ql-button{width:100%}}
