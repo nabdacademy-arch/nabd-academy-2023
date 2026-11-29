@@ -114,13 +114,20 @@ function resultLabel(item){
  if(g.kind==="partial")return "نتيجة جزئية للأسئلة المصححة: "+g.score+" / "+g.max+" — "+g.pending+" سؤال بانتظار المراجعة";
  return g.kind==="review"?"تحتاج مراجعة بشرية":item.ai_status==="processing"?"التصحيح الآلي جارٍ…":"بانتظار التصحيح";
 }
+// Display imported filenames as readable headings; stored titles and exam IDs remain unchanged.
+function readableExamTitle(value){
+ const title=String(value??"").trim();
+ if(!title)return "";
+ const withoutExtension=title.replace(/\.(pdf|docx|txt|jpe?g|png)$/i,"");
+ return withoutExtension.replace(/_+/g," ").replace(/\s+/g," ").trim()||title;
+}
 function renderHistory(rows,error){
  const list=$("ql-history-list");list.replaceChildren();
  if(error){list.append(el("p","ql-empty","تعذر تحميل نتائج الامتحانات السابقة."));return;}
  if(!(rows||[]).length){list.append(el("p","ql-empty","لم تسلّم أي امتحان بعد."));return;}
  rows.forEach(item=>{
    const card=el("article","ql-list-item");
-   card.append(el("h3","",item.title));
+   card.append(el("h3","",readableExamTitle(item.title)));
    card.append(el("p","ql-muted","تاريخ التسليم: "+date(item.submitted_at)));
    const final=gradeSummary(item).kind==="final";
    card.append(el("span","ql-tag"+(final?" ql-tag-green":""),resultLabel(item)));
@@ -169,7 +176,7 @@ async function load(){
  if(!active.length){list.append(el("p","ql-empty","لا توجد امتحانات مفتوحة الآن. ستظهر هنا تلقائيًا بعد موافقة مدير الأكاديمية على النشر."));message("ql-student-status","");return}
  for(const item of active){
    const card=el("article","ql-list-item");
-   const top=el("div","ql-list-heading");top.append(el("h3","",item.title));
+   const top=el("div","ql-list-heading");top.append(el("h3","",readableExamTitle(item.title)));
    top.append(el("span","ql-tag ql-tag-green","متاح الآن"));card.append(top);
    const meta=el("div","ql-list-meta");
    for(const t of [(item.course_title||"جميع المسارات"),item.question_count+" سؤال",
@@ -223,7 +230,7 @@ async function openPaper(id){
  exam=data;questions=data.questions;autoRequested=false;autoRetries=0;
  const arabic=/[\u0600-\u06FF]/u;
  setPaperLanguage(questions.some(q=>arabic.test(q.prompt||""))?"ar":"en");
- $("ql-paper-title").textContent=data.title;
+ $("ql-paper-title").textContent=readableExamTitle(data.title);
  $("ql-paper-questions").replaceChildren();
  questions.forEach((q,i)=>{
    const card=el("section","ql-question"),head=el("h3","",(i+1)+". "+q.prompt);
