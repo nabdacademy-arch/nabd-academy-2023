@@ -1,0 +1,61 @@
+"use strict";
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict"),path=require("node:path"),fs=require("node:fs");
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try{
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ const requests=[],errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await page.route("**/*",async route=>{
+  const u=new URL(route.request().url());
+  if(u.hostname==="nabd.test"){
+   const body='<!doctype html><html><body><div id="cards"><article class="student-course-card"><h3>Medical terminology</h3></article><article class="student-course-card"><h3>Other course</h3></article><article class="student-course-card"><h3>Pending course</h3></article></div></body></html>';
+   return route.fulfill({contentType:"text/html",body});
+  }
+  requests.push(u.href);return route.fulfill({contentType:"text/html",body:"<!doctype html><title>Mock external resource</title>"});
+ });
+ await page.goto("https://nabd.test/");
+ await page.addStyleTag({path:path.resolve("assets/css/student-classroom.css")});
+ await page.addScriptTag({path:path.resolve("assets/js/student-classroom.js")});
+ await page.evaluate(()=>{
+   window.calls=[];window.current=true;
+   const records=[
+    {id:"one",course_id:"c1",status:"published",kind:"session",title:"Terminology basics",description:"<img src=x onerror=alert(1)>",resource_url:"https://youtu.be/abcdefghijk"},
+    {id:"two",course_id:"c1",status:"published",kind:"resource",title:"PDF notes",resource_url:"https://example.org/notes.pdf"},
+    {id:"hidden",course_id:"c1",status:"draft",kind:"session",title:"Private draft"},
+    {id:"three",course_id:"c2",status:"published",kind:"session",title:"Second course",resource_url:"https://vimeo.com/1234567"}
+   ];
+   const db={from(name){let filters={};return {select(){return this},eq(k,v){filters[k]=v;return this},order(){return this},range(a,b){window.calls.push({name,filters,a,b});return Promise.resolve({data:records.filter(row=>row.course_id===filters.course_id)})}}}};
+   window.NABDClassroom.mount(document.querySelector("#cards"),[{course_id:"c1",status:"active"},{course_id:"c2",status:"completed"},{course_id:"c3",status:"pending"}],{id:"student"},()=>window.current,db);
+ });
+ assert.equal(await page.locator(".nsc-classroom").count(),2);
+ assert.equal(await page.evaluate(()=>window.calls.length),0);
+ assert.equal(requests.length,0);
+ const first=page.locator(".nsc-classroom").nth(0),second=page.locator(".nsc-classroom").nth(1);
+ await first.locator("summary").click();
+ await first.getByText("Terminology basics",{exact:true}).waitFor();
+ assert.equal(await first.locator(".nsc-lesson").count(),2);
+ assert.equal(await first.locator("img").count(),0);
+ assert.equal(await first.getByText("Private draft").count(),0);
+ assert.equal(requests.length,0);
+ await first.locator(".nsc-lesson").first().getByRole("button",{name:"Preview",exact:true}).click();
+ await first.locator("iframe").waitFor();
+ assert.equal(await first.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1");
+ assert.equal(await first.locator("iframe").getAttribute("referrerpolicy"),"strict-origin-when-cross-origin");
+ await first.locator(".nsc-lesson").nth(1).getByRole("button",{name:"Preview",exact:true}).click();
+ assert.equal(await first.locator("iframe").count(),1);
+ assert.equal(await first.locator("iframe").getAttribute("sandbox"),"");
+ await second.locator("summary").click();await second.getByText("Second course",{exact:true}).waitFor();
+ await second.getByRole("button",{name:"Preview",exact:true}).click();
+ assert.equal(await page.locator("iframe").count(),1);
+ assert.equal(await first.locator("iframe").count(),0);
+ await second.locator("summary").click();await second.locator("iframe").waitFor({state:"detached"});
+ await first.locator(".nsc-lesson").first().getByRole("button",{name:"Preview",exact:true}).click();
+ await page.evaluate(()=>{window.current=false;window.NABDClassroom.clear()});
+ assert.equal(await page.locator(".nsc-classroom").count(),0);
+ assert.equal(await page.locator("iframe").count(),0);
+ assert.deepEqual(errors,[]);
+ console.log("Student classroom browser test: scoped published resources, no eager network, safe previews, one player and logout cleanup.");
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

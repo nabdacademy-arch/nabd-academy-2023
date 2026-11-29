@@ -66,7 +66,7 @@ function mount(container,enrollments,owner,isCurrent,db){
      // Stop previews in every other course without clearing its lesson list.
      for(const other of mounted)if(other.node!==node)other.stop?.();
      if(media.kind==="video"){const video=el("video","nsc-media");video.controls=true;video.preload="none";video.playsInline=true;video.src=media.src;player.append(video)}
-     else{const frame=el("iframe","nsc-media");frame.title=String(row.title||"Learning material");frame.referrerPolicy="no-referrer";frame.setAttribute("sandbox",media.kind==="pdf"?"":"allow-scripts allow-same-origin allow-presentation");frame.allow="fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;frame.src=media.src;player.append(frame)}
+     else{const frame=el("iframe","nsc-media");frame.title=String(row.title||"Learning material");frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox",media.kind==="pdf"?"":"allow-scripts allow-same-origin allow-presentation");frame.allow="fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;frame.src=media.src;player.append(frame)}
      player.append(el("p","nsc-reference","If preview is unavailable, use the original resource link."));
      button.textContent="Close preview";button.setAttribute("aria-expanded","true");active={player,button};
     });
