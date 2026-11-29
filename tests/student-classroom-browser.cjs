@@ -18,16 +18,17 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  await page.goto("https://nabd.test/");
  await page.addStyleTag({path:path.resolve("assets/css/student-classroom.css")});
  await page.addScriptTag({path:path.resolve("assets/js/student-study-paths.js")});
+ await page.addScriptTag({path:path.resolve("assets/js/classroom-attachments.js")});
  await page.addScriptTag({path:path.resolve("assets/js/student-classroom.js")});
  await page.evaluate(()=>{
-   window.calls=[];window.current=true;
+   window.calls=[];window.current=true;window.signs=[];const key="12345678-1234-1234-1234-123456789abc";
    const records=[
     {id:"one",course_id:"c1",status:"published",kind:"session",title:"Terminology basics",description:"<img src=x onerror=alert(1)>",resource_url:"https://youtu.be/abcdefghijk"},
-    {id:"two",course_id:"c1",status:"published",kind:"resource",title:"PDF notes",resource_url:"https://example.org/notes.pdf"},
+    {id:"two",course_id:"c1",status:"published",kind:"resource",title:"PDF notes",resource_url:"https://example.org/notes.pdf",attachment_path:key+"/"+key+"/"+key+".pdf",attachment_name:"Private notes.pdf"},
     {id:"hidden",course_id:"c1",status:"draft",kind:"session",title:"Private draft"},
     {id:"three",course_id:"c2",status:"published",kind:"session",title:"Second course",resource_url:"https://vimeo.com/1234567"}
    ];
-   const db={from(name){let filters={};return {select(){return this},eq(k,v){filters[k]=v;return this},order(){return this},range(a,b){window.calls.push({name,filters,a,b});return Promise.resolve({data:records.filter(row=>row.course_id===filters.course_id)})}}}};
+   const db={storage:{from(bucket){return {createSignedUrl:async(path,ttl)=>{window.signs.push({bucket,path,ttl});return {data:{signedUrl:"https://mock.supabase.co/storage/v1/object/sign/"+path+"?token=mock"}}}}}},from(name){let filters={};return {select(){return this},eq(k,v){filters[k]=v;return this},order(){return this},range(a,b){window.calls.push({name,filters,a,b});return Promise.resolve({data:records.filter(row=>row.course_id===filters.course_id)})}}}};
    window.NABDClassroom.mount(document.querySelector("#cards"),[{course_id:"c1",status:"active"},{course_id:"c2",status:"completed"},{course_id:"c3",status:"pending"}],{id:"student"},()=>window.current,db,[{id:"c1",slug:"medical-terminology"},{id:"c2",slug:"physiology"},{id:"c3",slug:"pathology"}]);
  });
  assert.equal(await page.locator(".nsc-classroom").count(),2);
@@ -54,6 +55,14 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  await first.locator(".nsc-lessons .nsc-lesson").nth(1).getByRole("button",{name:"Preview",exact:true}).click();
  assert.equal(await first.locator("iframe").count(),1);
  assert.equal(await first.locator("iframe").getAttribute("sandbox"),"");
+ assert.equal(await page.evaluate(()=>window.signs.length),0);
+ await first.getByRole("button",{name:"Open attachment",exact:true}).click();
+ await first.locator(".nsc-attachment iframe").waitFor();
+ assert.match(await first.locator(".nsc-attachment iframe").getAttribute("src"),/mock\.supabase\.co.*token=mock$/);
+ assert.equal(await first.locator(".nsc-attachment iframe").getAttribute("sandbox"),"");
+ assert.equal(await first.locator("iframe").count(),1);
+ assert.equal(await page.evaluate(()=>window.signs[0].ttl),600);
+ assert.equal(await page.evaluate(()=>window.signs[0].bucket),"nabd-classroom-files");
  await second.locator(":scope > summary").click();await second.getByText("Second course",{exact:true}).waitFor();
  await second.locator(".nsc-lessons").getByRole("button",{name:"Preview",exact:true}).click();
  assert.equal(await page.locator("iframe").count(),1);
