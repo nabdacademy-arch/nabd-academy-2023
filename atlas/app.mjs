@@ -27,7 +27,7 @@ const COPY = {
   }
 };
 const PACK = ["./","./index.html","./heart-lab.html","./deep-labs.html","./deep-labs.css","./deep-labs.mjs","./deep-labs-core.mjs","./clinical-hub.html","./hospital-3d.html","./hospital-3d.css","./hospital-3d.mjs","./styles.css","./clinical-hub.css","./app.mjs","./clinical-hub.mjs","./clinical-cases.mjs","./clinical-authoring.mjs","./cases-critical.mjs","./cases-general.mjs","./cases-specialist.mjs","./cases-injury.mjs","./clinical-engine.mjs","./scenario-data.mjs","./manifest.webmanifest","./icon.svg","./sw.js","./images/hero.webp","./images/emergency.webp","./images/pediatrics.webp","./images/simulation.webp"];
-const CACHE = "nabd-atlas-foundation-v6";
+const CACHE = "nabd-atlas-foundation-v10-deep-labs";
 const STORAGE = "nabd_atlas_demo_scores_v1";
 const $ = (id) => document.getElementById(id);
 let lang = "ar";
