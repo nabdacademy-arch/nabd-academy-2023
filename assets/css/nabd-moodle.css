@@ -10,3 +10,42 @@
 @media(max-width:1100px){.mdl-layout{grid-template-columns:194px 1fr}.mdl-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl-sidebar{padding:26px 10px}.mdl-side-item{padding:9px}}
 @media(max-width:780px){.mdl-header{padding:16px}.mdl-toplinks{gap:11px}.mdl-layout{display:block}.mdl-sidebar{padding:10px 13px;border-bottom:1px solid #3a5b63;display:block}.mdl-sidebar-label,.mdl-sidebar-title,.mdl-sidebar-bottom{display:none}.mdl-side-nav{margin:0;display:flex;overflow-x:auto;gap:5px;scrollbar-width:thin}.mdl-side-item{white-space:nowrap;padding:8px 13px;font-size:.77rem}.mdl-side-item span:first-child{width:auto;font-size:.92rem}.mdl-main{padding:18px 13px}.mdl-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mdl-metric{padding:14px}.mdl-profile-row{align-items:flex-start}.mdl-avatar{height:59px;width:59px;border-radius:19px}.mdl-exam-grid{grid-template-columns:1fr}.mdl-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mdl-grade-table th,.mdl-grade-table td{padding:12px}}
 @media(max-width:530px){.mdl-header{gap:10px}.mdl-brand-copy strong{font-size:.86rem}.mdl-brand-copy small{font-size:.5rem}.mdl-brand-mark{height:44px;width:44px;border-radius:12px}.mdl-toplinks{width:100%;justify-content:space-between}.mdl-toplinks a{font-size:.73rem}.mdl-welcome{padding:21px}.mdl-profile-row{align-items:flex-start}.mdl-profile-actions{gap:7px}.mdl-logout{padding:6px 9px;font-size:.7rem}.mdl-avatar{width:47px;height:47px;font-size:1.25rem}.mdl-course-grid{grid-template-columns:1fr}.mdl-metric strong{font-size:1.65rem}.mdl-greeting{font-size:.85rem}.mdl-welcome-note{font-size:.79rem}}
+
+/* Student dashboard: comfortable reading on phones, tablets and desktop-mode phones. */
+.mdl-body{font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+.mdl-exam-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.mdl-exam-grid>.mdl-exam-card:only-child{grid-column:1/-1}
+.mdl-exam-card{min-width:0;gap:14px;padding:clamp(18px,3vw,28px);border-inline-start:4px solid #087f76}
+.mdl-exam-card h3{font-size:clamp(1.2rem,2.1vw,1.55rem);line-height:1.45;font-weight:800;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.mdl-exam-head{padding-bottom:12px;border-bottom:1px solid var(--md-line)}
+.mdl-exam-timer{background:#e9f7f4;border:1px solid #c8e4df;border-radius:10px;padding:7px 11px;font-size:1.25rem}
+.mdl-exam-timer.urgent{background:#fff0ea;border-color:#f0c5b7}
+.mdl-exam-meta{font-size:.94rem;gap:8px;color:#48616e}
+.mdl-exam-meta span{background:#f2f7f8;border:1px solid #e0ebee;border-radius:8px;padding:4px 9px}
+.mdl-exam-card .mdl-primary,.mdl-exam-card .mdl-outline{align-self:stretch;width:100%;min-height:48px;font-size:1rem}
+.mdl-exam-card .mdl-pill{align-self:flex-start;font-size:.85rem;max-width:100%;white-space:normal}
+.mdl-exam-card p{margin:0}
+.mdl-profile-copy{min-width:0}.mdl-profile-copy h1,.mdl-email{overflow-wrap:anywhere}
+.mdl-grade-table td:first-child{overflow-wrap:anywhere;unicode-bidi:plaintext}
+.mdl-course-desc,.mdl-section-head p{font-size:.95rem;line-height:1.7}
+.mdl-metric span:last-child{font-size:.87rem}
+@media(max-width:1050px),(pointer:coarse) and (max-width:1280px){
+ .mdl-layout{display:block}.mdl-sidebar{display:block;padding:9px 14px;border-bottom:1px solid #3a5b63}
+ .mdl-sidebar-label,.mdl-sidebar-title,.mdl-sidebar-bottom{display:none}
+ .mdl-side-nav{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+ .mdl-side-item{flex:1 1 auto;justify-content:center;white-space:normal;font-size:.88rem;padding:9px 11px;min-height:44px}
+ .mdl-main{padding:18px clamp(13px,3vw,28px);max-width:100%}
+ .mdl-exam-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .mdl-brand-copy strong{font-size:1rem}.mdl-toplinks a{font-size:.86rem}
+ .mdl-welcome{border-radius:18px;padding:18px}.mdl-profile-copy h1{font-size:1.55rem}
+ .mdl-profile-row{gap:10px}.mdl-email{font-size:.86rem}.mdl-welcome-note{font-size:.9rem}
+ .mdl-section-head h2{font-size:1.4rem}.mdl-metrics{margin:15px 0 24px}
+ .mdl-grade-table{min-width:0}.mdl-grade-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .mdl-grade-table,.mdl-grade-table tbody,.mdl-grade-table tr,.mdl-grade-table td{display:block;width:100%}
+ .mdl-grade-table tbody tr{padding:13px 14px;border-bottom:1px solid var(--md-line)}
+ .mdl-grade-table td{border:0;padding:5px 0;font-size:.95rem}
+ .mdl-grade-table td:first-child{font-size:1.02rem}
+ .mdl-grade-table td strong{font-size:1.13rem}
+}
