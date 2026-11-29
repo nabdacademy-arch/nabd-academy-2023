@@ -10,6 +10,7 @@
     Student Portal | NABD Academy of Medical Sciences
   </title>
 <link href="assets/css/styles.css?v=14" rel="stylesheet"/>
+<link href="assets/css/student-classroom.css?v=1" rel="stylesheet"/>
 <style>
 
     /* =====================================================
@@ -1293,6 +1294,7 @@ body.portal-body{
             Your enrolled courses
           </small>
 </div>
+<p class="nsc-notice">Lectures and resources are available here. Exams remain exclusively in Moodle.</p>
 <div class="student-courses" id="studentCourses">
 <div class="empty-state">
             Loading your courses…
@@ -1389,7 +1391,8 @@ body.portal-body{
 <script src="assets/js/config.js?v=14"></script>
 <script src="assets/js/supabase-client.js?v=14"></script>
 <!-- مهم: النسخة الصحيحة v14 -->
-<script src="assets/js/portal.js?v=14"></script>
+<script src="assets/js/student-classroom.js?v=1"></script>
+<script src="assets/js/portal.js?v=15"></script>
 
 <script id="nabd-portal-safe-i18n">
 (function(){
@@ -1459,6 +1462,23 @@ body.portal-body{
     ["No courses found yet.","لم يتم العثور على دورات حتى الآن."],
     ["When your course enrollment is approved, it will appear here automatically.","عند اعتماد تسجيلك في الدورة ستظهر هنا تلقائيًا."],
     ["Open course →","فتح الدورة ←"],
+    ["Lectures and resources are available here. Exams remain exclusively in Moodle.","المحاضرات والموارد هنا، والامتحانات حصريًا في مودل."],
+    ["Lessons & lectures","الدروس والمحاضرات"],
+    ["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],
+    ["Load more lessons","عرض المزيد من الدروس"],
+    ["Lecture","محاضرة"],
+    ["Learning resource","مورد تعليمي"],
+    ["Learning material","مادة تعليمية"],
+    ["No preview link has been published.","لم يُنشر رابط معاينة بعد."],
+    ["Open original resource ↗","فتح المورد الأصلي ↗"],
+    ["Preview","معاينة"],
+    ["Close preview","إغلاق المعاينة"],
+    ["If preview is unavailable, use the original resource link.","إذا تعذرت المعاينة، استخدم رابط المورد الأصلي."],
+    ["Loading lessons…","جارٍ تحميل الدروس…"],
+    ["Published lessons","الدروس المنشورة"],
+    ["No published lessons yet. New materials appear here when your lecturer publishes them.","لا توجد دروس منشورة بعد. تظهر المواد الجديدة هنا بمجرد نشرها من المحاضر."],
+    ["Could not load lessons. Check your connection and try again.","تعذر تحميل الدروس. تحقق من الاتصال وأعد المحاولة."],
+    ["Retry","إعادة المحاولة"],
     ["No certificates linked to this account yet.","لا توجد شهادات مرتبطة بهذا الحساب حتى الآن."],
     ["Eligible certificates will appear here after they are linked to your student account.","ستظهر الشهادات المؤهلة هنا بعد ربطها بحساب الطالب."],
     ["Verify certificate →","تحقق من الشهادة ←"],
