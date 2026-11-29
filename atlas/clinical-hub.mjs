@@ -1,3 +1,6 @@
+import {visualFor} from "./visual-data.mjs";
+import {visualUrl} from "./visual-art.mjs";
+import {narrator,speechText} from "./visual-audio.mjs";
 import {clinicalCases,clinicalDepartments} from "./clinical-cases.mjs";
 import {grade,isFinished,comparePath,validateCase,reviewPriorities,learningGaps,validDraft,alternativeScores,learningEvidence,explorationPath,crisisStudyPlan,documentationGaps,makePracticeRecord,checkPracticeRecord,comparePracticeRecords} from "./clinical-engine.mjs";
 
@@ -239,7 +242,22 @@ function renderProgress(done=false){
     host.append(marker);
   });
 }
+const caseNarration=narrator({onStatus:state=>{const a=lang==="ar";$("caseSpeechStatus").textContent=({playing:a?"جارٍ الشرح الصوتي":"Narrating",ended:a?"انتهى الشرح":"Narration finished",stopped:a?"توقف الصوت":"Stopped",noVoice:a?"لا يتوفر صوت محلي بهذه اللغة، النص متاح.":"No matching local voice; transcript is available.",unsupported:a?"المتصفح لا يدعم الصوت.":"Speech not supported.",error:a?"تعذر تشغيل الصوت.":"Speech failed."})[state]||"";}});
+let lastVisualContext="";
+function renderCaseMedia(){
+ const a=lang==="ar",v=visualFor(current.department),key=[current.id,lang,stepIndex,selectedAnswer,reportMode].join(":");
+ if(key!==lastVisualContext){caseNarration.stop();$("caseSpeechStatus").textContent="";lastVisualContext=key;}
+ const img=$("caseVisual");if(img.dataset.image!==v.image){img.src=visualUrl(v.image);img.dataset.image=v.image;}
+ img.alt=tx(v.desc);$("caseVisualTitle").textContent=tx(v.label);$("caseVisualCaption").textContent=tx(v.desc);
+ $("caseVisualNotice").textContent=a?"رسم توضيحي أصلي وليس صورة المريض. الصوت اختياري ومحلي إذا توفر صوت مناسب.":"Original schematic, not patient imaging. Optional speech uses a matching local device voice.";
+ $("speakCase").textContent=a?"استمع للحالة والعلامات":"Listen to case & vitals";$("speakStep").textContent=a?"استمع للسؤال":"Listen to question";$("speakFeedback").textContent=a?"استمع للتفسير":"Listen to feedback";$("stopCaseSpeech").textContent=a?"إيقاف":"Stop";
+ $("caseSpeedLabel").textContent=a?"سرعة الصوت":"Speech speed";$("visualStudioLink").textContent=a?"استوديو التعلم البصري والصوتي":"Visual & audio learning studio";
+ $("speakStep").disabled=reportMode;$("speakFeedback").disabled=reportMode||selectedAnswer===null;
+}
+for(const [id,part] of [["speakCase","case"],["speakStep","step"],["speakFeedback","feedback"]])$(id).addEventListener("click",()=>caseNarration.play(speechText(current,lang,part,stepIndex,selectedAnswer),lang,Number($("caseSpeed").value)));
+$("stopCaseSpeech").addEventListener("click",()=>caseNarration.stop());window.addEventListener("pagehide",()=>caseNarration.stop());
 function renderCaseHeader(){
+  renderCaseMedia();
   $("caseTitle").textContent=tx(current.title);
   $("patientDescription").textContent=tx(current.patient);
   $("caseObjectives").textContent=tr("objective")+": "+tx(current.objectives);
