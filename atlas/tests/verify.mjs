@@ -31,7 +31,8 @@ await import("../deep-labs.test.mjs");
 await import("./advanced.mjs");
 await import("./frontier.mjs");
 await import("./visual.mjs");
-for(const file of ["visual-audio.mjs","visual-data.mjs","visual-art.mjs","visual-studio.html","visual-studio.css","visual-studio.mjs"]){assert.ok(existsSync(new URL(file,root)),file);assert.ok(sw.includes(`"./${file}"`),file);assert.ok(app.includes(`"./${file}"`),file);}
+await import("./visual-media.mjs");
+for(const file of ["visual-audio.mjs","visual-data.mjs","visual-art.mjs","visual-studio.html","visual-studio.css","visual-studio.mjs","visual-media-data.mjs","visual-media.mjs"]){assert.ok(existsSync(new URL(file,root)),file);assert.ok(sw.includes(`"./${file}"`),file);assert.ok(app.includes(`"./${file}"`),file);}
 assert.match(html,/clinical-hub.html/);
 assert.match(html,/hospital-3d.html/);
 assert.match(app,/hospital-3d\.mjs/);
