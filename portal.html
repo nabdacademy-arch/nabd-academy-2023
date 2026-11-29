@@ -10,7 +10,7 @@
     Student Portal | NABD Academy of Medical Sciences
   </title>
 <link href="assets/css/styles.css?v=14" rel="stylesheet"/>
-<link href="assets/css/student-classroom.css?v=1" rel="stylesheet"/>
+<link href="assets/css/student-classroom.css?v=3" rel="stylesheet"/>
 <style>
 
     /* =====================================================
@@ -1391,8 +1391,9 @@ body.portal-body{
 <script src="assets/js/config.js?v=14"></script>
 <script src="assets/js/supabase-client.js?v=14"></script>
 <!-- مهم: النسخة الصحيحة v14 -->
-<script src="assets/js/student-classroom.js?v=1"></script>
-<script src="assets/js/portal.js?v=15"></script>
+<script src="assets/js/student-study-paths.js?v=2"></script>
+<script src="assets/js/student-classroom.js?v=3"></script>
+<script src="assets/js/portal.js?v=16"></script>
 
 <script id="nabd-portal-safe-i18n">
 (function(){
@@ -1464,6 +1465,22 @@ body.portal-body{
     ["Open course →","فتح الدورة ←"],
     ["Lectures and resources are available here. Exams remain exclusively in Moodle.","المحاضرات والموارد هنا، والامتحانات حصريًا في مودل."],
     ["Lessons & lectures","الدروس والمحاضرات"],
+    ["External study paths","مسارات تعليمية خارجية"],
+    ["Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.","مواد خارجية مقترحة، وليست تسجيلات نبض أو دورات معتمدة لمدة 30 ساعة. تحتاج التغطية والتشغيل إلى مراجعة."],
+    ["Arabic study path","المسار العربي"],
+    ["English study path","المسار الإنجليزي"],
+    ["Series directory — open original index","فهرس سلسلة المحاضرات — افتح المصدر الأصلي"],
+    ["Playlist — multiple lessons","قائمة تشغيل — عدة محاضرات"],
+    ["Selected lecture","محاضرة مختارة"],
+    ["Individually indexed videos","فيديوهات مفهرسة بشكل منفرد"],
+    ["Individual video links are not yet indexed for this path.","لم تُفهرس روابط الفيديوهات الفردية لهذا المسار بعد."],
+    ["Known video runtime","مدة الفيديوهات الموثقة"],
+    ["Published playlist videos","عدد فيديوهات القائمة المنشورة"],
+    ["Lectures listed in external course syllabus","المحاضرات المذكورة في الفهرس الخارجي"],
+    ["Additional series and directories — not counted as videos","سلاسل وفهارس إضافية — لا تُحسب كفيديوهات"],
+    ["Video","الفيديو"],
+    ["Duration not verified","المدة غير موثقة"],
+    ["Source reference ↗","مرجع الرابط ↗"],
     ["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],
     ["Load more lessons","عرض المزيد من الدروس"],
     ["Lecture","محاضرة"],
