@@ -1,7 +1,7 @@
 import {createServer} from "node:http";
 import {DatabaseSync} from "node:sqlite";
 import {randomUUID} from "node:crypto";
-import {mkdirSync} from "node:fs";
+import {mkdirSync,readFileSync} from "node:fs";
 import {dirname} from "node:path";
 import {councils,equal,signature,validateGroups,parseEvents,pseudonym,classify,label,prompt,safeModelReply,approvedFAQ} from "./engine.mjs";
 const env=process.env,requireSecret=k=>{const v=env[k];if(!v||v.length<24)throw Error("Missing secure server setting: "+k);return v};
@@ -78,6 +78,12 @@ const server=createServer(async(req,res)=>{
   // Acknowledge only after processing, with dedup. No silent fire-and-forget.
   pending+=events.length;try{for(const e of events)await ingest(e)}finally{pending-=events.length}
   return j(res,200,{ok:true});
+ }
+ if(method==="GET"&&["/console","/console.js","/console.css"].includes(u.pathname)){
+  const file=u.pathname==="/console"?"console.html":u.pathname.slice(1);
+  const mime=file.endsWith(".html")?"text/html":file.endsWith(".css")?"text/css":"application/javascript";
+  res.writeHead(200,{"Content-Type":mime+"; charset=utf-8","Cache-Control":"no-store","Content-Security-Policy":"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'","X-Content-Type-Options":"nosniff"});
+  return res.end(readFileSync(new URL("./"+file,import.meta.url)));
  }
  if(!u.pathname.startsWith("/admin/")||!equal(req.headers.authorization,"Bearer "+adminToken))return j(res,404,{ok:false});
  if(method==="GET"&&u.pathname==="/admin/status"){prune();return j(res,200,{live,paused:paused(),agents:Object.entries(councils).map(([code,c])=>({code,...c,mode:groupFor(code)?.mode||"off",noticeConfirmed:groupFor(code)?.noticeConfirmed||false,consenting:get("SELECT count(*) n FROM members WHERE council=? AND consent=1",code).n,pending:get("SELECT count(*) n FROM outbox WHERE council=? AND state='review'",code).n,tasks:get("SELECT count(*) n FROM tasks WHERE council=? AND state!='closed'",code).n})),modelConfigured:!!env.OPENAI_API_KEY})}

@@ -19,4 +19,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --check services/nabd-sovereign/server.mjs
+      - run: node --check services/nabd-sovereign/console.js
       - run: node --test services/nabd-sovereign/engine.test.mjs
