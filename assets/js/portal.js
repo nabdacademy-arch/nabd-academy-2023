@@ -703,7 +703,7 @@ function renderCourses() {
 
   const owner = state.user;
   const request = dashboardRequest;
-  window.NABDClassroom?.mount(container,state.enrollments,owner,()=>state.user === owner && dashboardRequest === request && !state.recoveryMode,window.nabdSupabase);
+  window.NABDClassroom?.mount(container,state.enrollments,owner,()=>state.user === owner && dashboardRequest === request && !state.recoveryMode,window.nabdSupabase,state.courses);
 }
 
 

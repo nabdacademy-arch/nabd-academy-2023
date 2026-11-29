@@ -9,6 +9,8 @@ function classify(value){
   let id="";
   if(u.hostname==="youtu.be")id=u.pathname.split("/")[1];
   if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){
+   const playlist=u.pathname==="/playlist"?u.searchParams.get("list"):null;
+   if(/^PL[A-Za-z0-9_-]{10,80}$/.test(playlist||""))return {kind:"embed",url:u.href,src:"https://www.youtube-nocookie.com/embed/videoseries?list="+playlist+"&playsinline=1"};
    id=u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
   }
   if(/^[A-Za-z0-9_-]{11}$/.test(id||""))return {kind:"embed",url:u.href,src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1"};
@@ -22,6 +24,12 @@ function classify(value){
   return {kind:"link",url:u.href};
  }catch{return null}
 }
+function trackStats(track){
+ const videos=[...new Map(track.items.filter(x=>x.kind==="video"&&x.metadataVerified===true&&classify(x.url)?.kind==="embed").map(x=>[new URL(x.url).searchParams.get("v"),x])).values()];
+ const timed=videos.filter(x=>Number.isInteger(x.durationSeconds)&&x.durationSeconds>0);
+ return {videos:videos.length,timed:timed.length,seconds:timed.reduce((n,x)=>n+x.durationSeconds,0),pending:track.items.filter(x=>x.kind!=="video"||x.metadataVerified!==true).length};
+}
+function durationLabel(seconds){return Math.floor(seconds/3600)+":"+String(Math.floor(seconds/60)%60).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
 async function readPage(db,enrollment,offset=0){
  if(!eligible(enrollment))throw Error("ENROLLMENT_REQUIRED");
  const id=String(enrollment.course_id);
@@ -33,7 +41,7 @@ async function readPage(db,enrollment,offset=0){
 let generation=0;
 const mounted=new Set();
 function clear(){generation++;for(const item of mounted){item.dispose();item.node.remove()}mounted.clear()}
-function mount(container,enrollments,owner,isCurrent,db){
+function mount(container,enrollments,owner,isCurrent,db,courses=[]){
  clear();if(!container||!owner||!db)return;
  const token=generation,valid=()=>token===generation&&isCurrent();
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n}
@@ -73,6 +81,43 @@ function mount(container,enrollments,owner,isCurrent,db){
    }
    article.append(actions,player);return article;
   }
+  const course=courses.find(c=>String(c.id)===String(enrollment.course_id));
+  const paths=course&&root.NABDStudyPaths?.[course.slug];
+  if(paths){
+   const external=el("section","nsc-external-paths"),heading=el("h4","","External study paths"),note=el("p","nsc-reference","Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.");
+   external.append(heading,note);
+   for(const lang of ["ar","en"]){
+    const path=paths[lang];if(!path)continue;
+    const group=el("details","nsc-language-path"),heading=el("summary","nsc-summary",lang==="ar"?"Arabic study path":"English study path");
+    group.append(heading,el("p","nsc-teacher",path.teacher));
+    const stats=trackStats(path),numbers=el("div","nsc-track-counts");
+    const metric=(label,value)=>{const cell=el("div","nsc-count");cell.append(el("strong","",value),el("span","",label));return cell};
+    numbers.append(metric("Individually documented videos",stats.videos),metric("Sources still to enumerate",stats.pending));
+    if(stats.timed)numbers.append(metric("Known video duration",durationLabel(stats.seconds)),metric("Videos with known duration",stats.timed));
+    if(Number.isInteger(path.indexedCount)){
+      numbers.append(metric("Published index count",path.indexedCount));
+      if(path.indexedSeconds)numbers.append(metric("Published index duration",durationLabel(path.indexedSeconds)));
+      const evidence=el("a","nsc-link","Published index ↗");evidence.href=path.indexSource;evidence.target="_blank";evidence.rel="noopener noreferrer";group.append(evidence);
+      group.append(el("p","nsc-reference","Index figures are separate from verified individual links."));
+    }
+    group.append(numbers,el("p","nsc-reference","Uncounted playlists are not counted as single lectures."));
+    let number=0;
+    for(const item of path.items){
+     const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url});
+     if(item.kind==="video"&&item.metadataVerified===true){
+      const detail=el("div","nsc-lecture-number");detail.append(el("span","","Lecture"),el("strong","",String(++number)));
+      if(item.durationSeconds)detail.append(el("span","",durationLabel(item.durationSeconds)));else detail.append(el("span","","Duration not verified"));
+      lesson.prepend(detail);
+     }
+     lesson.append(el("p","nsc-reference",item.kind==="directory"?"Series directory — open original index":item.kind==="series"?"Playlist — multiple lessons":item.metadataVerified===true?"Documented individual lecture":"Individual link — metadata needs review"));
+     const source=el("a","nsc-link","Source reference ↗");source.href=item.source;source.target="_blank";source.rel="noopener noreferrer";lesson.append(source);
+     group.append(lesson);
+    }
+    group.addEventListener("toggle",()=>{if(!group.open&&active&&group.contains(active.player))stop()});
+    external.append(group);
+   }
+   body.insertBefore(external,status);
+  }
   // Store the per-course media cleanup callback alongside the registration.
   for(const entry of mounted)if(entry.node===node)entry.stop=stop;
   async function load(){
@@ -93,6 +138,6 @@ function mount(container,enrollments,owner,isCurrent,db){
   more.addEventListener("click",load);
  });
 }
-const api={eligible,classify,readPage,mount,clear};
+const api={eligible,classify,readPage,mount,clear,trackStats,durationLabel};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.NABDClassroom=Object.freeze(api);
 })(typeof window!=="undefined"?window:globalThis);

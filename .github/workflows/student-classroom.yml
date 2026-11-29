@@ -5,6 +5,7 @@ on:
       - 'portal.html'
       - 'assets/js/portal.js'
       - 'assets/js/student-classroom.js'
+      - 'assets/js/student-study-paths.js'
       - 'assets/css/student-classroom.css'
       - 'tests/student-classroom*'
       - '.github/workflows/student-classroom.yml'
