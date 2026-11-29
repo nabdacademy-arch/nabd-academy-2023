@@ -159,6 +159,10 @@ try{
   assert.equal(await page.locator("#lessonCards img").count(),5);
   await page.locator("#lessonCards .options button").first().click();
   assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/صحيحة/);
+  assert.equal(await page.locator("[data-media-id]").count(),5);
+  assert.equal(await page.locator("[data-media-id] img[src]").count(),0);
+  await page.locator("#airwayFrame").fill("2");
+  assert.match(await page.locator("#airwayTranscript").textContent(),/3\/3/);
   await page.locator("#studioLanguage").click();
   assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
   assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/Correct/);
