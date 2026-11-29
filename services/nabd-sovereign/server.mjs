@@ -3,7 +3,7 @@ import {DatabaseSync} from "node:sqlite";
 import {randomUUID} from "node:crypto";
 import {mkdirSync} from "node:fs";
 import {dirname} from "node:path";
-import {councils,equal,signature,validateGroups,parseEvents,classify,label,prompt,safeModelReply,approvedFAQ} from "./engine.mjs";
+import {councils,equal,signature,validateGroups,parseEvents,pseudonym,classify,label,prompt,safeModelReply,approvedFAQ} from "./engine.mjs";
 const env=process.env,requireSecret=k=>{const v=env[k];if(!v||v.length<24)throw Error("Missing secure server setting: "+k);return v};
 const cfg={wabaId:env.WA_WABA_ID||"",phoneId:env.WA_PHONE_ID||"",ownNumber:env.WA_OWN_NUMBER||"",privacyKey:requireSecret("SOVEREIGN_PRIVACY_KEY"),groups:validateGroups(JSON.parse(env.WA_GROUPS_JSON||"{}"))};
 const adminToken=requireSecret("SOVEREIGN_ADMIN_TOKEN"),appSecret=requireSecret("WA_APP_SECRET"),verifyToken=requireSecret("WA_VERIFY_TOKEN");
@@ -13,13 +13,13 @@ const live=env.WA_SEND_ENABLED==="true";
 if(live&&(!cfg.phoneId||!cfg.wabaId||!cfg.ownNumber||!env.WA_ACCESS_TOKEN||!cfg.groups.size))throw Error("Incomplete live configuration");
 const dbPath=env.SOVEREIGN_DB||"./private-data/sovereign.sqlite";mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
 process.umask(0o077);const db=new DatabaseSync(dbPath);
-db.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS members(council TEXT NOT NULL, member TEXT NOT NULL, consent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(council,member)); CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY,council TEXT NOT NULL,member TEXT NOT NULL,kind TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY,council TEXT NOT NULL,member TEXT NOT NULL,body TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,provider_id TEXT); CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,council TEXT NOT NULL,owner TEXT NOT NULL,title TEXT NOT NULL,state TEXT NOT NULL,due TEXT,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS notes(id TEXT PRIMARY KEY,council TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT NOT NULL);");
+db.exec("PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS members(council TEXT NOT NULL, member TEXT NOT NULL, consent INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(council,member)); CREATE TABLE IF NOT EXISTS inbox(id TEXT PRIMARY KEY,council TEXT NOT NULL,member TEXT NOT NULL,kind TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS outbox(id TEXT PRIMARY KEY,council TEXT NOT NULL,member TEXT NOT NULL,body TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,provider_id TEXT,group_tag TEXT NOT NULL,attempted INTEGER); CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,council TEXT NOT NULL,owner TEXT NOT NULL,title TEXT NOT NULL,state TEXT NOT NULL,due TEXT,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS notes(id TEXT PRIMARY KEY,council TEXT NOT NULL,body TEXT NOT NULL,created INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY,v TEXT NOT NULL);");
 const get=(sql,...args)=>db.prepare(sql).get(...args),all=(sql,...args)=>db.prepare(sql).all(...args),run=(sql,...args)=>db.prepare(sql).run(...args);
 const paused=()=>get("SELECT v FROM settings WHERE k='pause'")?.v==="1";
 const groupFor=code=>[...cfg.groups.values()].find(g=>g.code===code);
 const consent=(code,member)=>get("SELECT consent FROM members WHERE council=? AND member=?",code,member)?.consent===1;
 function prune(){const cutoff=Date.now()-30*86400000;run("DELETE FROM inbox WHERE created<?",cutoff);run("DELETE FROM outbox WHERE created<? AND state NOT IN ('sending')",cutoff)}
-function enqueue(e,body,state="review"){const id=randomUUID();run("INSERT INTO outbox(id,council,member,body,state,created) VALUES(?,?,?,?,?,?)",id,e.code,e.member,label(e.code,body),state,Date.now());return id}
+function enqueue(e,body,state="review"){const id=randomUUID();run("INSERT INTO outbox(id,council,member,body,state,created,group_tag) VALUES(?,?,?,?,?,?,?)",id,e.code,e.member,label(e.code,body),state,Date.now(),e.groupTag);return id}
 async function model(e){
  if(!env.OPENAI_API_KEY)return "";
  const p=prompt(e.code,e.text,all("SELECT body FROM notes WHERE council=? ORDER BY created DESC LIMIT 10",e.code).map(n=>n.body));
@@ -29,10 +29,10 @@ async function model(e){
 }
 async function send(id){
  const row=get("SELECT * FROM outbox WHERE id=?",id),g=row&&groupFor(row.council);
- if(!row||!g||!g.noticeConfirmed||g.mode==="off"||paused()||!live||!consent(row.council,row.member)||Date.now()-row.created>23*3600000)return false;
- const recent=get("SELECT count(*) AS n FROM outbox WHERE council=? AND created>? AND state IN ('sending','sent','uncertain')",row.council,Date.now()-60000).n;
+ if(!row||!g||row.group_tag!==pseudonym(cfg.privacyKey,row.council,g.groupId)||!g.noticeConfirmed||g.mode==="off"||paused()||!live||!consent(row.council,row.member)||Date.now()-row.created>23*3600000)return false;
+ const recent=get("SELECT count(*) AS n FROM outbox WHERE council=? AND attempted>? AND state IN ('sending','sent','uncertain','failed')",row.council,Date.now()-60000).n;
  if(recent>=5)return false;
- const claim=run("UPDATE outbox SET state='sending' WHERE id=? AND state='approved'",id);
+ const claim=run("UPDATE outbox SET state='sending',attempted=? WHERE id=? AND state='approved'",Date.now(),id);
  if(!claim.changes)return false;
  try{
   const response=await fetch("https://graph.facebook.com/"+graphVersion+"/"+cfg.phoneId+"/messages",{method:"POST",headers:{Authorization:"Bearer "+env.WA_ACCESS_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({messaging_product:"whatsapp",recipient_type:"group",to:g.groupId,type:"text",text:{preview_url:false,body:row.body}}),signal:AbortSignal.timeout(10000)});
@@ -42,8 +42,8 @@ async function send(id){
  }catch{run("UPDATE outbox SET state='uncertain' WHERE id=?",id);return false}
 }
 async function ingest(e){
- if(paused())return;
  const kind=classify(e.text);
+ if(paused()&&kind!=="withdraw")return;
  if(!run("INSERT OR IGNORE INTO inbox VALUES(?,?,?,?,?)",e.id,e.code,e.member,kind,Date.now()).changes)return;
  if(kind==="withdraw"){run("INSERT INTO members VALUES(?,?,0) ON CONFLICT(council,member) DO UPDATE SET consent=0",e.code,e.member);run("UPDATE outbox SET state='cancelled',body='' WHERE council=? AND member=? AND state IN ('review','approved')",e.code,e.member);return}
  if(kind==="consent"){run("INSERT INTO members VALUES(?,?,1) ON CONFLICT(council,member) DO UPDATE SET consent=1",e.code,e.member);return}
@@ -92,6 +92,7 @@ const server=createServer(async(req,res)=>{
   run("UPDATE outbox SET state=? WHERE id=? AND state='review'",state,row.id);
   return j(res,200,{ok:true,state,sent:state==="approved"?await send(row.id):false});
  }
+ if(u.pathname==="/admin/send-approved"&&typeof data.id==="string"){return j(res,200,{ok:true,sent:await send(data.id)})}
  if(u.pathname==="/admin/task"&&typeof data.id==="string"&&["approved","in_progress","closed"].includes(data.state)){
   const row=get("SELECT * FROM tasks WHERE id=?",data.id);if(!row)return j(res,404,{ok:false});
   const owner=typeof data.owner==="string"?data.owner:row.owner;

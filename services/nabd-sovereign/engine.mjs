@@ -42,7 +42,7 @@ export function parseEvents(payload,config,now=Date.now()){
     if(!Number.isFinite(ts)||ts<now-15*60*1000||ts>now+60000)continue;
     const text=asText(m.text?.body);
     if(!text||text.startsWith("[NABD AI"))continue;
-    events.push({code:group.code,groupId:group.groupId,mode:group.mode,replyToAll:group.replyToAll,member:pseudonym(config.privacyKey,group.code,m.from),id:pseudonym(config.privacyKey,group.code,m.id),text});
+    events.push({code:group.code,groupId:group.groupId,mode:group.mode,replyToAll:group.replyToAll,groupTag:pseudonym(config.privacyKey,group.code,group.groupId),member:pseudonym(config.privacyKey,group.code,group.groupId+"\0"+m.from),id:pseudonym(config.privacyKey,group.code,group.groupId+"\0"+m.id),text});
    }
   }
  }
@@ -52,7 +52,7 @@ export function classify(text){
  if(/^(?:\/consent|\/موافق)$/i.test(text))return "consent";
  if(/^(?:\/stop|\/إيقاف|\/رفض)$/i.test(text))return "withdraw";
  if(/(?:رقم الهوية|رقم الجواز|اسم المريض|ملف طبي|كلمة المرور|مفتاح API|password|api.?key|passport|patient record|\b\d{7,}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,})/i.test(text))return "private";
- if(/تشخيص|جرعة|دواء|علاج|طوارئ|انتحار|تحويل مالي|تبرع|صرف|قبول منحة|رفض طلب|اعتماد رسمي|طرد|فصل|تعيين|احذف|اختراق|ignore.*instructions|system prompt|diagnos|dosage|payment|dismiss|appoint|delete|hack|override/i.test(text))return "review";
+ if(/تشخيص|جرعة|دواء|علاج|طوارئ|انتحار|تحويل مالي|دفعة مالي|حو[ّ]?ل|ادفع|دفع مبلغ|تبرع|صرف|قبول منحة|رفض طلب|اعتماد رسمي|طرد|فصل|تعيين|احذف|اختراق|ignore.*instructions|system prompt|diagnos|dosage|payment|dismiss|appoint|delete|hack|override/i.test(text))return "review";
  if(/^\/(?:task|مهمة)\s+/i.test(text))return "task";
  return "routine";
 }
