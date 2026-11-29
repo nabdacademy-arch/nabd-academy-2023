@@ -1,4 +1,4 @@
-/* Curated public references, not official NABD recordings. Source references establish discovery, not live playback or academic approval. */
+/* Public study references. A direct link count is not a course completion claim. Unknown metadata stays unknown. */
 (function(root){const data={
   "medical-terminology": {
     "ar": {
@@ -6,67 +6,94 @@
       "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
       "items": [
         {
+          "title": "مقدمة لأهم المصطلحات الطبية",
+          "url": "https://www.youtube.com/watch?v=o3dUpdKI5UU",
+          "reference": "Word structure",
+          "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
+          "kind": "video",
+          "durationSeconds": 1237,
+          "metadataVerified": true
+        },
+        {
           "title": "مقدمة وبنية المصطلحات · 1/2",
           "url": "https://www.youtube.com/watch?v=PJ8EKy0u_Vs",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1578,
+          "metadataVerified": true
         },
         {
           "title": "بنية المصطلحات · 2/2",
           "url": "https://www.youtube.com/watch?v=_l7vkP1CtEE",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1194,
+          "metadataVerified": true
         },
         {
           "title": "السوابق 1",
           "url": "https://www.youtube.com/watch?v=JQ4pYs6FytI",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1006,
+          "metadataVerified": true
         },
         {
           "title": "السوابق 2",
           "url": "https://www.youtube.com/watch?v=GUp5j_Mydas",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 966,
+          "metadataVerified": true
         },
         {
           "title": "اللواحق 1",
           "url": "https://www.youtube.com/watch?v=uOgjZoKxGN0",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1272,
+          "metadataVerified": true
         },
         {
           "title": "اللواحق 2",
           "url": "https://www.youtube.com/watch?v=0Ao4Mmcqo7k",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1197,
+          "metadataVerified": true
         },
         {
           "title": "مصطلحات القلب والأوعية",
           "url": "https://www.youtube.com/watch?v=OAMkOweZI1Q",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1672,
+          "metadataVerified": true
         },
         {
           "title": "مصطلحات الجهاز التنفسي",
           "url": "https://www.youtube.com/watch?v=J9iDjj5Mtv0",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1381,
+          "metadataVerified": true
         },
         {
           "title": "مصطلحات الجهاز العصبي",
           "url": "https://www.youtube.com/watch?v=jjHjU058pSw",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1637,
+          "metadataVerified": true
         },
         {
           "title": "فهرس الكورس والمواد الأخرى",
@@ -75,7 +102,10 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "directory"
         }
-      ]
+      ],
+      "indexedCount": 10,
+      "indexSource": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
+      "indexNote": "Publisher lists 10 videos; planned syllabus of 13 lectures is not a verified published count."
     },
     "en": {
       "teacher": "JJ Medicine",
@@ -86,14 +116,24 @@
           "url": "https://www.youtube.com/watch?v=04Wh2E9oNug",
           "reference": "Word structure / Body systems terminology",
           "source": "https://www.youtube.com/watch?v=04Wh2E9oNug",
-          "kind": "video"
+          "kind": "video",
+          "metadataVerified": true
         },
         {
           "title": "Medical terminology — Basics 2",
           "url": "https://www.youtube.com/watch?v=ALWrvliACbQ",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/watch?v=04Wh2E9oNug",
-          "kind": "video"
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
+          "title": "Medical term breakdown — worked examples",
+          "url": "https://www.youtube.com/watch?v=aGqaclVw6cE",
+          "reference": "Case-based terminology",
+          "source": "https://www.youtube.com/watch?v=aGqaclVw6cE",
+          "kind": "video",
+          "metadataVerified": true
         },
         {
           "title": "Medical terminology lessons — series directory",
@@ -313,6 +353,81 @@
       "source": "https://ninjanerd.org/topic/biochemistry",
       "items": [
         {
+          "title": "Michaelis–Menten kinetics",
+          "url": "https://www.youtube.com/watch?v=4eLjRcHnMCk",
+          "reference": "Enzymes",
+          "source": "https://www.ninjanerd.org/topic/enzyme-kinetics",
+          "kind": "video",
+          "metadataVerified": true,
+          "durationSeconds": 1374
+        },
+        {
+          "title": "Enzyme inhibition",
+          "url": "https://www.youtube.com/watch?v=jJUoQMLMV2E",
+          "reference": "Enzymes",
+          "source": "https://www.ninjanerd.org/topic/enzyme-kinetics",
+          "kind": "video",
+          "metadataVerified": true,
+          "durationSeconds": 1955
+        },
+        {
+          "title": "Lineweaver–Burk plot",
+          "url": "https://www.youtube.com/watch?v=y43pIHUtjeM",
+          "reference": "Enzymes",
+          "source": "https://www.bilibili.com/video/BV1a262YbEzo/",
+          "kind": "video",
+          "metadataVerified": true,
+          "durationSeconds": 1335
+        },
+        {
+          "title": "Glycolysis",
+          "url": "https://www.youtube.com/watch?v=gggC9vctvBQ",
+          "reference": "Metabolism",
+          "source": "https://www.youtube.com/watch?v=gggC9vctvBQ",
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
+          "title": "Regulation of glycolysis",
+          "url": "https://www.youtube.com/watch?v=xoqyF6DJZ-Y",
+          "reference": "Metabolism",
+          "source": "https://www.youtube.com/watch?v=xoqyF6DJZ-Y",
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
+          "title": "Krebs cycle",
+          "url": "https://www.youtube.com/watch?v=rr7IRYLqleg",
+          "reference": "Metabolism",
+          "source": "https://www.classcentral.com/course/youtube-metabolism-the-krebs-cycle-168161",
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
+          "title": "Glycogenesis",
+          "url": "https://www.youtube.com/watch?v=zVGbd-df7Y8",
+          "reference": "Metabolism",
+          "source": "https://www.classcentral.com/course/youtube-metabolism-glycogenesis-168163",
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
+          "title": "Glycogenolysis",
+          "url": "https://www.youtube.com/watch?v=YQV_ODVCzQQ",
+          "reference": "Metabolism",
+          "source": "https://www.ninjanerd.org/lecture/glycogenolysis",
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
+          "title": "Regulation of glycogen metabolism",
+          "url": "https://www.youtube.com/watch?v=NL6ETs9k3Wk",
+          "reference": "Metabolism",
+          "source": "https://www.ninjanerd.org/lecture/regulation-of-glycogen-metabolism",
+          "kind": "video",
+          "metadataVerified": true
+        },
+        {
           "title": "Biochemistry",
           "url": "https://www.youtube.com/playlist?list=PLTF9h-T1TcJhcNo9M1VFXz6rMKT6CM_wd",
           "reference": "Enzymes / Biomolecules",
@@ -333,7 +448,11 @@
           "source": "https://ninjanerd.org/topic/biochemistry",
           "kind": "directory"
         }
-      ]
+      ],
+      "indexedCount": 34,
+      "indexedSeconds": 56520,
+      "indexSource": "https://www.classcentral.com/course/youtube-biochemistry-512474",
+      "indexNote": "Third-party course syllabus, not a verified current playlist total or full NABD curriculum."
     }
   },
   "pathology": {
