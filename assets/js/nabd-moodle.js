@@ -168,6 +168,13 @@ function render(){
  $("mdl-course-total").textContent=state.courses===null?"—":state.courses.length+" "+t("دورات","courses");
  renderExams();renderCourses();renderGrades();
 }
+// Display imported filenames as readable headings; stored titles and exam IDs remain unchanged.
+function readableExamTitle(value){
+ const title=String(value??"").trim();
+ if(!title)return "";
+ const withoutExtension=title.replace(/\.(pdf|docx|txt|jpe?g|png)$/i,"");
+ return withoutExtension.replace(/_+/g," ").replace(/\s+/g," ").trim()||title;
+}
 function renderExams(){
  const box=$("mdl-exams");box.replaceChildren();
  if(state.exams===null){
@@ -181,7 +188,7 @@ function renderExams(){
    const card=node("article","mdl-exam-card"),head=node("div","mdl-exam-head");
    head.append(node("span","mdl-pill",t("● متاح الآن","● Open now")));
    const timer=node("strong","mdl-exam-timer","--:--");timer.dataset.deadline=exam.closes_at||"";head.append(timer);card.append(head);
-   card.append(node("h3","",exam.title||t("امتحان الأكاديمية","Academy exam")));
+   card.append(node("h3","",readableExamTitle(exam.title)||t("امتحان الأكاديمية","Academy exam")));
    const meta=node("div","mdl-exam-meta");
    meta.append(node("span","",String(exam.question_count??0)+" "+t("سؤال","questions")),
      node("span","",String(exam.duration_minutes||60)+" "+t("دقيقة","min")),
@@ -305,7 +312,7 @@ function renderGrades(){
  }
  for(const item of state.grades){
    const result=gradeSummary(item),graded=result.kind==="final"||result.kind==="auto";
-   const tr=node("tr"),title=node("td","",item.title||"—");
+   const tr=node("tr"),title=node("td","",readableExamTitle(item.title)||"—");
    const submitted=node("td","",dateStr(item.submitted_at,true));
    const score=node("td");
    score.append(node("strong","",result.score!==undefined?String(result.score)+(result.max?" / "+result.max:""):"—"));
@@ -318,7 +325,7 @@ function renderGrades(){
      result.kind==="review"?t("تحتاج مراجعة بشرية","Needs human review"):t("بانتظار التصحيح","Awaiting grading")));
    tr.append(title,submitted,score,status);tbody.append(tr);
    if(item.grade_notes){
-     const card=node("article");card.append(node("strong","",item.title||""));
+     const card=node("article");card.append(node("strong","",readableExamTitle(item.title)));
      card.append(node("p","",t("ملاحظة المصحّح: ","Reviewer's note: ")+item.grade_notes));
      notes.append(card);
    }
