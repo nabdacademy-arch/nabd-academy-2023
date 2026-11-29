@@ -17,6 +17,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  });
  await page.goto("https://nabd.test/");
  await page.addStyleTag({path:path.resolve("assets/css/student-classroom.css")});
+ await page.addScriptTag({path:path.resolve("assets/js/student-study-paths.js")});
  await page.addScriptTag({path:path.resolve("assets/js/student-classroom.js")});
  await page.evaluate(()=>{
    window.calls=[];window.current=true;
@@ -27,7 +28,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
     {id:"three",course_id:"c2",status:"published",kind:"session",title:"Second course",resource_url:"https://vimeo.com/1234567"}
    ];
    const db={from(name){let filters={};return {select(){return this},eq(k,v){filters[k]=v;return this},order(){return this},range(a,b){window.calls.push({name,filters,a,b});return Promise.resolve({data:records.filter(row=>row.course_id===filters.course_id)})}}}};
-   window.NABDClassroom.mount(document.querySelector("#cards"),[{course_id:"c1",status:"active"},{course_id:"c2",status:"completed"},{course_id:"c3",status:"pending"}],{id:"student"},()=>window.current,db);
+   window.NABDClassroom.mount(document.querySelector("#cards"),[{course_id:"c1",status:"active"},{course_id:"c2",status:"completed"},{course_id:"c3",status:"pending"}],{id:"student"},()=>window.current,db,[{id:"c1",slug:"medical-terminology"},{id:"c2",slug:"physiology"},{id:"c3",slug:"pathology"}]);
  });
  assert.equal(await page.locator(".nsc-classroom").count(),2);
  assert.equal(await page.evaluate(()=>window.calls.length),0);
@@ -35,23 +36,29 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  const first=page.locator(".nsc-classroom").nth(0),second=page.locator(".nsc-classroom").nth(1);
  await first.locator("summary").click();
  await first.getByText("Terminology basics",{exact:true}).waitFor();
- assert.equal(await first.locator(".nsc-lesson").count(),2);
+ assert.equal(await first.locator(".nsc-lessons .nsc-lesson").count(),2);
+ assert.equal(await first.locator(".nsc-language-path").count(),2);
+ await first.locator(".nsc-language-path").first().locator("summary").click();
+ await first.locator(".nsc-language-path").first().getByRole("button",{name:"Preview",exact:true}).first().click();
+ assert.equal(await first.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/PJ8EKy0u_Vs?playsinline=1");
+ await first.locator(".nsc-language-path").first().locator("summary").click();
+ await first.locator("iframe").waitFor({state:"detached"});
  assert.equal(await first.locator("img").count(),0);
  assert.equal(await first.getByText("Private draft").count(),0);
- assert.equal(requests.length,0);
- await first.locator(".nsc-lesson").first().getByRole("button",{name:"Preview",exact:true}).click();
+ assert.ok(requests.every(url=>url.startsWith("https://www.youtube-nocookie.com/")));
+ await first.locator(".nsc-lessons .nsc-lesson").first().getByRole("button",{name:"Preview",exact:true}).click();
  await first.locator("iframe").waitFor();
  assert.equal(await first.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1");
  assert.equal(await first.locator("iframe").getAttribute("referrerpolicy"),"strict-origin-when-cross-origin");
- await first.locator(".nsc-lesson").nth(1).getByRole("button",{name:"Preview",exact:true}).click();
+ await first.locator(".nsc-lessons .nsc-lesson").nth(1).getByRole("button",{name:"Preview",exact:true}).click();
  assert.equal(await first.locator("iframe").count(),1);
  assert.equal(await first.locator("iframe").getAttribute("sandbox"),"");
  await second.locator("summary").click();await second.getByText("Second course",{exact:true}).waitFor();
- await second.getByRole("button",{name:"Preview",exact:true}).click();
+ await second.locator(".nsc-lessons").getByRole("button",{name:"Preview",exact:true}).click();
  assert.equal(await page.locator("iframe").count(),1);
  assert.equal(await first.locator("iframe").count(),0);
  await second.locator("summary").click();await second.locator("iframe").waitFor({state:"detached"});
- await first.locator(".nsc-lesson").first().getByRole("button",{name:"Preview",exact:true}).click();
+ await first.locator(".nsc-lessons .nsc-lesson").first().getByRole("button",{name:"Preview",exact:true}).click();
  await page.evaluate(()=>{window.current=false;window.NABDClassroom.clear()});
  assert.equal(await page.locator(".nsc-classroom").count(),0);
  assert.equal(await page.locator("iframe").count(),0);

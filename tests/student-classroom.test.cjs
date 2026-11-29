@@ -29,6 +29,18 @@ test("portal integrates existing enrollment state and clears previews on auth tr
  assert.match(portal,/NABDClassroom\?\.mount\(container,state\.enrollments,owner/);
  assert.match(portal,/function showAuth\(\) \{\s*window\.NABDClassroom\?\.clear/);
  assert.match(portal,/async function handleLogout\(\) \{\s*window\.NABDClassroom\?\.clear/);
- assert.match(html,/student-classroom\.js\?v=1/);assert.match(html,/Exams remain exclusively in Moodle/);
+ assert.match(html,/student-classroom\.js\?v=2/);assert.match(html,/Exams remain exclusively in Moodle/);
  const code=fs.readFileSync(require.resolve("../assets/js/student-classroom.js"),"utf8");assert.doesNotMatch(code,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|exam_questions/);
+});
+
+test("five course paths, bilingual source attribution and safe playlist previews",()=>{
+ const paths=require("../assets/js/student-study-paths.js");
+ assert.deepEqual(Object.keys(paths),["medical-terminology","general-anatomy","physiology","biochemistry","pathology"]);
+ for(const item of Object.values(paths))for(const lang of ["ar","en"]){
+  const track=item[lang];assert.ok(track.teacher&&track.source);assert.ok(track.items.length>=2);
+  for(const entry of track.items){assert.ok(entry.title&&entry.reference&&entry.source);assert.ok(api.classify(entry.url));assert.equal(new URL(entry.source).protocol,"https:");}
+ }
+ const playlist=api.classify("https://www.youtube.com/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O");
+ assert.equal(playlist.src,"https://www.youtube-nocookie.com/embed/videoseries?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O&playsinline=1");
+ assert.equal(api.classify("https://evil.test/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O").kind,"link");
 });

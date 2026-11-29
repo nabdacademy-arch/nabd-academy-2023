@@ -9,6 +9,8 @@ function classify(value){
   let id="";
   if(u.hostname==="youtu.be")id=u.pathname.split("/")[1];
   if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){
+   const playlist=u.pathname==="/playlist"?u.searchParams.get("list"):null;
+   if(/^PL[A-Za-z0-9_-]{10,80}$/.test(playlist||""))return {kind:"embed",url:u.href,src:"https://www.youtube-nocookie.com/embed/videoseries?list="+playlist+"&playsinline=1"};
    id=u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
   }
   if(/^[A-Za-z0-9_-]{11}$/.test(id||""))return {kind:"embed",url:u.href,src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1"};
@@ -33,7 +35,7 @@ async function readPage(db,enrollment,offset=0){
 let generation=0;
 const mounted=new Set();
 function clear(){generation++;for(const item of mounted){item.dispose();item.node.remove()}mounted.clear()}
-function mount(container,enrollments,owner,isCurrent,db){
+function mount(container,enrollments,owner,isCurrent,db,courses=[]){
  clear();if(!container||!owner||!db)return;
  const token=generation,valid=()=>token===generation&&isCurrent();
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n}
@@ -72,6 +74,26 @@ function mount(container,enrollments,owner,isCurrent,db){
     });
    }
    article.append(actions,player);return article;
+  }
+  const course=courses.find(c=>String(c.id)===String(enrollment.course_id));
+  const paths=course&&root.NABDStudyPaths?.[course.slug];
+  if(paths){
+   const external=el("section","nsc-external-paths"),heading=el("h4","","External study paths"),note=el("p","nsc-reference","Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.");
+   external.append(heading,note);
+   for(const lang of ["ar","en"]){
+    const path=paths[lang];if(!path)continue;
+    const group=el("details","nsc-language-path"),heading=el("summary","nsc-summary",lang==="ar"?"Arabic study path":"English study path");
+    group.append(heading,el("p","nsc-teacher",path.teacher));
+    for(const item of path.items){
+     const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url});
+     lesson.append(el("p","nsc-reference",item.kind==="directory"?"Series directory — open original index":item.kind==="series"?"Playlist — multiple lessons":"Selected lecture"));
+     const source=el("a","nsc-link","Source reference ↗");source.href=item.source;source.target="_blank";source.rel="noopener noreferrer";lesson.append(source);
+     group.append(lesson);
+    }
+    group.addEventListener("toggle",()=>{if(!group.open&&active&&group.contains(active.player))stop()});
+    external.append(group);
+   }
+   body.insertBefore(external,status);
   }
   // Store the per-course media cleanup callback alongside the registration.
   for(const entry of mounted)if(entry.node===node)entry.stop=stop;
