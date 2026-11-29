@@ -40,3 +40,11 @@ entry = """<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta 
 revision=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
 (out/"nabd-mirror-health.json").write_text(json.dumps({"status":"built","revision":revision,"public_files":count}),encoding="utf-8")
 print(f"Mirror build validated: {count} tracked public assets; revision {revision}")
+
+# Cloudflare Pages: only the routing endpoint uses a Function; static files remain static.
+(out/"_routes.json").write_text(json.dumps({"version":1,"include":["/continuity"],"exclude":[]}),encoding="utf-8")
+if sum(1 for f in out.rglob("*") if f.is_file()) > 20000:
+    raise SystemExit("Mirror exceeds Cloudflare Pages free file limit")
+for f in out.rglob("*"):
+    if f.is_file() and f.stat().st_size > 25*1024*1024:
+        raise SystemExit("Mirror asset exceeds Cloudflare Pages file limit: "+str(f.relative_to(out)))
