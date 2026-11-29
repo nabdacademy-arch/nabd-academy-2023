@@ -32,6 +32,7 @@ async function readPage(db,enrollment,offset=0){
  const rows=Array.isArray(data)?data:[];
  return {rows:rows.filter(r=>r.course_id===id&&r.status==="published"&&["session","resource"].includes(r.kind)),next:offset+rows.length,more:rows.length===pageSize};
 }
+function formatDuration(seconds){const n=Math.max(0,Math.floor(seconds));const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
 let generation=0;
 const mounted=new Set();
 function clear(){generation++;for(const item of mounted){item.dispose();item.node.remove()}mounted.clear()}
@@ -84,8 +85,34 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
     const path=paths[lang];if(!path)continue;
     const group=el("details","nsc-language-path"),heading=el("summary","nsc-summary",lang==="ar"?"Arabic study path":"English study path");
     group.append(heading,el("p","nsc-teacher",path.teacher));
-    for(const item of path.items){
+    const individual=path.items.filter(item=>item.kind==="video");
+    const collections=path.items.filter(item=>item.kind!=="video");
+    const countLine=el("p","nsc-index-count");
+    countLine.append(el("strong","",individual.length),document.createTextNode(" "),el("span","","Individually indexed videos"));
+    group.append(countLine);
+    if(!individual.length)group.append(el("p","nsc-reference","Individual video links are not yet indexed for this path."));
+    const known=individual.filter(item=>Number.isInteger(item.durationSeconds)&&item.durationSeconds>0);
+    if(known.length){
+     const seconds=known.reduce((sum,item)=>sum+item.durationSeconds,0);
+     const duration=el("p","nsc-reference");
+     duration.append(el("span","","Known video runtime"),document.createTextNode(": "+formatDuration(seconds)+" ("+known.length+"/"+individual.length+")"));
+     group.append(duration);
+    }
+    if(path.sourceCount){
+     const sourceCount=el("p","nsc-reference");
+     sourceCount.append(el("span","",path.sourceCount.scope),document.createTextNode(": "+path.sourceCount.count+" · "));
+     const countSource=el("a","nsc-link","Source reference ↗");countSource.href=path.sourceCount.source;countSource.target="_blank";countSource.rel="noopener noreferrer";sourceCount.append(countSource);group.append(sourceCount);
+    }
+    let number=0;
+    for(const item of [...individual,...collections]){
+     if(item.kind!=="video"&&number===individual.length){group.append(el("h5","nsc-collection-heading","Additional series and directories — not counted as videos"));number++;}
+     const isVideo=item.kind==="video";
      const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url});
+     if(isVideo){
+      const meta=el("div","nsc-lecture-meta");
+      meta.append(el("span","","Video"),document.createTextNode(" "+(++number)+" · "),el("span","",Number.isInteger(item.durationSeconds)&&item.durationSeconds>0?formatDuration(item.durationSeconds):"Duration not verified"));
+      lesson.prepend(meta);
+     }
      lesson.append(el("p","nsc-reference",item.kind==="directory"?"Series directory — open original index":item.kind==="series"?"Playlist — multiple lessons":"Selected lecture"));
      const source=el("a","nsc-link","Source reference ↗");source.href=item.source;source.target="_blank";source.rel="noopener noreferrer";lesson.append(source);
      group.append(lesson);
@@ -115,6 +142,6 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
   more.addEventListener("click",load);
  });
 }
-const api={eligible,classify,readPage,mount,clear};
+const api={eligible,classify,readPage,mount,clear,formatDuration};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.NABDClassroom=Object.freeze(api);
 })(typeof window!=="undefined"?window:globalThis);

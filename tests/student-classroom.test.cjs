@@ -29,7 +29,7 @@ test("portal integrates existing enrollment state and clears previews on auth tr
  assert.match(portal,/NABDClassroom\?\.mount\(container,state\.enrollments,owner/);
  assert.match(portal,/function showAuth\(\) \{\s*window\.NABDClassroom\?\.clear/);
  assert.match(portal,/async function handleLogout\(\) \{\s*window\.NABDClassroom\?\.clear/);
- assert.match(html,/student-classroom\.js\?v=2/);assert.match(html,/Exams remain exclusively in Moodle/);
+ assert.match(html,/student-classroom\.js\?v=3/);assert.match(html,/Exams remain exclusively in Moodle/);
  const code=fs.readFileSync(require.resolve("../assets/js/student-classroom.js"),"utf8");assert.doesNotMatch(code,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|exam_questions/);
 });
 
@@ -43,4 +43,16 @@ test("five course paths, bilingual source attribution and safe playlist previews
  const playlist=api.classify("https://www.youtube.com/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O");
  assert.equal(playlist.src,"https://www.youtube-nocookie.com/embed/videoseries?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O&playsinline=1");
  assert.equal(api.classify("https://evil.test/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O").kind,"link");
+});
+
+test("individual video totals exclude playlists and durations are explicit",()=>{
+ const data=require("../assets/js/student-study-paths.js");
+ assert.equal(data["medical-terminology"].ar.items.filter(x=>x.kind==="video").length,10);
+ assert.equal(data.physiology.ar.items.filter(x=>x.kind==="video").length,16);
+ assert.equal(data.pathology.ar.items.filter(x=>x.kind==="video").length,0);
+ assert.equal(api.formatDuration(3661),"1:01:01");assert.equal(api.formatDuration(67),"01:07");
+ for(const course of Object.values(data))for(const track of Object.values(course)){
+ const items=track.items.filter(x=>x.kind==="video");assert.equal(new Set(items.map(x=>x.url)).size,items.length);
+ for(const item of items){assert.match(item.url,/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/);assert.ok(item.durationSeconds===null||(Number.isInteger(item.durationSeconds)&&item.durationSeconds>0));assert.equal(api.classify(item.url).kind,"embed");}
+ }
 });

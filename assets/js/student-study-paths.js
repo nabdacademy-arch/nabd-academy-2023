@@ -1,4 +1,4 @@
-/* Curated public references, not official NABD recordings. Source references establish discovery, not live playback or academic approval. */
+/* Indexed public lecture references, not official NABD recordings. Source references establish discovery, not live playback or academic approval. */
 (function(root){const data={
   "medical-terminology": {
     "ar": {
@@ -6,67 +6,84 @@
       "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
       "items": [
         {
-          "title": "مقدمة وبنية المصطلحات · 1/2",
+          "title": "مقدمة المصطلحات الطبية",
+          "url": "https://www.youtube.com/watch?v=o3dUpdKI5UU",
+          "reference": "Word structure",
+          "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
+          "kind": "video",
+          "durationSeconds": 1237
+        },
+        {
+          "title": "أساسيات المصطلحات 1/2",
           "url": "https://www.youtube.com/watch?v=PJ8EKy0u_Vs",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1578
         },
         {
-          "title": "بنية المصطلحات · 2/2",
+          "title": "أساسيات المصطلحات 2/2",
           "url": "https://www.youtube.com/watch?v=_l7vkP1CtEE",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1194
         },
         {
-          "title": "السوابق 1",
+          "title": "السوابق 1/2",
           "url": "https://www.youtube.com/watch?v=JQ4pYs6FytI",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1006
         },
         {
-          "title": "السوابق 2",
+          "title": "السوابق 2/2",
           "url": "https://www.youtube.com/watch?v=GUp5j_Mydas",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 966
         },
         {
-          "title": "اللواحق 1",
+          "title": "اللواحق 1/2",
           "url": "https://www.youtube.com/watch?v=uOgjZoKxGN0",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1272
         },
         {
-          "title": "اللواحق 2",
+          "title": "اللواحق 2/2",
           "url": "https://www.youtube.com/watch?v=0Ao4Mmcqo7k",
           "reference": "Word structure",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1197
         },
         {
           "title": "مصطلحات القلب والأوعية",
           "url": "https://www.youtube.com/watch?v=OAMkOweZI1Q",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1672
         },
         {
-          "title": "مصطلحات الجهاز التنفسي",
+          "title": "مصطلحات التنفس",
           "url": "https://www.youtube.com/watch?v=J9iDjj5Mtv0",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1381
         },
         {
           "title": "مصطلحات الجهاز العصبي",
           "url": "https://www.youtube.com/watch?v=jjHjU058pSw",
           "reference": "Body systems terminology",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": 1637
         },
         {
           "title": "فهرس الكورس والمواد الأخرى",
@@ -75,25 +92,56 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "directory"
         }
-      ]
+      ],
+      "sourceCount": {
+        "count": 10,
+        "scope": "Published playlist videos",
+        "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA"
+      }
     },
     "en": {
       "teacher": "JJ Medicine",
       "source": "https://library.fvtc.edu/MedTerms/Multimedia",
       "items": [
         {
-          "title": "Medical terminology — Basics 1",
+          "title": "Basics 1: terms and body systems",
           "url": "https://www.youtube.com/watch?v=04Wh2E9oNug",
           "reference": "Word structure / Body systems terminology",
           "source": "https://www.youtube.com/watch?v=04Wh2E9oNug",
-          "kind": "video"
+          "kind": "video",
+          "durationSeconds": null
         },
         {
-          "title": "Medical terminology — Basics 2",
+          "title": "Basics 2: medical conditions and procedures",
           "url": "https://www.youtube.com/watch?v=ALWrvliACbQ",
-          "reference": "Body systems terminology",
-          "source": "https://www.youtube.com/watch?v=04Wh2E9oNug",
-          "kind": "video"
+          "reference": "Clinical terminology",
+          "source": "https://www.youtube.com/watch?v=ALWrvliACbQ",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "Basics 3: prefixes, suffixes and laboratory markers",
+          "url": "https://www.youtube.com/watch?v=yPzEr33gHXk",
+          "reference": "Word structure",
+          "source": "https://www.youtube.com/watch?v=yPzEr33gHXk",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "Basics 4: more prefixes and suffixes",
+          "url": "https://www.youtube.com/watch?v=TGPPBiOkN8Y",
+          "reference": "Word structure",
+          "source": "https://www.youtube.com/watch?v=TGPPBiOkN8Y",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "Basics 5: procedure terminology",
+          "url": "https://www.youtube.com/watch?v=Nang-V1lhqw",
+          "reference": "Word structure",
+          "source": "https://www.youtube.com/watch?v=Nang-V1lhqw",
+          "kind": "video",
+          "durationSeconds": null
         },
         {
           "title": "Medical terminology lessons — series directory",
@@ -110,6 +158,14 @@
       "teacher": "د. أحمد مصطفى كمال",
       "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
       "items": [
+        {
+          "title": "مقدمة التشريح — أول فيديو مرتبط بالفهرس",
+          "url": "https://www.youtube.com/watch?v=NgjGbnNWh8U",
+          "reference": "Anatomical language",
+          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
+          "kind": "video",
+          "durationSeconds": null
+        },
         {
           "title": "مقدمة التشريح",
           "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5Hf6qwMirSqJcPqhSAzUyN2",
@@ -166,6 +222,14 @@
       "source": "https://anatomyzone.com/",
       "items": [
         {
+          "title": "Peritoneal cavity — part 1",
+          "url": "https://www.youtube.com/watch?v=Uo3jDAXR_Ww",
+          "reference": "Abdomen",
+          "source": "https://www.youtube.com/watch?v=Uo3jDAXR_Ww",
+          "kind": "video",
+          "durationSeconds": 508
+        },
+        {
           "title": "Anatomy tutorials by region — course index",
           "url": "https://anatomyzone.com/",
           "reference": "Anatomical language / Musculoskeletal system / Thorax / Abdomen / Head and neck",
@@ -187,6 +251,134 @@
       "teacher": "د. ناجي إسكندر",
       "source": "https://t.me/s/himed_mu/499?q=%23Physiology",
       "items": [
+        {
+          "title": "مقدمة وجهد الفعل",
+          "url": "https://www.youtube.com/watch?v=Dqu5uTsjVTk",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "التوصيل والنظم",
+          "url": "https://www.youtube.com/watch?v=fpVy6SRkrlQ",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "تخطيط القلب",
+          "url": "https://www.youtube.com/watch?v=TmOF7bHVjHM",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "تخطيط القلب الطبيعي",
+          "url": "https://www.youtube.com/watch?v=qJ6xYbRjsLo",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "الدورة القلبية",
+          "url": "https://www.youtube.com/watch?v=vkiLqEaaDJk",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "التطبيقات السريرية للدورة القلبية",
+          "url": "https://www.youtube.com/watch?v=YWlcPQKBGDs",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "قابلية عضلة القلب للانقباض",
+          "url": "https://www.youtube.com/watch?v=T2tKjlX0PNU",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "النتاج القلبي 1",
+          "url": "https://www.youtube.com/watch?v=gxmRfrdQxz4",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "النتاج القلبي 2",
+          "url": "https://www.youtube.com/watch?v=fGbcdfz1WG8",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "مقدمة الجهاز الوعائي",
+          "url": "https://www.youtube.com/watch?v=sXWj2uN_L7A",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "ضغط الدم الشرياني",
+          "url": "https://www.youtube.com/watch?v=s2a6Ck2DaWw",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "تنظيم ضغط الدم",
+          "url": "https://www.youtube.com/watch?v=H8ZO5YCf8_s",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "تنظيم الضغط والدوران الوريدي",
+          "url": "https://www.youtube.com/watch?v=Lxxs4bBedIo",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "تبادل الشعيرات والوذمة",
+          "url": "https://www.youtube.com/watch?v=rtUxwUDxBqU",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "آليات التحكم بالدوران",
+          "url": "https://www.youtube.com/watch?v=27t66iEVx-c",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "الصدمة الدورانية",
+          "url": "https://www.youtube.com/watch?v=pWsLVq7bgBc",
+          "reference": "Cardiovascular system",
+          "source": "https://sites.google.com/view/hms-2017-2023/physiology/third-year-2019/module-1/physio-301_self-learning",
+          "kind": "video",
+          "durationSeconds": null
+        },
         {
           "title": "القلب والأوعية",
           "url": "https://www.youtube.com/playlist?list=PLbOrf2iRc2f3URVm0edt40dtrwc45_gPd",
@@ -228,6 +420,54 @@
       "teacher": "Ninja Nerd",
       "source": "https://www.ninjanerd.org/topic/physiology",
       "items": [
+        {
+          "title": "Homeostasis",
+          "url": "https://www.youtube.com/watch?v=0aGMiYVRg_E",
+          "reference": "Cell physiology",
+          "source": "https://www.collegetube.org/watch/0aGMiYVRg_E",
+          "kind": "video",
+          "durationSeconds": 1319
+        },
+        {
+          "title": "Cardiac cycle",
+          "url": "https://www.youtube.com/watch?v=xamYVlNF5Zo",
+          "reference": "Cardiovascular system",
+          "source": "https://zolotube.com/watch?v=xamYVlNF5Zo",
+          "kind": "video",
+          "durationSeconds": 1439
+        },
+        {
+          "title": "Spirometry: lung volumes and capacities",
+          "url": "https://www.youtube.com/watch?v=mNadr6bGEMU",
+          "reference": "Respiratory system",
+          "source": "https://www.youtube.com/watch?v=mNadr6bGEMU",
+          "kind": "video",
+          "durationSeconds": 1334
+        },
+        {
+          "title": "Glomerular filtration",
+          "url": "https://www.youtube.com/watch?v=SVqSqPOcahY",
+          "reference": "Renal system",
+          "source": "https://www.youtube.com/watch?v=SVqSqPOcahY",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
+          "title": "Thyroid overview",
+          "url": "https://www.youtube.com/watch?v=5aq_rxTbtws",
+          "reference": "Endocrine system",
+          "source": "https://www.youtube.com/watch?v=5aq_rxTbtws",
+          "kind": "video",
+          "durationSeconds": 453
+        },
+        {
+          "title": "Thyroid hormone target organs",
+          "url": "https://www.youtube.com/watch?v=PdBGkp0UaG0",
+          "reference": "Endocrine system",
+          "source": "https://glasp.co/youtube/PdBGkp0UaG0",
+          "kind": "video",
+          "durationSeconds": 2056
+        },
         {
           "title": "Cardiovascular physiology",
           "url": "https://www.youtube.com/playlist?list=PLTF9h-T1TcJhp-1zjtApt2lVbQ2JHkY7b",
@@ -272,6 +512,14 @@
       "source": "https://t.me/s/Easy_Introduction/611",
       "items": [
         {
+          "title": "الكربوهيدرات 6 — السكريات المتعددة",
+          "url": "https://www.youtube.com/watch?v=4prXTkBCWeA",
+          "reference": "Biomolecules",
+          "source": "https://natokhd.com/video/carbohydrates-lecture-6-dr-mahmoud-ettaweel-polysaccharides/4prXTkBCWeA",
+          "kind": "video",
+          "durationSeconds": 1836
+        },
+        {
           "title": "كيمياء الكربوهيدرات",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClDgQC_UGBlFWM39-Kb-jTQ8",
           "reference": "Biomolecules",
@@ -313,6 +561,30 @@
       "source": "https://ninjanerd.org/topic/biochemistry",
       "items": [
         {
+          "title": "Michaelis–Menten equation",
+          "url": "https://www.youtube.com/watch?v=4eLjRcHnMCk",
+          "reference": "Enzymes",
+          "source": "https://www.youtube.com/watch?v=4eLjRcHnMCk",
+          "kind": "video",
+          "durationSeconds": 1374
+        },
+        {
+          "title": "Glycolysis",
+          "url": "https://www.youtube.com/watch?v=gggC9vctvBQ",
+          "reference": "Metabolism",
+          "source": "https://glasp.co/youtube/gggC9vctvBQ",
+          "kind": "video",
+          "durationSeconds": 2073
+        },
+        {
+          "title": "Regulation of glycolysis",
+          "url": "https://www.youtube.com/watch?v=xoqyF6DJZ-Y",
+          "reference": "Metabolism",
+          "source": "https://zolotube.com/watch?v=xoqyF6DJZ-Y",
+          "kind": "video",
+          "durationSeconds": null
+        },
+        {
           "title": "Biochemistry",
           "url": "https://www.youtube.com/playlist?list=PLTF9h-T1TcJhcNo9M1VFXz6rMKT6CM_wd",
           "reference": "Enzymes / Biomolecules",
@@ -333,7 +605,12 @@
           "source": "https://ninjanerd.org/topic/biochemistry",
           "kind": "directory"
         }
-      ]
+      ],
+      "sourceCount": {
+        "count": 34,
+        "scope": "Lectures listed in external course syllabus",
+        "source": "https://www.classcentral.com/course/youtube-biochemistry-512474"
+      }
     }
   },
   "pathology": {
@@ -342,16 +619,16 @@
       "source": "https://www.youtube.com/channel/UCLfw6o9Z-9URuQFlnU3Aw9A",
       "items": [
         {
-          "title": "مقدمة علم الأمراض وإصابة الخلايا",
-          "url": "https://www.youtube.com/watch?v=3F7vzT0Sow4",
-          "reference": "Cell injury",
-          "source": "https://www.youtube.com/watch?v=3F7vzT0Sow4",
-          "kind": "video"
-        },
-        {
           "title": "قوائم علم الأمراض العام · اختر الفصول بالترتيب",
           "url": "https://www.youtube.com/channel/UCLfw6o9Z-9URuQFlnU3Aw9A/playlists",
           "reference": "Cell injury / Inflammation / Healing / Hemodynamic disorders / Neoplasia: check chapter coverage",
+          "source": "https://www.youtube.com/channel/UCLfw6o9Z-9URuQFlnU3Aw9A",
+          "kind": "directory"
+        },
+        {
+          "title": "دليل فيديوهات المحاضر",
+          "url": "https://www.youtube.com/channel/UCLfw6o9Z-9URuQFlnU3Aw9A/videos",
+          "reference": "Cell injury / Inflammation / Healing / Hemodynamic disorders / Neoplasia: individual URLs not yet indexed",
           "source": "https://www.youtube.com/channel/UCLfw6o9Z-9URuQFlnU3Aw9A",
           "kind": "directory"
         }
@@ -361,6 +638,22 @@
       "teacher": "Dr. Vijay Shankar · iLovePathology",
       "source": "https://ilovepathology.com/videos/",
       "items": [
+        {
+          "title": "Acute inflammation — vascular changes",
+          "url": "https://www.youtube.com/watch?v=gxUB7LEsZw4",
+          "reference": "Inflammation",
+          "source": "https://www.youtube.com/watch?v=gxUB7LEsZw4",
+          "kind": "video",
+          "durationSeconds": 927
+        },
+        {
+          "title": "Tissue repair — regeneration",
+          "url": "https://www.youtube.com/watch?v=t-5EjlS6qjk",
+          "reference": "Healing",
+          "source": "https://www.youtube.com/watch?v=t-5EjlS6qjk",
+          "kind": "video",
+          "durationSeconds": 846
+        },
         {
           "title": "General pathology — indexed video lessons",
           "url": "https://ilovepathology.com/videos/",
