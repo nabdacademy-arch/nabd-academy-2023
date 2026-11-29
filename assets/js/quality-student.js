@@ -88,6 +88,32 @@ async function auth(){
    await openPaper(requested);
  }
 }
+function gradeSummary(item){
+ const max=Number(item.question_count);
+ const knownMax=Number.isInteger(max)&&max>0&&max<=40;
+ const valid=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))&&Number(v)>=0&&(!knownMax||Number(v)<=max);
+ if(valid(item.human_score))return {kind:"final",score:Number(item.human_score),max:knownMax?max:null};
+ if(valid(item.ai_score))return {kind:"auto",score:Number(item.ai_score),max:knownMax?max:null};
+ if(knownMax&&item.ai_status==="needs_review"&&Array.isArray(item.ai_breakdown)&&item.ai_breakdown.length===max){
+   const seen=new Set();let total=0,checked=0;
+   for(const row of item.ai_breakdown){
+     if(!row||!Number.isInteger(row.number)||row.number<1||row.number>max||seen.has(row.number)||row.maximum_points!==1)return {kind:"review"};
+     seen.add(row.number);
+     if(row.earned_points===null)continue;
+     if(typeof row.earned_points!=="number"||!Number.isFinite(row.earned_points)||row.earned_points<0||row.earned_points>1)return {kind:"review"};
+     checked++;total+=row.earned_points;
+   }
+   if(checked>0&&checked<max)return {kind:"partial",score:Math.round(total*100)/100,max:checked,pending:max-checked};
+ }
+ return {kind:item.ai_status==="needs_review"?"review":"pending"};
+}
+function resultLabel(item){
+ const g=gradeSummary(item);
+ if(g.kind==="final")return "الدرجة البشرية المعتمدة: "+g.score+" / "+(g.max||"عدد الأسئلة");
+ if(g.kind==="auto")return "درجة آلية أولية: "+g.score+" / "+(g.max||"عدد الأسئلة");
+ if(g.kind==="partial")return "نتيجة جزئية للأسئلة المصححة: "+g.score+" / "+g.max+" — "+g.pending+" سؤال بانتظار المراجعة";
+ return g.kind==="review"?"تحتاج مراجعة بشرية":item.ai_status==="processing"?"التصحيح الآلي جارٍ…":"بانتظار التصحيح";
+}
 function renderHistory(rows,error){
  const list=$("ql-history-list");list.replaceChildren();
  if(error){list.append(el("p","ql-empty","تعذر تحميل نتائج الامتحانات السابقة."));return;}
@@ -96,15 +122,8 @@ function renderHistory(rows,error){
    const card=el("article","ql-list-item");
    card.append(el("h3","",item.title));
    card.append(el("p","ql-muted","تاريخ التسليم: "+date(item.submitted_at)));
-   const final=item.human_score!==null&&item.human_score!==undefined;
-   const hasAI=item.ai_score!==null&&item.ai_score!==undefined;
-   const maximum=Number(item.question_count)||0;
-   const totalLabel=maximum?String(maximum):"عدد الأسئلة";
-   const message=final?"الدرجة البشرية المعتمدة: "+item.human_score+" / "+totalLabel:
-     hasAI?"درجة آلية أولية: "+item.ai_score+" / "+totalLabel+(item.ai_review_required?" (بانتظار اعتماد بشري)":""):
-     item.ai_status==="needs_review"?"تحتاج مراجعة بشرية":
-     item.ai_status==="processing"?"التصحيح الآلي جارٍ…":"بانتظار التصحيح";
-   card.append(el("span","ql-tag"+(final?" ql-tag-green":""),message));
+   const final=gradeSummary(item).kind==="final";
+   card.append(el("span","ql-tag"+(final?" ql-tag-green":""),resultLabel(item)));
    if(final&&item.grade_notes)card.append(el("p","ql-muted","ملاحظات المصحح: "+item.grade_notes));
    else if(item.ai_notes){
      const details=el("details","ql-muted");
@@ -126,7 +145,7 @@ async function load(){
  try {
   [examsResult,submitted,history]=await Promise.all([
   client.rpc("nabd_quality_active_exams"),
-  client.from("nabd_quality_submissions").select("exam_id,human_score,submitted_at,ai_score,ai_notes,ai_review_required,ai_status").eq("student_id",student.id).limit(200),
+  client.from("nabd_quality_submissions").select("exam_id,human_score,submitted_at,ai_score,ai_notes,ai_review_required,ai_status,ai_breakdown").eq("student_id",student.id).limit(200),
   client.rpc("nabd_quality_student_history_v2")
   ]);
  } catch {
@@ -159,10 +178,7 @@ async function load(){
    const prior=attempted.get(item.id),button=el("button","ql-button",prior?"تم تسليم الإجابات": "بدء الامتحان");
    button.disabled=Boolean(prior);
    if(prior){
-     const maximum=prior.question_count||item.question_count;
-     const resultText=prior.human_score!==null?"الدرجة المعتمدة: "+prior.human_score+" / "+maximum:
-       prior.ai_score!==null&&prior.ai_score!==undefined?"درجة آلية أولية: "+prior.ai_score+" / "+maximum:
-       "بانتظار التصحيح";
+     const resultText=resultLabel({...prior,question_count:prior.question_count||item.question_count});
      card.append(el("p","ql-muted",resultText));
    }
    button.addEventListener("click",()=>openPaper(item.id));
@@ -369,5 +385,8 @@ $("ql-exit-paper").addEventListener("click",()=>{
  exam=null;questions=[];$("ql-student-form").hidden=false;
  $("ql-student-paper").hidden=true;$("ql-student-dashboard").hidden=false;load();
 });
+// Refresh while the dashboard is visible, never while an exam is being answered.
+setInterval(()=>{if(student&&!exam&&!openingPaper&&!submitting&&document.visibilityState==="visible"&&window.navigator?.onLine!==false&&
+  [...attempted.values()].some(g=>["pending","partial","review"].includes(gradeSummary(g).kind)))load();},15000);
 auth();
 })();
