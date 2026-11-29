@@ -1,7 +1,7 @@
 /* NABD Classroom: read-only published teaching records, existing Supabase RLS. */
 (function(root){
 "use strict";
-const pageSize=20, fields="id,course_id,kind,title,objective,description,reference,resource_url,starts_at,status,created_at";
+const pageSize=20, fields="id,course_id,kind,title,objective,description,reference,resource_url,starts_at,status,created_at,attachment_path,attachment_name";
 const eligible=e=>!!e&&["active","approved","completed","complete"].includes(String(e.status??e.enrollment_status??"").trim().toLowerCase())&&!!e.course_id;
 function classify(value){
  try{
@@ -52,7 +52,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
   const node=el("details","nsc-classroom"),summary=el("summary","nsc-summary","Lessons & lectures"),body=el("div","nsc-content"),status=el("p","nsc-status","Open to load published lessons."),list=el("div","nsc-lessons"),more=action("Load more lessons");
   status.setAttribute("role","status");more.hidden=true;body.append(status,list,more);node.append(summary,body);card.append(node);
   let offset=0,busy=false,request=0,seen=new Set(),hasLoaded=false,active=null;
-  function stop(){if(active){active.player.replaceChildren();active.button.textContent="Preview";active.button.setAttribute("aria-expanded","false");active=null}}
+  function stop(){if(active){active.player.replaceChildren();active.button.textContent=active.button.closest(".nsc-attachment")?"Open attachment":"Preview";active.button.setAttribute("aria-expanded","false");active=null}}
   function dispose(){request++;busy=false;stop();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
   mounted.add({node,dispose});
   function render(row){
@@ -62,8 +62,32 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
    if(row.description)article.append(el("p","",row.description));
    if(row.reference)article.append(el("p","nsc-reference",row.reference));
    if(row.starts_at){const time=new Date(row.starts_at);if(!Number.isNaN(time.getTime())){const t=el("time","nsc-reference",time.toLocaleString(document.documentElement.lang||"en"));t.dateTime=time.toISOString();article.append(t)}}
+   const files=root.NABDClassroomFiles;
+   if(files?.validPath(row.attachment_path)){
+    const attachment=el("div","nsc-attachment"),label=el("p","nsc-reference","Private course attachment"),name=el("strong","",row.attachment_name||"Learning material"),actions=el("div","nsc-actions"),button=action("Open attachment"),player=el("div","nsc-player");
+    button.setAttribute("aria-expanded","false");actions.append(button);attachment.append(label,name,actions,player);article.append(attachment);
+    button.addEventListener("click",async()=>{
+     if(!valid()||!node.open||!button.isConnected)return;
+     const already=active?.button===button;stop();if(already)return;
+     for(const other of mounted)if(other.node!==node)other.stop?.();
+     const current={player,button};active=current;button.textContent="Close preview";button.setAttribute("aria-expanded","true");
+     player.append(el("p","nsc-reference","Preparing private attachment…"));
+     try{
+      const url=await files.signed(db,row.attachment_path,row.attachment_path.endsWith(".pptx"));
+      if(!valid()||!node.open||active!==current||!button.isConnected)return;
+      player.replaceChildren();
+      const download=el("a","nsc-link","Open attachment ↗");download.href=url;download.target="_blank";download.rel="noopener noreferrer";player.append(download);
+      const ext=row.attachment_path.split(".").pop();
+      if(ext==="pdf"){const frame=el("iframe","nsc-media");frame.title=String(row.attachment_name||row.title||"PDF");frame.setAttribute("sandbox","");frame.referrerPolicy="no-referrer";frame.src=url;player.append(frame)}
+      if(ext==="mp4"||ext==="webm"){const video=el("video","nsc-media");video.controls=true;video.preload="none";video.playsInline=true;video.src=url;player.append(video)}
+      player.append(el("p","nsc-reference","Private link expires after 10 minutes. Reopen to refresh."));
+     }catch{
+      if(valid()&&active===current){player.replaceChildren(el("p","nsc-reference","Could not open attachment. Close and try again."))}
+     }
+    });
+   }
    const media=classify(row.resource_url);
-   if(!media){article.append(el("p","nsc-reference","No preview link has been published."));return article}
+   if(!media){if(!files?.validPath(row.attachment_path))article.append(el("p","nsc-reference","No preview link has been published."));return article}
    const actions=el("div","nsc-actions"),link=el("a","nsc-link","Open original resource ↗");link.href=media.url;link.target="_blank";link.rel="noopener noreferrer";actions.append(link);
    const player=el("div","nsc-player");
    if(media.kind!=="link"){
