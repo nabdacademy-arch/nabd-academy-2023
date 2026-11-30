@@ -4,6 +4,8 @@ on:
     paths:
       - 'next-generation/**'
       - 'tests/nabd-next-generation.test.cjs'
+      - 'tests/nabd-next-generation-browser.cjs'
+      - 'tests/nabd-institutional-browser.cjs'
       - 'assets/js/nabd-institutional-nav.js'
       - 'tests/nabd-institutional-navigation.test.cjs'
       - '.github/workflows/nabd-next-generation.yml'
@@ -19,3 +21,7 @@ jobs:
           node-version: '22'
       - run: node --check next-generation/app.js && node --check next-generation/sw.js
       - run: node --test tests/nabd-next-generation.test.cjs tests/nabd-institutional-navigation.test.cjs
+      - run: node --check next-generation/discovery.mjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nabd-next-generation-browser.cjs
