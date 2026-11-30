@@ -13,7 +13,7 @@ async function main(){
    const page=await browser.newPage({viewport,locale:"ar-PS"});
    const errors=[];page.on("pageerror",e=>errors.push(e.message));
    await page.goto(url("academy-directory.html"),{waitUntil:"domcontentloaded"});
-   await page.locator("#directoryGrid a").first().waitFor({state:"visible"});
+   await page.locator("#directoryGrid a:visible").first().waitFor({state:"visible"});
    assert.equal(await page.locator("#directoryGrid a:visible").count(),8,"Essential view should be short");
    assert.equal(await page.locator('a[href$="/admin.html"]:visible').count(),0,"Staff tools must not clutter essential list");
    await page.fill("#directorySearch","research");
@@ -28,11 +28,12 @@ async function main(){
    assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
    assert.match(await page.locator("#directoryHeading").textContent(),/Management|Operations/);
    await page.click('[data-filter="all"]');
-   assert.equal(await page.locator("#directoryGrid a:visible").count(),40);
+   assert.equal(await page.locator("#directoryGrid a:visible").count(),41);
+   assert.equal(await page.locator('#directoryGrid a[href$="/next-generation/index.html"]:visible').count(),1);
    const width=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    assert.ok(width.scroll<=width.client+2,"Directory must not overflow: "+JSON.stringify(width));
    assert.deepEqual(errors,[],"Directory scripts must not crash");
-   results.push({page:"academy-directory.html",viewport,cards:40,errors});
+   results.push({page:"academy-directory.html",viewport,cards:41,errors});
    await page.close();
   }
   for(const pagePath of ["academy.html","scholarships.html","portal.html","atlas/index.html","admin.html"]){
@@ -46,7 +47,7 @@ async function main(){
    assert.equal(await launcher.getAttribute("aria-expanded"),"true");
    assert.equal(await page.locator(".nabd-institutional-link:visible").count(),8,"Only essential shortcuts should be visible by default");
    await page.locator(".nabd-institutional-mode").nth(1).click();
-   assert.equal(await page.locator(".nabd-institutional-link:visible").count(),40,"All services reveals the full catalog");
+   assert.equal(await page.locator(".nabd-institutional-link:visible").count(),41,"All services reveals the full catalog");
    await page.locator(".nabd-institutional-mode").nth(0).click();
    assert.equal(await page.locator(".nabd-institutional-link:visible").count(),8,"Essentials returns to the compact view");
    await page.fill(".nabd-institutional-search","Motivation");
