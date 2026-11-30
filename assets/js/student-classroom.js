@@ -41,10 +41,10 @@ async function readPage(db,enrollment,offset=0){
 let generation=0;
 const mounted=new Set();
 function clear(){generation++;for(const item of mounted){item.dispose();item.node.remove()}mounted.clear()}
-function mount(container,enrollments,owner,isCurrent,db,courses=[]){
+function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=value=>value){
  clear();if(!container||!owner||!db)return;
  const token=generation,valid=()=>token===generation&&isCurrent();
- function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n}
+ function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(translate(text));return n}
  function action(text){const b=el("button","nsc-button",text);b.type="button";return b}
  const cards=container.querySelectorAll(".student-course-card");
  enrollments.forEach((enrollment,i)=>{
@@ -52,10 +52,59 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
   const node=el("details","nsc-classroom"),summary=el("summary","nsc-summary","Lessons & lectures"),body=el("div","nsc-content"),status=el("p","nsc-status","Open to load published lessons."),list=el("div","nsc-lessons"),more=action("Load more lessons");
   status.setAttribute("role","status");more.hidden=true;body.append(status,list,more);node.append(summary,body);card.append(node);
   let offset=0,busy=false,request=0,seen=new Set(),hasLoaded=false,active=null;
-  function stop(){if(active){active.player.replaceChildren();active.button.textContent=active.button.closest(".nsc-attachment")?"Open attachment":"Preview";active.button.setAttribute("aria-expanded","false");active=null}}
-  function dispose(){request++;busy=false;stop();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
+  const studyNotes=new Map();
+  function stop(){if(active){const old=active;active=null;if(old.dialog?.open)old.dialog.close();old.player.replaceChildren();if(!old.dialog)old.button.textContent=translate(old.button.closest(".nsc-attachment")?"Open attachment":"Preview");old.button.setAttribute("aria-expanded","false")}}
+  function dispose(){request++;busy=false;stop();studyNotes.clear();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
   mounted.add({node,dispose});
-  function render(row){
+  function studyViewer(item,path,trigger,player,track,index){
+   if(!valid()||!node.open||!trigger.isConnected)return;
+   stop();for(const other of mounted)if(other.node!==node)other.stop?.();
+   const ar=document.documentElement.lang==="ar",t=(a,e)=>ar?a:e,media=classify(item.url);
+   const dlg=el("dialog","nsc-study-dialog"),header=el("header","nsc-study-header"),brand=el("div","nsc-study-brand","NABD · "+t("استوديو المحاضرات","Lecture Studio")),close=action(t("رجوع إلى المحاضرات","Back to lectures"));
+   dlg.lang=ar?"ar":"en";dlg.dir=ar?"rtl":"ltr";dlg.setAttribute("aria-label",item.title);
+   close.classList.add("nsc-study-close");header.append(brand,close);
+   const main=el("div","nsc-study-main"),stage=el("div","nsc-study-stage"),info=el("section","nsc-study-info"),title=el("h2","nsc-study-title",item.title);
+   const teacher=el("p","nsc-study-teacher",path.teacher);
+   const meta=el("p","nsc-study-meta",item.kind==="series"?t("قائمة تشغيل متعددة المحاضرات","Multi-lecture playlist"):item.kind==="directory"?t("فهرس المصدر","Source directory"):item.durationSeconds?durationLabel(item.durationSeconds):t("المدة غير موثقة","Duration not verified"));
+   const original=el("a","nsc-study-original",t("فتح المصدر الأصلي ↗","Open original source ↗"));
+   if(media){original.href=media.url;original.target="_blank";original.rel="noopener noreferrer"}
+   if(media?.kind==="embed"){
+    const frame=el("iframe","nsc-study-video");frame.title=item.title;frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");frame.allow="fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;frame.src=media.src;stage.append(frame);
+   }else if(media?.kind==="video"){
+    const video=el("video","nsc-study-video");video.controls=true;video.preload="none";video.playsInline=true;video.src=media.src;stage.append(video);
+   }else{stage.classList.add("nsc-study-unavailable");stage.append(el("p","",t("هذا المصدر فهرس أو رابط خارجي. افتحه من الرابط أدناه.","This resource is an index or external link. Open it using the link below.")))}
+   info.append(title,teacher,meta);if(media)info.append(original);
+   info.append(el("p","nsc-study-meta",t("مادة تعليمية خارجية مقترحة؛ إذا تعذّر عرض الفيديو افتح المصدر الأصلي.","Suggested external learning material; if playback is unavailable, open the original source.")));
+   const panel=el("section","nsc-study-panel"),tabs=el("div","nsc-study-tabs"),content=el("div","nsc-study-tab-content");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",t("أدوات المحاضرة","Lecture tools"));
+   content.setAttribute("role","tabpanel");const key=String(course.slug)+":"+item.url;
+   const tabDefs=[[t("التعليق النصي","Transcript"),"transcript"],[t("ملاحظات","Notes"),"notes"],[t("ملفات ومصادر","Files & sources"),"files"]];
+   let editor=null;const buttons=[];
+   function showTab(which){
+    for(const [b,id] of buttons){const selected=id===which;b.setAttribute("aria-selected",String(selected));b.tabIndex=selected?0:-1}
+    content.replaceChildren();
+    const selected=buttons.find(x=>x[1]===which)?.[0];if(selected)content.setAttribute("aria-labelledby",selected.id);
+    if(which==="notes"){
+     if(!editor){editor=el("textarea","nsc-study-notes");editor.value=studyNotes.get(key)||"";editor.maxLength=12000;editor.setAttribute("aria-label",t("ملاحظات المحاضرة","Lecture notes"));editor.placeholder=t("اكتب ملاحظاتك هنا…","Write your notes here…")}
+     const save=action(t("حفظ الملاحظة","Save note")),status=el("p","nsc-study-meta",t("الحفظ لهذه الجلسة فقط؛ تُحذف الملاحظات عند تسجيل الخروج أو إعادة تحميل الصفحة.","Saved for this session only; notes are cleared on sign-out or reload."));status.setAttribute("role","status");
+     save.addEventListener("click",()=>{studyNotes.set(key,editor.value);status.textContent=t("حُفظت الملاحظة لهذه الجلسة.","Note saved for this session.")});
+     content.append(editor,save,status);
+    }else if(which==="files"){
+     content.append(el("p","",t("المصدر الموثق للمحاضرة. لا توجد ملفات مرفقة مستقلة ما لم ينشرها صاحب المحتوى.","Documented lecture source. No separate files are available unless published by the provider.")));
+     const source=classify(item.source);if(source){const link=el("a","nsc-study-original",t("مرجع المصدر ↗","Source reference ↗"));link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";content.append(link)}
+    }else{content.append(el("p","",t("لا يتوفر نص مفرّغ موثّق داخل نبض لهذه المحاضرة. استخدم الترجمة النصية في مشغّل الفيديو إن أتاحها الناشر.","No verified transcript is stored in NABD for this lecture. Use the video player's captions if provided by the publisher.")))}
+   }
+   tabDefs.forEach(([label,id],i)=>{const b=action(label);b.id="nsc-study-"+id;b.setAttribute("role","tab");b.addEventListener("click",()=>showTab(id));b.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;e.preventDefault();const delta=(e.key==="ArrowRight"?1:-1)*(ar?-1:1),j=e.key==="Home"?0:e.key==="End"?buttons.length-1:(i+delta+buttons.length)%buttons.length;showTab(buttons[j][1]);buttons[j][0].focus()});buttons.push([b,id]);tabs.append(b)});
+   panel.append(tabs,content);showTab("transcript");
+   const nav=el("nav","nsc-study-nav");nav.setAttribute("aria-label",t("التنقل بين المحاضرات","Lecture navigation"));
+   for(const [delta,label] of [[-1,t("المحاضرة السابقة","Previous lecture")],[1,t("المحاضرة التالية","Next lecture")]]){
+    const b=action(label),next=track[index+delta];b.disabled=!next;b.addEventListener("click",()=>{if(!next)return;const nextTrigger=next.trigger;stop();nextTrigger.click()});nav.append(b);
+   }
+   main.append(stage,info,panel,nav);dlg.append(header,main);player.append(dlg);
+   active={player,button:trigger,dialog:dlg};trigger.setAttribute("aria-expanded","true");
+   close.addEventListener("click",stop);dlg.addEventListener("cancel",e=>{e.preventDefault();stop()});
+   try{dlg.showModal();close.focus()}catch{stop()}
+  }
+  function render(row,study){
    const article=el("article","nsc-lesson"),title=el("h4","",row.title||"Learning material");
    article.append(el("span","nsc-type",row.kind==="session"?"Lecture":"Learning resource"),title);
    if(row.objective)article.append(el("p","nsc-objective",row.objective));
@@ -70,7 +119,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
      if(!valid()||!node.open||!button.isConnected)return;
      const already=active?.button===button;stop();if(already)return;
      for(const other of mounted)if(other.node!==node)other.stop?.();
-     const current={player,button};active=current;button.textContent="Close preview";button.setAttribute("aria-expanded","true");
+     const current={player,button};active=current;button.textContent=translate("Close preview");button.setAttribute("aria-expanded","true");
      player.append(el("p","nsc-reference","Preparing private attachment…"));
      try{
       const url=await files.signed(db,row.attachment_path,row.attachment_path.endsWith(".pptx"));
@@ -86,6 +135,12 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
      }
     });
    }
+   if(study){
+    const actions=el("div","nsc-actions"),trigger=action("Open lecture"),player=el("div","nsc-player");trigger.setAttribute("aria-expanded","false");
+    const titleButton=el("button","nsc-study-title-button",row.title);titleButton.type="button";title.replaceChildren(titleButton);
+    study.track[study.index]={trigger};const open=()=>studyViewer(study.item,study.path,trigger,player,study.track,study.index);
+    trigger.addEventListener("click",open);titleButton.addEventListener("click",open);actions.append(trigger);article.append(actions,player);return article;
+   }
    const media=classify(row.resource_url);
    if(!media){if(!files?.validPath(row.attachment_path))article.append(el("p","nsc-reference","No preview link has been published."));return article}
    const actions=el("div","nsc-actions"),link=el("a","nsc-link","Open original resource ↗");link.href=media.url;link.target="_blank";link.rel="noopener noreferrer";actions.append(link);
@@ -100,7 +155,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
      if(media.kind==="video"){const video=el("video","nsc-media");video.controls=true;video.preload="none";video.playsInline=true;video.src=media.src;player.append(video)}
      else{const frame=el("iframe","nsc-media");frame.title=String(row.title||"Learning material");frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox",media.kind==="pdf"?"":"allow-scripts allow-same-origin allow-presentation");frame.allow="fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;frame.src=media.src;player.append(frame)}
      player.append(el("p","nsc-reference","If preview is unavailable, use the original resource link."));
-     button.textContent="Close preview";button.setAttribute("aria-expanded","true");active={player,button};
+     button.textContent=translate("Close preview");button.setAttribute("aria-expanded","true");active={player,button};
     });
    }
    article.append(actions,player);return article;
@@ -125,9 +180,9 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
       group.append(el("p","nsc-reference","Index figures are separate from verified individual links."));
     }
     group.append(numbers,el("p","nsc-reference","Uncounted playlists are not counted as single lectures."));
-    let number=0;
-    for(const item of path.items){
-     const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url});
+    let number=0;const track=[];
+    for(const [index,item] of path.items.entries()){
+     const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url},{item,path,track,index});
      if(item.kind==="video"&&item.metadataVerified===true){
       const detail=el("div","nsc-lecture-number");detail.append(el("span","","Lecture"),el("strong","",String(++number)));
       if(item.durationSeconds)detail.append(el("span","",durationLabel(item.durationSeconds)));else detail.append(el("span","","Duration not verified"));
@@ -146,16 +201,16 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
   for(const entry of mounted)if(entry.node===node)entry.stop=stop;
   async function load(){
    if(!valid()||!node.open||busy)return;
-   busy=true;const seq=++request;more.disabled=true;status.textContent="Loading lessons…";
+   busy=true;const seq=++request;more.disabled=true;status.textContent=translate("Loading lessons…");
    try{
     const result=await readPage(db,enrollment,offset);
     if(!valid()||seq!==request||!node.open)return;
     for(const row of result.rows)if(row.id&&!seen.has(row.id)){seen.add(row.id);list.append(render(row))}
-    offset=result.next;hasLoaded=true;more.hidden=!result.more;more.textContent="Load more lessons";
-    status.textContent=seen.size?"Published lessons":"No published lessons yet. New materials appear here when your lecturer publishes them.";
+    offset=result.next;hasLoaded=true;more.hidden=!result.more;more.textContent=translate("Load more lessons");
+    status.textContent=translate(seen.size?"Published lessons":"No published lessons yet. New materials appear here when your lecturer publishes them.");
    }catch{
     if(!valid()||seq!==request||!node.open)return;
-    status.textContent="Could not load lessons. Check your connection and try again.";more.hidden=false;more.textContent="Retry";
+    status.textContent=translate("Could not load lessons. Check your connection and try again.");more.hidden=false;more.textContent=translate("Retry");
    }finally{if(valid()&&seq===request){busy=false;more.disabled=false}}
   }
   node.addEventListener("toggle",()=>{if(!node.open){request++;busy=false;stop();more.disabled=false;return}if(valid()&&(!hasLoaded||!seen.size))load()});

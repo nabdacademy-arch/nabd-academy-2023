@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'portal.html'
+      - 'nabd-moodle.html'
+      - 'assets/js/nabd-moodle.js'
+      - 'assets/css/nabd-moodle.css'
       - 'assets/js/portal.js'
       - 'assets/js/student-classroom.js'
       - 'assets/js/classroom-attachments.js'

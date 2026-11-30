@@ -9,6 +9,37 @@ const db=window.nabdSupabase;
 const state={user:null,profile:null,courses:null,enrollments:null,exams:null,grades:null,language:"ar",loading:false};
 const symbols={"medical-terminology":"ABC","general-anatomy":"♧",physiology:"♥",biochemistry:"⬡",pathology:"✚"};
 const t=(ar,en)=>state.language==="ar"?ar:en;
+const classroomLabels=new Map([["Lessons & lectures","الدروس والمحاضرات"],["Open lecture","فتح المحاضرة"],["External study paths","مسارات تعليمية خارجية"],["Private course attachment","مرفق خاص بالدورة"],["Open attachment","فتح المرفق"],["Open attachment ↗","فتح المرفق ↗"],["Preparing private attachment…","جارٍ تجهيز المرفق الخاص…"],["Private link expires after 10 minutes. Reopen to refresh.","الرابط الخاص ينتهي بعد 10 دقائق. أغلق المعاينة وأعد فتحها لتجديده."],["Could not open attachment. Close and try again.","تعذر فتح المرفق. أغلقه وحاول مرة أخرى."],["Individually documented videos","فيديوهات موثقة فرديًا"],["Sources still to enumerate","مصادر لم تُفهرس بعد"],["Known video duration","إجمالي المدد المعروفة"],["Videos with known duration","فيديوهات معلومة المدة"],["Published index count","عدد المحاضرات في الفهرس المنشور"],["Published index duration","مدة الفهرس المنشور"],["Published index ↗","الفهرس المنشور ↗"],["Index figures are separate from verified individual links.","أرقام الفهرس مستقلة عن الروابط الفردية الموثقة."],["Uncounted playlists are not counted as single lectures.","قوائم التشغيل غير المحصاة لا تُحسب كمحاضرة واحدة."],["Duration not verified","المدة غير متحققة"],["Documented individual lecture","محاضرة فردية موثقة"],["Individual link — metadata needs review","رابط فردي — بياناته تحتاج مراجعة"],["Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.","مواد خارجية مقترحة، وليست تسجيلات نبض أو دورات معتمدة لمدة 30 ساعة. تحتاج التغطية والتشغيل إلى مراجعة."],["Arabic study path","المسار العربي"],["English study path","المسار الإنجليزي"],["Series directory — open original index","فهرس سلسلة المحاضرات — افتح المصدر الأصلي"],["Playlist — multiple lessons","قائمة تشغيل — عدة محاضرات"],["Selected lecture","محاضرة مختارة"],["Source reference ↗","مرجع الرابط ↗"],["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],["Load more lessons","عرض المزيد من الدروس"],["Lecture","محاضرة"],["Learning resource","مورد تعليمي"],["Learning material","مادة تعليمية"],["No preview link has been published.","لم يُنشر رابط معاينة بعد."],["Open original resource ↗","فتح المورد الأصلي ↗"],["Preview","معاينة"],["Close preview","إغلاق المعاينة"],["If preview is unavailable, use the original resource link.","إذا تعذرت المعاينة، استخدم رابط المورد الأصلي."],["Loading lessons…","جارٍ تحميل الدروس…"],["Published lessons","الدروس المنشورة"],["No published lessons yet. New materials appear here when your lecturer publishes them.","لا توجد دروس منشورة بعد. تظهر المواد الجديدة هنا بمجرد نشرها من المحاضر."],["Could not load lessons. Check your connection and try again.","تعذر تحميل الدروس. تحقق من الاتصال وأعد المحاولة."],["Retry","إعادة المحاولة"],["Open lecture","فتح المحاضرة"]]);
+let lectureSignature=null;
+function clearLectureArea(){
+ lectureSignature=null;window.NABDClassroom?.clear();$("mdl-lecture-courses")?.replaceChildren();
+ const nav=$("mdl-lectures-nav");if(nav)nav.hidden=true;
+}
+function lectureId(course){return "mdl-lecture-"+String(course.id);}
+function renderLectures(){
+ const box=$("mdl-lecture-courses"),api=window.NABDClassroom;
+ if(!box)return;
+ if(!state.user||!state.profile){clearLectureArea();return}
+ const nav=$("mdl-lectures-nav");if(nav)nav.hidden=false;
+ const available=state.courses!==null&&state.enrollments!==null;
+ const byId=new Map((state.enrollments||[]).filter(e=>api?.eligible(e)).map(e=>[String(e.course_id),e]));
+ const courses=(state.courses||[]).filter(c=>byId.has(String(c.id)));
+ const signature=JSON.stringify([state.user.id,state.language,available,!!api,courses.map(c=>[c.id,c.slug,c.title_ar,c.title_en,byId.get(String(c.id)).status])]);
+ if(signature===lectureSignature)return;
+ api?.clear();box.replaceChildren();lectureSignature=signature;
+ if(!available||!api){box.append(node("p","mdl-empty",t("تعذر تحميل المحاضرات. حدّث البيانات وأعد المحاولة.","Could not load lectures. Refresh and try again.")));return}
+ if(!courses.length){box.append(node("p","mdl-empty",t("سجّل في دورة متاحة لتظهر محاضراتها هنا.","Enroll in an available course to see its lectures here.")));return}
+ for(const course of courses){
+  const card=node("article","student-course-card mdl-lecture-course");card.id=lectureId(course);
+  const head=node("div","mdl-lecture-course-head");head.append(node("span","mdl-lecture-icon",symbols[course.slug]||"▷"),node("h3","",t(course.title_ar||course.title_en,course.title_en||course.title_ar)));card.append(head);box.append(card);
+ }
+ const owner=state.user;
+ api.mount(box,courses.map(c=>byId.get(String(c.id))),owner,()=>state.user===owner&&!$("mdl-app").hidden,db,courses,value=>state.language==="ar"?(classroomLabels.get(value)||value):value);
+}
+function focusLecture(course){
+ const target=$(lectureId(course));if(!target)return;
+ const details=target.querySelector?.(".nsc-classroom");if(details)details.open=true;
+}
 function node(tag,className,value){
  const element=document.createElement(tag);
  if(className)element.className=className;
@@ -39,10 +70,12 @@ function applyLanguage(l){
  render();
 }
 function showLogin(message=""){
+ clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=false;
  notice("mdl-login-message",message,message?"error":"");
 }
 function showDenied(){
+ clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=false;$("mdl-login").hidden=true;
 }
 function showApp(){
@@ -92,7 +125,7 @@ async function signOut(){
  if(retry.disabled)return;
  retry.disabled=true;
  state.user=null;state.profile=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
- state.loading=false;$("mdl-refresh").disabled=false;
+ state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
  $("mdl-exit").hidden=false;retry.hidden=true;
  notice("mdl-load-message","");notice("mdl-course-message","");
@@ -166,7 +199,7 @@ function render(){
  stat("mdl-graded-count",state.grades===null?null:state.grades.filter(g=>["final","auto"].includes(gradeSummary(g).kind)).length);
  stat("mdl-pending-count",state.grades===null?null:state.grades.filter(g=>!["final","auto"].includes(gradeSummary(g).kind)).length);
  $("mdl-course-total").textContent=state.courses===null?"—":state.courses.length+" "+t("دورات","courses");
- renderExams();renderCourses();renderGrades();
+ renderExams();renderCourses();renderGrades();renderLectures();
 }
 function renderExams(){
  const box=$("mdl-exams");box.replaceChildren();
@@ -251,7 +284,10 @@ function renderCourses(){
    if(enrol){
      actions.append(node("span","mdl-pill "+(enrol.status==="completed"?"graded":""),courseStatus(enrol)));
      const enter=node("a","",t("افتح مساحة التعلم","Open learning"));
-     enter.href="learning/";actions.append(enter);
+     if(window.NABDClassroom?.eligible(enrol)){
+       enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",()=>focusLecture(course));
+     }else{enter.href="learning/"}
+     actions.append(enter);
    }else{
      const button=node("button","mdl-primary",t("التسجيل في الدورة","Enroll now"));button.type="button";
      button.addEventListener("click",()=>enroll(course,button));
