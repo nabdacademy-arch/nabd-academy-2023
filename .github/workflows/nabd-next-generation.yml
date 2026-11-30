@@ -1,0 +1,21 @@
+name: NABD next generation workspace
+on:
+  pull_request:
+    paths:
+      - 'next-generation/**'
+      - 'tests/nabd-next-generation.test.cjs'
+      - 'assets/js/nabd-institutional-nav.js'
+      - 'tests/nabd-institutional-navigation.test.cjs'
+      - '.github/workflows/nabd-next-generation.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check next-generation/app.js && node --check next-generation/sw.js
+      - run: node --test tests/nabd-next-generation.test.cjs tests/nabd-institutional-navigation.test.cjs
