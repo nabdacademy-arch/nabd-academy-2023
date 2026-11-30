@@ -41,10 +41,10 @@ async function readPage(db,enrollment,offset=0){
 let generation=0;
 const mounted=new Set();
 function clear(){generation++;for(const item of mounted){item.dispose();item.node.remove()}mounted.clear()}
-function mount(container,enrollments,owner,isCurrent,db,courses=[]){
+function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=value=>value){
  clear();if(!container||!owner||!db)return;
  const token=generation,valid=()=>token===generation&&isCurrent();
- function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(text);return n}
+ function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(translate(text));return n}
  function action(text){const b=el("button","nsc-button",text);b.type="button";return b}
  const cards=container.querySelectorAll(".student-course-card");
  enrollments.forEach((enrollment,i)=>{
@@ -53,7 +53,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
   status.setAttribute("role","status");more.hidden=true;body.append(status,list,more);node.append(summary,body);card.append(node);
   let offset=0,busy=false,request=0,seen=new Set(),hasLoaded=false,active=null;
   const studyNotes=new Map();
-  function stop(){if(active){const old=active;active=null;if(old.dialog?.open)old.dialog.close();old.player.replaceChildren();if(!old.dialog)old.button.textContent=old.button.closest(".nsc-attachment")?"Open attachment":"Preview";old.button.setAttribute("aria-expanded","false")}}
+  function stop(){if(active){const old=active;active=null;if(old.dialog?.open)old.dialog.close();old.player.replaceChildren();if(!old.dialog)old.button.textContent=translate(old.button.closest(".nsc-attachment")?"Open attachment":"Preview");old.button.setAttribute("aria-expanded","false")}}
   function dispose(){request++;busy=false;stop();studyNotes.clear();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
   mounted.add({node,dispose});
   function studyViewer(item,path,trigger,player,track,index){
@@ -119,7 +119,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
      if(!valid()||!node.open||!button.isConnected)return;
      const already=active?.button===button;stop();if(already)return;
      for(const other of mounted)if(other.node!==node)other.stop?.();
-     const current={player,button};active=current;button.textContent="Close preview";button.setAttribute("aria-expanded","true");
+     const current={player,button};active=current;button.textContent=translate("Close preview");button.setAttribute("aria-expanded","true");
      player.append(el("p","nsc-reference","Preparing private attachment…"));
      try{
       const url=await files.signed(db,row.attachment_path,row.attachment_path.endsWith(".pptx"));
@@ -155,7 +155,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
      if(media.kind==="video"){const video=el("video","nsc-media");video.controls=true;video.preload="none";video.playsInline=true;video.src=media.src;player.append(video)}
      else{const frame=el("iframe","nsc-media");frame.title=String(row.title||"Learning material");frame.referrerPolicy="strict-origin-when-cross-origin";frame.setAttribute("sandbox",media.kind==="pdf"?"":"allow-scripts allow-same-origin allow-presentation");frame.allow="fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;frame.src=media.src;player.append(frame)}
      player.append(el("p","nsc-reference","If preview is unavailable, use the original resource link."));
-     button.textContent="Close preview";button.setAttribute("aria-expanded","true");active={player,button};
+     button.textContent=translate("Close preview");button.setAttribute("aria-expanded","true");active={player,button};
     });
    }
    article.append(actions,player);return article;
@@ -201,16 +201,16 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[]){
   for(const entry of mounted)if(entry.node===node)entry.stop=stop;
   async function load(){
    if(!valid()||!node.open||busy)return;
-   busy=true;const seq=++request;more.disabled=true;status.textContent="Loading lessons…";
+   busy=true;const seq=++request;more.disabled=true;status.textContent=translate("Loading lessons…");
    try{
     const result=await readPage(db,enrollment,offset);
     if(!valid()||seq!==request||!node.open)return;
     for(const row of result.rows)if(row.id&&!seen.has(row.id)){seen.add(row.id);list.append(render(row))}
-    offset=result.next;hasLoaded=true;more.hidden=!result.more;more.textContent="Load more lessons";
-    status.textContent=seen.size?"Published lessons":"No published lessons yet. New materials appear here when your lecturer publishes them.";
+    offset=result.next;hasLoaded=true;more.hidden=!result.more;more.textContent=translate("Load more lessons");
+    status.textContent=translate(seen.size?"Published lessons":"No published lessons yet. New materials appear here when your lecturer publishes them.");
    }catch{
     if(!valid()||seq!==request||!node.open)return;
-    status.textContent="Could not load lessons. Check your connection and try again.";more.hidden=false;more.textContent="Retry";
+    status.textContent=translate("Could not load lessons. Check your connection and try again.");more.hidden=false;more.textContent=translate("Retry");
    }finally{if(valid()&&seq===request){busy=false;more.disabled=false}}
   }
   node.addEventListener("toggle",()=>{if(!node.open){request++;busy=false;stop();more.disabled=false;return}if(valid()&&(!hasLoaded||!seen.size))load()});

@@ -84,5 +84,32 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  assert.equal(await page.locator("iframe").count(),0);
  assert.deepEqual(errors,[]);
  console.log("Student classroom browser test: scoped published resources, no eager network, safe previews, one player and logout cleanup.");
+ const moodle=await browser.newPage({viewport:{width:390,height:844}});
+ const moodleErrors=[];moodle.on("pageerror",e=>moodleErrors.push(e.message));
+ await moodle.route("**/*",route=>route.fulfill({contentType:"text/html",body:"<!doctype html><title>Mock</title>"}));
+ await moodle.goto("https://nabd.test/moodle");
+ await moodle.setContent(fs.readFileSync("nabd-moodle.html","utf8").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<link[^>]*rel="stylesheet"[^>]*>/gi,""));
+ for(const css of ["assets/css/nabd-moodle.css","assets/css/student-classroom.css"])await moodle.addStyleTag({path:path.resolve(css)});
+ for(const script of ["assets/js/student-study-paths.js","assets/js/classroom-attachments.js","assets/js/student-classroom.js"])await moodle.addScriptTag({path:path.resolve(script)});
+ await moodle.evaluate(()=>{
+  const courses=[{id:"c1",slug:"medical-terminology",title_ar:"المصطلحات الطبية",title_en:"Medical terminology"},{id:"c2",slug:"physiology",title_ar:"علم وظائف الأعضاء",title_en:"Physiology"}];
+  const enrollments=[{course_id:"c1",status:"active"},{course_id:"c2",status:"pending"}];
+  window.nabdSupabase={auth:{getUser:async()=>({data:{user:{id:"student"}}}),signOut:async()=>({})},from(name){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:name==="courses"?courses:name==="enrollments"?enrollments:[]}),range:async()=>({data:[]}),maybeSingle:async()=>({data:{role:"student",full_name:"Test Student"}})}},rpc:async()=>({data:[]})};
+ });
+ await moodle.addScriptTag({path:path.resolve("assets/js/nabd-moodle.js")});
+ await moodle.locator("#mdl-lecture-c1").waitFor();
+ assert.equal(await moodle.locator("#mdl-lecture-c2").count(),0);
+ await moodle.locator("#mdl-lectures-nav").click();
+ await moodle.locator("#mdl-lecture-c1 > .nsc-classroom > summary").click();
+ const ar=moodle.locator("#mdl-lecture-c1 .nsc-language-path").first();await ar.locator("summary").click();
+ await ar.getByRole("button",{name:"فتح المحاضرة",exact:true}).first().click();
+ const viewer=moodle.getByRole("dialog");await viewer.waitFor();
+ assert.equal(await viewer.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/o3dUpdKI5UU?playsinline=1");
+ await moodle.evaluate(()=>document.querySelector("#mdl-refresh").click());await moodle.waitForFunction(()=>!document.querySelector("#mdl-refresh").disabled);
+ assert.equal(await viewer.count(),1);
+ await viewer.getByRole("button",{name:"المحاضرة التالية"}).click();assert.match(await viewer.locator("iframe").getAttribute("src"),/PJ8EKy0u_Vs/);
+ await moodle.evaluate(()=>document.querySelector("#mdl-sign-out").click());await viewer.waitFor({state:"detached"});
+ assert.equal(await moodle.locator("#mdl-lecture-c1").count(),0);assert.deepEqual(moodleErrors,[]);await moodle.close();
+ console.log("Moodle lecture integration: enrolled courses, ordered playback, refresh preservation and logout cleanup.");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
