@@ -29,7 +29,7 @@ test("portal integrates existing enrollment state and clears previews on auth tr
  assert.match(portal,/NABDClassroom\?\.mount\(container,state\.enrollments,owner/);
  assert.match(portal,/function showAuth\(\) \{\s*window\.NABDClassroom\?\.clear/);
  assert.match(portal,/async function handleLogout\(\) \{\s*window\.NABDClassroom\?\.clear/);
- assert.match(html,/student-classroom\.js\?v=4/);assert.match(html,/Exams remain exclusively in Moodle/);
+ assert.match(html,/student-classroom\.js\?v=5/);assert.match(html,/Exams remain exclusively in Moodle/);
  const code=fs.readFileSync(require.resolve("../assets/js/student-classroom.js"),"utf8");assert.doesNotMatch(code,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|exam_questions/);
 });
 
