@@ -84,7 +84,7 @@ async function run(){
    const page=await ctx.newPage();await page.goto(base+"/nabd-360-lecturers.html",{waitUntil:"domcontentloaded"});
    assert.ok(await page.locator('a[href="faculty-register.html"]').count());
    assert.equal(await page.locator("#n360-faculty-form").count(),0,"Public landing contains no private application");
-   await page.locator('a[href="faculty-portal.html"]').first().click();
+   await page.locator('#faculty-services a[href="faculty-portal.html"]').click();
    await page.locator("#n360-application").waitFor({state:"visible"});
    for(const [selector,value]of [["#n360-fullname","Dr Volunteer Fixture"],["#n360-expertise","Human Physiology"],["#n360-institution","Example Medical School"],["#n360-country","Exampleland"],["#n360-topic","Introduction to cardiac physiology for beginners"]])await page.locator(selector).fill(value);
    assert.equal(await page.locator("#n360-email").inputValue(),"faculty@example.org");
