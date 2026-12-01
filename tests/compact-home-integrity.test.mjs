@@ -21,7 +21,16 @@ assert.match(compact,/href="nabd-hope\.html"/);
 assert.match(compact,/href="academy-full\.html"/);
 assert.match(compact,/data-neo-ar=/);
 assert.match(compact,/data-neo-en=/);
-assert.equal((compact.match(/class="neo-program"/g)||[]).length,3);
+// The approved homepage replaces old program cards with six direct health pathways.
+assert.equal((compact.match(/class="neo-campus-tile"/g)||[]).length,6,"Exactly six health specialty cards");
+for(const specialty of ["medicine","dentistry","nursing","physiotherapy","psychology","veterinary"]){
+  assert.ok(compact.includes('href="health-campus/'+specialty+'.html"'),"Missing specialty: "+specialty);
+}
+assert.equal((compact.match(/class="neo-proof"/g)||[]).length,6,"Six institutional proof points");
+assert.match(compact,/assets\/images\/nabd-medical-globe-concept\.svg/);
+assert.match(compact,/assets\/images\/nabd-campus-concept\.svg/);
+assert.match(compact,/data-scholarship-home/);
+assert.match(compact,/data-research-home/);
 assert.equal((compact.match(/class="neo-feature /g)||[]).length,2);
 assert.ok(home.includes("prefers-reduced-motion")&&home.includes("max-width:680px"),"Mobile and reduced-motion design");
 assert.ok(home.includes('aria-expanded="false"')&&home.includes("neo-menu"),"Menu accessibility");

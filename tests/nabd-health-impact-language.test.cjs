@@ -17,9 +17,9 @@ test("health impact initiative uses no yellow founding banner or misleading acti
 test("compact homepage adds direct bilingual initiative links without replacing current sections",()=>{
  const page=read("index.html");
  const compact=page.slice(page.indexOf('<div class="neo-site"'),page.indexOf('<div id="nabdLegacyShell"'));
- assert.equal((compact.match(/href="nabd-health-impact\.html"/g)||[]).length,2);
- assert.match(compact,/data-neo-ar="♡ مبادرة نبض للأثر الصحي"/);
- assert.match(compact,/data-neo-en="♡ NABD Health Impact Initiative"/);
+ assert.equal((compact.match(/href="nabd-health-impact\.html"/g)||[]).length,1,"One non-duplicated direct initiative link");
+ assert.match(compact,/data-neo-ar="♡ اكتشف مبادرة نبض للأثر الصحي ←"/);
+ assert.match(compact,/data-neo-en="♡ Explore the NABD Health Impact Initiative →"/);
  assert.match(page,/localStorage\.setItem\("nabd_lang",lang\)/);
  assert.match(page,/localStorage\.setItem\("nabdCompactHomeLanguage",lang\)/);
 });
