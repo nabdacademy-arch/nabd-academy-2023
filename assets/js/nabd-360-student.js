@@ -141,8 +141,8 @@ async function facultyAdmin(){
  const revision=state.serial,uid=state.user.id,host=$("n360-admin-requests");
  $("n360-faculty-admin").hidden=true;host.replaceChildren();
  try{
- const check=await state.db.rpc("is_admin");
- if(revision!==state.serial||state.user?.id!==uid||check.error||check.data!==true)return;
+ const check=await state.db.from("profiles").select("role").eq("id",uid).maybeSingle();
+ if(revision!==state.serial||state.user?.id!==uid||check.error||check.data?.role!=="admin")return;
  $("n360-faculty-admin").hidden=false;
  note("n360-admin-status","جارٍ تحميل الطلبات…","Loading applications…");
  const {data,error}=await state.db.from("nabd_360_lecturer_applications").select("id,applicant_id,full_name,contact_email,expertise,institution,country,offer_topic,weekly_hours,status,created_at,admin_note").order("created_at",{ascending:false}).limit(100);
