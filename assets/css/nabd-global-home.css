@@ -1,0 +1,76 @@
+/* NABD institutional homepage — isolated from the full academy and legacy modules */
+.neo-site{background:#061d32;color:#f4f8ff}
+.neo-site .neo-header{background:#071e32f5;border-color:#416581}
+.neo-site .neo-brand-mark{background:#102e49;color:#f2ce80;border-color:#bca36b}
+.neo-site .neo-hero{padding:clamp(28px,4vw,64px) 0;background:radial-gradient(ellipse at 48% 45%,#16638b55,transparent 55%),linear-gradient(110deg,#06192e,#0b304c)}
+.neo-site .neo-hero:before{background:linear-gradient(90deg,#061c32b0,#061c3230,#061c32b0),url('../images/global-campus-earth.svg') center 35%/cover no-repeat;opacity:.95}
+.neo-site .neo-hero-grid{grid-template-columns:minmax(0,1fr) minmax(230px,.46fr);gap:clamp(20px,5vw,85px)}
+.neo-site .neo-hero h1{font-size:clamp(2.2rem,4.4vw,4.65rem);margin-top:12px;text-shadow:0 3px 12px #03192c}
+.neo-site .neo-hero h1 strong{color:#f5d28d}
+.neo-site .neo-hero-lead{margin-top:12px;color:#e0edf7;font-size:clamp(.95rem,1.4vw,1.13rem)}
+.neo-site .neo-hero-buttons{margin-top:17px;gap:9px}
+.neo-site .neo-portrait{min-height:0;border:1px solid #e2bf7c;border-radius:22px;max-width:340px;box-shadow:0 20px 60px #020b19a0}
+.neo-site .neo-portrait img{height:clamp(260px,30vw,390px)}
+.neo-site .neo-proof-strip{background:#071e34;border-color:#55739360}
+.neo-site .neo-proof{padding:12px 15px}
+.neo-site .neo-proof-icon{color:#f2d48d;background:#d4b47718;border-color:#bba36b88}
+.neo-site .neo-campus-feature{padding:20px 0 8px;background:#061d32;scroll-margin-top:110px}
+.neo-site .neo-campus-frame{position:relative;overflow:hidden;border:2px solid #e5c17a;border-radius:24px;background:radial-gradient(ellipse at 50% 80%,#12598a80,transparent 70%),#081f35;box-shadow:0 0 25px #e6be6e20;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,25%);align-items:stretch;isolation:isolate}
+.neo-site .neo-campus-frame:before{content:"";position:absolute;inset:0;background:url('../images/global-campus-earth.svg') center bottom/cover no-repeat;opacity:.42;z-index:-1;pointer-events:none}
+.neo-site .neo-campus-content{padding:20px 20px 18px;text-align:center;min-width:0}
+.neo-site .neo-campus-kicker{font-weight:800;letter-spacing:.19em;color:#f1ce83;font-size:.78rem}
+.neo-site .neo-campus-content h2{font-size:clamp(1.4rem,2.6vw,2.45rem);color:#fff;line-height:1.4;margin:6px 0 1px}
+.neo-site .neo-campus-sub{color:#dbeefa;font-size:.88rem;margin:0 0 15px}
+.neo-site .neo-campus-icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.neo-site .neo-campus-tile{display:flex;min-width:0;min-height:128px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:9px 4px;border:1px solid #71c5ee;border-radius:14px;background:linear-gradient(145deg,#194b73f0,#092b4bf5 65%,#19658de0);box-shadow:inset 0 -3px 11px #71cfff44,0 4px 12px #03182c;transition:border-color .2s,transform .2s;color:#fff;text-decoration:none}
+.neo-site .neo-campus-tile:hover{border-color:#f5d58a;transform:translateY(-2px)}
+.neo-site .neo-campus-tile svg{width:clamp(44px,5vw,68px);height:65px;max-width:100%;filter:drop-shadow(0 4px 5px #00182f)}
+.neo-site .neo-campus-tile strong{font-size:clamp(.72rem,1.1vw,1rem);line-height:1.35}
+.neo-site .neo-campus-tile small{font-size:clamp(.59rem,.8vw,.75rem);line-height:1.35;color:#d9eafa;overflow-wrap:anywhere}
+.neo-site .neo-campus-tile:after{content:"";width:24px;height:2px;background:#f4cb75;margin-top:4px;border-radius:2px}
+.neo-site .neo-campus-cta{margin:16px auto 0;min-height:44px;border-radius:30px;padding:8px 25px}
+.neo-site .neo-campus-art{position:relative;min-height:235px;overflow:hidden;background:#0a3456}
+.neo-site .neo-campus-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center}
+.neo-site .neo-campus-art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#051b31e8,transparent 70%),linear-gradient(90deg,transparent,#081f3540)}
+.neo-site .neo-campus-art-label{position:absolute;z-index:1;inset-inline:12px;bottom:16px;text-align:center;color:#f5d38c;font-weight:800;font-size:.9rem;line-height:1.35;text-shadow:0 2px 6px #031322}
+.neo-site .neo-campus-art-label small{display:block;font-size:.72rem;color:#e1eff7;margin-top:4px}
+.neo-site .neo-quick-section{padding:12px 0 18px;background:#061d32}
+.neo-site .neo-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.neo-site .neo-quick-card{display:flex;min-height:64px;gap:10px;align-items:center;justify-content:center;padding:10px;border:1px solid #6aabc9;border-radius:13px;background:linear-gradient(140deg,#153f5c,#09243b);color:#fff;text-decoration:none;box-shadow:inset 0 -3px 9px #54b9e32a}
+.neo-site .neo-quick-card svg{flex:none;width:31px;height:31px;stroke:#f1cd82;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.neo-site .neo-quick-card strong{display:block;font-size:.88rem;line-height:1.5}
+.neo-site .neo-quick-card small{display:block;color:#d0e1ee;font-size:.72rem;line-height:1.3}
+.neo-site .neo-quick-card:hover{border-color:#f1cd82}
+.neo-site .neo-quick-section .neo-student-shortcuts,.neo-site .neo-quick-section .neo-staff-services{background:#0d2d43;border:1px solid #46647d;color:#e7f4fe;margin-top:10px}
+.neo-site .neo-quick-section .neo-student-shortcuts a,.neo-site .neo-quick-section .neo-staff-services a,.neo-site .neo-quick-section .neo-staff-services strong{color:#f1d392}
+.neo-site .neo-quick-section .neo-staff-services summary span{color:#c3d7e6}
+.neo-site .neo-news-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(1210px,calc(100% - 44px));margin:0 auto 20px;align-items:start}
+.neo-site .neo-news-pair>#nabd-scholarships-news,.neo-site .neo-news-pair>#nabd-research-news{min-width:0;margin:0;padding:18px 16px!important;border:1px solid #60849e;border-radius:17px;background:linear-gradient(145deg,#153c56,#0a263b);scroll-margin-top:110px}
+.neo-site .neo-news-pair .sch-container{width:100%;max-width:none;margin:0;padding:0}
+.neo-site .neo-news-pair .sch-home-head{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin-bottom:12px}
+.neo-site .neo-news-pair .sch-home-head>div{flex:1 1 200px}
+.neo-site .neo-news-pair .sch-section-title{font-size:clamp(1.05rem,2vw,1.6rem);line-height:1.4;margin:4px 0}
+.neo-site .neo-news-pair .sch-home-intro{font-size:.78rem;line-height:1.5;margin:4px 0}
+.neo-site .neo-news-pair .sch-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px}
+.neo-site .neo-news-pair .sch-grid>*{min-width:0;max-width:none;width:100%;min-height:0}
+.neo-site .neo-news-pair .sch-grid .sch-card{background:#e8f2f8!important;color:#102c41!important;padding:14px!important;border-radius:12px!important;box-shadow:none!important}
+.neo-site .neo-news-pair .sch-grid .sch-card :is(h3,h4,strong){color:#102c41!important}
+.neo-site .neo-news-pair .sch-grid .sch-card :is(p,.sch-card-copy,.sch-card-desc,.sch-card-summary,.sch-card-meta,.sch-card-kicker,.sch-card-date){color:#25485b!important}
+.neo-site .neo-news-pair .sch-grid .sch-card :is(p,.sch-card-copy,.sch-card-desc,.sch-card-summary){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:4.9em}
+.neo-site .neo-news-pair .sch-grid .sch-card h3{font-size:1rem;line-height:1.45}
+.neo-site .neo-news-pair .sch-btn{min-height:40px;font-size:.8rem;padding:8px 12px}
+.neo-site .neo-news-pair .sch-btn--muted{margin-top:10px}
+.neo-site .neo-home-more{width:min(1210px,calc(100% - 44px));margin:0 auto 22px;border:1px solid #4a6f89;border-radius:14px;background:#0b2b41;overflow:hidden}
+.neo-site .neo-home-more>summary{cursor:pointer;list-style:none;min-height:56px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;color:#f0d28e;font-weight:800}
+.neo-site .neo-home-more>summary::-webkit-details-marker{display:none}
+.neo-site .neo-home-more>summary:after{content:"+";font-size:1.3rem}
+.neo-site .neo-home-more[open]>summary:after{content:"−"}
+.neo-site .neo-home-more .neo-section--white{background:#0e3046;color:#e7f3fa;padding:20px 0}
+.neo-site .neo-home-more .neo-about-inner{background:#102e46;border-color:#416581;color:#eaf6ff}
+.neo-site .neo-home-more .neo-about-inner :is(h2,p,a){color:#e0edf6}
+.neo-site .neo-home-more .neo-about-inner .neo-overline{color:#f1d18a}
+.neo-site a:focus-visible,.neo-site summary:focus-visible{outline:3px solid #f7d686;outline-offset:3px}
+@media(max-width:1000px){.neo-site .neo-campus-icons{grid-template-columns:repeat(3,minmax(0,1fr))}.neo-site .neo-campus-frame{grid-template-columns:minmax(0,1fr) minmax(150px,26%)}.neo-site .neo-campus-tile{min-height:105px}.neo-site .neo-campus-tile svg{height:46px;width:46px}.neo-site .neo-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.neo-site .neo-shell,.neo-site .neo-news-pair,.neo-site .neo-home-more{width:calc(100% - 24px)}.neo-site .neo-hero-grid{grid-template-columns:minmax(0,1fr) minmax(100px,35%);gap:12px}.neo-site .neo-hero h1{font-size:clamp(1.6rem,5vw,2.4rem)}.neo-site .neo-hero-lead{font-size:.83rem;line-height:1.7}.neo-site .neo-portrait img{height:clamp(200px,42vw,290px)}.neo-site .neo-portrait{border-radius:14px}.neo-site .neo-founder-plate{padding:10px!important}.neo-site .neo-founder-plate strong{font-size:.87rem!important}.neo-site .neo-founder-plate p,.neo-site .neo-founder-plate small{font-size:.59rem!important}.neo-site .neo-float-tag{font-size:.55rem!important}.neo-site .neo-proof{padding:8px 4px;gap:4px}.neo-site .neo-proof-icon{width:25px;height:25px;border-radius:7px;font-size:.75rem}.neo-site .neo-proof b{font-size:.67rem}.neo-site .neo-proof small{font-size:.59rem}.neo-site .neo-campus-frame{grid-template-columns:1fr;border-radius:17px}.neo-site .neo-campus-art{display:none}.neo-site .neo-campus-content{padding:14px 10px}.neo-site .neo-campus-icons{gap:7px}.neo-site .neo-campus-tile{min-height:96px}.neo-site .neo-campus-tile strong{font-size:.8rem}.neo-site .neo-campus-tile small{font-size:.65rem}.neo-site .neo-campus-kicker{font-size:.63rem}.neo-site .neo-campus-sub{font-size:.72rem}.neo-site .neo-news-pair{grid-template-columns:1fr}.neo-site .neo-quick-card strong{font-size:.8rem}.neo-site .neo-quick-card small{font-size:.65rem}.neo-site .neo-quick-card svg{width:24px;height:24px}.neo-site .neo-hero-buttons .neo-btn{font-size:.72rem;min-height:40px;padding:7px 10px}.neo-site .neo-hero-buttons .neo-motivation-mini{font-size:.65rem;min-height:34px}.neo-site .neo-trust{font-size:.7rem}}
+@media(max-width:370px){.neo-site .neo-hero-grid{grid-template-columns:1fr}.neo-site .neo-portrait{max-width:230px}.neo-site .neo-portrait img{height:200px}.neo-site .neo-campus-icons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.neo-site .neo-campus-tile,.neo-site .neo-btn{transition:none}.neo-site .neo-campus-tile:hover,.neo-site .neo-btn:hover{transform:none}}
