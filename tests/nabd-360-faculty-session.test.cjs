@@ -76,5 +76,5 @@ test('switching lecturer clears entries and isolates pending saves and errors',a
   }
 });
 
-test('a signed-in account cannot submit another person's email',async()=>{
+test("a signed-in account cannot submit another person's email",async()=>{
  let writes=0;const p=page(async()=>({data:null}),async()=>{writes++;return row('a')});await flush();p.submit('other@example.invalid');await flush();assert.equal(writes,0);assert.match(p.get('n360-auth').textContent,/بريد حسابك/);});
