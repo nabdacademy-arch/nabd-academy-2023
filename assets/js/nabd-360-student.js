@@ -141,8 +141,8 @@ async function facultyAdmin(){
  const revision=state.serial,uid=state.user.id,host=$("n360-admin-requests");
  $("n360-faculty-admin").hidden=true;host.replaceChildren();
  try{
- const check=await state.db.rpc("is_admin");
- if(revision!==state.serial||state.user?.id!==uid||check.error||check.data!==true)return;
+ const check=await state.db.from("profiles").select("role").eq("id",uid).maybeSingle();
+ if(revision!==state.serial||state.user?.id!==uid||check.error||check.data?.role!=="admin")return;
  $("n360-faculty-admin").hidden=false;
  note("n360-admin-status","جارٍ تحميل الطلبات…","Loading applications…");
  const {data,error}=await state.db.from("nabd_360_lecturer_applications").select("id,applicant_id,full_name,contact_email,expertise,institution,country,offer_topic,weekly_hours,status,created_at,admin_note").order("created_at",{ascending:false}).limit(100);
@@ -184,7 +184,13 @@ async function loadFaculty(){
  const {data,error}=await state.db.from("nabd_360_lecturer_applications").select("id,applicant_id,expertise,status,created_at").eq("applicant_id",state.user.id).maybeSingle();
  if(revision!==state.serial)return;
  if(error||data&&data.applicant_id!==state.user.id){note("n360-auth","تعذر قراءة الطلب. لن نفترض عدم وجوده.","Could not verify your existing application.",true);return}
- state.app=data||null;$("n360-application").hidden=!!state.app; $("n360-email").value=state.user.email||""; $("n360-email").readOnly=true;
+ state.app=data||null;$("n360-application").hidden=!!state.app;
+ $("n360-email").value=state.user.email||""; $("n360-email").readOnly=true;
+ if(!state.app){
+ const meta=state.user.user_metadata||{},details=meta.faculty_details||{};
+ const fill=(id,value)=>{if(typeof value==="string"&&!$(id).value)$(id).value=value.slice(0,$(id).maxLength>0?$(id).maxLength:180)};
+ fill("n360-fullname",meta.full_name);fill("n360-expertise",details.specialty);fill("n360-institution",details.institution);fill("n360-country",details.country);
+ }
  renderApplication();note("n360-auth","حسابك موثّق. يمكنك متابعة طلبك أو التقديم.","Authenticated: you may submit or track an application.")
 }
 async function submitFaculty(e){
