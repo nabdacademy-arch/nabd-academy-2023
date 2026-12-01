@@ -8,10 +8,13 @@ const start=home.indexOf('<div class="neo-site"');
 const end=home.indexOf('<div id="nabdLegacyShell"');
 assert.ok(start!==-1 && end>start, "Modern home and original archived experience both remain");
 const compact=home.slice(start,end);
-const pathways=compact.slice(compact.indexOf('<div class="neo-programs">'),compact.indexOf('<div class="neo-student-shortcuts"'));
-const cards=[...pathways.matchAll(/<a class="neo-program(?: [^"]*)?" href="([^"]+)"/g)].map(x=>x[1]);
-assert.deepEqual(cards, ["academy.html","nabd-moodle.html","nabd-global-research.html","scholarships.html"],
-  "Four public pathways: education, student hub, research and scholarships");
+const cards=[...compact.matchAll(/<a class="neo-campus-tile" href="([^"]+)"/g)].map(x=>x[1]);
+assert.deepEqual(cards,["medicine","dentistry","nursing","physiotherapy","psychology","veterinary"].map(x=>"health-campus/"+x+".html"),"Six public health learning pathways");
+const quick=[...compact.matchAll(/<a class="neo-quick-card" href="([^"]+)"/g)].map(x=>x[1]);
+assert.deepEqual(quick,["nabd-hope.html","research-news.html","academy-full.html#courses","atlas/hospital-3d.html"],"Four functional quick access cards");
+for(const route of ["academy.html","nabd-moodle.html","nabd-global-research.html","scholarships.html","global-health-specialties.html"]){
+  assert.ok(compact.includes('href="'+route+'"'),"Preserve public pathway "+route);
+}
 assert.match(compact,/class="neo-student-shortcuts"/);
 assert.match(compact,/class="neo-staff-services"/);
 for(const route of ["portal.html","student-exams.html","learning/","scholarship-manager.html","research-manager.html","quality-exams.html"]){
