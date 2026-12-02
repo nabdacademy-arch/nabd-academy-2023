@@ -1,0 +1,29 @@
+name: NABD NEXUS Browser and Offline Acceptance
+on:
+  pull_request:
+    paths:
+      - 'assets/js/nabd-nexus.js'
+      - 'assets/css/nabd-nexus.css'
+      - 'learning/**'
+      - 'tests/nabd-nexus*'
+      - '.github/workflows/nabd-nexus-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: NEXUS native tests
+        run: node --test tests/nabd-nexus.test.cjs tests/nabd-nexus-core.test.mjs
+      - name: Install browser test runtime
+        run: npm install --no-save playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test existing gate integration, public lab and offline reload
+        run: node tests/nabd-nexus-browser.cjs
