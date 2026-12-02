@@ -53,7 +53,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   status.setAttribute("role","status");more.hidden=true;body.append(status,list,more);node.append(summary,body);card.append(node);
   let offset=0,busy=false,request=0,seen=new Set(),hasLoaded=false,active=null;
   const studyNotes=new Map();
-  function stop(){if(active){const old=active;active=null;if(old.dialog?.open)old.dialog.close();old.player.replaceChildren();if(!old.dialog)old.button.textContent=translate(old.button.closest(".nsc-attachment")?"Open attachment":"Preview");old.button.setAttribute("aria-expanded","false")}}
+  function stop(){if(active){const old=active;active=null;if(old.dialog?.open)old.dialog.close();old.dialog?.remove();old.player.replaceChildren();if(!old.dialog)old.button.textContent=translate(old.button.closest(".nsc-attachment")?"Open attachment":"Preview");old.button.setAttribute("aria-expanded","false")}}
   function dispose(){request++;busy=false;stop();studyNotes.clear();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
   mounted.add({node,dispose});
   function studyViewer(item,path,trigger,player,track,index){
@@ -99,7 +99,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    for(const [delta,label] of [[-1,t("المحاضرة السابقة","Previous lecture")],[1,t("المحاضرة التالية","Next lecture")]]){
     const b=action(label),next=track[index+delta];b.disabled=!next;b.addEventListener("click",()=>{if(!next)return;const nextTrigger=next.trigger;stop();nextTrigger.click()});nav.append(b);
    }
-   main.append(stage,info,panel,nav);dlg.append(header,main);player.append(dlg);
+   main.append(stage,info,panel,nav);dlg.append(header,main);if(trigger.dataset.nlsPortal==="true"){dlg.classList.add("nls-portal-dialog");document.body.append(dlg);}else player.append(dlg);
    active={player,button:trigger,dialog:dlg};trigger.setAttribute("aria-expanded","true");
    close.addEventListener("click",stop);dlg.addEventListener("cancel",e=>{e.preventDefault();stop()});
    try{dlg.showModal();close.focus()}catch{stop()}

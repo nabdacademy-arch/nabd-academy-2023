@@ -38,6 +38,7 @@ function renderLectures(){
  window.NABDLectureSignature?.mount($("mdl-lecture-signature"),box,courses,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
 }
 function focusLecture(course){
+ if(window.NABDLectureSignature?.focusCourse(course.id))return true;
  const target=$(lectureId(course));if(!target)return;
  const details=target.querySelector?.(".nsc-classroom");if(details)details.open=true;
 }
@@ -286,7 +287,7 @@ function renderCourses(){
      actions.append(node("span","mdl-pill "+(enrol.status==="completed"?"graded":""),courseStatus(enrol)));
      const enter=node("a","",t("افتح مساحة التعلم","Open learning"));
      if(window.NABDClassroom?.eligible(enrol)){
-       enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",()=>focusLecture(course));
+       enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",e=>{if(focusLecture(course))e.preventDefault()});
      }else{enter.href="learning/"}
      actions.append(enter);
    }else{
