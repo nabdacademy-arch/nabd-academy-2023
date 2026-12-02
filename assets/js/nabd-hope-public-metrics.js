@@ -4,7 +4,8 @@ const el=id=>document.getElementById(id);
 if(!el("hope-metrics"))return;
 let client;
 function getClient(){
- return client ||= window.supabase.createClient("https://zsmmmljgguycrvyrmakl.supabase.co","sb_publishable_PEDwhSNvOky8CIP79ihA4Q_ozLI2CnM",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ if (!client) client=window.supabase.createClient("https://zsmmmljgguycrvyrmakl.supabase.co","sb_publishable_PEDwhSNvOky8CIP79ihA4Q_ozLI2CnM",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ return client;
 }
 const labels={
 ar:["أعداد المنحة ↗","أعداد المنحة والنتائج","الأهداف المخططة ليست نتائج قبول، والقبول لا يعني تسليم الدعم.","المقبولون المخطط لهم","حجم قائمة الانتظار المخطط","القبول المنشور فعليًا","قائمة الانتظار المنشورة فعليًا","آخر تحديث","تعذر تحديث الأعداد"],

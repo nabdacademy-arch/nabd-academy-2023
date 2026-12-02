@@ -10,6 +10,7 @@
     Student Portal | NABD Academy of Medical Sciences
   </title>
 <link href="assets/css/styles.css?v=14" rel="stylesheet"/>
+<link href="assets/css/student-classroom.css?v=5" rel="stylesheet"/>
 <style>
 
     /* =====================================================
@@ -1293,6 +1294,7 @@ body.portal-body{
             Your enrolled courses
           </small>
 </div>
+<p class="nsc-notice">Lectures and resources are available here. Exams remain exclusively in Moodle.</p>
 <div class="student-courses" id="studentCourses">
 <div class="empty-state">
             Loading your courses…
@@ -1389,7 +1391,10 @@ body.portal-body{
 <script src="assets/js/config.js?v=14"></script>
 <script src="assets/js/supabase-client.js?v=14"></script>
 <!-- مهم: النسخة الصحيحة v14 -->
-<script src="assets/js/portal.js?v=14"></script>
+<script src="assets/js/student-study-paths.js?v=2"></script>
+<script src="assets/js/classroom-attachments.js?v=1"></script>
+<script src="assets/js/student-classroom.js?v=6"></script>
+<script src="assets/js/portal.js?v=17"></script>
 
 <script id="nabd-portal-safe-i18n">
 (function(){
@@ -1459,6 +1464,50 @@ body.portal-body{
     ["No courses found yet.","لم يتم العثور على دورات حتى الآن."],
     ["When your course enrollment is approved, it will appear here automatically.","عند اعتماد تسجيلك في الدورة ستظهر هنا تلقائيًا."],
     ["Open course →","فتح الدورة ←"],
+    ["Lectures and resources are available here. Exams remain exclusively in Moodle.","المحاضرات والموارد هنا، والامتحانات حصريًا في مودل."],
+    ["Lessons & lectures","الدروس والمحاضرات"],
+    ["Open lecture","فتح المحاضرة"],
+    ["External study paths","مسارات تعليمية خارجية"],
+    ["Private course attachment","مرفق خاص بالدورة"],
+    ["Open attachment","فتح المرفق"],
+    ["Open attachment ↗","فتح المرفق ↗"],
+    ["Preparing private attachment…","جارٍ تجهيز المرفق الخاص…"],
+    ["Private link expires after 10 minutes. Reopen to refresh.","الرابط الخاص ينتهي بعد 10 دقائق. أغلق المعاينة وأعد فتحها لتجديده."],
+    ["Could not open attachment. Close and try again.","تعذر فتح المرفق. أغلقه وحاول مرة أخرى."],
+    ["Individually documented videos","فيديوهات موثقة فرديًا"],
+    ["Sources still to enumerate","مصادر لم تُفهرس بعد"],
+    ["Known video duration","إجمالي المدد المعروفة"],
+    ["Videos with known duration","فيديوهات معلومة المدة"],
+    ["Published index count","عدد المحاضرات في الفهرس المنشور"],
+    ["Published index duration","مدة الفهرس المنشور"],
+    ["Published index ↗","الفهرس المنشور ↗"],
+    ["Index figures are separate from verified individual links.","أرقام الفهرس مستقلة عن الروابط الفردية الموثقة."],
+    ["Uncounted playlists are not counted as single lectures.","قوائم التشغيل غير المحصاة لا تُحسب كمحاضرة واحدة."],
+    ["Duration not verified","المدة غير متحققة"],
+    ["Documented individual lecture","محاضرة فردية موثقة"],
+    ["Individual link — metadata needs review","رابط فردي — بياناته تحتاج مراجعة"],
+    ["Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.","مواد خارجية مقترحة، وليست تسجيلات نبض أو دورات معتمدة لمدة 30 ساعة. تحتاج التغطية والتشغيل إلى مراجعة."],
+    ["Arabic study path","المسار العربي"],
+    ["English study path","المسار الإنجليزي"],
+    ["Series directory — open original index","فهرس سلسلة المحاضرات — افتح المصدر الأصلي"],
+    ["Playlist — multiple lessons","قائمة تشغيل — عدة محاضرات"],
+    ["Selected lecture","محاضرة مختارة"],
+    ["Source reference ↗","مرجع الرابط ↗"],
+    ["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],
+    ["Load more lessons","عرض المزيد من الدروس"],
+    ["Lecture","محاضرة"],
+    ["Learning resource","مورد تعليمي"],
+    ["Learning material","مادة تعليمية"],
+    ["No preview link has been published.","لم يُنشر رابط معاينة بعد."],
+    ["Open original resource ↗","فتح المورد الأصلي ↗"],
+    ["Preview","معاينة"],
+    ["Close preview","إغلاق المعاينة"],
+    ["If preview is unavailable, use the original resource link.","إذا تعذرت المعاينة، استخدم رابط المورد الأصلي."],
+    ["Loading lessons…","جارٍ تحميل الدروس…"],
+    ["Published lessons","الدروس المنشورة"],
+    ["No published lessons yet. New materials appear here when your lecturer publishes them.","لا توجد دروس منشورة بعد. تظهر المواد الجديدة هنا بمجرد نشرها من المحاضر."],
+    ["Could not load lessons. Check your connection and try again.","تعذر تحميل الدروس. تحقق من الاتصال وأعد المحاولة."],
+    ["Retry","إعادة المحاولة"],
     ["No certificates linked to this account yet.","لا توجد شهادات مرتبطة بهذا الحساب حتى الآن."],
     ["Eligible certificates will appear here after they are linked to your student account.","ستظهر الشهادات المؤهلة هنا بعد ربطها بحساب الطالب."],
     ["Verify certificate →","تحقق من الشهادة ←"],

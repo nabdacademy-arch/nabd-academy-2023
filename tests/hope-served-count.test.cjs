@@ -25,8 +25,8 @@ function page(lang) {
   const api = {from() { return this; }, select() { return this; }, eq() { return this; }};
   window.supabase = {createClient: () => api};
   return {count, status: element('hope-metrics-updated'), async receive(value) {
-    api.single = async () => ({data: {beneficiaries_served: value, beneficiary_target: 100,
-      updated_at: '2026-01-01T00:00:00Z'}});
+    api.single = async () => { if (value instanceof Error) throw value; return {data: {beneficiaries_served: value, beneficiary_target: 100,
+      updated_at: '2026-01-01T00:00:00Z'}}; };
     await refresh();
   }};
 }
@@ -43,7 +43,7 @@ for (const [lang, error] of [['ar', /تعذر/], ['en', /Unable/]]) {
       assert.equal(view.count.textContent, count.toLocaleString(lang));
       assert.doesNotMatch(view.status.textContent, error);
     }
-    for (const invalid of [null, undefined, '', -1, 2.5]) {
+    for (const invalid of [null, undefined, '', -1, 2.5, Number.MAX_SAFE_INTEGER + 1, new Error('offline')]) {
       await view.receive(invalid);
       assert.equal(view.count.textContent, (17).toLocaleString(lang));
       assert.match(view.status.textContent, error);
