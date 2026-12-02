@@ -1,0 +1,76 @@
+name: NABD CORTEX monitor deployment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nabd-cortex-monitor-deploy.yml'
+permissions: {}
+concurrency:
+  group: nabd-cortex-monitor-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Provision free monitor and verify readiness
+        env:
+          BH_API_KEY: ${{ secrets.BOT_HOSTING_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error, time
+          key = os.environ["BH_API_KEY"]
+          if not key:
+              raise SystemExit("Missing API key")
+          base = "https://bot-hosting.net/api/v1"
+          def api(method,path,payload=None):
+              req=urllib.request.Request(base+path,data=json.dumps(payload).encode() if payload is not None else None,headers={"Authorization":"Bearer "+key,"Content-Type":"application/json","Accept":"application/json"},method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=75) as res:
+                      return json.load(res)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f"{method} {path.split('?')[0]} failed: HTTP {exc.code}") from None
+          
+          name="NABD-CORTEX-MONITOR"
+          rows=api("GET","/deployments").get("deployments")
+          if not isinstance(rows,list) or any(not isinstance(r,dict) for r in rows):
+              raise SystemExit("Unexpected deployment listing; refusing mutation")
+          matches=[r for r in rows if r.get("name")==name and r.get("owned") is True]
+          if len(matches)>1 or (not matches and rows):
+              raise SystemExit("Existing deployment present; refusing to overwrite or allocate another")
+          if not matches:
+              item=api("POST","/deployments",{"name":name,"source":"blank","runtime":"python","ramMB":256,"cpuPct":20,"storageMB":512})["deployment"]
+              print("Deployment creation accepted")
+          else:
+              item=matches[0]
+              print("Using existing named monitor")
+          if item.get("owned") is not True or item.get("runtime")!="python":
+              raise SystemExit("Ownership/runtime verification failed")
+          resources=item.get("resources",{})
+          if not (0<resources.get("ramMB",0)<=256 and 0<resources.get("cpuPercent",0)<=20 and 0<resources.get("storageMB",0)<=512):
+              raise SystemExit("Unexpected resource allocation; refusing further changes")
+          id=item["id"]
+          if not re.fullmatch(r"[A-Za-z0-9_-]+",id):
+              raise SystemExit("Invalid deployment identifier")
+          path="/deployments/"+id
+          source="\"\"\"NABD CORTEX external availability monitor. No credentials or private data.\"\"\"\nimport datetime\nimport json\nimport time\nimport urllib.request\nimport urllib.error\n\nURL = \"https://nabdacademy-arch.github.io/nabd-academy-2023/\"\nINTERVAL = 300\n\ndef probe():\n    request = urllib.request.Request(URL, headers={\"User-Agent\": \"NABD-Cortex-Monitor/1.0\"})\n    try:\n        with urllib.request.urlopen(request, timeout=15) as response:\n            code = response.status\n            response.read(1024)\n        return {\"ok\": 200 <= code < 300, \"http_status\": code}\n    except urllib.error.HTTPError as exc:\n        return {\"ok\": False, \"http_status\": exc.code}\n    except (OSError, ValueError) as exc:\n        return {\"ok\": False, \"error_type\": type(exc).__name__}\n\nif __name__ == \"__main__\":\n    print(\"NABD_CORTEX_MONITOR_V1_READY\", flush=True)\n    while True:\n        result = probe()\n        result[\"timestamp\"] = datetime.datetime.now(datetime.timezone.utc).isoformat()\n        print(json.dumps(result), flush=True)\n        time.sleep(INTERVAL)\n"
+          compile(source,"nabd_monitor.py","exec")
+          api("POST",path+"/files/content",{"path":"/nabd_monitor.py","content":source,"mode":"overwrite"})
+          api("PATCH",path+"/startup",{"entryFile":"nabd_monitor.py","startCommand":"python3 -u nabd_monitor.py"})
+          state=api("GET",path+"/diagnose").get("state")
+          action="restart" if state=="running" else "start"
+          power=api("POST",path+"/power",{"action":action,"waitSeconds":20})
+          if power.get("state")!="running":
+              raise SystemExit("Power accepted or failed, but running state not confirmed")
+          for i in range(3):
+              status=api("GET",path+"/logs?size=40&waitSeconds=10")
+              if status.get("state")=="running" and any("NABD_CORTEX_MONITOR_V1_READY" in str(line) for line in status.get("logs",[])):
+                  print("Verified monitor process running and startup marker found")
+                  break
+          else:
+              raise SystemExit("Monitor readiness not confirmed")
+          PY

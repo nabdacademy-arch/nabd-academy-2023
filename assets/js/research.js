@@ -12,7 +12,7 @@ function esc(v = '') {
 }
 
 function researchSourceHref(value) {
-  if (typeof value !== 'string' || !value.trim()) return '';
+  if (typeof value !== 'string' || !value.trim() || value.trimStart().startsWith('#')) return '';
   try {
     const url = new URL(value, document.baseURI);
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';

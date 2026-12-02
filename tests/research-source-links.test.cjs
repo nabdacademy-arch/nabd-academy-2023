@@ -37,7 +37,7 @@ test('research detail opens web and relative references in the selected language
 });
 
 test('unusable reference omits the link and preserves the research project', async () => {
-  for (const url of [null, ' ', 'https://', 'file:///sample.pdf', 'about:blank', 'javascript:', 'https://user@example.net/']) {
+  for (const url of [null, ' ', '#', '  #missing-source', 'https://', 'file:///sample.pdf', 'about:blank', 'javascript:', 'https://user@example.net/']) {
     const content = await render(url, 'ar');
     assert.ok(content.includes('<h1>مشروع</h1>'));
     assert.ok(content.includes('href="index.html#research"'));

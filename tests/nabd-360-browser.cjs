@@ -72,18 +72,24 @@ async function run(){
    await ctx.addInitScript(()=>{
     window.__faculty=[];
     window.supabase={createClient:()=>({
-     auth:{getUser:async()=>({data:{user:{id:"volunteer-fixture"}},error:null})},
+     auth:{getUser:async()=>({data:{user:{id:"volunteer-fixture",email:"faculty@example.org"}},error:null})},
      from(table){return {
       select(){return this},eq(){return this},
-      maybeSingle(){return Promise.resolve({data:null,error:null})},
+      maybeSingle(){return Promise.resolve({data:table==="profiles"?{role:"student"}:null,error:null})},
       insert(p){window.__faculty.push(p);return this},
       single(){return Promise.resolve({data:{id:"application-fixture",applicant_id:"volunteer-fixture",expertise:"Physiology",status:"pending",created_at:"2099-01-01"},error:null})}
      }}
     })}
    });
    const page=await ctx.newPage();await page.goto(base+"/nabd-360-lecturers.html",{waitUntil:"domcontentloaded"});
+   assert.ok(await page.locator('a[href="faculty-register.html"]').count());
+   assert.equal(await page.locator("#n360-faculty-form").count(),0,"Public landing contains no private application");
+   await page.locator('#faculty-services a[href="faculty-portal.html"]').click();
    await page.locator("#n360-application").waitFor({state:"visible"});
-   for(const [selector,value]of [["#n360-fullname","Dr Volunteer Fixture"],["#n360-email","faculty@example.org"],["#n360-expertise","Human Physiology"],["#n360-institution","Example Medical School"],["#n360-country","Exampleland"],["#n360-topic","Introduction to cardiac physiology for beginners"]])await page.locator(selector).fill(value);
+   for(const [selector,value]of [["#n360-fullname","Dr Volunteer Fixture"],["#n360-expertise","Human Physiology"],["#n360-institution","Example Medical School"],["#n360-country","Exampleland"],["#n360-topic","Introduction to cardiac physiology for beginners"]])await page.locator(selector).fill(value);
+   assert.equal(await page.locator("#n360-email").inputValue(),"faculty@example.org");
+   assert.equal(await page.locator("#n360-email").getAttribute("readonly")!==null,true);
+   assert.equal(await page.locator("#n360-faculty-admin").isVisible(),false,"Ordinary account cannot review others");
    await page.locator("#n360-hours").fill("2");await page.locator("#n360-consent").check();await page.locator("#n360-apply-submit").click();
    await page.waitForFunction(()=>window.__faculty?.length===1);
    assert.equal(await page.locator("#n360-application-status").isVisible(),true,"Volunteer can track own submitted request");
