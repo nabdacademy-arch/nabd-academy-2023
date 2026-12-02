@@ -3,9 +3,9 @@ export const PRACTICE_KEY = 'nabd-learning-practice-v1';
 export const BACKUP_SCHEMA = 'nabd-zero-practice/v1';
 export const PACKS = Object.freeze({
   learning: {
-    cache: 'nabd-learning-public-v9',
+    cache: 'nabd-learning-public-v10',
     scope: './',
-    assets: ['./','./index.html','./zero.html','./zero.css','./zero.mjs','./zero-core.mjs','./styles.css','./visuals.css','./knowledge.css','./app.mjs','./crisis-tracks.mjs','./crisis-evidence.html','./crisis-evidence.mjs','./crisis-observations.json','./knowledge-data.mjs','./knowledge-atlas.mjs','./medical-visuals.mjs','./anatomy-lightbox.mjs','./heart-studio.mjs','./heart-webgl.mjs','./heart-simulator.mjs','./tutor-format.mjs','./core.mjs','./content.mjs','./icon.svg','./manifest.webmanifest']
+    assets: ['./','./index.html','./zero.html','./zero.css','./zero.mjs','./zero-core.mjs','./styles.css','./visuals.css','./knowledge.css','./app.mjs','./crisis-tracks.mjs','./crisis-evidence.html','./crisis-evidence.mjs','./crisis-observations.json','./knowledge-data.mjs','./knowledge-atlas.mjs','./medical-visuals.mjs','./anatomy-lightbox.mjs','./heart-studio.mjs','./heart-webgl.mjs','./heart-simulator.mjs','./tutor-format.mjs','./core.mjs','./content.mjs','./icon.svg','./manifest.webmanifest','./nexus-lab.html','./nexus-lab.css','./nexus-lab.mjs','./nexus-core.mjs']
   },
   atlas: {
     cache: 'nabd-atlas-foundation-v16-deep-labs',
