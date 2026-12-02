@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import {SYSTEMS,TOPICS,TOPIC_BY_ID,systemTopics,connectedIds,getFeatured,visibleRelated} from "../knowledge-data.mjs";
 import {renderKnowledgeAtlas} from "../knowledge-atlas.mjs";
 import {VISUAL_TOPICS} from "../medical-visuals.mjs";
-assert.equal(SYSTEMS.length,10);
-assert(TOPICS.length>=50,"only "+TOPICS.length+" concepts");
+assert.equal(SYSTEMS.length,12);
+assert.equal(TOPICS.length,100);
 assert.equal(new Set(TOPICS.map(x=>x.id)).size,TOPICS.length);
-assert.equal(new Set(SYSTEMS.map(x=>x.id)).size,10);
+assert.equal(new Set(SYSTEMS.map(x=>x.id)).size,12);
+assert.equal(new Set(SYSTEMS.flatMap(s=>s.ids)).size,TOPICS.length);
+for(const id of ["cardio","respiratory","nervous","digestive","renal","muscular","skeletal","integumentary","endocrine","reproductive","immune","senses"])assert(SYSTEMS.some(s=>s.id===id),id);
 for(const group of SYSTEMS){
  assert(systemTopics(group.id).length>=6,group.id);
  assert.equal(systemTopics(group.id).length,group.ids.length);

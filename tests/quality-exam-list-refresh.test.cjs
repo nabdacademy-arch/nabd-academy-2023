@@ -56,3 +56,13 @@ test('a malformed reply preserves the list while a confirmed empty list clears i
   requests[1].resolve({data:[]}); await empty;
   assert.deepEqual(renders,[[]]);
 });
+
+test('an older rejected refresh leaves the latest successful result visible',async()=>{
+  const {context,requests,renders,messages}=setup();
+  const first=context.loadExams(), latest=context.loadExams();
+  const rows=[{id:'latest',status:'draft'}];
+  requests[1].resolve({data:rows}); await latest;
+  requests[0].reject(new Error('offline')); await first;
+  assert.deepEqual(renders,[rows]);
+  assert.equal(messages.length,0);
+});

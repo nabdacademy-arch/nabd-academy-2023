@@ -1,0 +1,25 @@
+name: NABD Lecture Signature Dashboard
+on:
+  pull_request:
+    paths:
+      - 'nabd-moodle.html'
+      - 'assets/js/nabd-moodle.js'
+      - 'assets/js/student-classroom.js'
+      - 'assets/js/nabd-lecture-signature.js'
+      - 'assets/css/nabd-lecture-signature.css'
+      - 'tests/nabd-lecture-signature*'
+      - '.github/workflows/nabd-lecture-signature.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nabd-lecture-signature.test.cjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nabd-lecture-signature-browser.cjs

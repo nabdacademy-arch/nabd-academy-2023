@@ -3,6 +3,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
 const {existsSync}=require('node:fs');
 const chromiumPath=existsSync('/usr/bin/chromium')?'/usr/bin/chromium':existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':'/usr/bin/chromium';
 (async()=>{
+ const {PACKS}=await import('../zero-core.mjs');const pack=PACKS.learning;const {SYSTEMS}=await import('../knowledge-data.mjs');
  const browser=await chromium.launch({executablePath:chromiumPath,args:['--no-sandbox']});
  try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});const page=await context.newPage(),errors=[];
@@ -30,14 +31,14 @@ const chromiumPath=existsSync('/usr/bin/chromium')?'/usr/bin/chromium':existsSyn
  await page.goto('http://127.0.0.1:8000/learning/#learn');await page.locator('#search').fill('الدم');assert.equal(await page.locator('.lesson-card').count(),1);await page.locator('#search').fill('no-match-999');assert.equal(await page.locator('.lesson-card').count(),0);
  await page.goto('http://127.0.0.1:8000/learning/#library');await page.locator('[data-bookmark=openstax]').click();await page.locator('#library-topic').selectOption('saved');assert.equal(await page.locator('.library-card').count(),1);
  await page.goto('http://127.0.0.1:8000/learning/#graph');
- assert.equal(await page.locator('#knowledge-system option').count(),10);
+ assert.equal(await page.locator('#knowledge-system option').count(),SYSTEMS.length);
  assert((await page.locator('.knowledge-hero h2').textContent()).includes('المعرفة'));
  assert.equal(await page.locator('.knowledge-peer').count(),6);
  assert((await page.locator('.knowledge-core h3').textContent()).includes('القلب'));
  await page.locator('button[data-node=hemoglobin]').first().click();
  assert((await page.locator('.graph-detail h2').textContent()).includes('الهيموغلوبين'));
  await page.locator('[data-graph-view=cards]').click();
- assert.equal(await page.locator('.knowledge-topic-tile').count(),9);
+ assert.equal(await page.locator('.knowledge-topic-tile').count(),SYSTEMS.find(s=>s.id==='cardio').ids.length);
  await page.locator('[data-graph-view=relations]').click();
  assert((await page.locator('.knowledge-relations h3').textContent()).includes('كيف'));
  await page.locator('#knowledge-system').selectOption('digestive');
@@ -111,11 +112,11 @@ const chromiumPath=existsSync('/usr/bin/chromium')?'/usr/bin/chromium':existsSyn
  await page.goto('http://127.0.0.1:8000/learning/#scholarships');assert.equal(await page.locator('.scholarship-card').count(),5);await page.locator('[data-checklist=cv]').check();
  await page.goto('http://127.0.0.1:8000/learning/#offline');
  const downloadPromise=page.waitForEvent('download');await page.locator('#export-pack').click();const file=await downloadPromise;assert.equal(file.suggestedFilename(),'nabd-foundation-reading.html');
- await page.locator('#save-offline').click();await page.waitForFunction(async()=>!!(await caches.keys()).find(k=>k==='nabd-learning-public-v9'));
+ await page.locator('#save-offline').click();await page.waitForFunction(async(name)=>(await caches.keys()).includes(name),pack.cache);
  await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
- const cachePaths=await page.evaluate(async()=>{const c=await caches.open('nabd-learning-public-v9');return (await c.keys()).map(r=>new URL(r.url).pathname)});assert(cachePaths.includes('/learning/crisis-observations.json'));assert(cachePaths.includes('/learning/crisis-tracks.mjs'));assert(cachePaths.length>=18);assert(cachePaths.every(x=>x.startsWith('/learning/')));assert(!cachePaths.some(x=>/portal|supabase|account|admin/.test(x)));
+ const cachePaths=await page.evaluate(async(name)=>{const c=await caches.open(name);return (await c.keys()).map(r=>new URL(r.url).pathname)},pack.cache);assert(cachePaths.includes('/learning/crisis-observations.json'));assert(cachePaths.includes('/learning/crisis-tracks.mjs'));assert(cachePaths.length>=18);for(const file of pack.assets){assert(cachePaths.includes(new URL(file,'http://127.0.0.1:8000/learning/').pathname),'Missing cached asset: '+file);}assert(cachePaths.every(x=>x.startsWith('/learning/')));assert(!cachePaths.some(x=>/portal|supabase|account|admin/.test(x)));
  await page.goto('http://127.0.0.1:8000/learning/zero.html');
- await page.waitForFunction(()=>document.getElementById('learning-status')?.textContent?.includes('26/26'));
+ await page.waitForFunction(total=>document.getElementById('learning-status')?.textContent?.includes(total+'/'+total),pack.assets.length);
  assert((await page.locator('#practice-count').textContent()).includes('4'));
  const zeroExport=page.waitForEvent('download');await page.locator('#export').click();
  const zeroBackup=await zeroExport;assert.equal(zeroBackup.suggestedFilename(),'nabd-zero-practice.json');
