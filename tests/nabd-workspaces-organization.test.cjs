@@ -34,3 +34,28 @@ test("faculty shortcuts stay inside authenticated workspace and have real target
  assert.match(faculty,/id="studio-login"/);
  assert.match(faculty,/id="studio-editor"/);
 });
+
+test("director search initializes for complete and malformed deep links", () => {
+ const vm = require("node:vm");
+ for (const [hash, expectedGroup] of [["", "essential"], ["#%73tudents", "essential"],
+   ["#council%41ccounts", "all"], ["#%", "essential"], ["#%D8", "essential"]]) {
+  const listeners = {};
+  const search = {value: "", addEventListener(event, fn) { listeners[event] = fn; }};
+  const category = {value: "essential", addEventListener() {}};
+  const results = {};
+  const buttons = ["students", "certificates"].map(tab => ({dataset: {tab}, textContent: tab}));
+  const tabs = {querySelectorAll: () => buttons};
+  const elements = {app: {querySelector: () => tabs}, nabdAdminCategory: category,
+    nabdAdminSearch: search, nabdAdminResults: results};
+  vm.runInNewContext(script, {document: {readyState: "complete", getElementById: id => elements[id]},
+    location: {hash}, MutationObserver: class { observe() {} }});
+  assert.equal(category.value, expectedGroup);
+  assert.equal(buttons[0].hidden, false);
+  assert.equal(buttons[1].hidden, expectedGroup === "essential");
+  search.value = "الشهادات";
+  listeners.input();
+  assert.equal(buttons[0].hidden, true);
+  assert.equal(buttons[1].hidden, false);
+  assert.match(results.textContent, /^1 /);
+ }
+});

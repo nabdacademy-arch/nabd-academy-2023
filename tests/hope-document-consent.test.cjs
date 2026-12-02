@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(root, 'nabd-hope.html'), 'utf8');
 const script = html.match(/src="([^"?]*nabd-hope-applications\.js)/)[1];
 const source = fs.readFileSync(path.join(root, script), 'utf8');
 
-function page(lang, consent) {
+function page(lang, consent, reply = {ok:true,state:"submitted"}) {
   const nodes = new Map();
   const calls = [];
   function element(id) {
@@ -30,14 +30,15 @@ function page(lang, consent) {
     }
   }
   const query = {select(){return this;}, eq(){return this;}, async single(){return {data:{registration_open:true}};}};
+  let verifyChallenge;
   const window = {supabase:{createClient:()=>({from:()=>query})},
-    turnstile:{render(selector,options){options.callback('sample-token');return selector;},reset(){}}};
+    turnstile:{render(selector,options){if(selector.includes('verify')) verifyChallenge=options.callback; options.callback('sample-token');return selector;},reset(){}}};
   vm.runInNewContext(source,{window,document:doc,File,FormData,fetch:async (url,options)=>{
     calls.push(options.body);
-    return {json:async()=>({ok:true})};
+    return {ok:true,json:async()=>reply};
   }});
   element('hope-verify-next').listeners.click();
-  return {calls, submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
+  return {calls, renewChallenge(){verifyChallenge("fresh-test-token");}, setConsent(value){ consent=value; }, submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
     message:()=>element('hope-verify-message').textContent};
 }
 
@@ -65,3 +66,14 @@ for (const lang of ['ar','en']) {
     }
   });
 }
+
+test('withdrawing consent after a storage failure prevents a second upload',async()=>{
+  const view=page('en','on',{ok:false,error:'STORAGE_UNAVAILABLE'});
+  await view.submit();
+  assert.equal(view.calls.length,1);
+  view.renewChallenge();
+  view.setConsent(undefined);
+  await view.submit();
+  assert.equal(view.calls.length,1);
+  assert.match(view.message(),/consent checkbox/);
+});
