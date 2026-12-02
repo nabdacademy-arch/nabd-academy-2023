@@ -498,5 +498,37 @@
     }
   }
 };
+
+/* Academy-selected principal Arabic references; independent external publications.
+ * No partnership, affiliation, permission to re-upload or verified full syllabus implied. */
+for(const slug of ["medical-terminology","physiology","biochemistry"])data[slug].ar.primary=true;
+const bio=data.biochemistry.ar;
+bio.source="https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw";
+const bioVideo=(title,id,reference,durationSeconds)=>({title,url:"https://www.youtube.com/watch?v="+id,reference,source:bio.source,kind:"video",metadataVerified:true,durationSeconds});
+bio.items.splice(4,0,bioVideo("مقدمة الاستقلاب · Introduction to Metabolism","5KOJQ-OxKw4","Metabolism",2967),bioVideo("تحلل الغلوكوز 1 · Glycolysis 1","6eINAz_diHU","Carbohydrate metabolism · part 3; preceding videos not yet individually indexed",3672));
+bio.items.push({title:"فهرس قناة محمود الطويل · استكمال الاستقلاب والفيتامينات والأحياء الجزيئية",url:bio.source+"/playlists",reference:"Publisher playlist index; remaining coverage needs individual verification",source:bio.source,kind:"directory"});
+data["general-anatomy"].embryology={primary:true,language:"ar",label:{ar:"علم الأجنة",en:"Embryology"},teacher:"د. سامح غازي",source:"https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg",items:[
+ {title:"علم الأجنة العام 01 · Gametogenesis & cyclic changes",url:"https://www.youtube.com/watch?v=DRoYXQYuIHc",reference:"Gametogenesis and cyclic changes in the female reproductive system",source:"https://www.youtube.com/watch?v=DRoYXQYuIHc",publisher:"د. محمد إبراهيم / Dr Muhammad Ibrahim (إعادة نشر / repost)",kind:"video",metadataVerified:true},
+ {title:"علم الأجنة العام 02 · General Embryology 2",url:"https://www.youtube.com/watch?v=iZ4Vplw7ddk",reference:"General embryology — chapter 2; detailed coverage not verified",source:"https://www.youtube.com/watch?v=iZ4Vplw7ddk",publisher:"د. محمد إبراهيم / Dr Muhammad Ibrahim (إعادة نشر / repost)",kind:"video",metadataVerified:true},
+ {title:"قناة د. سامح غازي · فهرس المحاضرات الأصلية",url:"https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg/playlists",reference:"Official channel; select embryology playlists; individual coverage pending",source:"https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg",kind:"directory"}
+]};
+const guide=(title,summary,questions,source)=>({title,summary,questions,source});
+data["medical-terminology"].ar.guide=guide("بنية المصطلح الطبي · Medical word structure","يتكوّن المصطلح غالبًا من جذر (Root) يحدد المعنى الأساسي، وقد تضاف بادئة (Prefix) أو لاحقة (Suffix). تسرّع معرفة الأجزاء فهم المصطلحات غير المألوفة؛ لكنها لا تغني عن التحقق من المعنى السريري الكامل.",[
+ {q:"أي جزء يعبّر عادة عن المعنى الأساسي للكلمة؟",options:["Root","Prefix","Suffix"],correct:0},
+ {q:"ماذا تعني اللاحقة -itis عادة؟",options:["التهاب","استئصال جراحي","دراسة"],correct:0}
+],"https://openstax.org/details/books/medical-terminology");
+data.physiology.ar.guide=guide("الاتزان الداخلي · Homeostasis","الاتزان الداخلي هو المحافظة على ظروف داخلية ضمن حدود مناسبة. في التغذية الراجعة السلبية (Negative feedback)، تساعد الاستجابة على تقليل الانحراف عن القيمة المرجعية. ينقل الدوران الأكسجين والمواد الغذائية، وتشارك الرئتان والكليتان في تنظيم البيئة الداخلية.",[
+ {q:"ما وظيفة Negative feedback؟",options:["زيادة الانحراف دائمًا","تقليل الانحراف عن القيمة المرجعية","إيقاف كل نشاط خلوي"],correct:1},
+ {q:"أين يحدث تبادل الغازات الرئوي أساسًا؟",options:["القصبة الهوائية","البلعوم","الحويصلات الهوائية"],correct:2}
+],"https://openstax.org/details/books/anatomy-and-physiology-2e");
+data.biochemistry.ar.guide=guide("الجزيئات والاستقلاب · Biomolecules & metabolism","الكربوهيدرات والدهون والبروتينات جزيئات حيوية ذات وظائف متنوعة. تخفض الإنزيمات طاقة التنشيط دون تغيير اتزان التفاعل. يحول Glycolysis الغلوكوز إلى بيروفات في السيتوسول؛ وتشارك مسارات أخرى في إنتاج ATP وتنظيم الطاقة.",[
+ {q:"أين يحدث Glycolysis؟",options:["النواة","السيتوسول","جهاز غولجي"],correct:1},
+ {q:"كيف تساعد الإنزيمات التفاعلات؟",options:["برفع طاقة التنشيط","بتغيير اتزان التفاعل","بخفض طاقة التنشيط"],correct:2}
+],"https://openstax.org/details/books/biology-2e");
+data["general-anatomy"].embryology.guide=guide("مبادئ علم الأجنة · Early embryology","بعد الإخصاب تتوالى الانقسامات المبكرة (Cleavage)، وتتكون الكيسة الأريمية (Blastocyst) قبل الانغراس. يؤدي Gastrulation إلى تكوّن الطبقات الجنينية الثلاث: Ectoderm وMesoderm وEndoderm؛ ومنها تتمايز الأنسجة والأعضاء.",[
+ {q:"كم عدد الطبقات الجنينية الأساسية بعد Gastrulation؟",options:["اثنتان","ثلاث","أربع"],correct:1},
+ {q:"ما اسم المرحلة التي تتضمن تجويفًا وكتلة خلوية داخلية قبل الانغراس؟",options:["Blastocyst","Gastrula","Zygote"],correct:0}
+],"https://openstax.org/details/books/anatomy-and-physiology-2e");
+
 if(typeof module==="object"&&module.exports)module.exports=data;else root.NABDStudyPaths=Object.freeze(data);
 })(typeof window!=="undefined"?window:globalThis);

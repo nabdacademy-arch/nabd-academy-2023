@@ -64,7 +64,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    dlg.lang=ar?"ar":"en";dlg.dir=ar?"rtl":"ltr";dlg.setAttribute("aria-label",item.title);
    close.classList.add("nsc-study-close");header.append(brand,close);
    const main=el("div","nsc-study-main"),stage=el("div","nsc-study-stage"),info=el("section","nsc-study-info"),title=el("h2","nsc-study-title",item.title);
-   const teacher=el("p","nsc-study-teacher",path.teacher);
+   const teacher=el("p","nsc-study-teacher",path.teacher+(item.publisher?" · "+item.publisher:""));
    const meta=el("p","nsc-study-meta",item.kind==="series"?t("قائمة تشغيل متعددة المحاضرات","Multi-lecture playlist"):item.kind==="directory"?t("فهرس المصدر","Source directory"):item.durationSeconds?durationLabel(item.durationSeconds):t("المدة غير موثقة","Duration not verified"));
    const original=el("a","nsc-study-original",t("فتح المصدر الأصلي ↗","Open original source ↗"));
    if(media){original.href=media.url;original.target="_blank";original.rel="noopener noreferrer"}
@@ -165,9 +165,9 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   if(paths){
    const external=el("section","nsc-external-paths"),heading=el("h4","","External study paths"),note=el("p","nsc-reference","Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.");
    external.append(heading,note);
-   for(const lang of ["ar","en"]){
+   for(const lang of ["ar","en","embryology"]){
     const path=paths[lang];if(!path)continue;
-    const group=el("details","nsc-language-path"),heading=el("summary","nsc-summary",lang==="ar"?"Arabic study path":"English study path");
+    const group=el("details","nsc-language-path"),heading=el("summary","nsc-summary",lang==="embryology"?(document.documentElement.lang==="ar"?"علم الأجنة · Embryology":"Embryology · Arabic"):lang==="ar"?"Arabic study path":"English study path");
     group.append(heading,el("p","nsc-teacher",path.teacher));
     const stats=trackStats(path),numbers=el("div","nsc-track-counts");
     const metric=(label,value)=>{const cell=el("div","nsc-count");cell.append(el("strong","",value),el("span","",label));return cell};

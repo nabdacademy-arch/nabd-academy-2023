@@ -35,7 +35,7 @@ function renderLectures(){
  }
  const owner=state.user;
  api.mount(box,courses.map(c=>byId.get(String(c.id))),owner,()=>state.user===owner&&!$("mdl-app").hidden,db,courses,value=>state.language==="ar"?(classroomLabels.get(value)||value):value);
- window.NABDLectureSignature?.mount($("mdl-lecture-signature"),box,courses,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
+ window.NABDLectureSignature?.mount($("mdl-lecture-signature"),box,courses,()=>state.user===owner&&!$("mdl-app").hidden,state.language,owner.id);
 }
 function focusLecture(course){
  if(window.NABDLectureSignature?.focusCourse(course.id))return true;
