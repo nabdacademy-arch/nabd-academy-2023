@@ -28,3 +28,8 @@ test('empty search retains catalog order and missing terms exclude a resource',(
   assert.deepEqual(results('   '),CATALOG.sources.map(source=>source.id));
   assert.deepEqual(results('pubmed nonexistentword'),[]);
 });
+
+test('Arabic and English search terms can be combined in either order',()=>{
+  assert.deepEqual(results('PubMed فهرس'), ['pubmed']);
+  assert.deepEqual(results('فهرس PUBMED'), ['pubmed']);
+});

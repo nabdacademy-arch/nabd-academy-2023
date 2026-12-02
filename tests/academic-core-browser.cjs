@@ -16,9 +16,10 @@ async function main(){
    const page=await context.newPage();
    await page.goto(base+"/academy.html",{waitUntil:"domcontentloaded"});
    await page.locator("#nc-route-grid .ncore-card").first().waitFor();
-   assert.equal(await page.locator("#nc-route-grid .ncore-card").count(),16,"Academy shows all 16 current service routes");
+   assert.equal(await page.locator("#nc-route-grid .ncore-card").count(),17,"Academy shows all 17 current service routes");
+   assert.equal(await page.locator('#nc-route-grid a[href="global-health-specialties.html"]').count(),1,"Global Health Campus is reachable exactly once");
    await page.locator("#nc-route-role").selectOption("student");
-   const studentCount=await page.locator("#nc-route-grid .ncore-card").count();assert.ok(studentCount>=4&&studentCount<16,"Student filter works");
+   const studentCount=await page.locator("#nc-route-grid .ncore-card").count();assert.ok(studentCount>=4&&studentCount<17,"Student filter works");
    await page.locator("#nc-route-query").fill("Skill Passport");
    assert.equal(await page.locator("#nc-route-grid .ncore-card").count(),1,"Search matches English service title in RTL page");
    await page.locator("#nc-route-query").fill("");
@@ -49,7 +50,7 @@ async function main(){
    assert.match(await page.locator("#nc-quiz-question").innerText(),/PICO/);
    await page.goto(base+"/nabd-campus.html",{waitUntil:"domcontentloaded"});
    await page.locator("#nc-route-grid .ncore-card").first().waitFor();
-   assert.equal(await page.locator("#nc-route-grid .ncore-card").count(),16,"Digital campus has all 16 connected routes");
+   assert.equal(await page.locator("#nc-route-grid .ncore-card").count(),17,"Digital campus has all 17 connected routes");
    await context.close();
   }
   console.log("Academic Core browser acceptance passed: pathways, filtering, route planning, lecture export, bilingual switching, knowledge quiz and campus on 390px/1440px.");

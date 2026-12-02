@@ -158,7 +158,9 @@ async function switchTranslation(ctx){
    setTranslationVisible(ctx,false);
    setStatus(ctx,"لم تتوفر ترجمة محفوظة بعد؛ يمكنك إعادة المحاولة عند عودة الاتصال أو استخدام الأسئلة الجديدة المترجمة.",true);
   }
- }finally{btn.disabled=false}
+ }finally{
+  if(current(ctx)===deck)btn.disabled=false;
+ }
 }
 function answerLetters(deck,indices){
  return indices.map(index=>String.fromCharCode(65+deck.order.indexOf(index))).join(", ")||"—";
