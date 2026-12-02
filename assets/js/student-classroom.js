@@ -59,7 +59,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   function studyViewer(item,path,trigger,player,track,index){
    if(!valid()||!node.open||!trigger.isConnected)return;
    stop();for(const other of mounted)if(other.node!==node)other.stop?.();
-   const ar=document.documentElement.lang==="ar",t=(a,e)=>ar?a:e,media=classify(item.url);
+   const ar=document.documentElement.lang==="ar",t=(a,e)=>ar?a:e,media=classify(item.url),portal=trigger.dataset.nlsPortal==="true";
    const dlg=el("dialog","nsc-study-dialog"),header=el("header","nsc-study-header"),brand=el("div","nsc-study-brand","NABD · "+t("استوديو المحاضرات","Lecture Studio")),close=action(t("رجوع إلى المحاضرات","Back to lectures"));
    dlg.lang=ar?"ar":"en";dlg.dir=ar?"rtl":"ltr";dlg.setAttribute("aria-label",item.title);
    close.classList.add("nsc-study-close");header.append(brand,close);
@@ -97,9 +97,9 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    panel.append(tabs,content);showTab("transcript");
    const nav=el("nav","nsc-study-nav");nav.setAttribute("aria-label",t("التنقل بين المحاضرات","Lecture navigation"));
    for(const [delta,label] of [[-1,t("المحاضرة السابقة","Previous lecture")],[1,t("المحاضرة التالية","Next lecture")]]){
-    const b=action(label),next=track[index+delta];b.disabled=!next;b.addEventListener("click",()=>{if(!next)return;const nextTrigger=next.trigger;stop();nextTrigger.click()});nav.append(b);
+    const b=action(label),next=track[index+delta];b.disabled=!next;b.addEventListener("click",()=>{if(!next)return;const nextTrigger=next.trigger;stop();if(portal)nextTrigger.dataset.nlsPortal="true";try{nextTrigger.click()}finally{delete nextTrigger.dataset.nlsPortal}});nav.append(b);
    }
-   main.append(stage,info,panel,nav);dlg.append(header,main);if(trigger.dataset.nlsPortal==="true"){dlg.classList.add("nls-portal-dialog");document.body.append(dlg);}else player.append(dlg);
+   main.append(stage,info,panel,nav);dlg.append(header,main);if(portal){dlg.classList.add("nls-portal-dialog");document.body.append(dlg);}else player.append(dlg);
    active={player,button:trigger,dialog:dlg};trigger.setAttribute("aria-expanded","true");
    close.addEventListener("click",stop);dlg.addEventListener("cancel",e=>{e.preventDefault();stop()});
    try{dlg.showModal();close.focus()}catch{stop()}
