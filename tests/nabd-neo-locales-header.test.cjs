@@ -13,7 +13,8 @@ test("homepage preserves academy identity and existing content structure",()=>{
  assert.match(page,/أكاديمية نبض للعلوم الطبية/);
  assert.match(page,/id="nabdNeoHome"/);
  assert.match(page,/class="neo-hero"/);
- assert.match(page,/class="neo-programs"/);
+ assert.match(page,/class="neo-campus-feature"/);
+ assert.equal((neo.match(/class="neo-campus-tile"/g)||[]).length,6);
  assert.match(page,/data-neo-en="open to everyone\."/);
  assert.ok(!page.includes('data-home-lang="xx"'));
 });
@@ -30,7 +31,7 @@ test("the ten locale files actually translate every original homepage phrase",()
  assert.ok(sourceMatch,"source text manifest missing");
  const manifest=JSON.parse(sourceMatch[1]);
  assert.deepEqual(manifest,sources,"translation source manifest must not drift from homepage markup");
- assert.equal(manifest.length,135);
+ assert.equal(manifest.length,138);
  for(const lang of locales){
   const file=JSON.parse(read("assets/i18n/neo-home/"+lang+".json"));
   assert.equal(file.lang,lang);
@@ -51,7 +52,7 @@ test("language support is self-hosted, no personal content is sent to external t
 test("responsive header uses earlier breakpoint and does not change other page components",()=>{
  const css=read("assets/css/nabd-neo-mobile-languages.css");
  assert.match(page,/href="assets\/css\/nabd-neo-mobile-languages\.css\?v=1"/);
- assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=1"/);
+ assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=3"/);
  assert.match(css,/@media\(max-width:1240px\)/);
  assert.match(css,/\.neo-site \.neo-nav\.neo-open/);
  assert.match(css,/\.neo-site \.neo-lang-menu:not\(\[hidden\]\)/);

@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {cases,recording,cleanHistory,addAttempt,dashboard,priorities,teamRoles,gallery,researchDraft,portfolio} from "../next-generation/studio-core.mjs";
+import {makePracticeRecord} from "../atlas/clinical-engine.mjs";
+const item=cases[0],record=makePracticeRecord(item,item.steps.map(()=>0));
+test("audio uses existing allowlisted files only",()=>{let count=0;for(const c of cases)for(const lang of ["ar","en"]){const p=recording(c.id,lang);if(p){count++;assert.ok(fs.existsSync(new URL(p,new URL("../next-generation/",import.meta.url))));}}assert.ok(count>0);assert.equal(recording("../admin","en"),null);assert.equal(recording(item.id,"xx"),null);});
+test("local records validated and capped",()=>{assert.equal(cleanHistory([record,{...record,score:999}]).length,1);assert.equal(addAttempt(Array(45).fill(record),record).length,40);const d=dashboard([record]);assert.equal(d.evidence.completed,1);assert.equal(d.attempts,1);assert.ok(d.next.every(x=>cases.some(c=>c.id===x.id)));assert.ok(Array.isArray(priorities(record)));});
+test("visual references exist with credit and license",()=>{for(const lang of ["ar","en"])for(const m of gallery(lang)){assert.ok(fs.existsSync(new URL(m.url,new URL("../next-generation/",import.meta.url))),m.url);assert.ok(m.credit&&m.title&&m.source.startsWith("https://")&&m.license.startsWith("https://"));}});
+test("team and draft are bounded and never formal credentials",()=>{assert.deepEqual(teamRoles(3),["history","observation","handover"]);assert.deepEqual(teamRoles(999),[]);assert.equal(researchDraft({question:"x".repeat(1200)}).question.length,1000);assert.equal(portfolio([record],{}).kind,"NABD_UNVERIFIED_LOCAL_LEARNING_PORTFOLIO");});

@@ -21,8 +21,9 @@ function page(read, write, identify) {
   let listener, user='a';
   const db = {auth:{
     onAuthStateChange(fn){listener=fn},
-    getUser:identify || (async () => ({data:{user:{id:user}}}))
-  }, from(){
+    getUser:identify || (async () => ({data:{user:{id:user,email:user+"@example.invalid"}}}))
+  }, from(table){
+    if(table==="profiles"){const profile={select:()=>profile,eq:()=>profile,maybeSingle:async()=>({data:{role:"student"}})};return profile;}
     const q={select:()=>q, eq:()=>q, maybeSingle:()=>read(user), insert:()=>q, single:()=>write(user)};
     return q;
   }};
@@ -31,8 +32,8 @@ function page(read, write, identify) {
     window:{NABD_CONFIG:{supabaseUrl:'local',supabaseAnonKey:'test'},supabase:{createClient:()=>db}},
     setTimeout:fn=>queueMicrotask(fn)});
   return {get, signOut:()=>listener('SIGNED_OUT'), signIn(id){user=id;listener('SIGNED_IN',{user:{id}})},
-    submit(){
-      for(const [id,value] of Object.entries({hours:'2', email:'a@example.invalid',topic:'Teaching anatomy'}))get('n360-'+id).value=value;
+    submit(emailOverride){
+      for(const [id,value] of Object.entries({hours:'2', email:emailOverride||user+'@example.invalid',topic:'Teaching anatomy'}))get('n360-'+id).value=value;
       get('n360-consent').checked=true;
       get('n360-faculty-form').handlers.submit({preventDefault(){}});
     }};
@@ -74,3 +75,6 @@ test('switching lecturer clears entries and isolates pending saves and errors',a
     assert.equal(p.get('n360-application-status').hidden,false);
   }
 });
+
+test("a signed-in account cannot submit another person's email",async()=>{
+ let writes=0;const p=page(async()=>({data:null}),async()=>{writes++;return row('a')});await flush();p.submit('other@example.invalid');await flush();assert.equal(writes,0);assert.match(p.get('n360-auth').textContent,/بريد حسابك/);});

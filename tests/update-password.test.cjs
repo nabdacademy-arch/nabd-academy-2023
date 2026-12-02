@@ -119,3 +119,22 @@ test('stored English overrides browser Arabic and blocked storage falls back to 
   assert.match(arabic.message.textContent, /عودة الاتصال/);
   assert.equal(arabic.button.disabled, true);
 });
+
+test('Arabic validation explains how to recover without writing to the account', async () => {
+  let writes = 0;
+  const state = page({
+    async getSession() { return {data: {session: null}}; },
+    async updateUser() { writes++; return {}; }
+  }, {preferred: 'ar'});
+  state.password.value = 'short';
+  await state.submit();
+  assert.match(state.message.textContent, /8 أحرف/);
+  state.password.value = 'different';
+  await state.submit();
+  assert.match(state.message.textContent, /غير متطابقتين/);
+  state.confirmation.value = 'different';
+  await state.submit();
+  assert.match(state.message.textContent, /رابط تعيين كلمة المرور/);
+  assert.equal(writes, 0);
+  assert.equal(state.button.disabled, false);
+});

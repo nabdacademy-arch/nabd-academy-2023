@@ -88,8 +88,11 @@
 <p id="ql-import-status" class="ql-status" hidden role="status"></p>
 </section>
 <section class="ql-panel" id="ql-preview"><div class="ql-panel-header"><div><span class="ql-kicker">02 / HUMAN REVIEW & EDITOR</span><h2>معاينة الأسئلة وتصحيحها</h2><p class="ql-muted">راجع المصطلحات والإجابات قبل الحفظ. لا تُعرض أي مسودة على الطلاب.</p></div><span id="ql-question-counter" class="ql-step">0 سؤال</span></div>
+<div class="ql-toolbar"><p id="ql-key-summary" class="ql-muted" role="status">راجع مفاتيح الإجابات.</p><button id="ql-jump-missing" class="ql-button ql-button-outline" type="button">انتقل لأول إجابة ناقصة</button></div>
+<div class="ql-form"><label>الإجابات المعتمدة من المدير — إدخال جماعي (اختياري)<textarea id="ql-bulk-keys" rows="3" placeholder="1B, 2C, 3D, 26T, 27F" dir="ltr"></textarea><small>استخدم رقم السؤال وحرف الخيار، أو T / F لأسئلة الصح والخطأ. تُراجع المفاتيح قبل الحفظ ولا تُخَمَّن تلقائيًا.</small></label><div class="ql-actions"><button id="ql-apply-keys" class="ql-button ql-button-outline" type="button">تطبيق الإجابات المعتمدة</button></div><p id="ql-bulk-status" class="ql-status" role="status" hidden></p></div>
 <div id="ql-question-editor" class="ql-question-stack"><p class="ql-empty">ارفع محاضرة لتوليد الأسئلة، أو استورد امتحانًا جاهزًا، أو أضف سؤالًا يدويًا.</p></div>
 <div class="ql-toolbar"><label>نوع السؤال الجديد<select id="ql-manual-type"><option value="mcq">اختيار من متعدد</option><option value="true_false">صح أو خطأ</option><option value="essay">مقالي</option><option value="matching">توصيل</option><option value="fill_blank">إكمال الفراغ</option></select></label><button class="ql-button ql-button-outline" id="ql-add-question" type="button">+ إضافة سؤال يدوي</button></div>
+<div class="ql-form ql-two"><label>اسم الامتحان *<input id="ql-review-title" minlength="3" maxlength="220" required placeholder="اسم الامتحان"></label><label>مدة الامتحان بالدقائق *<input id="ql-review-duration" type="number" min="5" max="180" step="1" value="60" required><small>تبدأ المدة عند اعتماد النشر.</small></label></div>
 <div class="ql-actions"><button class="ql-button ql-button-secondary" type="button" id="ql-save-draft">حفظ الامتحان كمسودة</button><span class="ql-muted">النشر متاح فقط من بطاقة المسودة بعد الحفظ والموافقة.</span></div>
 <p id="ql-save-status" class="ql-status" hidden role="status"></p>
 </section>
@@ -99,6 +102,6 @@
 <section class="ql-panel" id="ql-grading" hidden><div class="ql-panel-header"><div><span class="ql-kicker">HUMAN EVALUATION</span><h2 id="ql-grading-title">إجابات الطلاب والتصحيح البشري</h2></div><button class="ql-button ql-button-outline" id="ql-close-grading" type="button">إغلاق</button></div><div id="ql-submissions"></div><p class="ql-status" id="ql-grade-status" hidden role="status"></p></section>
 </div>
 </main><footer class="ql-footer">NABD ACADEMY · EXAMINATIONS & QUALITY ASSURANCE <span>المدير العام يراجع ويعتمد، والتصحيح الآلي أولي مع إتاحة المراجعة البشرية.</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js?v=12"></script><script src="assets/js/supabase-client.js?v=12"></script><script src="assets/js/quality-director.js?v=15"></script><script src="assets/js/quality-proctor-director.js?v=2" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js?v=12"></script><script src="assets/js/supabase-client.js?v=12"></script><script src="assets/js/quality-director.js?v=16"></script><script src="assets/js/quality-proctor-director.js?v=2" defer></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 </body></html>

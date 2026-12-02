@@ -18,7 +18,9 @@ async function main(){
     await page.locator('[data-home-lang="'+lang+'"]').click();
     await page.waitForFunction(code=>document.querySelector("#nabdNeoHome").lang===code,lang);
     assert.equal(await page.locator("#nabdNeoHome").getAttribute("dir"),lang==="ur"?"rtl":"ltr");
-    assert.equal(await page.locator("#neo-h1 span").innerText(),original.translations[13],
+    const heroIndex=await page.evaluate(()=>window.NABD_HOME_LOCALES.sources.indexOf("Medical knowledge,"));
+    assert.ok(heroIndex>=0,"Hero title must exist in canonical locale source");
+    assert.equal(await page.locator("#neo-h1 span").innerText(),original.translations[heroIndex],
      "Actual hero title did not translate correctly: "+lang);
     assert.equal(await page.locator("#neoLangLoading").isVisible(),false);
     await page.locator("#neoLang").click();
