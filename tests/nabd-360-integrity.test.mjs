@@ -5,11 +5,16 @@ import {fileURLToPath} from "node:url";
 import {Script} from "node:vm";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),".."),read=p=>readFileSync(resolve(root,p),"utf8");
 let verified=0;const yes=(test,label)=>{assert.ok(test,label);verified++};
-const publicPage=read("nabd-university-360.html"),facultyPage=read("nabd-360-lecturers.html"),adminPage=read("admin.html"),home=read("index.html"),student=read("assets/js/nabd-360-student.js"),adm=read("assets/js/nabd-360-admin.js"),nav=read("assets/js/nabd-campus-navigator.js"),sig=read("assets/js/nabd-signature.js"),sql=read("supabase/migrations/20261108_nabd_university_360_role_guard_and_learning.sql");
-for(const [name,text]of [["student",student],["admin",adm]]){new Script(text,{filename:name+".js"});verified++}
+const publicPage=read("nabd-university-360.html"),facultyPage=read("faculty-portal.html"),facultyLanding=read("nabd-360-lecturers.html"),facultyRegistration=read("faculty-register.html"),facultyRegisterJS=read("assets/js/faculty-register.js"),adminPage=read("admin.html"),home=read("index.html"),student=read("assets/js/nabd-360-student.js"),adm=read("assets/js/nabd-360-admin.js"),nav=read("assets/js/nabd-campus-navigator.js"),sig=read("assets/js/nabd-signature.js"),sql=read("supabase/migrations/20261108_nabd_university_360_role_guard_and_learning.sql");
+for(const [name,text]of [["student",student],["admin",adm],["faculty-registration",facultyRegisterJS]]){new Script(text,{filename:name+".js"});verified++}
 for(const file of ["nabd-university-360.html","nabd-360-lecturers.html","assets/css/nabd-360.css","assets/css/nabd-360-admin.css","docs/NABD_UNIVERSITY_360_RELEASE.md"]){yes(existsSync(resolve(root,file)),file+" exists")}
 for(const id of ["n360-student-app","n360-stats","n360-plan-form","n360-course","n360-minutes","n360-achievements","n360-suggestions","n360-ai-plan","n360-ai-answer"]){yes(publicPage.includes('id="'+id+'"'),"Learner UI "+id)}
 for(const id of ["n360-faculty-form","n360-application-data","n360-consent","n360-hours","n360-email","n360-topic"]){yes(facultyPage.includes('id="'+id+'"'),"Lecturer UI "+id)}
+yes(facultyLanding.includes('href="faculty-portal.html"')&&facultyLanding.includes('href="faculty-register.html"')&&!facultyLanding.includes('id="n360-faculty-form"'),"Public landing links to distinct faculty services");
+yes(facultyPage.includes('id="n360-faculty-login"')&&facultyPage.includes('href="faculty-register.html"')&&!facultyPage.includes('href="portal.html"'),"Independent faculty login");
+for(const id of ["fr-name","fr-email","fr-specialty","fr-institution","fr-country","fr-password","fr-confirm","fr-consent"])yes(facultyRegistration.includes('id="'+id+'"'),"Registration field "+id);
+yes(facultyRegisterJS.includes("db.auth.signUp")&&facultyRegisterJS.includes("db.auth.resetPasswordForEmail")&&facultyRegisterJS.includes("db.auth.updateUser"),"Real account and recovery methods");
+yes(!/service_role|sb_secret_|localStorage|sessionStorage|innerHTML|insertAdjacentHTML/i.test(facultyRegisterJS),"No secrets or custom credential storage");
 yes(home.includes('href="nabd-university-360.html"'),"360 promoted in homepage");
 yes(nav.includes("nabd-university-360.html")&&nav.includes("nabd-360-lecturers.html"),"Shared campus navigation");
 yes(sig.includes("nabd-university-360.html")&&sig.includes("nabd-360-lecturers.html"),"Signature index links");

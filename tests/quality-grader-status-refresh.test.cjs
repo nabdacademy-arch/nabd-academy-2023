@@ -44,3 +44,11 @@ test('old response cannot overwrite the latest status or update a signed-out vie
  const c=ctx.loadGraderStatus();ctx.director=null;requests[2].resolve({data:{enabled:true}});await c;
  assert.equal(nodes['ql-bot-state'].textContent,'متوقف');
 });
+
+test('an unconfirmed status blocks a start request before confirmation or writes',async()=>{
+ const {ctx,requests}=setup();
+ const start=source.slice(source.indexOf('async function setGrader('),source.indexOf('\n}',source.indexOf('async function setGrader('))+2);
+ vm.runInContext(start,ctx);
+ await ctx.setGrader(true);
+ assert.equal(requests.length,0);
+});

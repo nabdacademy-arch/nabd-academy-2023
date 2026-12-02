@@ -4,8 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061e2c"><meta name="description" content="مودل نبض: بوابة الطالب الأكاديمية للدورات الخمس، الامتحانات المعتمدة، ونتائج التصحيح البشري.">
 <title>مودل نبض | بوابة الطالب الأكاديمية</title>
-<link rel="stylesheet" href="assets/css/nabd-moodle.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-moodle.css?v=2">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
+<link rel="stylesheet" href="assets/css/student-classroom.css?v=5">
+<link rel="stylesheet" href="assets/css/nabd-lecture-signature.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 </head>
 <body class="mdl-body" data-moodle-root>
 <a class="mdl-skip" href="#mdl-main">تجاوز إلى المحتوى</a>
@@ -29,6 +32,7 @@
     <a href="#mdl-overview" class="mdl-side-item"><span>◫</span><span data-ar="لوحة الطالب" data-en="My dashboard">لوحة الطالب</span></a>
     <a href="#mdl-exams-section" class="mdl-side-item"><span>✎</span><span data-ar="الامتحانات الآن" data-en="Live exams">الامتحانات الآن</span></a>
     <a href="#mdl-courses-section" class="mdl-side-item"><span>▤</span><span data-ar="الدورات المتاحة" data-en="Available courses">الدورات المتاحة</span></a>
+    <a href="#mdl-lectures-section" class="mdl-side-item" id="mdl-lectures-nav" hidden><span>▷</span><span data-ar="محاضرات المساق" data-en="Course lectures">محاضرات المساق</span></a>
     <a href="#mdl-grades-section" class="mdl-side-item"><span>▥</span><span data-ar="درجاتي ونتائجي" data-en="My grades">درجاتي ونتائجي</span></a>
   </nav>
   <div class="mdl-sidebar-bottom"><span class="mdl-status-dot"></span><span data-ar="التقييم الأكاديمي بإشراف بشري" data-en="Human-reviewed assessment">التقييم الأكاديمي بإشراف بشري</span></div>
@@ -74,7 +78,7 @@
   <div class="mdl-metrics">
     <article class="mdl-metric"><span class="mdl-metric-icon">✎</span><strong id="mdl-live-count">—</strong><span data-ar="امتحانات مفتوحة الآن" data-en="Active exams now">امتحانات مفتوحة الآن</span></article>
     <article class="mdl-metric"><span class="mdl-metric-icon">▤</span><strong id="mdl-enrolled-count">—</strong><span data-ar="دورات مسجّل بها" data-en="Enrolled courses">دورات مسجّل بها</span></article>
-    <article class="mdl-metric"><span class="mdl-metric-icon">✓</span><strong id="mdl-graded-count">—</strong><span data-ar="نتائج مصحّحة بشريًا" data-en="Human-graded results">نتائج مصحّحة بشريًا</span></article>
+    <article class="mdl-metric"><span class="mdl-metric-icon">✓</span><strong id="mdl-graded-count">—</strong><span data-ar="نتائج مصحّحة" data-en="Graded results">نتائج مصحّحة</span></article>
     <article class="mdl-metric"><span class="mdl-metric-icon">◷</span><strong id="mdl-pending-count">—</strong><span data-ar="بانتظار التصحيح" data-en="Awaiting grading">بانتظار التصحيح</span></article>
   </div>
   <p id="mdl-load-message" class="mdl-alert" hidden role="status"></p>
@@ -87,17 +91,27 @@
     <div id="mdl-courses" class="mdl-course-grid" aria-live="polite"><p class="mdl-empty">جارٍ تحميل الدورات…</p></div>
     <p class="mdl-alert" id="mdl-course-message" role="status" hidden></p>
   </section>
+  <section class="mdl-section" id="mdl-lectures-section" aria-labelledby="mdl-lectures-title">
+    <div class="mdl-section-head"><div><span class="mdl-section-no">03 / COURSE LECTURES</span><h2 id="mdl-lectures-title" data-ar="محاضرات المساق" data-en="Course lectures">محاضرات المساق</h2><p data-ar="اختر دورة مسجّلاً بها، ثم المسار العربي أو الإنجليزي. تُعرض الفيديوهات حسب ترتيب المصادر الحالية." data-en="Choose an enrolled course, then its Arabic or English study path. Videos follow the existing source order.">اختر دورة مسجّلاً بها، ثم المسار العربي أو الإنجليزي. تُعرض الفيديوهات حسب ترتيب المصادر الحالية.</p></div></div>
+    <div id="mdl-lecture-signature"></div>
+    <div id="mdl-lecture-courses" class="mdl-lecture-courses" aria-live="polite"></div>
+  </section>
   <section class="mdl-section" id="mdl-grades-section" aria-labelledby="mdl-grades-title">
-    <div class="mdl-section-head"><div><span class="mdl-section-no">03 / HUMAN-GRADED RESULTS</span><h2 id="mdl-grades-title" data-ar="درجاتي ونتائجي" data-en="My grades and results">درجاتي ونتائجي</h2><p data-ar="تظهر نتائج امتحاناتك هنا بعد أن يراجعها المصحّح ويسجّل الدرجة. لن تُحسب درجات تلقائية." data-en="Your exam results appear here only after a human reviewer records your grade. No automated marks.">تظهر نتائج امتحاناتك هنا بعد أن يراجعها المصحّح ويسجّل الدرجة. لن تُحسب درجات تلقائية.</p></div></div>
+    <div class="mdl-section-head"><div><span class="mdl-section-no">04 / EXAM RESULTS</span><h2 id="mdl-grades-title" data-ar="درجاتي ونتائجي" data-en="My grades and results">درجاتي ونتائجي</h2><p data-ar="تظهر الدرجة الآلية الأولية عند توفرها، والنتيجة الجزئية عند الحاجة إلى مراجعة، ثم الدرجة البشرية المعتمدة." data-en="Preliminary automated and partial results appear when available, followed by the approved human grade.">تظهر الدرجة الآلية الأولية عند توفرها، والنتيجة الجزئية عند الحاجة إلى مراجعة، ثم الدرجة البشرية المعتمدة.</p></div></div>
     <div class="mdl-grade-table-wrap"><table class="mdl-grade-table"><thead><tr><th data-ar="الامتحان" data-en="Examination">الامتحان</th><th data-ar="تاريخ التسليم" data-en="Submitted">تاريخ التسليم</th><th data-ar="الدرجة" data-en="Grade">الدرجة</th><th data-ar="الحالة" data-en="Status">الحالة</th></tr></thead><tbody id="mdl-grade-rows"><tr><td colspan="4">جارٍ تحميل سجل الدرجات…</td></tr></tbody></table></div>
     <div id="mdl-grade-notes" class="mdl-feedback" aria-live="polite"></div>
   </section>
 </div>
 </main></div>
-<footer class="mdl-footer"><strong>NABD ACADEMY OF MEDICAL SCIENCES</strong><span data-ar="مودل نبض هو نظام تعليمي خاص بالأكاديمية، وليس تثبيتًا لمنصة Moodle الرسمية. جميع الدرجات تخضع للتصحيح البشري." data-en="NABD Moodle is the academy's own learning portal, not an installation of the official Moodle software. Grades are reviewed by humans.">مودل نبض هو نظام تعليمي خاص بالأكاديمية، وليس تثبيتًا لمنصة Moodle الرسمية. جميع الدرجات تخضع للتصحيح البشري.</span></footer>
+<footer class="mdl-footer"><strong>NABD ACADEMY OF MEDICAL SCIENCES</strong><span data-ar="مودل نبض هو نظام تعليمي خاص بالأكاديمية، وليس تثبيتًا لمنصة Moodle الرسمية. الدرجات الآلية أولية وقابلة للمراجعة البشرية." data-en="NABD Moodle is the academy's own learning portal, not an installation of the official Moodle software. Automated grades are preliminary and subject to human review.">مودل نبض هو نظام تعليمي خاص بالأكاديمية، وليس تثبيتًا لمنصة Moodle الرسمية. الدرجات الآلية أولية وقابلة للمراجعة البشرية.</span></footer>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/js/config.js?v=12"></script>
 <script defer src="assets/js/supabase-client.js?v=12"></script>
-<script defer src="assets/js/nabd-moodle.js?v=1"></script>
+<script defer src="assets/js/student-study-paths.js?v=1"></script>
+<script defer src="assets/js/classroom-attachments.js?v=1"></script>
+<script defer src="assets/js/student-classroom.js?v=8"></script>
+<script defer src="assets/js/nabd-lecture-signature.js?v=2"></script>
+<script defer src="assets/js/nabd-moodle.js?v=5"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
+<script defer data-nabd-nexus="moodle" src="assets/js/nabd-nexus.js?v=2"></script>
 </body></html>

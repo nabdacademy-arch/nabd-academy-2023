@@ -28,7 +28,7 @@ test("exactly targeted internal pages load the isolated navigation assets",()=>{
 });
 test("the complete directory catalog links to real pages and has unique targets",()=>{
  assert.ok(Array.isArray(catalog));
- assert.equal(catalog.length,40);
+ assert.equal(catalog.length,41);
  const seen=new Set();
  for(const entry of catalog){
   const [page,ar,en,descAr,descEn,group,restricted,essential]=entry;

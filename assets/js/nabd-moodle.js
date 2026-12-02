@@ -9,6 +9,39 @@ const db=window.nabdSupabase;
 const state={user:null,profile:null,courses:null,enrollments:null,exams:null,grades:null,language:"ar",loading:false};
 const symbols={"medical-terminology":"ABC","general-anatomy":"♧",physiology:"♥",biochemistry:"⬡",pathology:"✚"};
 const t=(ar,en)=>state.language==="ar"?ar:en;
+const classroomLabels=new Map([["Lessons & lectures","الدروس والمحاضرات"],["Open lecture","فتح المحاضرة"],["External study paths","مسارات تعليمية خارجية"],["Private course attachment","مرفق خاص بالدورة"],["Open attachment","فتح المرفق"],["Open attachment ↗","فتح المرفق ↗"],["Preparing private attachment…","جارٍ تجهيز المرفق الخاص…"],["Private link expires after 10 minutes. Reopen to refresh.","الرابط الخاص ينتهي بعد 10 دقائق. أغلق المعاينة وأعد فتحها لتجديده."],["Could not open attachment. Close and try again.","تعذر فتح المرفق. أغلقه وحاول مرة أخرى."],["Individually documented videos","فيديوهات موثقة فرديًا"],["Sources still to enumerate","مصادر لم تُفهرس بعد"],["Known video duration","إجمالي المدد المعروفة"],["Videos with known duration","فيديوهات معلومة المدة"],["Published index count","عدد المحاضرات في الفهرس المنشور"],["Published index duration","مدة الفهرس المنشور"],["Published index ↗","الفهرس المنشور ↗"],["Index figures are separate from verified individual links.","أرقام الفهرس مستقلة عن الروابط الفردية الموثقة."],["Uncounted playlists are not counted as single lectures.","قوائم التشغيل غير المحصاة لا تُحسب كمحاضرة واحدة."],["Duration not verified","المدة غير متحققة"],["Documented individual lecture","محاضرة فردية موثقة"],["Individual link — metadata needs review","رابط فردي — بياناته تحتاج مراجعة"],["Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.","مواد خارجية مقترحة، وليست تسجيلات نبض أو دورات معتمدة لمدة 30 ساعة. تحتاج التغطية والتشغيل إلى مراجعة."],["Arabic study path","المسار العربي"],["English study path","المسار الإنجليزي"],["Series directory — open original index","فهرس سلسلة المحاضرات — افتح المصدر الأصلي"],["Playlist — multiple lessons","قائمة تشغيل — عدة محاضرات"],["Selected lecture","محاضرة مختارة"],["Source reference ↗","مرجع الرابط ↗"],["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],["Load more lessons","عرض المزيد من الدروس"],["Lecture","محاضرة"],["Learning resource","مورد تعليمي"],["Learning material","مادة تعليمية"],["No preview link has been published.","لم يُنشر رابط معاينة بعد."],["Open original resource ↗","فتح المورد الأصلي ↗"],["Preview","معاينة"],["Close preview","إغلاق المعاينة"],["If preview is unavailable, use the original resource link.","إذا تعذرت المعاينة، استخدم رابط المورد الأصلي."],["Loading lessons…","جارٍ تحميل الدروس…"],["Published lessons","الدروس المنشورة"],["No published lessons yet. New materials appear here when your lecturer publishes them.","لا توجد دروس منشورة بعد. تظهر المواد الجديدة هنا بمجرد نشرها من المحاضر."],["Could not load lessons. Check your connection and try again.","تعذر تحميل الدروس. تحقق من الاتصال وأعد المحاولة."],["Retry","إعادة المحاولة"],["Open lecture","فتح المحاضرة"]]);
+let lectureSignature=null;
+function clearLectureArea(){
+ lectureSignature=null;window.NABDLectureSignature?.clear();window.NABDClassroom?.clear();$("mdl-lecture-courses")?.replaceChildren();
+ const nav=$("mdl-lectures-nav");if(nav)nav.hidden=true;
+}
+function lectureId(course){return "mdl-lecture-"+String(course.id);}
+function renderLectures(){
+ const box=$("mdl-lecture-courses"),api=window.NABDClassroom;
+ if(!box)return;
+ if(!state.user||!state.profile){clearLectureArea();return}
+ const nav=$("mdl-lectures-nav");if(nav)nav.hidden=false;
+ const available=state.courses!==null&&state.enrollments!==null;
+ const byId=new Map((state.enrollments||[]).filter(e=>api?.eligible(e)).map(e=>[String(e.course_id),e]));
+ const courses=(state.courses||[]).filter(c=>byId.has(String(c.id)));
+ const signature=JSON.stringify([state.user.id,state.language,available,!!api,courses.map(c=>[c.id,c.slug,c.title_ar,c.title_en,byId.get(String(c.id)).status])]);
+ if(signature===lectureSignature)return;
+ window.NABDLectureSignature?.clear();api?.clear();box.replaceChildren();lectureSignature=signature;
+ if(!available||!api){box.append(node("p","mdl-empty",t("تعذر تحميل المحاضرات. حدّث البيانات وأعد المحاولة.","Could not load lectures. Refresh and try again.")));return}
+ if(!courses.length){box.append(node("p","mdl-empty",t("سجّل في دورة متاحة لتظهر محاضراتها هنا.","Enroll in an available course to see its lectures here.")));return}
+ for(const course of courses){
+  const card=node("article","student-course-card mdl-lecture-course");card.id=lectureId(course);
+  const head=node("div","mdl-lecture-course-head");head.append(node("span","mdl-lecture-icon",symbols[course.slug]||"▷"),node("h3","",t(course.title_ar||course.title_en,course.title_en||course.title_ar)));card.append(head);box.append(card);
+ }
+ const owner=state.user;
+ api.mount(box,courses.map(c=>byId.get(String(c.id))),owner,()=>state.user===owner&&!$("mdl-app").hidden,db,courses,value=>state.language==="ar"?(classroomLabels.get(value)||value):value);
+ window.NABDLectureSignature?.mount($("mdl-lecture-signature"),box,courses,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
+}
+function focusLecture(course){
+ if(window.NABDLectureSignature?.focusCourse(course.id))return true;
+ const target=$(lectureId(course));if(!target)return;
+ const details=target.querySelector?.(".nsc-classroom");if(details)details.open=true;
+}
 function node(tag,className,value){
  const element=document.createElement(tag);
  if(className)element.className=className;
@@ -39,10 +72,12 @@ function applyLanguage(l){
  render();
 }
 function showLogin(message=""){
+ clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=false;
  notice("mdl-login-message",message,message?"error":"");
 }
 function showDenied(){
+ clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=false;$("mdl-login").hidden=true;
 }
 function showApp(){
@@ -92,7 +127,7 @@ async function signOut(){
  if(retry.disabled)return;
  retry.disabled=true;
  state.user=null;state.profile=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
- state.loading=false;$("mdl-refresh").disabled=false;
+ state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
  $("mdl-exit").hidden=false;retry.hidden=true;
  notice("mdl-load-message","");notice("mdl-course-message","");
@@ -127,7 +162,8 @@ async function refreshAll(manual=false){
    db.from("enrollments").select("id,course_id,status,progress,enrolled_at")
      .eq("student_id",owner.id).limit(100),
    db.rpc("nabd_quality_active_exams"),
-   db.rpc("nabd_quality_student_history")
+   db.rpc("nabd_quality_student_history_v2"),
+   db.from("nabd_quality_submissions").select("exam_id,ai_score,ai_status,ai_review_required,ai_breakdown").eq("student_id",owner.id).limit(200)
   ]);
   if(state.user!==owner)return;
   const keys=["courses","enrollments","exams","grades"],labels=[
@@ -135,12 +171,17 @@ async function refreshAll(manual=false){
    t("الامتحانات","Exams"),t("الدرجات","Grades")
   ];
   const failures=[];
-  results.forEach((result,index)=>{
+  results.slice(0,4).forEach((result,index)=>{
    const value=result.status==="fulfilled"?result.value:null;
    if(!value||value.error||!Array.isArray(value.data)){
     state[keys[index]]=null;failures.push(labels[index]);
    }else state[keys[index]]=value.data;
   });
+  const auto=results[4]?.status==="fulfilled"?results[4].value:null;
+  if(state.grades&&auto&&!auto.error&&Array.isArray(auto.data)){
+   const byExam=new Map(auto.data.map(row=>[row.exam_id,row]));
+   state.grades=state.grades.map(row=>({...row,...(byExam.get(row.exam_id)||{})}));
+  }else if(state.grades){failures.push(t("الدرجات الآلية","Automated grades"));}
   lastSuccessfulRefresh=failures.length?null:Date.now();
   notice("mdl-load-message",failures.length?t("تعذر تحميل: ","Unable to load: ")+failures.join(state.language==="ar"?"، ":", ")+".":"",failures.length?"error":"");
   render();
@@ -157,10 +198,10 @@ function render(){
  $("mdl-avatar").textContent=name.trim().charAt(0)||"N";
  stat("mdl-live-count",state.exams===null?null:state.exams.length);
  stat("mdl-enrolled-count",state.enrollments===null?null:state.enrollments.length);
- stat("mdl-graded-count",state.grades===null?null:state.grades.filter(g=>g.human_score!==null).length);
- stat("mdl-pending-count",state.grades===null?null:state.grades.filter(g=>g.human_score===null).length);
+ stat("mdl-graded-count",state.grades===null?null:state.grades.filter(g=>["final","auto"].includes(gradeSummary(g).kind)).length);
+ stat("mdl-pending-count",state.grades===null?null:state.grades.filter(g=>!["final","auto"].includes(gradeSummary(g).kind)).length);
  $("mdl-course-total").textContent=state.courses===null?"—":state.courses.length+" "+t("دورات","courses");
- renderExams();renderCourses();renderGrades();
+ renderExams();renderCourses();renderGrades();renderLectures();
 }
 function renderExams(){
  const box=$("mdl-exams");box.replaceChildren();
@@ -245,7 +286,10 @@ function renderCourses(){
    if(enrol){
      actions.append(node("span","mdl-pill "+(enrol.status==="completed"?"graded":""),courseStatus(enrol)));
      const enter=node("a","",t("افتح مساحة التعلم","Open learning"));
-     enter.href="learning/";actions.append(enter);
+     if(window.NABDClassroom?.eligible(enrol)){
+       enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",e=>{if(focusLecture(course))e.preventDefault()});
+     }else{enter.href="learning/"}
+     actions.append(enter);
    }else{
      const button=node("button","mdl-primary",t("التسجيل في الدورة","Enroll now"));button.type="button";
      button.addEventListener("click",()=>enroll(course,button));
@@ -270,23 +314,46 @@ async function enroll(course,button){
  notice("mdl-course-message",t("تم تسجيلك بنجاح في دورة ","Successfully enrolled in ")+courseLabel+".","success");
  await refreshAll();
 }
+function gradeSummary(item){
+ const max=Number(item.question_count);
+ const knownMax=Number.isInteger(max)&&max>0&&max<=40;
+ const valid=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))&&Number(v)>=0&&(!knownMax||Number(v)<=max);
+ if(valid(item.human_score))return {kind:"final",score:Number(item.human_score),max:knownMax?max:null};
+ if(valid(item.ai_score))return {kind:"auto",score:Number(item.ai_score),max:knownMax?max:null};
+ if(knownMax&&item.ai_status==="needs_review"&&Array.isArray(item.ai_breakdown)&&item.ai_breakdown.length===max){
+   const seen=new Set();let total=0,checked=0;
+   for(const row of item.ai_breakdown){
+     if(!row||!Number.isInteger(row.number)||row.number<1||row.number>max||seen.has(row.number)||row.maximum_points!==1)return {kind:"review"};
+     seen.add(row.number);
+     if(row.earned_points===null)continue;
+     if(typeof row.earned_points!=="number"||!Number.isFinite(row.earned_points)||row.earned_points<0||row.earned_points>1)return {kind:"review"};
+     checked++;total+=row.earned_points;
+   }
+   if(checked>0&&checked<max)return {kind:"partial",score:Math.round(total*100)/100,max:checked,pending:max-checked};
+ }
+ return {kind:item.ai_status==="needs_review"?"review":"pending"};
+}
 function renderGrades(){
  const tbody=$("mdl-grade-rows"),notes=$("mdl-grade-notes");tbody.replaceChildren();notes.replaceChildren();
  if(state.grades===null){
    const tr=node("tr");const td=node("td","",t("تعذر تحميل الدرجات. جرّب تحديث الصفحة.","Could not load grades."));td.colSpan=4;tr.append(td);tbody.append(tr);return;
  }
  if(!state.grades.length){
-   const tr=node("tr");const td=node("td","",t("لم تسلّم أي امتحان بعد. عندما تسلّم امتحانًا ستظهر حالته ودرجته هنا بعد التصحيح.","No exam submissions yet. Your results appear here after human grading."));td.colSpan=4;tr.append(td);tbody.append(tr);return;
+   const tr=node("tr");const td=node("td","",t("لم تسلّم أي امتحان بعد. عندما تسلّم امتحانًا ستظهر حالته ودرجته هنا بعد التصحيح.","No exam submissions yet. Your results appear here as grading progresses."));td.colSpan=4;tr.append(td);tbody.append(tr);return;
  }
  for(const item of state.grades){
-   const graded=item.human_score!==null;
+   const result=gradeSummary(item),graded=result.kind==="final"||result.kind==="auto";
    const tr=node("tr"),title=node("td","",item.title||"—");
    const submitted=node("td","",dateStr(item.submitted_at,true));
    const score=node("td");
-   score.append(node("strong","",graded?String(item.human_score)+" / 100":"—"));
+   score.append(node("strong","",result.score!==undefined?String(result.score)+(result.max?" / "+result.max:""):"—"));
+   if(result.kind==="partial")score.append(node("small","",t(" للأسئلة المصححة"," for graded questions")));
    const status=node("td");
    status.append(node("span","mdl-pill "+(graded?"graded":"pending"),
-     graded?t("تم التصحيح","Graded"):t("بانتظار التصحيح البشري","Awaiting human grading")));
+     result.kind==="final"?t("درجة معتمدة","Final grade"):
+     result.kind==="auto"?t("درجة آلية أولية","Preliminary automated grade"):
+     result.kind==="partial"?t("نتيجة جزئية · متبقي "+result.pending,"Partial result · "+result.pending+" pending"):
+     result.kind==="review"?t("تحتاج مراجعة بشرية","Needs human review"):t("بانتظار التصحيح","Awaiting grading")));
    tr.append(title,submitted,score,status);tbody.append(tr);
    if(item.grade_notes){
      const card=node("article");card.append(node("strong","",item.title||""));
@@ -307,6 +374,23 @@ function refreshWhenVisible(){
  return refreshAll();
 }
 setInterval(refreshWhenVisible,60000);
+// Poll only the small results view while an unresolved submission exists.
+let resultPollBusy=false;
+async function refreshPendingGrades(){
+ const owner=state.user;
+ if(!owner||state.loading||resultPollBusy||document.visibilityState!=="visible"||window.navigator?.onLine===false||
+    !state.grades?.some(g=>["pending","partial","review"].includes(gradeSummary(g).kind)))return;
+ resultPollBusy=true;
+ try{
+   const [history,auto]=await Promise.all([db.rpc("nabd_quality_student_history_v2"),
+     db.from("nabd_quality_submissions").select("exam_id,ai_score,ai_status,ai_review_required,ai_breakdown").eq("student_id",owner.id).limit(200)]);
+   if(state.user!==owner||state.loading||history.error||auto.error||!Array.isArray(history.data)||!Array.isArray(auto.data))return;
+   const byExam=new Map(auto.data.map(row=>[row.exam_id,row]));
+   state.grades=history.data.map(row=>({...row,...(byExam.get(row.exam_id)||{})}));
+   render();
+ }catch{}finally{resultPollBusy=false;}
+}
+setInterval(refreshPendingGrades,10000);
 document.addEventListener("visibilitychange",refreshWhenVisible);
 window.addEventListener("online",()=>{lastSuccessfulRefresh=null;refreshWhenVisible()});
 })();
