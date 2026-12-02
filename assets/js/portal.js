@@ -1888,7 +1888,10 @@ async function checkSession() {
 
 
   if (!state.recoveryMode) {
-    openSignIn();
+    const requestedView = window.location.hash;
+    if (requestedView === "#signUpTab") openSignUp();
+    else if (requestedView === "#forgotPasswordButton") openForgotPassword();
+    else openSignIn();
   }
 }
 
