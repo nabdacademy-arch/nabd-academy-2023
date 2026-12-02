@@ -9,3 +9,18 @@ export function simulate({backlog,arrivals,staff,capacity,days}){
 }
 export function related(graph,id){const node=graph.nodes.find(n=>n.id===id);if(!node)return [];return graph.nodes.filter(n=>n.id!==id&&graph.edges.some(e=>{const a=Array.isArray(e)?e[0]:e.from??e.source;const b=Array.isArray(e)?e[1]:e.to??e.target;return(a===id&&b===n.id)||(b===id&&a===n.id);}));}
 export function reviewPipeline({sources,privacy,approval}){return [{id:"evidence",pass:sources===true},{id:"privacy",pass:privacy===true},{id:"human",pass:approval===true}];}
+
+export function atlasGraph(topics){
+ const ids=new Set(topics.map(t=>t.id)),edges=[],seen=new Set();
+ for(const t of topics)for(const dest of t.links||[]){if(dest===t.id||!ids.has(dest))continue;const key=[t.id,dest].sort().join('|');if(!seen.has(key)){seen.add(key);edges.push([t.id,dest]);}}
+ return {nodes:topics.map(t=>({id:t.id,label:{ar:t.ar,en:t.en},summary:{ar:t.summaryAr,en:t.summaryEn}})),edges};
+}
+export function findPath(graph,start,end){
+ const ids=new Set(graph.nodes.map(n=>n.id));if(!ids.has(start)||!ids.has(end))return [];
+ const queue=[[start]],seen=new Set([start]);for(let i=0;i<queue.length;i++){const path=queue[i],last=path[path.length-1];if(last===end)return path;for(const node of related(graph,last)){if(!seen.has(node.id)){seen.add(node.id);queue.push([...path,node.id]);}}}return [];
+}
+export function studyPlan(lessons,practice,budget){
+ if(!Number.isInteger(budget)||budget<5||budget>180)throw Error('invalid study minutes');
+ let remaining=budget;const selected=[];for(const row of rankedLessons(lessons,practice)){const minutes=row.lesson.minutes;if(!Number.isInteger(minutes)||minutes<1||minutes>remaining)continue;selected.push(row);remaining-=minutes;}return {selected,remaining,minutes:budget-remaining};
+}
+export function searchConcepts(graph,query,normalize){const q=normalize(String(query||'')).trim().split(/\s+/).filter(Boolean);return graph.nodes.filter(n=>q.every(token=>normalize([n.label.ar,n.label.en,n.id,n.summary.ar,n.summary.en].join(' ')).includes(token)));}
