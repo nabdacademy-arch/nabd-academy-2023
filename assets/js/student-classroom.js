@@ -64,7 +64,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    dlg.lang=ar?"ar":"en";dlg.dir=ar?"rtl":"ltr";dlg.setAttribute("aria-label",item.title);
    close.classList.add("nsc-study-close");header.append(brand,close);
    const main=el("div","nsc-study-main"),stage=el("div","nsc-study-stage"),info=el("section","nsc-study-info"),title=el("h2","nsc-study-title",item.title);
-   const teacher=el("p","nsc-study-teacher",path.teacher);
+   const teacher=el("p","nsc-study-teacher",item.teacher||path.teacher);
    const meta=el("p","nsc-study-meta",item.kind==="series"?t("قائمة تشغيل متعددة المحاضرات","Multi-lecture playlist"):item.kind==="directory"?t("فهرس المصدر","Source directory"):item.durationSeconds?durationLabel(item.durationSeconds):t("المدة غير موثقة","Duration not verified"));
    const original=el("a","nsc-study-original",t("فتح المصدر الأصلي ↗","Open original source ↗"));
    if(media){original.href=media.url;original.target="_blank";original.rel="noopener noreferrer"}
@@ -182,7 +182,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     group.append(numbers,el("p","nsc-reference","Uncounted playlists are not counted as single lectures."));
     let number=0;const track=[];
     for(const [index,item] of path.items.entries()){
-     const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url},{item,path,track,index});
+     const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:item.teacher||path.teacher,resource_url:item.url},{item,path,track,index});
      lesson.dataset.nscCourse=String(course.id);lesson.dataset.nscLanguage=lang;lesson.dataset.nscIndex=String(index);
      if(item.kind==="video"&&item.metadataVerified===true){
       const detail=el("div","nsc-lecture-number");detail.append(el("span","","Lecture"),el("strong","",String(++number)));
