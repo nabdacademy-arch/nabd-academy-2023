@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 import {clinicalCases} from "../clinical-cases.mjs";
 
 const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
-const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".webp":"image/webp"};
+const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".svg":"image/svg+xml",".webmanifest":"application/manifest+json",".webp":"image/webp",".mp3":"audio/mpeg"};
 const server=createServer((req,res)=>{
   try{
     const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -88,7 +88,18 @@ try{
   }
   assert.equal(await page.locator("#finalScore").textContent(),"6 / 6");
   assert.equal(await page.locator("#totalAttempts").textContent(),"1");
-  await page.locator("#decisionHistory button").first().click();
+  // The new export button is not a replay action. Test both explicitly.
+  const practice=page.getByRole("button",{name:"Download reproducible practice record",exact:true});
+  assert.equal(await practice.count(),1);
+  const downloadPromise=page.waitForEvent("download");
+  await practice.click();
+  const practiceDownload=await downloadPromise;
+  assert.match(practiceDownload.suggestedFilename(),/^nabd-practice-.*\.json$/);
+  const suite=page.locator("#attemptHistory details").first();
+  await suite.locator("summary").click();
+  await suite.locator("input[type=file]").setInputFiles({name:"practice.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({kind:"NABD_PRACTICE_RECORD",version:1,caseId:clinicalCases[1].id,revision:clinicalCases[1].revision??1,answers:[0,0,0],score:6,maxPoints:6}))});
+  await page.waitForFunction(()=>document.querySelector("#attemptHistory details [role=status]")?.textContent.includes("Score reproducible: 6/6"));
+  await page.locator("#decisionHistory .hub-decision button").first().click();
   await page.locator("#optionList button").nth(1).click();
   await page.locator("#nextStep").click();
   assert.equal(await page.locator("#finalScore").textContent(),"4 / 6");
@@ -141,8 +152,58 @@ try{
   assert.equal(await page.locator("#chambers button").count(),4);
   await page.goto(url+"/clinical-hub.html");
   assert.equal(await page.locator("#caseList button").count(),22);
+  await page.waitForFunction(()=>document.querySelector("#caseVisual")?.naturalWidth>0);
+  assert.equal(await page.locator("#speakCase").isEnabled(),true);
+  await page.goto(url+"/visual-studio.html");
+  await page.waitForFunction(()=>document.querySelectorAll("#lessonCards article").length===5);
+  assert.equal(await page.locator("#lessonCards img").count(),5);
+  await page.waitForFunction(()=>{const i=document.querySelector("#lessonCards img");return i?.naturalWidth>0&&i.getAttribute("src")?.includes("media-hd/");});
+  const storedAudio=await page.evaluate(async()=>{const a=await fetch("./audio/lesson-asthma-ar.mp3");const bytes=new Uint8Array(await a.arrayBuffer());return {ok:a.ok,size:bytes.length,header:String.fromCharCode(...bytes.slice(0,3))};});
+  assert.ok(storedAudio.ok&&storedAudio.size>1000&&storedAudio.header==="ID3");
+  await page.locator("#lessonCards article").first().getByRole("button",{name:"استمع للشرح"}).click();
+  await page.waitForFunction(()=>document.querySelector("#studioStatus")?.textContent.includes("تشغيل التسجيل"),{timeout:10000});
+  await page.locator("#studioStop").click();
+  await page.locator("#lessonCards .options button").first().click();
+  assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/صحيحة/);
+  assert.equal(await page.locator("[data-media-id]").count(),5);
+  assert.equal(await page.locator("[data-media-id] img[src]").count(),0);
+  await page.locator("#airwayFrame").fill("2");
+  assert.match(await page.locator("#airwayTranscript").textContent(),/3\/3/);
+  await page.locator("#studioLanguage").click();
+  assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
+  assert.match(await page.locator("#lessonCards article").first().locator("[role=status]").textContent(),/Correct/);
   await page.goto(url+"/hospital-3d.html");
   assert.equal(await page.locator("#wingList button").count(),13);
+  await page.goto(url+"/deep-labs.html");
+  await page.waitForFunction(()=>document.querySelector("#phys")?.textContent.includes("5.25"));
+  await page.locator("#sample").click();
+  assert.equal(await page.locator("#image").isVisible(),true);
+  await page.locator("#clear").click();
+  assert.equal(await page.locator("#image").isVisible(),false);
+  await page.locator("#lang").click();
+  assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
+  await page.goto(url+"/advanced-labs.html");
+  await page.waitForFunction(()=>document.querySelector("#metrics")?.textContent.includes("5.25"));
+  await page.locator("#tissue").selectOption("blood");
+  await page.locator("#zoom").fill("3");
+  await page.locator("#localQuery").fill("Heart");
+  await page.locator("#retrieve").click();
+  assert.ok(await page.locator("#localResults li").count()>0);
+  await page.locator("#language").click();
+  assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
+  await page.goto(url+"/frontier-lab.html");
+  await page.waitForFunction(()=>document.querySelector("#pressureSummary")?.textContent.includes("mmHg"));
+  assert.match(await page.locator("#diffusionSummary").textContent(),/Total 100\.00/);
+  await page.locator("#inside").fill("60");
+  assert.match(await page.locator("#diffusionSummary").textContent(),/Total 80\.00/);
+  await page.locator("#inside").fill("80");
+  await page.locator("#permeability").fill("0");
+  assert.match(await page.locator("#diffusionSummary").textContent(),/Inside 80\.00/);
+  await page.goto(url+"/local-ai.html");
+  assert.equal(await page.locator("#load").isDisabled(),true);
+  await page.locator("#consent").check();
+  assert.equal(await page.locator("#load").isEnabled(),true);
+  assert.equal(await page.locator("#generate").isDisabled(),true);
   const offlineImage=await page.evaluate(async()=>{
     const response=await fetch("./images/hero.webp");
     return {ok:response.ok,type:response.headers.get("content-type")};
