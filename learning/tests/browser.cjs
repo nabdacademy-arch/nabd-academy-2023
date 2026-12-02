@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
 const {existsSync}=require('node:fs');
 const chromiumPath=existsSync('/usr/bin/chromium')?'/usr/bin/chromium':existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':'/usr/bin/chromium';
 (async()=>{
- const {PACKS}=await import('../zero-core.mjs');const pack=PACKS.learning;
+ const {PACKS}=await import('../zero-core.mjs');const pack=PACKS.learning;const {SYSTEMS}=await import('../knowledge-data.mjs');
  const browser=await chromium.launch({executablePath:chromiumPath,args:['--no-sandbox']});
  try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});const page=await context.newPage(),errors=[];
@@ -31,14 +31,14 @@ const chromiumPath=existsSync('/usr/bin/chromium')?'/usr/bin/chromium':existsSyn
  await page.goto('http://127.0.0.1:8000/learning/#learn');await page.locator('#search').fill('الدم');assert.equal(await page.locator('.lesson-card').count(),1);await page.locator('#search').fill('no-match-999');assert.equal(await page.locator('.lesson-card').count(),0);
  await page.goto('http://127.0.0.1:8000/learning/#library');await page.locator('[data-bookmark=openstax]').click();await page.locator('#library-topic').selectOption('saved');assert.equal(await page.locator('.library-card').count(),1);
  await page.goto('http://127.0.0.1:8000/learning/#graph');
- assert.equal(await page.locator('#knowledge-system option').count(),12);
+ assert.equal(await page.locator('#knowledge-system option').count(),SYSTEMS.length);
  assert((await page.locator('.knowledge-hero h2').textContent()).includes('المعرفة'));
  assert.equal(await page.locator('.knowledge-peer').count(),6);
  assert((await page.locator('.knowledge-core h3').textContent()).includes('القلب'));
  await page.locator('button[data-node=hemoglobin]').first().click();
  assert((await page.locator('.graph-detail h2').textContent()).includes('الهيموغلوبين'));
  await page.locator('[data-graph-view=cards]').click();
- assert.equal(await page.locator('.knowledge-topic-tile').count(),9);
+ assert.equal(await page.locator('.knowledge-topic-tile').count(),SYSTEMS.find(s=>s.id==='cardio').ids.length);
  await page.locator('[data-graph-view=relations]').click();
  assert((await page.locator('.knowledge-relations h3').textContent()).includes('كيف'));
  await page.locator('#knowledge-system').selectOption('digestive');
