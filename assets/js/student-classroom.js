@@ -183,6 +183,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     let number=0;const track=[];
     for(const [index,item] of path.items.entries()){
      const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:path.teacher,resource_url:item.url},{item,path,track,index});
+     lesson.dataset.nscCourse=String(course.id);lesson.dataset.nscLanguage=lang;lesson.dataset.nscIndex=String(index);
      if(item.kind==="video"&&item.metadataVerified===true){
       const detail=el("div","nsc-lecture-number");detail.append(el("span","","Lecture"),el("strong","",String(++number)));
       if(item.durationSeconds)detail.append(el("span","",durationLabel(item.durationSeconds)));else detail.append(el("span","","Duration not verified"));
