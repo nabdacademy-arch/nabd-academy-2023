@@ -33,7 +33,7 @@ function init(){
  try {
   initial=decodeURIComponent(location.hash.slice(1));
  } catch {
-  // An incomplete URL fragment should leave the default category usable.
+  // A truncated or invalid fragment leaves the default category selected.
  }
  if(initial&&!groups.essential.includes(initial))category.value="all";
  new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length||r.removedNodes.length))render();}).observe(tabs,{childList:true});

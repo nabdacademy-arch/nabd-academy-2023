@@ -10,10 +10,8 @@ test("all three internal workspaces use isolated styles; homepage remains untouc
 });
 test("director finder preserves role checks and existing native tab buttons",()=>{
  for(const id of ["nabdAdminModuleFinder","nabdAdminCategory","nabdAdminSearch","nabdAdminResults"])assert.ok(admin.includes('id="'+id+'"'));
- const finderSources = [...admin.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)]
-   .map(match => match[1].split("?")[0])
-   .filter(src => src === "assets/js/nabd-admin-module-finder.js");
- assert.deepEqual(finderSources, ["assets/js/nabd-admin-module-finder.js"]);
+ const finderVersion=admin.match(/src="assets\/js\/nabd-admin-module-finder\.js\?v=(\d+)"/);
+ assert.ok(finderVersion && Number(finderVersion[1])>=1,"Load versioned internal module finder");
  assert.match(admin,/profile\.role!=="admin"/);
  assert.match(admin,/id="loginForm"/);
  for(const id of ["students","overview","applications","councilAccounts","consultations"])assert.ok(admin.includes('data-tab="'+id+'"'));
@@ -40,7 +38,7 @@ test("faculty shortcuts stay inside authenticated workspace and have real target
 test("director search initializes for complete and malformed deep links", () => {
  const vm = require("node:vm");
  for (const [hash, expectedGroup] of [["", "essential"], ["#%73tudents", "essential"],
-   ["#council%41ccounts", "all"], ["#%", "essential"]]) {
+   ["#council%41ccounts", "all"], ["#%", "essential"], ["#%D8", "essential"]]) {
   const listeners = {};
   const search = {value: "", addEventListener(event, fn) { listeners[event] = fn; }};
   const category = {value: "essential", addEventListener() {}};
