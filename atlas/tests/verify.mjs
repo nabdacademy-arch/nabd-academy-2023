@@ -23,7 +23,17 @@ assert.match(html,/lang="ar" dir="rtl"/);
 assert.match(html,/data-view-button="case"/);
 assert.match(html,/data-view-button="offline"/);
 assert.match(html,/heart-lab.html/);
-assert.match(sw,/nabd-atlas-foundation-v7/);
+const version=sw.match(/const CACHE\s*=\s*"([^"]+)"/)?.[1];
+assert.ok(/^nabd-atlas-foundation-v\d+(?:-deep-labs)?$/.test(version));
+assert.equal(app.match(/const CACHE\s*=\s*"([^"]+)"/)?.[1],version);
+for(const file of ["deep-labs.html","deep-labs.css","deep-labs.mjs","deep-labs-core.mjs","advanced-labs.html","advanced-labs.mjs","advanced-core.mjs","frontier-core.mjs","frontier-lab.html","frontier-lab.mjs","local-ai.html","local-ai.mjs","local-ai-worker.mjs"]){assert.ok(existsSync(new URL(file,root)),file);assert.ok(sw.includes(`"./${file}"`),file);assert.ok(app.includes(`"./${file}"`),file);}
+await import("../deep-labs.test.mjs");
+await import("./advanced.mjs");
+await import("./frontier.mjs");
+await import("./visual.mjs");
+await import("./visual-media.mjs");
+await import("./visual-hd.mjs");
+for(const file of ["visual-audio.mjs","visual-data.mjs","visual-art.mjs","visual-studio.html","visual-studio.css","visual-studio.mjs","visual-media-data.mjs","visual-media.mjs","visual-hd.mjs"]){assert.ok(existsSync(new URL(file,root)),file);assert.ok(sw.includes(`"./${file}"`),file);assert.ok(app.includes(`"./${file}"`),file);}
 assert.match(html,/clinical-hub.html/);
 assert.match(html,/hospital-3d.html/);
 assert.match(app,/hospital-3d\.mjs/);

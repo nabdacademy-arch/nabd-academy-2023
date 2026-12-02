@@ -1,0 +1,11 @@
+{
+  "name": "NABD Academy — Next Generation",
+  "short_name": "NABD",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#041b2a",
+  "theme_color": "#041b2a",
+  "lang": "ar",
+  "dir": "rtl"
+}

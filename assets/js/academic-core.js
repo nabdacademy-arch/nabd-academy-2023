@@ -5,6 +5,7 @@ const d=document,$=id=>d.getElementById(id),en=()=>d.documentElement.lang==="en"
 const tr=(ar,english)=>en()?english:ar;
 const node=(tag,cls,txt)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
 const routes=[
+["health-specialties","✦","حرم نبض العالمي للعلوم الصحية","Global Health Campus","ستة مسارات تعليمية صحية: الطب والأسنان والتمريض والعلاج الطبيعي والنفسي والبيطري","Six health learning pathways: medicine, dentistry, nursing, physiotherapy, psychology and veterinary medicine","global-health-specialties.html","student lecturer research"],
 ["student","◈","بوابة الطالب","Student Portal","حسابك ومقرراتك وشهاداتك","Courses, certificates and your account","portal.html","student"],
 ["learning","✳","عالم الطالب","Learning Universe","الدروس والمراجعة ومصادر التعلّم","Learning, revision and study resources","learning/","student lecturer"],
 ["atlas","♥","أطلس نبض الطبي","NABD ATLAS","مختبرات التشريح والتعلّم التفاعلي","Anatomy labs and interactive learning","atlas/","student lecturer"],

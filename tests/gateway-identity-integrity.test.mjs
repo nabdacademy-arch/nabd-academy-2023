@@ -34,7 +34,8 @@ for(const [file,markers] of Object.entries({
 "university-os.html":['id="osLoginForm"','id="osGate"'],
 "research-office.html":['id="authForm"','id="loginArea"'],
 "executive-application.html":['id="applicationForm"'],
-"nabd-360-lecturers.html":['id="n360-faculty-form"']
+"nabd-360-lecturers.html":['href="faculty-portal.html"','href="faculty-register.html"'],
+"faculty-portal.html":['id="n360-faculty-form"','id="n360-faculty-login"']
 })){
   const html=read(file);
   for(const mark of markers)assert.ok(html.includes(mark),file+": "+mark+" preserved");

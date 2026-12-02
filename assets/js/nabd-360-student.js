@@ -9,12 +9,12 @@ const tr=(ar,en)=>state.lang==="ar"?ar:en,local=(ar,en)=>state.lang==="ar"?(ar||
 const privatePattern=/(?:\S+@\S+\.\S+)|(?:\+?\d[\s\-]?){8,}|(?:password|passport|patient\s*(?:id|name|record)|كلمة\s*(?:السر|المرور)|اسم\s*المريض|رقم\s*الهويه|رقم\s*الهوية)/iu;
 function date(value){const t=new Date(value);return Number.isFinite(t.getTime())?new Intl.DateTimeFormat(state.lang==="ar"?"ar":"en",{dateStyle:"medium"}).format(t):""}
 function note(id,ar,en,isError=false){const el=$(id);if(!el)return;el.textContent=tr(ar,en);el.classList.toggle("bad",!!isError)}
-function authError(ar,en){note("n360-auth",ar,en,true);const a=node("a","",tr("تسجيل الدخول ↗","Sign in ↗"));a.href="learning/#account";$("n360-auth").append(" ",a)}
+function authError(ar,en){note("n360-auth",ar,en,true);const a=node("a","",tr("تسجيل الدخول ↗","Sign in ↗"));a.href=mode==="faculty"?"#n360-faculty-access":"learning/#account";$("n360-auth").append(" ",a)}
 function translate(){
  D.documentElement.lang=state.lang;D.documentElement.dir=state.lang==="ar"?"rtl":"ltr";
  $("n360-lang").textContent=tr("EN","عربي");D.querySelectorAll("[data-ar][data-en]").forEach(x=>x.textContent=x.dataset[state.lang]);
  if(mode==="student"&&state.user){renderStats();renderRecommendations();renderAchievements()}
- if(mode==="faculty"&&state.app)renderApplication()
+ if(mode==="faculty"&&state.app)renderApplication(); if(mode==="faculty"&&state.user&&!$("n360-faculty-admin").hidden)void facultyAdmin()
 }
 function makeLink(href,ar,en){const a=node("a","",tr(ar,en)+" ↗");a.href=href;return a}
 function visible(x){return Array.isArray(x)}
@@ -119,6 +119,57 @@ async function savePlan(e){
  }catch(err){note("n360-plan-status","لم يُؤكد حفظ الخطة. تحقق من الاتصال والصلاحيات.","Plan could not be saved. Check connectivity and account permissions.",true)}
  finally{state.busy=false;$("n360-save-plan").disabled=false}
 }
+
+function facultyAccess(){
+ if(mode!=="faculty")return;
+ $("n360-faculty-login").hidden=!!state.user;
+ $("n360-faculty-logout").hidden=!state.user;
+ $("n360-signed-in-email").textContent=state.user?.email||"";
+ if(!state.user){$("n360-faculty-admin").hidden=true;$("n360-admin-requests").replaceChildren();$("n360-admin-status").textContent="";}
+}
+async function facultyLogin(e){
+ e.preventDefault();if(!state.db)return note("n360-login-status","خدمة الحساب غير متاحة.","Account service unavailable.",true);
+ const btn=e.submitter;btn.disabled=true;
+ try{const {error}=await state.db.auth.signInWithPassword({email:$("n360-login-email").value.trim(),password:$("n360-login-password").value});
+ if(error)throw error;
+ $("n360-faculty-login").reset();note("n360-login-status","تم تسجيل الدخول.","Signed in.");}
+ catch(err){note("n360-login-status","تعذر تسجيل الدخول. تحقق من بياناتك.","Sign-in failed. Check your credentials.",true);}
+ finally{btn.disabled=false;}
+}
+async function facultyAdmin(){
+ if(mode!=="faculty"||!state.user||!state.db)return;
+ const revision=state.serial,uid=state.user.id,host=$("n360-admin-requests");
+ $("n360-faculty-admin").hidden=true;host.replaceChildren();
+ try{
+ const check=await state.db.from("profiles").select("role").eq("id",uid).maybeSingle();
+ if(revision!==state.serial||state.user?.id!==uid||check.error||check.data?.role!=="admin")return;
+ $("n360-faculty-admin").hidden=false;
+ note("n360-admin-status","جارٍ تحميل الطلبات…","Loading applications…");
+ const {data,error}=await state.db.from("nabd_360_lecturer_applications").select("id,applicant_id,full_name,contact_email,expertise,institution,country,offer_topic,weekly_hours,status,created_at,admin_note").order("created_at",{ascending:false}).limit(100);
+ if(revision!==state.serial)return;if(error)throw error;
+ note("n360-admin-status",`الطلبات المعروضة: ${data.length} (حتى 100)`,`Applications shown: ${data.length} (up to 100)`);
+ for(const a of data){
+ const card=node("article","n360-suggestion");card.append(node("strong","",a.full_name),node("p","",a.contact_email+" · "+a.country),node("p","",a.expertise+" · "+a.institution),node("p","",a.offer_topic),node("small","",a.status+" · "+date(a.created_at)));
+ const input=node("textarea","");input.maxLength=500;input.rows=2;input.value=a.admin_note||"";input.setAttribute("aria-label",tr("ملاحظات الإدارة","Staff notes"));
+ const select=node("select","");select.setAttribute("aria-label",tr("حالة المراجعة","Review status"));
+ for(const [value,ar,en] of [["pending","بانتظار المراجعة","Pending"],["reviewing","قيد المراجعة","Reviewing"],["approved","مقبول","Approved"],["declined","مرفوض","Declined"]]){const option=node("option","",tr(ar,en));option.value=value;select.append(option);}
+ select.value=a.status;
+ const verify=node("input","");verify.type="checkbox";const label=node("label","n360-consent");label.append(verify,node("span","",tr("تحققت من هوية المحاضر وموافقته شخصيًا قبل القبول.","I verified the lecturer's identity and personal consent before approval.")));
+ const btn=node("button","n360-btn primary",tr("حفظ المراجعة","Save review"));btn.type="button";const result=node("p","");result.setAttribute("role","status");
+ btn.addEventListener("click",async()=>{
+ if(revision!==state.serial||state.user?.id!==uid)return;
+ if(select.value==="approved"&&!verify.checked){result.textContent=tr("يجب التحقق من الهوية والموافقة قبل القبول.","Verify identity and consent before approval.");return;}
+ btn.disabled=true;
+ try{const {data:updated,error:err}=await state.db.from("nabd_360_lecturer_applications").update({status:select.value,admin_note:input.value.trim()||null,reviewed_at:new Date().toISOString()}).eq("id",a.id).eq("status",a.status).select("id,status").maybeSingle();
+ if(revision!==state.serial)return;if(err||!updated)throw err||Error("No row updated");
+ result.textContent=tr("تم حفظ المراجعة.","Review saved.");a.status=updated.status;if(state.app?.id===a.id){state.app.status=updated.status;renderApplication();}
+ }catch(err){if(revision===state.serial)result.textContent=tr("لم يتم الحفظ. تحقق من الصلاحية أو حدّث الطلبات.","Not saved. Check permissions or refresh requests.");}finally{btn.disabled=false;}
+ });
+ card.append(input,select,label,btn,result);host.append(card);
+ }
+ }catch(err){if(revision===state.serial)note("n360-admin-status","تعذّر تحميل الطلبات.","Could not load applications.",true);}
+}
+
 function renderApplication(){
  const box=$("n360-application-status"),form=$("n360-application");
  if(!box||!form)return;
@@ -134,6 +185,12 @@ async function loadFaculty(){
  if(revision!==state.serial)return;
  if(error||data&&data.applicant_id!==state.user.id){note("n360-auth","تعذر قراءة الطلب. لن نفترض عدم وجوده.","Could not verify your existing application.",true);return}
  state.app=data||null;$("n360-application").hidden=!!state.app;
+ $("n360-email").value=state.user.email||""; $("n360-email").readOnly=true;
+ if(!state.app){
+ const meta=state.user.user_metadata||{},details=meta.faculty_details||{};
+ const fill=(id,value)=>{if(typeof value==="string"&&!$(id).value)$(id).value=value.slice(0,$(id).maxLength>0?$(id).maxLength:180)};
+ fill("n360-fullname",meta.full_name);fill("n360-expertise",details.specialty);fill("n360-institution",details.institution);fill("n360-country",details.country);
+ }
  renderApplication();note("n360-auth","حسابك موثّق. يمكنك متابعة طلبك أو التقديم.","Authenticated: you may submit or track an application.")
 }
 async function submitFaculty(e){
@@ -145,6 +202,7 @@ async function submitFaculty(e){
   expertise:val("n360-expertise"),institution:val("n360-institution"),
   country:val("n360-country"),offer_topic:topic,weekly_hours:hours,consent:$("n360-consent").checked,status:"pending"
  };
+ if(email.toLowerCase()!==(state.user.email||"").toLowerCase()){note("n360-auth","استخدم بريد حسابك الشخصي. يمكن للإدارة دعوة محاضر آخر.","Use your own account email. Staff can invite another lecturer.",true);return;}
  if(!payload.consent||!Number.isInteger(hours)||hours<1||hours>12||topic.length<10||topic.length>800||!email.includes("@")||privatePattern.test(topic)){
   note("n360-auth","تحقق من الحقول والموافقة وتجنب إدخال بيانات خاصة بالمرضى.","Check your details and consent; do not include patient information.",true);return
  }
@@ -181,7 +239,7 @@ function clearPrivate(){
  if($("n360-student-app"))$("n360-student-app").hidden=true;
  if($("n360-achievements"))$("n360-achievements").replaceChildren(node("p","n360-hint",tr("سجّل الدخول لعرض ملفك.","Sign in to view your record.")));
  if(mode==="faculty"){
-  $("n360-faculty-form").reset();
+  facultyAccess(); $("n360-faculty-form").reset();
   $("n360-application-data").replaceChildren();
   $("n360-apply-submit").disabled=false;
   state.busy=false;
@@ -212,11 +270,16 @@ async function boot(){
   if(revision!==state.serial)return;
   if(error||!data?.user?.id){authError("سجّل الدخول إلى حسابك أولًا لعرض بياناتك الخاصة.","Sign in first to view private records.");return}
   state.user=data.user;
-  if(mode==="student")await loadStudent();else await loadFaculty()
+  if(mode==="student")await loadStudent();else {facultyAccess();await Promise.all([loadFaculty(),facultyAdmin()]);}
  }catch(err){if(mode!=="faculty"||revision===state.serial)authError("تعذر التحقق من الحساب أو قاعدة البيانات.","Could not verify your account or database.")}
 }
 $("n360-lang").addEventListener("click",()=>{state.lang=state.lang==="ar"?"en":"ar";translate()});
 if(mode==="student"){$("n360-plan-form").addEventListener("submit",e=>{void savePlan(e)});$("n360-ai-plan").addEventListener("click",()=>{void generateStudyRevision()})}
-else $("n360-faculty-form").addEventListener("submit",e=>{void submitFaculty(e)});
+else {
+ $("n360-faculty-form").addEventListener("submit",e=>{void submitFaculty(e)});
+ $("n360-faculty-login").addEventListener("submit",e=>{void facultyLogin(e)});
+ $("n360-faculty-logout").addEventListener("click",async()=>{if(!state.db)return;const {error}=await state.db.auth.signOut({scope:"local"});if(error)note("n360-login-status","تعذر تسجيل الخروج.","Sign-out failed.",true);else note("n360-login-status","تم تسجيل الخروج.","Signed out.");});
+ $("n360-admin-refresh").addEventListener("click",()=>{void facultyAdmin()});
+}
 translate();void boot();
 })();
