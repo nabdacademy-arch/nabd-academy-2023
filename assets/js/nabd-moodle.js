@@ -12,7 +12,7 @@ const t=(ar,en)=>state.language==="ar"?ar:en;
 const classroomLabels=new Map([["Lessons & lectures","الدروس والمحاضرات"],["Open lecture","فتح المحاضرة"],["External study paths","مسارات تعليمية خارجية"],["Private course attachment","مرفق خاص بالدورة"],["Open attachment","فتح المرفق"],["Open attachment ↗","فتح المرفق ↗"],["Preparing private attachment…","جارٍ تجهيز المرفق الخاص…"],["Private link expires after 10 minutes. Reopen to refresh.","الرابط الخاص ينتهي بعد 10 دقائق. أغلق المعاينة وأعد فتحها لتجديده."],["Could not open attachment. Close and try again.","تعذر فتح المرفق. أغلقه وحاول مرة أخرى."],["Individually documented videos","فيديوهات موثقة فرديًا"],["Sources still to enumerate","مصادر لم تُفهرس بعد"],["Known video duration","إجمالي المدد المعروفة"],["Videos with known duration","فيديوهات معلومة المدة"],["Published index count","عدد المحاضرات في الفهرس المنشور"],["Published index duration","مدة الفهرس المنشور"],["Published index ↗","الفهرس المنشور ↗"],["Index figures are separate from verified individual links.","أرقام الفهرس مستقلة عن الروابط الفردية الموثقة."],["Uncounted playlists are not counted as single lectures.","قوائم التشغيل غير المحصاة لا تُحسب كمحاضرة واحدة."],["Duration not verified","المدة غير متحققة"],["Documented individual lecture","محاضرة فردية موثقة"],["Individual link — metadata needs review","رابط فردي — بياناته تحتاج مراجعة"],["Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.","مواد خارجية مقترحة، وليست تسجيلات نبض أو دورات معتمدة لمدة 30 ساعة. تحتاج التغطية والتشغيل إلى مراجعة."],["Arabic study path","المسار العربي"],["English study path","المسار الإنجليزي"],["Series directory — open original index","فهرس سلسلة المحاضرات — افتح المصدر الأصلي"],["Playlist — multiple lessons","قائمة تشغيل — عدة محاضرات"],["Selected lecture","محاضرة مختارة"],["Source reference ↗","مرجع الرابط ↗"],["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],["Load more lessons","عرض المزيد من الدروس"],["Lecture","محاضرة"],["Learning resource","مورد تعليمي"],["Learning material","مادة تعليمية"],["No preview link has been published.","لم يُنشر رابط معاينة بعد."],["Open original resource ↗","فتح المورد الأصلي ↗"],["Preview","معاينة"],["Close preview","إغلاق المعاينة"],["If preview is unavailable, use the original resource link.","إذا تعذرت المعاينة، استخدم رابط المورد الأصلي."],["Loading lessons…","جارٍ تحميل الدروس…"],["Published lessons","الدروس المنشورة"],["No published lessons yet. New materials appear here when your lecturer publishes them.","لا توجد دروس منشورة بعد. تظهر المواد الجديدة هنا بمجرد نشرها من المحاضر."],["Could not load lessons. Check your connection and try again.","تعذر تحميل الدروس. تحقق من الاتصال وأعد المحاولة."],["Retry","إعادة المحاولة"],["Open lecture","فتح المحاضرة"]]);
 let lectureSignature=null;
 function clearLectureArea(){
- lectureSignature=null;window.NABDLectureSignature?.clear();window.NABDClassroom?.clear();$("mdl-lecture-courses")?.replaceChildren();
+ lectureSignature=null;window.NABDStructuredStudy?.clear();window.NABDLectureSignature?.clear();window.NABDClassroom?.clear();$("mdl-lecture-courses")?.replaceChildren();
  const nav=$("mdl-lectures-nav");if(nav)nav.hidden=true;
 }
 function lectureId(course){return "mdl-lecture-"+String(course.id);}
@@ -26,7 +26,7 @@ function renderLectures(){
  const courses=(state.courses||[]).filter(c=>byId.has(String(c.id)));
  const signature=JSON.stringify([state.user.id,state.language,available,!!api,courses.map(c=>[c.id,c.slug,c.title_ar,c.title_en,byId.get(String(c.id)).status])]);
  if(signature===lectureSignature)return;
- window.NABDLectureSignature?.clear();api?.clear();box.replaceChildren();lectureSignature=signature;
+ window.NABDStructuredStudy?.clear();window.NABDLectureSignature?.clear();api?.clear();box.replaceChildren();lectureSignature=signature;
  if(!available||!api){box.append(node("p","mdl-empty",t("تعذر تحميل المحاضرات. حدّث البيانات وأعد المحاولة.","Could not load lectures. Refresh and try again.")));return}
  if(!courses.length){box.append(node("p","mdl-empty",t("سجّل في دورة متاحة لتظهر محاضراتها هنا.","Enroll in an available course to see its lectures here.")));return}
  for(const course of courses){
@@ -36,6 +36,7 @@ function renderLectures(){
  const owner=state.user;
  api.mount(box,courses.map(c=>byId.get(String(c.id))),owner,()=>state.user===owner&&!$("mdl-app").hidden,db,courses,value=>state.language==="ar"?(classroomLabels.get(value)||value):value);
  window.NABDLectureSignature?.mount($("mdl-lecture-signature"),box,courses,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
+ window.NABDStructuredStudy?.mount($("mdl-structured-study"),courses,owner,db,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
 }
 function focusLecture(course){
  if(window.NABDLectureSignature?.focusCourse(course.id))return true;
