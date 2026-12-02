@@ -67,3 +67,15 @@ test("an older completion cannot enable the button during the next request", asy
   assert.equal(nodes.title.textContent, "تعذّر الاتصال");
   assert.equal(nodes.check.disabled, false);
 });
+
+
+test("editing a pending QR without submitting keeps its late result hidden", async () => {
+  const {nodes, requests} = page();
+  nodes.token.value = second;
+  nodes.token.input();
+  requests[0].reply("valid");
+  await settle();
+  assert.equal(nodes.result.hidden, true);
+  assert.equal(nodes.check.disabled, false);
+  assert.equal(requests.length, 1);
+});

@@ -6,6 +6,9 @@
   const safeURL=value=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
   let user=null, assignments=[], courses=[], records=[], admin=false, offset=0, generation=0;
   const pageSize=30;
+  const files=window.NABDClassroomFiles;
+  function clearAttachment(){if(el('classroom-existing-file'))el('classroom-existing-file').hidden=true;if(el('classroom-existing-name'))el('classroom-existing-name').textContent='';}
+
   const status=message=>{el('studio-status').textContent=message};
   const title=id=>{const c=courses.find(x=>String(x.id)===String(id));return c?.title_ar||c?.title||c?.title_en||id};
   const assigned=id=>assignments.some(x=>x.lecturer_id===user?.id&&x.active&&x.course_id===id);
@@ -18,7 +21,7 @@
     const visible=records.filter(x=>(filter==='all'||x.status===filter)&&[x.title,x.objective,title(x.course_id)].join(' ').toLocaleLowerCase().includes(q));
     el('studio-records').innerHTML=visible.length?visible.map(x=>{
       const link=safeURL(x.resource_url), date=x.starts_at?new Intl.DateTimeFormat('ar',{dateStyle:'medium',timeStyle:'short'}).format(new Date(x.starts_at)):'';
-      return `<article class="nw-record"><span class="nw-badge">${x.status==='published'?'منشور':'مسودة'} · ${x.kind==='session'?'جلسة':'مورد'}</span><h3>${escape(x.title)}</h3><small>${escape(title(x.course_id))}${date?' · '+escape(date):''}</small><p><strong>هدف التعلّم</strong><br>${escape(x.objective)}</p>${x.description?`<p>${escape(x.description)}</p>`:''}${x.reference?`<p>المرجع: ${escape(x.reference)}</p>`:''}<div class="nw-toolbar">${link?`<a href="${escape(link)}" target="_blank" rel="noopener noreferrer">فتح المورد ↗</a>`:''}${canEdit(x)?`<button class="nw-btn secondary" data-edit="${escape(x.id)}">تعديل السجل</button>`:''}</div></article>`;
+      return `<article class="nw-record"><span class="nw-badge">${x.status==='published'?'منشور':'مسودة'} · ${x.kind==='session'?'جلسة':'مورد'}</span><h3>${escape(x.title)}</h3><small>${escape(title(x.course_id))}${date?' · '+escape(date):''}</small><p><strong>هدف التعلّم</strong><br>${escape(x.objective)}</p>${x.description?`<p>${escape(x.description)}</p>`:''}${x.reference?`<p>المرجع: ${escape(x.reference)}</p>`:''}${x.attachment_name?`<p>مرفق خاص: ${escape(x.attachment_name)}</p>`:''}<div class="nw-toolbar">${link?`<a href="${escape(link)}" target="_blank" rel="noopener noreferrer">فتح المورد ↗</a>`:''}${canEdit(x)?`<button class="nw-btn secondary" data-edit="${escape(x.id)}">تعديل السجل</button>`:''}</div></article>`;
     }).join(''):'<p>لا توجد سجلات مطابقة ضمن النتائج المحمّلة.</p>';
     el('studio-stats').innerHTML=[[new Set(records.map(x=>x.course_id)).size,'دورات في النتائج المحمّلة'],[records.filter(x=>x.status==='published').length,'مواد منشورة محمّلة'],[records.filter(x=>x.kind==='session').length,'جلسات محمّلة']].map(([n,t])=>`<div class="nw-stat"><b>${n}</b><span>${t}</span></div>`).join('');
   }
@@ -46,7 +49,7 @@
     async function refresh(){
     const token=++generation;el('studio-more').hidden=true;records=[];assignments=[];courses=[];admin=false;
     el('studio-workspace').hidden=true;el('studio-admin').hidden=true;el('studio-editor').hidden=true;
-    el('studio-record').reset();el('studio-record').elements.id.value='';el('editor-title').textContent='صمّم جلسة أو موردًا';
+    el('studio-record').reset();clearAttachment();el('studio-record').elements.id.value='';el('editor-title').textContent='صمّم جلسة أو موردًا';
     let result;
     try{result=await db.auth.getUser()}catch(error){
       if(token!==generation)return;
@@ -78,6 +81,17 @@
     const url=f.get('resource_url').trim();if(url&&!safeURL(url)){status('استخدم رابطًا يبدأ بـ https:// أو http://.');return}
     const payload={course_id:course,kind:f.get('kind'),title:f.get('title').trim(),objective:f.get('objective').trim(),description:f.get('description').trim(),reference:f.get('reference').trim(),resource_url:url,starts_at:f.get('starts_at')?new Date(f.get('starts_at')).toISOString():null,status:f.get('status')};
     if(!payload.title||!payload.objective){status('أدخل العنوان وهدف التعلّم.');return}
+    const token=generation,owner=user,attachment=f.get('attachment'),remove=f.get('remove_attachment')==='on';
+    if(id&&!original.updated_at){status('تعذّر التحقق من نسخة السجل. حدّث القائمة أولًا.');return}
+    if(attachment?.size){
+      if(!files){status('تعذر تحميل نظام المرفقات. أعد تحميل الصفحة.');return}
+      try{files.typeFor(attachment)}catch{status('اختر PDF أو PPTX أو MP4 أو WebM بحجم لا يتجاوز 6 ميغابايت.');return}
+      status('جارٍ رفع الملف الخاص… لا تغلق الصفحة.');
+      Object.assign(payload,await files.upload(db,attachment,course,original?.lecturer_id||owner.id,crypto.randomUUID()));
+      if(token!==generation||user?.id!==owner.id)return;
+    }else if(remove){payload.attachment_path=null;payload.attachment_name=null}
+    else if(original?.attachment_path&&String(original.course_id)!==String(course)){status('عند نقل الدورة، أرفق ملفًا جديدًا أو ألغِ ربط الملف القديم.');return}
+    if(token!==generation||user?.id!==owner.id)return;
     if(id){
       if (!original.updated_at) {
         status('تعذّر التحقق من نسخة السجل. احتفظ بنسخة من تعديلاتك ثم حدّث القائمة.');
@@ -91,12 +105,15 @@
         return;
       }
     } else await checked(db.from('nabd_teaching_records').insert({...payload,lecturer_id:user.id}).select().single());
-    await refresh();status('تم حفظ السجل بنجاح.');
+    if(token!==generation||user?.id!==owner.id)return;
+    await refresh();if(user?.id===owner.id)status('تم حفظ السجل بنجاح.');
   })});
   el('studio-assignment').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{if(!admin)throw Error('Unauthorized');const f=new FormData(event.target);await checked(db.from('nabd_teaching_assignments').upsert({lecturer_id:f.get('lecturer_id').trim(),course_id:f.get('course_id'),display_name:f.get('display_name').trim(),active:f.get('active')==='true'},{onConflict:'lecturer_id,course_id'}).select());await refresh();status('تم حفظ التكليف.');})});
   el('studio-records').addEventListener('click',event=>{const button=event.target.closest('[data-edit]');if(!button)return;const row=records.find(x=>x.id===button.dataset.edit);if(!row||!canEdit(row))return;const form=el('studio-record');for(const name of ['id','course_id','kind','title','objective','description','reference','resource_url','status'])form.elements[name].value=row[name]||'';
+    clearAttachment();if(form.elements.attachment)form.elements.attachment.value='';if(form.elements.remove_attachment)form.elements.remove_attachment.checked=false;
+    if(row.attachment_name&&el('classroom-existing-file')){el('classroom-existing-file').hidden=false;el('classroom-existing-name').textContent='المرفق الحالي: '+row.attachment_name;}
     const d=row.starts_at?new Date(row.starts_at):null;form.elements.starts_at.value=d?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';el('editor-title').textContent='تعديل السجل';el('studio-editor').scrollIntoView({block:'start'});form.elements.title.focus();});
-  el('studio-cancel').onclick=()=>{el('studio-record').reset();el('studio-record').elements.id.value='';el('editor-title').textContent='صمّم جلسة أو موردًا'};
+  el('studio-cancel').onclick=()=>{el('studio-record').reset();clearAttachment();el('studio-record').elements.id.value='';el('editor-title').textContent='صمّم جلسة أو موردًا'};
   el('studio-refresh').onclick=()=>busy(el('studio-refresh'),refresh);
   // loadPage owns its own lock. Wrapping it in busy() would disable the
   // button before loadPage checks it, preventing pagination entirely.
@@ -109,7 +126,7 @@
     el('studio-workspace').hidden=true;
     el('studio-editor').hidden=true;
     el('studio-admin').hidden=true;
-    el('studio-record').reset();
+    el('studio-record').reset();clearAttachment();
     el('studio-record').elements.id.value='';
     el('studio-assignment').reset();
     el('studio-assignments').textContent='';
