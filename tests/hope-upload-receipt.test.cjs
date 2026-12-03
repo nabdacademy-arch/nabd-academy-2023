@@ -35,7 +35,7 @@ function page(lang, online, responses) {
     calls.push(options.body);
     const reply=responses.shift();
     if (!reply) throw new TypeError('offline');
-    return {ok:true,json:async()=>reply};
+    return {ok:reply.httpOk!==false,json:async()=>reply};
   }});
   element('hope-verify-next').listeners.click();
   return {calls, element, completeVerification:()=>captcha.get('#hope-verify-captcha')('fresh-token'), lookup:()=>element('hope-lookup-form').listeners.submit({preventDefault(){}}), submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
@@ -73,5 +73,19 @@ for (const lang of ['ar','en']) {
     await view.submit();
     assert.match(view.message(),lang==='ar'?/تم استلام الوثيقة/:/Document received/);
     assert.equal(view.element('hope-verification-form').hidden,true);
+  });
+}
+
+for(const lang of ['ar','en']){
+  test(lang + ': an ambiguous response requires lookup before another upload',async()=>{
+    for(const reply of [{error:'UNRECOGNIZED_ERROR'}, {ok:true}, {ok:true,state:'submitted',httpOk:false}, {error:'SAVE_UNCONFIRMED'}]){
+      const view=page(lang,true,[reply]);
+      await view.submit();
+      view.completeVerification();
+      view.element('hope-verify-next').listeners.click();
+      await view.submit();
+      assert.equal(view.calls.length,1);
+      assert.match(view.element('hope-verification-status').textContent,lang==='ar'?/تعذّر تأكيد/:/unconfirmed/);
+    }
   });
 }

@@ -20,7 +20,7 @@ function setup(history, browser = {}) {
       return {select(){return this;},eq(){return this;},order(){return this;},
         limit:async()=>({data:[]}),maybeSingle:async()=>({data:{role:'student'}})};
     },
-    rpc(name) {return name==='nabd_quality_student_history'?history():Promise.resolve({data:[{id:'e',title:'Exam'}]});}
+    rpc(name) {return name==='nabd_quality_student_history_v2'?history():Promise.resolve({data:[{id:'e',title:'Exam'}]});}
   };
   vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/nabd-moodle.js'),'utf8'),{
     window:{nabdSupabase:db,navigator:browser,addEventListener(name,cb){browser[name]=cb;}},Date:browser.clock||Date,

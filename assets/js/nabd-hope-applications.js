@@ -124,8 +124,8 @@ verifyForm.addEventListener("submit",async e=>{
  try{
  const r=await fetch(url+"/functions/v1/nabd-hope-verify-enrollment",{method:"POST",headers:{apikey:key},body:f});
  const d=await r.json();
- if(d?.error && !["SAVE_UNCONFIRMED","SERVICE_UNAVAILABLE","ALREADY_SUBMITTED"].includes(d.error)){status("hope-verify-message",ve[d.error]?t(...ve[d.error]):errorText(d.error));return;}
- if(!r.ok||d?.ok!==true||d.state!=="submitted")throw new Error("Unconfirmed receipt");
+ if(["INVALID_INPUT","FILE_LIMIT_OR_INVALID","FILE_TYPE","IDENTITY_CONFLICT","NOT_FOUND","CAPTCHA_FAILED","STORAGE_UNAVAILABLE","METHOD_NOT_ALLOWED","ORIGIN_FORBIDDEN"].includes(d?.error)){status("hope-verify-message",ve[d.error]?t(...ve[d.error]):errorText(d.error));return;}
+ if(!r.ok||d?.error||d?.ok!==true||d.state!=="submitted")throw new Error("Unconfirmed receipt");
  verifyForm.reset();setVerification("submitted");status("hope-verify-message",t("تم استلام الوثيقة. ستراجعها إدارة المنحة؛ لا يعني ذلك قبول الطلب.","Document received. The administration will review it; this does not mean acceptance."));
  }catch{needsReceiptLookup=true;setVerification("unconfirmed");}
  finally{verificationBusy=false;verifyButton.disabled=false;lookupButton.disabled=false;lookupEmail.readOnly=false;lookupCode.readOnly=false;resetCaptcha("verify");}

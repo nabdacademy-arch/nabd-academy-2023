@@ -9,6 +9,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./clinical-hub.css">
+  <link rel="stylesheet" href="./visual-studio.css">
   <script type="module" src="./clinical-hub.mjs"></script>
 <link rel="stylesheet" href="../assets/css/nabd-institutional-nav.css?v=1">
 </head>
@@ -100,6 +101,7 @@
         <h2 id="caseTitle"></h2>
         <p id="patientDescription" class="muted"></p>
         <p id="caseObjectives" class="case-objectives"></p>
+        <section class="nabd-visual-panel" aria-label="Clinical educational illustration"><figure><img id="caseVisual" width="600" height="350" alt=""><figcaption id="caseVisualCaption"></figcaption></figure><div><strong id="caseVisualTitle"></strong><p id="caseVisualNotice"></p><div class="nabd-audio-actions"><button class="btn outline" id="speakCase" type="button">استمع للحالة</button><button class="btn outline" id="speakStep" type="button">استمع للسؤال</button><button class="btn outline" id="speakFeedback" type="button" disabled>استمع للتفسير</button><button class="btn outline" id="stopCaseSpeech" type="button">إيقاف</button></div><label><span id="caseSpeedLabel">سرعة الصوت</span> <input id="caseSpeed" type="range" min=".75" max="1.25" step=".05" value="1"></label><p id="caseSpeechStatus" role="status" aria-live="polite"></p><a href="./visual-studio.html" id="visualStudioLink">استوديو التعلم البصري والصوتي</a></div></section>
         <div class="hub-stage-progress" id="stageProgress" aria-label="Simulation progress"></div>
         <div class="vitals">
           <span>HR <strong id="vitalHr"></strong></span>

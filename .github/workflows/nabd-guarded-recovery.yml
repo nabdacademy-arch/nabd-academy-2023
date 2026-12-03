@@ -1,0 +1,53 @@
+name: NABD guarded self-recovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23,53 * * * *'
+    - cron: '41 */4 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/nabd_guarded_recovery.py'
+      - '.github/workflows/nabd-guarded-recovery.yml'
+permissions:
+  contents: read
+concurrency:
+  group: nabd-guarded-recovery
+  cancel-in-progress: false
+jobs:
+  policy-tests:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/nabd_guarded_recovery.py test
+  pages-recovery:
+    needs: policy-tests
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '23,53 * * * *')
+    permissions:
+      contents: read
+      pages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/nabd_guarded_recovery.py pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+  auxiliary-recovery:
+    needs: policy-tests
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '41 */4 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/nabd_guarded_recovery.py monitor
+        env:
+          BH_API_KEY: ${{ secrets.BOT_HOSTING_API_KEY }}
