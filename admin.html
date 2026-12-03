@@ -252,6 +252,12 @@
   <div id="ncg-councils" class="ncg-councils" role="group" aria-label="اختيار المجلس"></div>
   <div class="ncg-selected"><strong id="ncg-selected-name">—</strong><code id="ncg-selected-code">—</code><button id="ncg-copy-link" type="button">نسخ رابط المجلس</button></div>
   <div class="ncg-card">
+    <h3 class="ncg-title">صلاحيات رؤساء المجالس وإصدار الإفادات</h3>
+    <p class="ncg-note">اختر المجلس ثم ابحث عن حساب المسؤول في تبويب ربط حساب موجود. عيّنه رئيسًا مع صلاحية الإفادات الحصرية. مجلس البحث العلمي يبقى مستقلًا تحت مسؤولية زينة كراجة.</p>
+    <div id="ncg-issuer-status" aria-live="polite"></div>
+    <a class="ncg-action secondary" href="council-statements.html?mode=admin">إدارة تعيينات الإفادات والمجلس التنفيذي ↗</a>
+  </div>
+  <div class="ncg-card">
     <h3 class="ncg-title">02 / إدارة الدخول والتكليف</h3>
     <div class="ncg-modes" role="group" aria-label="طريقة إضافة العضو">
       <button type="button" data-ncg-mode="new" aria-pressed="true">+ إنشاء حساب جديد</button>
@@ -277,6 +283,7 @@
       <div class="ncg-actions"><button type="button" class="ncg-action secondary" id="ncg-search">بحث عن حساب موجود</button></div>
       <div id="ncg-search-results" class="ncg-results" role="region" aria-label="نتائج البحث"></div>
       <p class="ncg-note" id="ncg-selected-account">لم يتم اختيار حساب بعد.</p>
+      <div id="ncg-chair-fields" hidden><div class="ncg-fields"><label>اسم الرئيس الرسمي بالعربية<input id="ncg-chair-ar" maxlength="160" dir="rtl"></label><label>Official chair name in English<input id="ncg-chair-en" maxlength="160" dir="ltr"></label></div><button class="ncg-action gold" id="ncg-appoint-chair" type="button" disabled>تعيين رئيس المجلس وتفعيل إصدار الإفادات</button><p class="ncg-note">يتطلب حسابًا مؤكدًا. إذا وُجد رئيس نشط آخر، علّق تكليفه أولًا. هذا الإجراء لا يغير صلاحيات الحساب في بوابات أخرى.</p></div>
       <button class="ncg-action gold" id="ncg-assign" type="button" disabled>ربط الحساب بالمجلس المختار</button>
       <p class="ncg-note">سيستعمل العضو بريده وكلمة مروره الحالية في الأكاديمية. لن نغيّر دوره كطالب أو محاضر ولن ننشئ كلمة مرور جديدة له.</p>
     </div>
@@ -512,7 +519,7 @@ q('mcRequests').addEventListener('click',e=>{
 <script defer src="assets/js/nabd-360-admin.js?v=1"></script>
 <div style="max-width:1150px;margin:18px auto;padding:14px 18px;border:1px solid #a3d6d2;border-radius:16px;background:#e9f8f7;color:#075966;font:700 14px system-ui;direction:rtl">✺ <a href="nabd-science-immune.html#nsi-admin" style="color:#075966">SCIENCE IMMUNE · غرفة مراجعة تغيّر الأدلة والمحتوى العلمي ↗</a></div>
 <script defer src="assets/js/nabd-frontier-admin.js?v=1"></script>
-<script defer src="assets/js/nabd-councils-director.js?v=1"></script>
+<script defer src="assets/js/nabd-councils-director.js?v=2"></script>
 <script type="module" src="assets/js/nabd-director-exam-bot.js?v=7"></script>
 <script defer src="assets/js/nabd-admin-module-finder.js?v=3"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
