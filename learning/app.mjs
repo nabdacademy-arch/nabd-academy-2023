@@ -143,9 +143,25 @@ async function askTutor(form,button){
  const q=form.elements.question.value.trim();if(!q)return;const target=$('tutor-result');target.textContent=t('جارٍ البحث…','Searching…');
  if(button.value!=='ai'){
   if(form.elements.image.files.length){target.textContent=t('البحث المرجعي لا يحلّل الصور. استخدم المساعد التوليدي بعد تفعيله.','Reference search cannot analyze images. Use the generative tutor after activation.');return}
-  const terms=q.toLocaleLowerCase().split(/[\s،؟?]+/).filter(x=>x.length>2&&!['اشرح','معنى','الفرق','بين','explain','what','does','the','and','how','أجزاء'].includes(x));
-  const matches=CATALOG.lessons.filter(l=>terms.some(w=>JSON.stringify([l.title,l.sections,l.topic]).toLocaleLowerCase().includes(w))||(/heart|قلب|القلب|شريان|الوريد|arter|vein/i.test(q)&&l.id==='circulation')||(/مصطلح|المصطلح|term|word|brady/i.test(q)&&l.id==='medical-words')||(/سبب|السببية|causa|evidence/i.test(q)&&l.id==='evidence')).slice(0,2);
-  target.innerHTML=matches.length?`<span class="tag">${esc(t('مقتطفات مرجعية · ليست إجابة مولّدة','Reference excerpts · Not a generated answer'))}</span>${matches.map(l=>`<h3>${esc(text(l.title))}</h3><p>${esc(text(l.sections[0].text))}</p><a class="text-link" href="#lesson/${l.id}">${esc(t('اقرأ الدرس كاملًا','Read the full lesson'))}</a>`).join('')}<div class="sources">${sourceLinks(relatedSources(CATALOG,matches).map(s=>s.id))}</div>`:esc(t('لا توجد فقرة مناسبة في الحزمة لهذا السؤال. جرّب مصطلحًا أبسط أو ابحث في المكتبة.','No matching passage in this pack. Try a simpler term or search the library.'));const visuals=createVisualCompanion(q,lang);if(visuals)target.append(visuals);return;
+  const ignored=new Set(['اشرح','معنى','الفرق','بين','explain','what','does','the','and','how','اجزاء']);
+  const terms=[...new Set(normalizeSearch(q).split(/[\s،؟?]+/).filter(word=>word.length>2&&!ignored.has(word)))];
+  const score=value=>{const normalized=normalizeSearch(value);return terms.filter(word=>normalized.includes(word)).length};
+  const matches=[];
+  for(const lesson of CATALOG.lessons){
+   let section=lesson.sections[0], best=0;
+   for(const candidate of lesson.sections){
+    const hits=score([candidate.heading.ar,candidate.heading.en,candidate.text.ar,candidate.text.en].join(' '));
+    if(hits>best){section=candidate;best=hits}
+   }
+   const titleHits=score([lesson.title.ar,lesson.title.en,lesson.topic].join(' '));
+   const alias=(lesson.id==='circulation'&&/heart|قلب|شريان|الوريد|arter|vein/i.test(q))
+    ||(lesson.id==='medical-words'&&/مصطلح|term|word|brady/i.test(q))
+    ||(lesson.id==='evidence'&&/سبب|causa|evidence/i.test(q));
+   if(section&&(best||titleHits||alias))matches.push({lesson,section,score:Math.max(best,titleHits)});
+  }
+  matches.sort((a,b)=>b.score-a.score);
+  matches.splice(2);
+  target.innerHTML=matches.length?`<span class="tag">${esc(t('مقتطفات مرجعية · ليست إجابة مولّدة','Reference excerpts · Not a generated answer'))}</span>${matches.map(({lesson:l,section})=>`<h3>${esc(text(l.title))}</h3><p>${esc(text(section.text))}</p><a class="text-link" href="#lesson/${l.id}">${esc(t('اقرأ الدرس كاملًا','Read the full lesson'))}</a>`).join('')}<div class="sources">${sourceLinks(relatedSources(CATALOG,matches.map(match=>match.lesson)).map(s=>s.id))}</div>`:esc(t('لا توجد فقرة مناسبة في الحزمة لهذا السؤال. جرّب مصطلحًا أبسط أو ابحث في المكتبة.','No matching passage in this pack. Try a simpler term or search the library.'));const visuals=createVisualCompanion(q,lang);if(visuals)target.append(visuals);return;
  }
  if(!user||!db){target.textContent=t('اربط حسابك أولًا. يحتاج التوليد تفعيل الخدمة من الإدارة.','Connect your account first. Generation also requires academy service activation.');return}
  if(!navigator.onLine){target.textContent=t('المساعد التوليدي يحتاج اتصالًا. استخدم الحزمة المرجعية دون إنترنت.','The generative tutor needs connectivity. Use the reference pack offline.');return}
