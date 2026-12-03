@@ -11,6 +11,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from http.client import IncompleteRead
 from pathlib import Path
 
 CONFIG_FILE = Path(__file__).resolve().parents[1] / "assets" / "js" / "config.js"
@@ -51,7 +52,7 @@ def check(name, url, headers, expected_json=False):
             print(f"[OK] {name}: HTTP 200")
             return True
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError,
-                ValueError, RuntimeError) as exc:
+                IncompleteRead, ValueError, RuntimeError) as exc:
             last_error = exc
             if attempt == 0:
                 time.sleep(2)
