@@ -629,7 +629,12 @@
       $("nextStep").value = "";
       $("skillSelect").value = "";
       setStatus("reflectionStatus", tr("submitted"), "success");
-      await loadHistory(version);
+      setStatus("historyStatus", "");
+      try {
+        await loadHistory(version);
+      } catch (error) {
+        if (version === accountVersion) setStatus("historyStatus", tr("refreshError") + error.message, "error");
+      }
     } catch (error) {
       if (version !== accountVersion) return;
       setStatus("reflectionStatus", tr("submitError") + error.message, "error");

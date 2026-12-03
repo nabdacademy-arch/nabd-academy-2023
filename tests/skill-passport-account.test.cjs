@@ -7,7 +7,7 @@ const path = require('node:path');
 const html = fs.readFileSync(path.join(__dirname, '../skill-passport.html'), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const tick = () => new Promise(resolve => setImmediate(resolve));
-function harness() {
+function harness({ catalog = [], insert = async () => ({error: null}) } = {}) {
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, {
@@ -23,11 +23,12 @@ function harness() {
     from(table) {
       let student;
       return {
+        insert,
         select() { return this; },
         eq(field, value) { if (field === 'student_id') student = value; return this; },
         order(field) {
           if (field === 'domain') return this;
-          if (table === 'nabd_skill_catalog') return Promise.resolve({ data: [] });
+          if (table === 'nabd_skill_catalog') return Promise.resolve({ data: catalog });
           return new Promise(resolve => pending.push({ student, resolve }));
         }
       };
@@ -80,4 +81,48 @@ test('current refresh errors are visible and stale errors after logout are disca
   assert.equal(h.node('historyStatus').textContent, '');
   assert.equal(h.node('recordCount').textContent, '0');
   assert.equal(h.node('studentEmail').textContent, '—');
+});
+
+for (const english of [false, true]) {
+  test('confirmed submission survives failed history refresh, ' + (english ? 'en' : 'ar'), async () => {
+    const writes = [];
+    const h = harness({catalog: [{id: 's1', code: 'S1'}], insert: async row => {
+      writes.push(row);
+      return {error: null};
+    }});
+    h.session('INITIAL_SESSION', 'student');
+    await tick();
+    h.pending.shift().resolve(history('previous'));
+    await tick();
+    if (english) h.node('languageBtn').click();
+    h.node('skillSelect').value = 's1';
+    for (const field of ['learned', 'challenge', 'nextStep']) h.node(field).value = 'practice';
+    const submit = h.node('submitBtn').click();
+    await tick();
+    h.pending.shift().resolve({error: Error('offline')});
+    await submit;
+    assert.match(h.node('reflectionStatus').textContent, english ? /submitted successfully/i : /بنجاح/);
+    assert.match(h.node('historyStatus').textContent, english ? /refresh history/i : /تحديث السجل/);
+    assert.match(h.node('history').innerHTML, /previous/);
+    assert.equal(h.node('learned').value, '');
+    const refresh = h.node('refreshBtn').click();
+    h.pending.shift().resolve(history('practice'));
+    await refresh;
+    assert.match(h.node('history').innerHTML, /practice/);
+    assert.equal(writes.length, 1);
+  });
+}
+
+test('rejected submission preserves the draft without refreshing history', async () => {
+  const h = harness({catalog: [{id: 's1', code: 'S1'}], insert: async () => ({error: Error('rejected')})});
+  h.session('INITIAL_SESSION', 'student');
+  await tick();
+  h.pending.shift().resolve(history('previous'));
+  await tick();
+  h.node('skillSelect').value = 's1';
+  for (const field of ['learned', 'challenge', 'nextStep']) h.node(field).value = 'draft';
+  await h.node('submitBtn').click();
+  assert.match(h.node('reflectionStatus').textContent, /تعذر إرسال التأمل/);
+  assert.equal(h.node('learned').value, 'draft');
+  assert.equal(h.pending.length, 0);
 });
