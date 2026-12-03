@@ -183,6 +183,8 @@
   }
   function renderDashboard(){
     if(!state.user)return;
+    const statementLink=$("#research-statement-link");
+    if(statementLink){statementLink.hidden=true;const epoch=state.authEpoch;state.db.rpc("nabd_src_can_issue").then(({data,error})=>{if(epoch===state.authEpoch && state.user)statementLink.hidden=!!error||data!==true;}).catch(()=>{});}
     $("#account-name").textContent=state.profile?.full_name||state.user.email||T("عضو نبض","NABD member");
     $("#account-role").textContent=state.isAdmin?T("إدارة الأكاديمية","Academy administrator"):T("عضو مجلس معتمد","Approved council member");
     $("#membership-tab-button").hidden=!state.isAdmin;
