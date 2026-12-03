@@ -41,8 +41,13 @@ async function auditPack(name) {
     target.textContent = tr('لم تُحفظ النسخة الحالية من الحزمة.','Current pack version is not saved.');
     return false;
   }
-  const cache = await caches.open(spec.cache);
   const base = baseFor(name);
+  const registration = await navigator.serviceWorker?.getRegistration(base.href);
+  if (registration?.scope !== base.href || registration.active?.state !== 'activated') {
+    target.textContent = tr('يلزم تفعيل خدمة العمل دون اتصال لهذه الحزمة. أعد فحصها بعد التفعيل.','The pack cache exists, but its offline service is not active. Check again after activation.');
+    return false;
+  }
+  const cache = await caches.open(spec.cache);
   const present = [];
   for (const asset of spec.assets) {
     if (await cache.match(new URL(asset,base).href, {ignoreSearch:true})) present.push(asset);
