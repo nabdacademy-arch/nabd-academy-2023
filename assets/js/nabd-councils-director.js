@@ -36,6 +36,7 @@ function selectCouncil(code){
  $("ncg-selected-code").textContent=c.tag;
  $("ncg-councils").querySelectorAll("[data-ncg-council]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ncgCouncil===code)));
  renderMembers();
+ syncChair();
  status("");
 }
 function renderCouncils(){
@@ -53,7 +54,7 @@ function mode(name){
 }
 function lock(busy){
  state.busy=busy;
- ["ncg-create-submit","ncg-search","ncg-assign","ncg-refresh"].forEach(id=>{const el=$(id);if(el)el.disabled=busy||(id==="ncg-assign"&&!state.selected);});
+ ["ncg-create-submit","ncg-search","ncg-assign","ncg-refresh","ncg-appoint-chair"].forEach(id=>{const el=$(id);if(el)el.disabled=busy||((id==="ncg-assign"||id==="ncg-appoint-chair")&&!state.selected);});
 }
 async function call(action,properties={}){
  if(typeof db==="undefined")throw Error("اتصال قاعدة البيانات غير متاح.");
@@ -111,7 +112,7 @@ async function search(){
  if(state.busy)return;
  const query=$("ncg-search-query").value.trim();
  if(query.length<2){status("اكتب حرفين على الأقل للبحث عن حساب موجود.",true);return;}
- lock(true);state.selected=null;$("ncg-assign").disabled=true;
+ lock(true);state.selected=null;$("ncg-assign").disabled=true;syncChair();
  $("ncg-search-results").textContent="";
  $("ncg-selected-account").textContent="لم يتم اختيار حساب بعد.";
  try{
@@ -123,7 +124,7 @@ async function search(){
     state.selected=rows.find(p=>p.id===btn.dataset.ncgPick)||null;
     area.querySelectorAll(".ncg-result").forEach(el=>el.classList.toggle("selected",el.dataset.ncgAccount===btn.dataset.ncgPick));
     $("ncg-selected-account").textContent="الحساب المحدد: "+(state.selected?.full_name||"") +" — "+(state.selected?.email||"");
-    $("ncg-assign").disabled=!state.selected;
+    $("ncg-assign").disabled=!state.selected;syncChair();
   }));
   status(rows.length?"اختر العضو من نتائج البحث ثم اضغط ربط الحساب.":"لا توجد نتائج مطابقة.",false);
  }catch(error){status(error.message||"فشل البحث.",true);}
@@ -137,7 +138,7 @@ async function assign(){
   const result=await call("assign",{user_id,council_code,position});
   if(!result.ok)throw Error("تعذر تأكيد الإضافة.");
   status("تم ربط حساب العضو بالمجلس. يبقى بريده وكلمة مروره الأصليان كما هما.");
-  state.selected=null;$("ncg-selected-account").textContent="لم يتم اختيار حساب بعد.";
+  state.selected=null;syncChair();$("ncg-selected-account").textContent="لم يتم اختيار حساب بعد.";
   $("ncg-search-results").textContent="";
   await refreshMembers(true);
  }catch(error){status(error.message||"تعذر ربط الحساب.",true);}
@@ -169,8 +170,31 @@ async function toggle(button){
   const response=await call("set_active",{user_id,council_code:state.code,active});
   if(!response.ok)throw Error("لم يؤكد الخادم التغيير.");
   status("تم "+actionName+" بنجاح.");
-  await refreshMembers(true);
+  await refreshMembers(true);await refreshIssuers();
  }catch(error){status(error.message||"تعذر تغيير العضوية.",true);button.disabled=false;}
+}
+function syncChair(){
+ const box=$("ncg-chair-fields"),btn=$("ncg-appoint-chair");if(!box||!btn)return;
+ box.hidden=state.code==="research";btn.disabled=state.busy||!state.selected||box.hidden;
+ $("ncg-chair-ar").value="";$("ncg-chair-en").value="";
+}
+async function refreshIssuers(){
+ const target=$("ncg-issuer-status");target.textContent="جارٍ التحقق...";
+ try{const {data,error}=await db.rpc("nabd_ccd_assignments");if(error)throw error;
+ target.replaceChildren();
+ for(const c of data||[]){const line=document.createElement("p");line.className="ncg-note";line.textContent=c.name_ar+" — "+(c.issuer_ar?(c.issuer_ar+" · "+(c.active?"صلاحية نشطة":"صلاحية معلقة")):"لم يُعيّن مسؤول بعد");target.append(line);}
+ const research=document.createElement("p");research.className="ncg-note";research.textContent="مجلس البحث العلمي — نظام إصدار مستقل";target.append(research);
+ }catch{target.textContent="تعذر تحميل حالة الصلاحيات.";}
+}
+async function appointChair(){
+ if(state.busy||!state.selected||state.code==="research")return;
+ const ar=$("ncg-chair-ar").value.trim(),en=$("ncg-chair-en").value.trim(),c=state.code,u=state.selected.id;
+ if(!/[ء-ي]/.test(ar)||!/[A-Za-z]/.test(en)){status("أدخل اسم الرئيس باللغتين.",true);return;}
+ if(!confirm("تعيين "+ar+" رئيسًا للمجلس المختار ومنحه صلاحية إصدار الإفادات الحصرية؟"))return;
+ lock(true);
+ try{const {data,error}=await db.rpc("nabd_ccd_appoint",{p_council:c,p_user_id:u,p_name_ar:ar,p_name_en:en});if(error||data!==true)throw error||Error();
+ await refreshMembers(true);await refreshIssuers();status("تم تعيين الرئيس وتفعيل صلاحية إصدار الإفادات.");
+ }catch{status("تعذر التعيين. تحقق من تأكيد الحساب وعدم وجود رئيس نشط آخر.",true);}finally{lock(false);syncChair();}
 }
 async function refreshMembers(silent=false){
  try{
@@ -188,7 +212,8 @@ function init(){
  $("ncg-toggle-password").addEventListener("click",()=>{const el=$("ncg-password");const show=el.type==="password";el.type=show?"text":"password";$("ncg-toggle-password").textContent=show?"إخفاء كلمة المرور":"إظهار كلمة المرور";$("ncg-toggle-password").setAttribute("aria-pressed",String(show));});
  $("ncg-search").addEventListener("click",search);
  $("ncg-assign").addEventListener("click",assign);
- $("ncg-refresh").addEventListener("click",()=>refreshMembers());
+ $("ncg-refresh").addEventListener("click",()=>{refreshMembers();refreshIssuers();});
+ $("ncg-appoint-chair").addEventListener("click",appointChair);
  $("ncg-copy-link").addEventListener("click",()=>copy(link(state.code)));
  $("ncg-copy-credentials").addEventListener("click",()=>{
   if(!state.credential)return;
@@ -199,7 +224,7 @@ function init(){
  document.querySelectorAll("[data-ncg-mode]").forEach(b=>b.addEventListener("click",()=>mode(b.dataset.ncgMode)));
  $("councilAccountsTab").addEventListener("click",()=>{
    clearCredential();
-   refreshMembers(true);
+   refreshMembers(true);refreshIssuers();
  });
  document.querySelectorAll('[data-tab]:not(#councilAccountsTab)').forEach(b=>b.addEventListener("click",clearCredential));
 }
