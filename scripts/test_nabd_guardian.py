@@ -1,5 +1,6 @@
 """Offline regression tests: no network or production writes."""
 import unittest
+from http.client import IncompleteRead
 from unittest.mock import patch
 import urllib.error
 import nabd_guardian as guardian
@@ -23,6 +24,20 @@ class GuardianTests(unittest.TestCase):
     def test_transient_failure_recovers(self, request, sleep):
         self.assertTrue(guardian.check("database", "https://example.invalid", {}, True))
         self.assertEqual(request.call_count, 2)
+
+    @patch.object(guardian.time, "sleep")
+    @patch.object(guardian.urllib.request, "urlopen")
+    def test_interrupted_body_read_retries_once(self, urlopen, sleep):
+        response = urlopen.return_value.__enter__.return_value
+        response.status = 200
+        for second_read, expected in [(b"[]", True), (IncompleteRead(b"["), False)]:
+            with self.subTest(expected=expected):
+                response.read.side_effect = [IncompleteRead(b"["), second_read]
+                urlopen.reset_mock()
+                sleep.reset_mock()
+                self.assertEqual(guardian.check("database", "https://example.invalid", {}, True), expected)
+                self.assertEqual(urlopen.call_count, 2)
+                sleep.assert_called_once_with(2)
 
     @patch.object(guardian.time, "sleep")
     @patch.object(guardian, "request_status", side_effect=urllib.error.URLError("offline"))
