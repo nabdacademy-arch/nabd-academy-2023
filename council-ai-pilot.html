@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#123139">
+<title>مختبر تكامل مجالس نبض | Council Relay Pilot</title>
+<link rel="stylesheet" href="assets/css/nabd-council-pilot.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script defer src="assets/js/config.js"></script><script defer src="assets/js/supabase-client.js"></script>
+<script type="module" src="assets/js/nabd-council-pilot.mjs?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">تجاوز إلى المحتوى</a>
+<header><div class="wrap mast"><a href="councils.html"><b>نبض</b><span>العودة إلى المجالس</span></a><span class="tag">NABD · COUNCIL RELAY / PILOT 01</span></div></header>
+<main class="wrap" id="main">
+ <section id="pilot-gate" class="gate panel">
+  <p class="overline">وصول إداري</p><h1>مختبر تكامل مجالس نبض</h1>
+  <p id="gate-status" role="status">جارٍ التحقّق من الحساب…</p>
+  <a class="action" href="councils.html">اذهب إلى تسجيل دخول المجالس</a>
+ </section>
+ <section id="pilot-workspace" hidden aria-labelledby="pilot-title">
+  <div class="hero panel">
+   <p class="overline">محاكاة داخلية · PILOT 01</p>
+   <h1 id="pilot-title">مهمة واحدة، أربعة مجالس.</h1>
+   <p>جرّب كيف تنتقل مسودة وحدة علم الأنسجة بين الأكاديمي والبحث والجودة والتحول الرقمي، دون فقدان آخر خطوة أو تجاوز اعتماد الإنسان.</p>
+   <span class="tag">بيانات اصطناعية فقط · لا نشر ولا تعديل في سجلات المجالس</span>
+  </div>
+  <section class="panel control" aria-labelledby="scenario-title">
+   <div><h2 id="scenario-title">سيناريو التجربة</h2><label for="pilot-scenario">اختر حزمة العمل</label>
+    <select id="pilot-scenario"><option value="missing">دليل ناقص، ثم إرجاع للتصحيح</option><option value="ready">حزمة مكتملة من البداية</option></select>
+    <button id="pilot-start" type="button">ابدأ مهمة تجريبية</button></div>
+   <dl><div><dt>رقم المهمة</dt><dd><bdi>NABD-SIM-01</bdi></dd></div><div><dt>مراجعة الملف</dt><dd id="pilot-revision">١</dd></div><div><dt>المسؤول الآن</dt><dd id="pilot-owner">المجلس الأكاديمي</dd></div></dl>
+  </section>
+  <ol class="rail" id="pilot-rail" aria-label="تسلسل مجالس نبض"></ol>
+  <div class="grid">
+   <section class="panel" aria-labelledby="pilot-action-title">
+    <p class="overline">الخطوة الحالية</p><h2 id="pilot-action-title"></h2>
+    <p id="pilot-message" role="status"></p>
+    <div class="actions" id="pilot-actions"></div>
+    <p id="pilot-feedback" class="fine" role="status"></p>
+   </section>
+   <section class="panel" aria-labelledby="pilot-artifact-title">
+    <p class="overline">ملف المهمة</p><h2 id="pilot-artifact-title">ما الذي تسلّمه المجلس التالي؟</h2>
+    <ul id="pilot-artifacts" class="items"></ul>
+   </section>
+  </div>
+  <section class="panel" aria-labelledby="advisor-title">
+   <p class="overline">اختياري · NABD CORTEX</p><h2 id="advisor-title">استشر CORTEX في الخطوة الحالية</h2>
+   <p class="fine">يرسل طلبًا اصطناعيًا ثابتًا فقط. إذا كان CORTEX مفعّلًا، يُسجّل الاستعلام في سجل CORTEX المعتاد دون إحالة أو تغيير للمهمة. الرد للتوصية فقط ولا يغيّر مسارها.</p>
+   <button id="pilot-advisor" class="secondary" type="button">اطلب توصية تجريبية</button>
+   <div id="pilot-advice" class="advice" role="status"></div>
+  </section>
+  <section class="panel" aria-labelledby="audit-title">
+   <p class="overline">قابلية المتابعة</p><h2 id="audit-title">سجل التسليم والاستئناف</h2>
+   <p class="fine">يحفظ المتصفح سجل المحاكاة في هذا التبويب ويستعيده بعد تحديث الصفحة. هذا سجل تجريبي وليس سجلًا مؤسسيًا.</p>
+   <ol id="pilot-audit" class="items"></ol>
+  </section>
+ </section>
+</main>
+<footer class="wrap"><p>أكاديمية نبض للعلوم الطبية · مختبر تشغيل داخلي</p></footer>
+</body>
+</html>
