@@ -4,7 +4,8 @@
 (()=>{"use strict";
 const D=document,mode=D.body?.dataset.n360;if(!["student","faculty"].includes(mode))return;
 const $=id=>D.getElementById(id),node=(tag,cl,value)=>{const x=D.createElement(tag);if(cl)x.className=cl;if(value!==undefined)x.textContent=String(value);return x};
-const state={lang:"ar",db:null,user:null,plans:null,enrollments:null,attempts:null,modules:null,skills:null,certificates:null,courses:null,app:null,busy:false,serial:0};
+let preferredLanguage="ar";try{if(localStorage.getItem("nabd_lang")==="en")preferredLanguage="en"}catch(_){}
+const state={lang:preferredLanguage,db:null,user:null,plans:null,enrollments:null,attempts:null,modules:null,skills:null,certificates:null,courses:null,app:null,busy:false,serial:0};
 const tr=(ar,en)=>state.lang==="ar"?ar:en,local=(ar,en)=>state.lang==="ar"?(ar||en||""):(en||ar||"");
 const privatePattern=/(?:\S+@\S+\.\S+)|(?:\+?\d[\s\-]?){8,}|(?:password|passport|patient\s*(?:id|name|record)|كلمة\s*(?:السر|المرور)|اسم\s*المريض|رقم\s*الهويه|رقم\s*الهوية)/iu;
 function date(value){const t=new Date(value);return Number.isFinite(t.getTime())?new Intl.DateTimeFormat(state.lang==="ar"?"ar":"en",{dateStyle:"medium"}).format(t):""}
@@ -273,7 +274,7 @@ async function boot(){
   if(mode==="student")await loadStudent();else {facultyAccess();await Promise.all([loadFaculty(),facultyAdmin()]);}
  }catch(err){if(mode!=="faculty"||revision===state.serial)authError("تعذر التحقق من الحساب أو قاعدة البيانات.","Could not verify your account or database.")}
 }
-$("n360-lang").addEventListener("click",()=>{state.lang=state.lang==="ar"?"en":"ar";translate()});
+$("n360-lang").addEventListener("click",()=>{state.lang=state.lang==="ar"?"en":"ar";try{localStorage.setItem("nabd_lang",state.lang);const homeLocale=localStorage.getItem("nabdCompactHomeLanguage");if(!homeLocale||homeLocale==="ar"||homeLocale==="en")localStorage.setItem("nabdCompactHomeLanguage",state.lang)}catch(_){}translate()});
 if(mode==="student"){$("n360-plan-form").addEventListener("submit",e=>{void savePlan(e)});$("n360-ai-plan").addEventListener("click",()=>{void generateStudyRevision()})}
 else {
  $("n360-faculty-form").addEventListener("submit",e=>{void submitFaculty(e)});
