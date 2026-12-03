@@ -46,3 +46,27 @@ test("CORTEX receives only fixed synthetic text, not arbitrary data or dispatch 
  assert.equal(cortexRequest("human","ready",true),null);
  assert.equal(cortexRequest("research","custom data",true),null);
 });
+
+test("automatic execution stops at missing evidence, then resumes only on explicit start",async()=>{
+ const {createAutoRunner}=await import("../assets/js/nabd-council-auto.mjs");
+ let p=makePilot("missing"),cb,last;
+ const auto=createAutoRunner({read:()=>p,advance:v=>{const r=step(p,"advance",v);p=r.pilot;return r.ok;},allowed:()=>true,onChange:x=>last=x,schedule:fn=>{cb=fn;return 1},cancel:()=>{cb=null}});
+ assert.equal(auto.start(),true);cb();cb();
+ assert.equal(auto.running,false);assert.equal(last.reason,"evidence");assert.equal(p.version,2);
+ assert.equal(auto.start(),false);
+ p=apply(p,"attach");assert.equal(auto.running,false);
+ auto.start();
+ for(let i=0;i<4;i++)cb();
+ assert.equal(last.reason,"approval");assert.equal(p.state,"approval");
+ assert.equal(auto.start(),false);
+});
+test("stop invalidates even a queued callback, and cannot skip lost reviewer or authorization",async()=>{
+ const {createAutoRunner}=await import("../assets/js/nabd-council-auto.mjs");
+ let p=makePilot(),queue=[],signedIn=true,last;
+ const auto=createAutoRunner({read:()=>p,advance:v=>{const r=step(p,"advance",v);p=r.pilot;return r.ok;},allowed:()=>signedIn,onChange:x=>last=x,schedule:fn=>{queue.push(fn);return queue.length;},cancel:()=>{}});
+ auto.start();assert.equal(auto.start(),false);auto.stop();queue.shift()();
+ assert.equal(p.version,0);assert.equal(last.reason,"manual");
+ auto.start();queue.shift()();assert.equal(p.stage,"research");
+ p=apply(p,"outage");queue.shift()();assert.equal(last.reason,"reviewer");assert.equal(p.stage,"research");
+ p=apply(p,"restore");auto.start();signedIn=false;queue.shift()();assert.equal(last.reason,"unavailable");assert.equal(p.stage,"research");
+});

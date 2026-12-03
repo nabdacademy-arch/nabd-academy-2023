@@ -5,10 +5,10 @@
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#123139">
 <title>مختبر تكامل مجالس نبض | Council Relay Pilot</title>
-<link rel="stylesheet" href="assets/css/nabd-council-pilot.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-council-pilot.css?v=2">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script defer src="assets/js/config.js"></script><script defer src="assets/js/supabase-client.js"></script>
-<script type="module" src="assets/js/nabd-council-pilot.mjs?v=1"></script>
+<script type="module" src="assets/js/nabd-council-pilot.mjs?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">تجاوز إلى المحتوى</a>
@@ -31,6 +31,14 @@
     <select id="pilot-scenario"><option value="missing">دليل ناقص، ثم إرجاع للتصحيح</option><option value="ready">حزمة مكتملة من البداية</option></select>
     <button id="pilot-start" type="button">ابدأ مهمة تجريبية</button></div>
    <dl><div><dt>رقم المهمة</dt><dd><bdi>NABD-SIM-01</bdi></dd></div><div><dt>مراجعة الملف</dt><dd id="pilot-revision">١</dd></div><div><dt>المسؤول الآن</dt><dd id="pilot-owner">المجلس الأكاديمي</dd></div></dl>
+  </section>
+  <section class="panel run-panel" aria-labelledby="pilot-auto-title">
+   <div><p class="overline">تحكم المدير</p><h2 id="pilot-auto-title">التشغيل التلقائي</h2>
+   <p class="fine">يتابع المهمة الحالية، ويتوقف عند العائق أو الاعتماد البشري، وعند مغادرة التبويب. لا يستدعي CORTEX تلقائيًا.</p></div>
+   <div><div class="actions">
+    <button id="pilot-auto-start" type="button" disabled>تشغيل تلقائي</button>
+    <button id="pilot-auto-stop" class="secondary" type="button" disabled>إيقاف</button>
+   </div><p id="pilot-auto-status" class="fine" role="status" data-state="idle">التشغيل التلقائي متوقف.</p></div>
   </section>
   <ol class="rail" id="pilot-rail" aria-label="تسلسل مجالس نبض"></ol>
   <div class="grid">

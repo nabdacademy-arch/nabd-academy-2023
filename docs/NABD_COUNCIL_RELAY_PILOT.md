@@ -18,3 +18,7 @@ Before enabling genuine multi-council collaboration, implement durable server-au
 ## Tests
 
 `node --test tests/nabd-council-pilot.test.mjs`. The browser test exercises scope denial, transfer, recovery after refreshing, advisory isolation, and no unauthorized escalation, using a local mocked Auth/CORTEX client. No database migration or production switch is required.
+
+## Manager controls and automatic playback
+
+After signing in on `admin.html`, open **تشغيل وإيقاف مختبر تكامل المجالس** to mount the existing pilot in the manager's page. The iframe does its own administrator check. **تشغيل تلقائي** advances the current synthetic task while that tab/container is present. **إيقاف** cancels the timer and preserves the accepted task history. The runner never sends a CORTEX request, attaches missing evidence, restores a reviewer, or grants approval. It stops on a missing item, lack of an authorized reviewer, the human gate, tab visibility loss, closed panel, or sign-out. Refresh restores the workflow but not the RUN state. There is no background job, real council write, or CORTEX switch change. Browser regression: `tests/nabd-council-auto-browser.cjs`.
