@@ -14,9 +14,4 @@
  }
  readLegacyLink();
  window.addEventListener("hashchange",readLegacyLink);
- document.addEventListener("submit",event=>{
-  if(event.target?.id!=="verifyForm")return;
-  event.preventDefault();event.stopImmediatePropagation();
-  openVerifier(document.getElementById("certificateId")?.value);
- },true);
 })();
