@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CATALOG} from '../content.mjs';
-import {createBackup,PRACTICE_KEY} from '../zero-core.mjs';
+import {BACKUP_SCHEMA,createBackup,PRACTICE_KEY} from '../zero-core.mjs';
 
 test('NABD ZERO import and export respect unreadable device records', async t => {
   const nodes = new Map();
@@ -30,15 +30,27 @@ test('NABD ZERO import and export respect unreadable device records', async t =>
   await import('../zero.mjs');
   const id=CATALOG.lessons[0].id;
   const payload=createBackup(CATALOG.lessons,{[id]:{completed:true,score:1}});
-  const restore=()=>node('import').change({currentTarget:{files:[{size:payload.length,text:async()=>payload}]}});
-  for (const invalid of ['', '{', JSON.stringify({[id]:{score:-1}})]) {
+  const restore=(backup=payload)=>node('import').change({currentTarget:{files:[{size:backup.length,text:async()=>backup}]}});
+  for (const invalid of ['', '{', JSON.stringify({[id]:{score:-1}}), JSON.stringify({[id]:{}})]) {
     raw=invalid; await restore(); node('export').click();
     assert.equal(raw,invalid); assert.equal(writes,0); assert.equal(downloads,0);
     assert.match(node('backup-message').textContent,/Could not read/);
+  }
+  raw=JSON.stringify({[id]:{score:0}});
+  const original=raw;
+  const other=CATALOG.lessons[1].id;
+  const backup=lessons=>JSON.stringify({schema:BACKUP_SCHEMA,lessons});
+  for (const invalid of [{}, {notes:'pending'}]) {
+    await restore(backup({[id]:{score:1}, [other]:invalid}));
+    assert.equal(writes,0);
+    assert.equal(raw,original);
+    assert.match(node('backup-message').textContent,/Invalid or unsupported/);
   }
   raw=null; blocked=true; await restore(); assert.equal(writes,0);
   blocked=false; full=true; await restore(); assert.match(node('backup-message').textContent,/Could not save/);
   full=false; await restore(); assert.equal(writes,1);
   assert.deepEqual(JSON.parse(raw)[id],{score:1,completed:true});
+  await restore(backup({[id]:{score:0}, [other]:{completed:false}}));
+  assert.deepEqual(JSON.parse(raw),{[id]:{score:1,completed:true},[other]:{score:0,completed:false}});
   node('export').click(); assert.equal(downloads,1);
 });

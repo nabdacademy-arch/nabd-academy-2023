@@ -28,6 +28,7 @@ export function cleanPractice(catalog, value, strict = false) {
   const clean = Object.create(null);
   for (const [id, progress] of Object.entries(value)) {
     if (!allowed.has(id) || !plainObject(progress) ||
+      (progress.score === undefined && progress.completed === undefined) ||
       (progress.completed !== undefined && typeof progress.completed !== 'boolean') ||
       (progress.score !== undefined && (!Number.isInteger(progress.score) || progress.score < 0 || progress.score > allowed.get(id)))) {
       if (strict) throw Error('Invalid lesson record');
