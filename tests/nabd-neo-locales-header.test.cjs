@@ -31,7 +31,7 @@ test("the ten locale files actually translate every original homepage phrase",()
  assert.ok(sourceMatch,"source text manifest missing");
  const manifest=JSON.parse(sourceMatch[1]);
  assert.deepEqual(manifest,sources,"translation source manifest must not drift from homepage markup");
- assert.equal(manifest.length,140);
+ assert.equal(manifest.length,139);
  for(const lang of locales){
   const file=JSON.parse(read("assets/i18n/neo-home/"+lang+".json"));
   assert.equal(file.lang,lang);
@@ -52,7 +52,7 @@ test("language support is self-hosted, no personal content is sent to external t
 test("responsive header uses earlier breakpoint and does not change other page components",()=>{
  const css=read("assets/css/nabd-neo-mobile-languages.css");
  assert.match(page,/href="assets\/css\/nabd-neo-mobile-languages\.css\?v=1"/);
- assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=4"/);
+ assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=5"/);
  assert.match(css,/@media\(max-width:1240px\)/);
  assert.match(css,/\.neo-site \.neo-nav\.neo-open/);
  assert.match(css,/\.neo-site \.neo-lang-menu:not\(\[hidden\]\)/);

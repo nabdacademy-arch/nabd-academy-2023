@@ -34,3 +34,16 @@ test("only anonymous exact-code RPC, without session, referrer or fallback",asyn
  }};
  assert.deepEqual(await verifyFromRegister(config,id,opts),{state:"unavailable"});
 });
+
+
+test("the homepage is an entry point and the standalone page owns the only public course PDF action",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const read=path=>readFile(new URL("../"+path,import.meta.url),"utf8");
+ const [home,legacy,oldApp,verify]=await Promise.all(["index.html","academy-full.html","assets/js/app.js","verify-certificate.html"].map(read));
+ const visible=home.slice(home.indexOf('<div class="neo-site"'),home.indexOf('<div id="nabdLegacyShell"'));
+ assert.equal((visible.match(/href="verify-certificate\.html"/g)||[]).length,1);
+ assert.match(visible,/neo-certificate-cta/);
+ assert.doesNotMatch(home+legacy,/id="(?:verifyForm|downloadCertificatePdf|cv-pdf)"/);
+ assert.doesNotMatch(oldApp,/downloadCertificatePdf|ensureJsPDF|verify_certificate/);
+ assert.equal((verify.match(/id="cv-pdf"/g)||[]).length,1);
+});

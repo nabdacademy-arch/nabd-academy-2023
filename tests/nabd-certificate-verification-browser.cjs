@@ -29,7 +29,7 @@ async function main(){
    const result=page.locator("#verifyResult");
    const state=(expected)=>page.locator('#verifyResult[data-state="'+expected+'"]').waitFor();
    async function submit(text){await page.locator("#certificateId").fill(text);await page.locator("#cv-verify").click();}
-   await page.goto(link("login-portals.html"));
+   await page.goto(root);
    const jpg=Buffer.from(await page.evaluate(()=>{
     const c=document.createElement("canvas");c.width=1200;c.height=840;
     const g=c.getContext("2d");g.fillStyle="#f3eee2";g.fillRect(0,0,1200,840);
@@ -43,7 +43,11 @@ async function main(){
     assert.ok(route.request().url().endsWith(id+".jpg"),"only the verified code may request public artwork");
     return route.fulfill({contentType:"image/jpeg",body:jpg});
    });
-   await page.locator('.nw-services a[href="verify-certificate.html"]').click();
+   const homeShortcut=page.locator('#nabdNeoHome a[href="verify-certificate.html"]');
+   assert.equal(await homeShortcut.count(),1,"one certificate shortcut in the public homepage");
+   assert.match(await homeShortcut.innerText(),/التحقق وتنزيل الشهادة PDF/);
+   assert.equal(await page.locator("#cv-pdf,#downloadCertificatePdf,#verifyForm").count(),0);
+   await homeShortcut.click();
    await page.waitForURL(link("verify-certificate.html"));
    assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
    await submit("invalid input");await state("invalid");assert.equal(responses,0);
@@ -62,6 +66,7 @@ async function main(){
    await submit("NABD-TEST-REVOKED");await state("revoked");
    assert.equal(await page.locator("#cv-copy").isVisible(),false);
    assert.equal(await page.locator("#cv-pdf").isVisible(),false);
+   assert.equal(await page.locator("#cv-pdf").count(),1,"one actual certificate download action");
    await submit(missing);await state("valid");
    await page.locator("#cv-pdf").click();
    await page.locator("#cv-pdf-status").filter({hasText:"No downloadable copy"}).waitFor();

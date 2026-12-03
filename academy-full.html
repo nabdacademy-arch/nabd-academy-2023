@@ -1199,7 +1199,7 @@
 @media(max-width:700px){.nabd-hope-home-link-wrap{width:100%}.nabd-hope-home-link-wrap>a{width:100%}.nfs-actions .nfs-hope-feature-link{width:100%}#langBtn{min-width:145px}}
 </style>
 <link rel="stylesheet" href="assets/css/academy-explorer-compact.css?v=5">
-<script defer src="assets/js/nabd-certificate-legacy.js?v=1"></script>
+<script defer src="assets/js/nabd-certificate-legacy.js?v=2"></script>
 </head>
 <body class="nfs-home">
 <div id="nabd-full-site-banner" style="background:#f2d39a;color:#062638;font:800 14px/1.6 system-ui,Tahoma,Arial,sans-serif;padding:10px 20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:15px;text-align:center"><span>◈ <span lang="ar">أنت تتصفح الدليل التفصيلي لكافة برامج الأكاديمية</span> · <span lang="en">Complete academy explorer</span></span><a href="index.html" style="background:#082c3b;color:#fff;border-radius:9px;display:inline-flex;align-items:center;padding:8px 16px;text-decoration:none;white-space:nowrap">← <span lang="ar">العودة للواجهة الرسمية</span> / <span lang="en">Main Home</span></a></div>
@@ -1634,38 +1634,13 @@
  </div>
 </section>
 
-<!-- VERIFY CERTIFICATE -->
+<!-- COURSE CERTIFICATES: one public verifier and download path -->
 <section class="section verify-section" id="verify">
-<div class="container">
-<div class="verify-shell">
-<div class="verify-copy">
-<span class="eyebrow" data-i18n="verify.eyebrow">
-              Certificate Verification
-            </span>
-<h2 data-i18n="verify.title">
-              Check the authenticity of your certificate
-            </h2>
-<p data-i18n="verify.text">
-              Enter the certificate ID exactly
-              as shown on the certificate.
-            </p>
-<form class="verify-form" id="verifyForm">
-<label class="verify-input">
-<span aria-hidden="true">
-                  ✓
-                </span>
-<input autocomplete="off" id="certificateId" placeholder="NABD-MT-2026-0001" type="text"/>
-</label>
-<button class="btn" data-i18n="verify.button" type="submit">
-                Verify Certificate
-              </button>
-</form>
-</div>
-<div class="verify-result empty" data-i18n="verify.empty" id="verifyResult">
-            Verification result will appear here.
-          </div>
-</div>
-</div>
+ <div class="container">
+  <h2 data-i18n="verify.eyebrow">Certificate Verification</h2>
+  <p data-i18n="verify.text">Enter the certificate ID on the dedicated verification page.</p>
+  <a class="btn" href="verify-certificate.html" data-i18n="verify.open">Verify &amp; download certificate PDF</a>
+ </div>
 </section>
 <!-- FOUNDER -->
 <section class="founder-section" id="founder">
@@ -2200,10 +2175,9 @@
 </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="assets/js/config.js?v=12"></script>
 <script src="assets/js/supabase-client.js?v=12"></script>
-<script src="assets/js/app.js?v=12"></script>
+<script src="assets/js/app.js?v=14"></script>
 <script src="assets/js/nabd-mode.js?v=1"></script>
 <script src="assets/js/nabd-signature.js?v=4"></script>
 <script id="nabd-local-language-sync">
