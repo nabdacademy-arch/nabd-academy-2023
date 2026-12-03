@@ -60,3 +60,26 @@ test('failed page can be retried without losing previously loaded records', asyn
   assert.match(el('studio-status').textContent, /تم تحميل/);
   assert.equal(more.hidden, true);
 });
+
+test('lecturers can search loaded records across Arabic spelling and English casing', async () => {
+  const {el, pages} = await studio();
+  pages[0].resolve({data: [
+    {id: 1, title: 'مَبَادِئ الإسـعاف', objective: 'First Aid', status: 'published'},
+    {id: 2, title: 'موارد أخرى', status: 'draft'}
+  ]});
+  await tick();
+  const search = el('studio-search');
+  for (const term of ['الاسعاف', ' FIRST   aid ', 'Aid الإسعاف']) {
+    search.value = term;
+    search.oninput();
+    assert.match(el('studio-records').innerHTML, /First Aid/);
+    assert.doesNotMatch(el('studio-records').innerHTML, /موارد أخرى/);
+  }
+  el('studio-filter').value = 'draft';
+  el('studio-filter').onchange();
+  assert.match(el('studio-records').innerHTML, /لا توجد سجلات مطابقة/);
+  search.value = '';
+  search.oninput();
+  assert.match(el('studio-records').innerHTML, /موارد أخرى/);
+  assert.equal(pages.length, 1);
+});
