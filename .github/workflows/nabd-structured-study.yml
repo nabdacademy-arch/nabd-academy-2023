@@ -1,0 +1,26 @@
+name: NABD Structured Study
+on:
+  pull_request:
+    paths:
+      - 'assets/js/nabd-study-units.js'
+      - 'assets/js/nabd-structured-study.js'
+      - 'assets/css/nabd-structured-study.css'
+      - 'nabd-moodle.html'
+      - 'assets/js/nabd-moodle.js'
+      - 'supabase/migrations/20261202211329_nabd_self_study_progress.sql'
+      - 'tests/nabd-structured-study*'
+      - '.github/workflows/nabd-structured-study.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/nabd-structured-study.test.cjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/nabd-structured-study-browser.cjs

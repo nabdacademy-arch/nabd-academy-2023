@@ -12,7 +12,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1237,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "مقدمة وبنية المصطلحات · 1/2",
@@ -21,7 +22,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1578,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "بنية المصطلحات · 2/2",
@@ -30,7 +32,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1194,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "السوابق 1",
@@ -39,7 +42,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1006,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "السوابق 2",
@@ -48,7 +52,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 966,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "اللواحق 1",
@@ -57,7 +62,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1272,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "اللواحق 2",
@@ -66,7 +72,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1197,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "مصطلحات القلب والأوعية",
@@ -75,7 +82,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1672,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "مصطلحات الجهاز التنفسي",
@@ -84,7 +92,8 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1381,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "مصطلحات الجهاز العصبي",
@@ -93,19 +102,22 @@
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
           "kind": "video",
           "durationSeconds": 1637,
-          "metadataVerified": true
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "فهرس الكورس والمواد الأخرى",
           "url": "https://www.youtube.com/@Arglish/playlists",
           "reference": "Clinical abbreviations / Case-based terminology: coverage not verified",
           "source": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-          "kind": "directory"
+          "kind": "directory",
+          "primary": true
         }
       ],
       "indexedCount": 10,
       "indexSource": "https://www.youtube.com/channel/UCDUIrcl0mQJHaEJd7kYF5eA",
-      "indexNote": "Publisher lists 10 videos; planned syllabus of 13 lectures is not a verified published count."
+      "indexNote": "Publisher lists 10 videos; planned syllabus of 13 lectures is not a verified published count.",
+      "primary": true
     },
     "en": {
       "teacher": "JJ Medicine",
@@ -198,6 +210,26 @@
           "reference": "Anatomical language / Musculoskeletal system / Thorax / Abdomen / Head and neck",
           "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
           "kind": "directory"
+        },
+        {
+          "title": "علم الأجنة — General Embryology · فهرس مرشح",
+          "url": "https://www.youtube.com/playlist?list=PLxpvcIEhbjiJWmydQ2xirT1RgVtRRlxTj",
+          "reference": "Embryology — playlist link reported by student index; playback and individual sequence not verified",
+          "source": "https://telemetr.io/fa/channels/1275596680-AAAAAEwID4hvZP0lPufQ8g/posts?cursor=IDw%3D",
+          "kind": "series",
+          "teacher": "د. سامح غازي",
+          "module": "embryology",
+          "primary": true
+        },
+        {
+          "title": "علم الأجنة — قناة د. سامح غازي",
+          "url": "https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg",
+          "reference": "Embryology — official channel, relevant videos need enumeration",
+          "source": "https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg",
+          "kind": "directory",
+          "teacher": "د. سامح غازي",
+          "module": "embryology",
+          "primary": true
         }
       ]
     },
@@ -228,41 +260,55 @@
       "source": "https://t.me/s/himed_mu/499?q=%23Physiology",
       "items": [
         {
+          "title": "مقدمة علم وظائف الأعضاء",
+          "url": "https://www.youtube.com/playlist?list=PLXpwRy1kGVZLsxnGsADccuNAwv-HGUq4Q",
+          "reference": "Physiology introduction",
+          "source": "https://www.youtube.com/c/PhysiologybyDoctorNagi/playlists",
+          "kind": "series",
+          "primary": true
+        },
+        {
           "title": "القلب والأوعية",
           "url": "https://www.youtube.com/playlist?list=PLbOrf2iRc2f3URVm0edt40dtrwc45_gPd",
           "reference": "Cardiovascular system",
           "source": "https://telemetr.io/en/channels/1481908986-medical_cafe_students/posts",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "الجهاز التنفسي",
           "url": "https://www.youtube.com/playlist?list=PLbOrf2iRc2f3sjkzgqyg1GuW_BMnTgNM7",
           "reference": "Respiratory system",
           "source": "https://telemetr.io/en/channels/1481908986-medical_cafe_students/posts",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "الكلى",
           "url": "https://www.youtube.com/playlist?list=PLXpwRy1kGVZKeJd4dCwWzLjsDYs9pQZcU",
           "reference": "Renal system",
           "source": "https://t.me/s/himed_mu/499?q=%23Physiology",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "الغدد الصماء",
           "url": "https://www.youtube.com/playlist?list=PLXpwRy1kGVZLnEBRo3dr0sGxv6DfEJ7UK",
           "reference": "Endocrine system",
           "source": "https://t.me/s/himed_mu/499?q=%23Physiology",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "فهرس المحاضرات · فسيولوجيا الخلية تحتاج استكمال المطابقة",
           "url": "https://www.youtube.com/c/PhysiologybyDoctorNagi/playlists",
           "reference": "Cell physiology: review remaining coverage",
           "source": "https://t.me/s/himed_mu/499?q=%23Physiology",
-          "kind": "directory"
+          "kind": "directory",
+          "primary": true
         }
-      ]
+      ],
+      "primary": true
     },
     "en": {
       "teacher": "Ninja Nerd",
@@ -309,44 +355,77 @@
   "biochemistry": {
     "ar": {
       "teacher": "د. محمود الطويل",
-      "source": "https://t.me/s/Easy_Introduction/611",
+      "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
       "items": [
+        {
+          "title": "كيمياء الكربوهيدرات 1 — Monosaccharides",
+          "url": "https://www.youtube.com/watch?v=JG6bSjX5oqI",
+          "reference": "Carbohydrate chemistry",
+          "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
+          "kind": "video",
+          "metadataVerified": true,
+          "primary": true
+        },
         {
           "title": "كيمياء الكربوهيدرات",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClDgQC_UGBlFWM39-Kb-jTQ8",
           "reference": "Biomolecules",
           "source": "https://t.me/s/Easy_Introduction/611",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "كيمياء الدهون",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClCoCQHhgzxk7zk3ieyGTsMd",
           "reference": "Biomolecules",
           "source": "https://t.me/s/Easy_Introduction/611",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "كيمياء البروتينات",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClBTr8m8KCywLMMoSIqZprjM",
           "reference": "Biomolecules",
           "source": "https://t.me/s/Easy_Introduction/611",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
         },
         {
           "title": "الإنزيمات",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClCEX-e4_4sbYXClXLKbDDSf",
           "reference": "Enzymes",
           "source": "https://t.me/s/Easy_Introduction/611",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
+        },
+        {
+          "title": "مقدمة الأيض — Introduction to Metabolism",
+          "url": "https://www.youtube.com/watch?v=5KOJQ-OxKw4",
+          "reference": "Metabolism",
+          "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
+          "kind": "video",
+          "durationSeconds": 2967,
+          "metadataVerified": true,
+          "primary": true
         },
         {
           "title": "مراجعة الكيمياء الحيوية (ليست بديلاً عن الكورس الكامل)",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClB-pcoV-dktB00DJghx1e2I",
           "reference": "Metabolism / Molecular foundations: review remaining coverage",
           "source": "https://natokhd.com/video/carbohydrates-lecture-6-dr-mahmoud-ettaweel-polysaccharides/4prXTkBCWeA",
-          "kind": "series"
+          "kind": "series",
+          "primary": true
+        },
+        {
+          "title": "فهرس قوائم الأيض والفيتامينات والهرمونات والبيولوجيا الجزيئية",
+          "url": "https://www.youtube.com/@ettaweel/playlists",
+          "reference": "Remaining coverage — individual links not enumerated",
+          "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
+          "kind": "directory",
+          "primary": true
         }
-      ]
+      ],
+      "primary": true
     },
     "en": {
       "teacher": "Ninja Nerd",
