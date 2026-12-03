@@ -1,5 +1,9 @@
+import {recordedPlayer,mp3Path,hdImage} from "./visual-hd.mjs";
+import {visualFor} from "./visual-data.mjs";
+import {visualUrl} from "./visual-art.mjs";
+import {narrator,speechText} from "./visual-audio.mjs";
 import {clinicalCases,clinicalDepartments} from "./clinical-cases.mjs";
-import {grade,isFinished,comparePath,validateCase} from "./clinical-engine.mjs";
+import {grade,isFinished,comparePath,validateCase,reviewPriorities,learningGaps,validDraft,alternativeScores,learningEvidence,explorationPath,crisisStudyPlan,documentationGaps,makePracticeRecord,checkPracticeRecord,comparePracticeRecords} from "./clinical-engine.mjs";
 
 // NABD MEDVERSE: fully client-side fictional education simulation.
 // This module does not access student accounts or real patient records.
@@ -77,11 +81,10 @@ function readDraft(caseId){
   const record=safeRead(DRAFT_KEY,{});
   const item=clinicalCases.find(v=>v.id===caseId);
   const draft=record && typeof record==="object" && !Array.isArray(record)?record[caseId]:null;
-  if(!item || !draft || !Number.isInteger(draft.step)||draft.step<0||draft.step>=item.steps.length||!Array.isArray(draft.picks))return null;
-  if((Object.hasOwn(draft,"revision") ? draft.revision : 1)!==(item.revision??1))return null;
-  if(draft.picks.length<draft.step || draft.picks.length>item.steps.length || draft.picks.slice(0,draft.step).some((n,i)=>!Number.isInteger(n)||n<0||n>=item.steps[i].options.length))return null;
-  if(draft.picks.some((n,i)=>n!==null&&n!==undefined&&(!Number.isInteger(n)||n<0||n>=item.steps[i].options.length)))return null;
-  return draft;
+  if(!item || !draft || typeof draft!=="object" || Array.isArray(draft))return null;
+  // Drafts from the first release predate the revision field.
+  const candidate=Object.hasOwn(draft,"revision") ? draft : {...draft,revision:1};
+  return validDraft(item,candidate) ? candidate : null;
 }
 function warning(){
   $("storageWarning").textContent=tr("saveWarning");
@@ -104,9 +107,50 @@ function renderHistory(){
   const records=completionHistory();
   $("totalAttempts").textContent=records.length;
   const target=$("attemptHistory");target.replaceChildren();
+  const suite=document.createElement("details");suite.className="history-item";
+  const label=document.createElement("summary");label.textContent=lang==="ar"?"NABD CRISIS · أدوات الاستمرارية والأدلة":"NABD CRISIS · continuity and evidence tools";suite.append(label);
+  const planLabel=document.createElement("label");planLabel.textContent=lang==="ar"?"ميزانية التدريب (عدد القرارات) ":"Study budget (decision count) ";
+  const budget=document.createElement("select");for(const n of [4,8,12,20]){const o=document.createElement("option");o.value=String(n);o.textContent=String(n);budget.append(o);}planLabel.append(budget);suite.append(planLabel);
+  const results=document.createElement("div");suite.append(results);
+  const showPlan=()=>{results.replaceChildren();const plan=crisisStudyPlan(clinicalCases,records,Number(budget.value));for(const entry of plan.selected){const item=clinicalCases.find(c=>c.id===entry.caseId);const button=document.createElement("button");button.type="button";button.textContent=tx(item.title)+" · "+entry.decisions;button.addEventListener("click",()=>activateCase(item.id));results.append(button);}};budget.addEventListener("change",showPlan);showPlan();
+  const audit=document.createElement("p");const catalogGaps=documentationGaps(clinicalCases);audit.textContent=(lang==="ar"?"DISCOVERY · حالات تحتاج استكمال التوثيق أو المراجعة الطبية: ":"DISCOVERY · cases needing documentation or clinical review: ")+catalogGaps.length+"/"+clinicalCases.length;suite.append(audit);
+  const verifyLabel=document.createElement("label");verifyLabel.textContent=lang==="ar"?"PROOF / CONSENSUS · اختر تقريرًا أو تقريرين للمقارنة المحلية (لا شهادة ولا إثبات هوية) ":"PROOF / CONSENSUS · select one or two reports for local comparison (not identity proof or certification) ";
+  const input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.multiple=true;verifyLabel.append(input);suite.append(verifyLabel);
+  const output=document.createElement("p");output.setAttribute("role","status");suite.append(output);
+  input.addEventListener("change",async()=>{try{const files=[...input.files];if(files.length<1||files.length>2||files.some(f=>f.size>16384))throw Error("invalid files");const parsed=await Promise.all(files.map(async f=>JSON.parse(await f.text())));const checked=parsed.map(p=>checkPracticeRecord(clinicalCases,p));if(checked.some(x=>!x))throw Error("invalid record");if(checked.length===1){output.textContent=(lang==="ar"?"النتيجة قابلة لإعادة الحساب: ":"Score reproducible: ")+checked[0].score+"/"+checked[0].maxPoints;}else{const c=comparePracticeRecords(clinicalCases,...checked);if(!c)throw Error("different cases");output.textContent=(lang==="ar"?"اتفاق الاختيارات: ":"Choice agreement: ")+c.agreements+"/"+c.total;}}catch{output.textContent=lang==="ar"?"تعذر التحقق؛ يلزم تقرير متوافق مع الحالة والإصدار الحالي.":"Verification failed: compatible current-revision reports required.";}});target.append(suite);
+  const suggestions=explorationPath(clinicalCases,records);
+  if(suggestions.length){
+    const panel=document.createElement("section");panel.className="history-item";
+    const title=document.createElement("strong");title.textContent=lang==="ar"?"NABD SYNAPSE · استكشف تخصصات جديدة":"NABD SYNAPSE · Explore new specialties";panel.append(title);
+    const note=document.createElement("p");note.textContent=lang==="ar"?"حالات غير مكتملة في تخصصات أقل تغطية، وليست مسار اعتماد سريري.":"Uncompleted cases in less explored specialties; not clinical prerequisites.";panel.append(note);
+    for(const id of suggestions){const item=clinicalCases.find(c=>c.id===id);const button=document.createElement("button");button.type="button";button.className="hub-case-button";button.textContent=tx(item.title)+" · "+difficulty(item);button.addEventListener("click",()=>{activateCase(id);$("caseTitle").scrollIntoView({block:"start"});});panel.append(button);}
+    target.append(panel);
+  }
   if(!records.length){
     const empty=document.createElement("p");empty.className="history-empty";empty.textContent=tr("noHistory");
     target.append(empty);return;
+  }
+  const evidence=learningEvidence(clinicalCases,records);
+  const metrics=document.createElement("section");metrics.className="history-item";
+  const heading=document.createElement("strong");heading.textContent=lang==="ar"?"NABD INDEX · مؤشر التعلم المحلي":"NABD INDEX · Local learning evidence";metrics.append(heading);
+  const coverage=document.createElement("p");coverage.textContent=(lang==="ar"?"تغطية الحالات (الإصدار الحالي): ":"Current-revision case coverage: ")+evidence.completed+"/"+evidence.available;metrics.append(coverage);
+  if(evidence.pairedCases){const progress=document.createElement("p");progress.textContent=(lang==="ar"?"متوسط تغير النقاط بين أول وآخر محاولة (نقطة مئوية): ":"Mean first-to-last score change (percentage points): ")+Math.round(evidence.meanScoreChange*100)+" · "+evidence.pairedCases;metrics.append(progress);}
+  for(const d of evidence.departments.filter(d=>d.completed)){
+    const line=document.createElement("p");const dept=clinicalDepartments.find(x=>x.id===d.department);line.textContent=(dept?.[lang]??d.department)+" · "+d.completed+"/"+d.available+" · "+d.score+"/"+d.maxPoints;metrics.append(line);
+  }
+  const limitation=document.createElement("p");limitation.textContent=lang==="ar"?"وصف للمحاولات المحلية الأخيرة فقط، وليس قياسًا للكفاءة السريرية أو أثرًا بحثيًا مثبتًا.":"Describes recent local attempts only; not clinical competence or proven research impact.";metrics.append(limitation);
+  const download=document.createElement("button");download.type="button";download.textContent=lang==="ar"?"تنزيل المؤشرات المجمعة":"Download aggregate indicators";download.addEventListener("click",()=>{
+    try{const url=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="nabd-local-learning-evidence.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}catch{warning();}
+  });metrics.append(download);target.append(metrics);
+  const gaps=learningGaps(clinicalCases,records);
+  if(gaps.length){
+    const panel=document.createElement("section");panel.className="history-item";
+    const heading=document.createElement("strong");heading.textContent=lang==="ar"?"مسار نبض الشخصي للمراجعة":"NABD personal review pathway";panel.append(heading);
+    for(const gap of gaps.slice(0,3)){
+      const item=clinicalCases.find(c=>c.id===gap.caseId);
+      const button=document.createElement("button");button.type="button";button.className="hub-case-button";button.textContent=tx(item.title)+" · "+Math.round(gap.gap*100)+"% "+(lang==="ar"?"فجوة تعليمية":"learning gap");button.addEventListener("click",()=>activateCase(item.id));panel.append(button);
+    }
+    target.append(panel);
   }
   records.slice(-8).reverse().forEach(entry=>{
     const card=document.createElement("div");card.className="history-item";
@@ -201,7 +245,23 @@ function renderProgress(done=false){
     host.append(marker);
   });
 }
+const caseNarration=narrator({onStatus:state=>{const a=lang==="ar";$("caseSpeechStatus").textContent=({playing:a?"جارٍ الشرح الصوتي":"Narrating",ended:a?"انتهى الشرح":"Narration finished",stopped:a?"توقف الصوت":"Stopped",noVoice:a?"لا يتوفر صوت محلي بهذه اللغة، النص متاح.":"No matching local voice; transcript is available.",unsupported:a?"المتصفح لا يدعم الصوت.":"Speech not supported.",error:a?"تعذر تشغيل الصوت.":"Speech failed."})[state]||"";}});
+const caseAudio=recordedPlayer(caseNarration,state=>{$("caseSpeechStatus").textContent=state==="playing"?(lang==="ar"?"جارٍ تشغيل التسجيل الصوتي":"Playing audio file"):state==="ended"?(lang==="ar"?"انتهى التسجيل":"Audio finished"):(lang==="ar"?"تعذر تحميل التسجيل، جاري تجربة صوت الجهاز":"Audio unavailable; trying device voice");});
+let lastVisualContext="";
+function renderCaseMedia(){
+ const a=lang==="ar",v=visualFor(current.department),key=[current.id,lang,stepIndex,selectedAnswer,reportMode].join(":");
+ if(key!==lastVisualContext){caseAudio.stop();$("caseSpeechStatus").textContent="";lastVisualContext=key;}
+ const img=$("caseVisual");if(img.dataset.image!==v.image){img.src=visualUrl(v.image);img.dataset.image=v.image;}
+ img.alt=tx(v.desc);$("caseVisualTitle").textContent=tx(v.label);$("caseVisualCaption").textContent=tx(v.desc);
+ $("caseVisualNotice").textContent=a?"رسم توضيحي أصلي وليس صورة المريض. وصف الحالة له ملف صوتي جاهز؛ السؤال والتفسير يعتمدان على توفر صوت محلي.":"Original schematic, not patient imaging. Case narration is a stored audio file; questions and feedback use a matching local device voice.";
+ $("speakCase").textContent=a?"استمع للحالة والعلامات":"Listen to case & vitals";$("speakStep").textContent=a?"استمع للسؤال":"Listen to question";$("speakFeedback").textContent=a?"استمع للتفسير":"Listen to feedback";$("stopCaseSpeech").textContent=a?"إيقاف":"Stop";
+ $("caseSpeedLabel").textContent=a?"سرعة الصوت":"Speech speed";$("visualStudioLink").textContent=a?"استوديو التعلم البصري والصوتي":"Visual & audio learning studio";
+ $("speakStep").disabled=reportMode;$("speakFeedback").disabled=reportMode||selectedAnswer===null;
+}
+for(const [id,part] of [["speakCase","case"],["speakStep","step"],["speakFeedback","feedback"]])$(id).addEventListener("click",()=>caseAudio.play(part==="case"?mp3Path("case",current.id,lang):null,speechText(current,lang,part,stepIndex,selectedAnswer),lang,Number($("caseSpeed").value)));
+$("stopCaseSpeech").addEventListener("click",()=>caseAudio.stop());window.addEventListener("pagehide",()=>caseNarration.stop());
 function renderCaseHeader(){
+  renderCaseMedia();
   $("caseTitle").textContent=tx(current.title);
   $("patientDescription").textContent=tx(current.patient);
   $("caseObjectives").textContent=tr("objective")+": "+tx(current.objectives);
@@ -284,9 +344,13 @@ function renderReport({record=false}={}){
   const result=grade(current,picks),signature=current.id+":"+picks.join(",");
   if(record && signature!==lastRecorded){
     const records=completionHistory();
-    records.push({caseId:current.id,score:result.score,maxPoints:result.maxPoints,at:new Date().toISOString(),answers:[...picks]});
-    if(!safeWrite(HISTORY_KEY,records.slice(-40)))warning();
-    lastRecorded=signature;clearDraft(current.id);
+    records.push({caseId:current.id,score:result.score,maxPoints:result.maxPoints,at:new Date().toISOString(),answers:[...picks],revision:current.revision??1});
+    if(safeWrite(HISTORY_KEY,records.slice(-40))){
+      lastRecorded=signature;
+      clearDraft(current.id);
+    }else{
+      warning();
+    }
   }
   lastGrade=result;reportMode=true;
   $("caseExercise").hidden=true;$("caseReport").hidden=false;
@@ -300,8 +364,14 @@ function renderReport({record=false}={}){
     compare.textContent=tr("compared")+": "+change.before+" / "+result.maxPoints+" · "+tr("comparedNew")+": "+change.after+" · "+tr("diff")+": "+(change.difference>=0?"+":"")+change.difference+". "+tr("replayNotice");
   }else{compare.hidden=true;compare.textContent="";}
   renderSkillReport();
+  const priorities=reviewPriorities(current,picks);
   const target=$("decisionHistory");target.replaceChildren();
-  current.steps.forEach((stage,index)=>{
+  const recordButton=document.createElement("button");recordButton.type="button";recordButton.textContent=lang==="ar"?"تنزيل تقرير قابل لإعادة الحساب":"Download reproducible practice record";recordButton.addEventListener("click",()=>{try{const record=makePracticeRecord(current,picks);const url=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="nabd-practice-"+current.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),500);}catch{warning();}});target.append(recordButton);
+
+  const order=[...priorities.map(d=>d.index),...current.steps.map((_,i)=>i).filter(i=>!priorities.some(d=>d.index===i))];
+  const note=document.createElement("p");note.textContent=lang==="ar"?"مراجعة تكيفية: القرارات ذات أكبر فجوة تعليمية أولاً.":"Adaptive review: largest learning gaps first.";target.append(note);
+  order.forEach(index=>{
+    const stage=current.steps[index];
     const option=stage.options[picks[index]];
     const card=document.createElement("article");card.className="hub-decision";
     const title=document.createElement("strong");title.textContent=tx(stage.title)+" · "+option.points+"/"+Math.max(...stage.options.map(x=>x.points));
@@ -311,7 +381,13 @@ function renderReport({record=false}={}){
       replayBefore=[...picks];stepIndex=index;selectedAnswer=null;
       renderStep();
     });
-    card.append(title,explanation,replay);target.append(card);
+    const alternatives=document.createElement("details");
+    const summary=document.createElement("summary");summary.textContent=lang==="ar"?"مقارنة البدائل التعليمية":"Compare educational alternatives";alternatives.append(summary);
+    const disclaimer=document.createElement("p");disclaimer.textContent=tr("replayNotice");alternatives.append(disclaimer);
+    for(const alt of alternativeScores(current,picks,index)){
+      const line=document.createElement("p");line.textContent=tx(stage.options[alt.answer])+" · "+alt.score+"/"+result.maxPoints+" ("+(alt.delta>=0?"+":"")+alt.delta+")"+(alt.selected?(lang==="ar"?" · اختيارك":" · your choice"):"");alternatives.append(line);
+    }
+    card.append(title,explanation,alternatives,replay);target.append(card);
   });
   renderHistory();renderCatalog();
 }

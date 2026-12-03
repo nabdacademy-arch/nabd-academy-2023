@@ -1,3 +1,4 @@
+import {validDraft} from '../atlas/clinical-engine.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ const read = code.slice(code.indexOf('function readDraft('), code.indexOf('funct
 const activate = code.slice(code.indexOf('function activateCase('), code.indexOf('function renderStep('));
 function resume(draft, revision=1) {
   const item = {id:'sample', revision, steps:Array.from({length:3},()=>({options:[{},{}]}))};
-  const context = {clinicalCases:[item], validateCase:()=>true, safeRead:()=>({sample:draft}),
+  const context = {validDraft, clinicalCases:[item], validateCase:()=>true, safeRead:()=>({sample:draft}),
     safeWrite(){}, renderCatalog(){}, renderReferences(){}, renderStep(){},
     LAST_CASE_KEY:'last', DRAFT_KEY:'draft'};
   return runInNewContext('let current,picks,stepIndex,selectedAnswer,replayBefore,reportMode,lastRecorded,lastGrade;'
@@ -29,5 +30,11 @@ test('incomplete decision sequences restart at the first decision',()=>{
 test('an earlier version or invalid revision cannot restore choices into a revised case',()=>{
   for(const draft of [{step:1,picks:[0]}, {step:1,picks:[0],revision:1}, {step:1,picks:[0],revision:null}]) {
     assert.equal(resume(draft,2),JSON.stringify([0,[],null]));
+  }
+});
+
+test('invalid first-edition drafts are still rejected after migration',()=>{
+  for(const draft of [{step:2,picks:[0]}, {step:1,picks:[3]}, {revision:null,step:1,picks:[0]}]) {
+    assert.equal(resume(draft),JSON.stringify([0,[],null]));
   }
 });

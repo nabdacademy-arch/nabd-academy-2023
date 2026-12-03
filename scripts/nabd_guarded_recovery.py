@@ -1,0 +1,126 @@
+import json, os, re, sys, time, urllib.request, urllib.error
+from datetime import datetime, timezone, timedelta
+
+SITE="https://nabdacademy-arch.github.io/nabd-academy-2023"
+GH="https://api.github.com/repos/nabdacademy-arch/nabd-academy-2023"
+BH="https://bot-hosting.net/api/v1"
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        return None
+opener=urllib.request.build_opener(NoRedirect)
+def api(base,path,token,method="GET",body=None):
+    headers={"Authorization":"Bearer "+token,"Accept":"application/json","User-Agent":"NABD-Recovery/1.0","Content-Type":"application/json"}
+    request=urllib.request.Request(base+path,headers=headers,method=method,data=json.dumps(body).encode() if body is not None else None)
+    with opener.open(request,timeout=55) as response:
+        return json.load(response)
+def probe(path):
+    try:
+        request=urllib.request.Request(SITE+path,headers={"User-Agent":"NABD-Recovery/1.0"})
+        with opener.open(request,timeout=12) as response:
+            return "up" if response.status==200 and response.read(4096) else "unknown"
+    except urllib.error.HTTPError as exc:
+        return "down" if exc.code in (404,500,502,503,504) else "unknown"
+    except (OSError,ValueError):
+        return "unknown"
+def pages_policy(samples,builds,sha,now):
+    if samples!=["down"]*4 or not isinstance(builds,list) or not builds:
+        return False
+    latest=builds[0]
+    if latest.get("status")!="errored" or latest.get("commit")!=sha:
+        return False
+    try:
+        age=now-datetime.fromisoformat(latest["created_at"].replace("Z","+00:00"))
+    except (KeyError,ValueError,TypeError):
+        return False
+    if not timedelta(minutes=45)<=age<=timedelta(hours=24):
+        return False
+    same=[b for b in builds if b.get("commit")==sha]
+    # Retry only a previously successful revision; at most two failed builds.
+    return any(b.get("status")=="built" for b in same) and sum(b.get("status")=="errored" for b in same)<2
+def monitor_policy(item,first,second):
+    return (item.get("owned") is True and item.get("name")=="NABD-CORTEX-MONITOR"
+        and item.get("status")=="active" and item.get("runtime")=="python"
+        and all(d.get("state")=="offline" and d.get("installing") is False
+                and d.get("startup",{}).get("entryFile")=="nabd_monitor.py"
+                and any("NABD_CORTEX_MONITOR_V1_READY" in s for s in d.get("logs",[]) if isinstance(s,str))
+                for d in (first,second)))
+def tests():
+    now=datetime.now(timezone.utc); sha="a"*40
+    failure={"status":"errored","commit":sha,"created_at":(now-timedelta(hours=1)).isoformat()}
+    good={"status":"built","commit":sha}
+    assert pages_policy(["down"]*4,[failure,good],sha,now)
+    assert not pages_policy(["down"]*3+["unknown"],[failure,good],sha,now)
+    assert not pages_policy(["down"]*4,[failure],sha,now)
+    assert not pages_policy(["down"]*4,[failure,failure,good],sha,now)
+    assert not pages_policy(["down"]*4,[failure,good],"b"*40,now)
+    assert not pages_policy(["down"]*4,[dict(failure,status="building"),good],sha,now)
+    item={"owned":True,"name":"NABD-CORTEX-MONITOR","status":"active","runtime":"python"}
+    d={"state":"offline","installing":False,"startup":{"entryFile":"nabd_monitor.py"},"logs":["NABD_CORTEX_MONITOR_V1_READY"]}
+    assert monitor_policy(item,d,d)
+    for state in ("running","unknown","starting","installing","stopping"):
+        assert not monitor_policy(item,d,dict(d,state=state))
+    assert not monitor_policy(dict(item,owned=False),d,d)
+    assert not monitor_policy(dict(item,status="expired"),d,d)
+    assert not monitor_policy(item,d,dict(d,logs=[]))
+    assert not monitor_policy(item,d,dict(d,installing=True))
+    print("Recovery policy tests passed")
+def pages():
+    samples=[probe("/"),probe("/nabd-cortex.html")]
+    if samples==["up","up"]:
+        print("Primary site healthy; no change"); return
+    time.sleep(10)
+    samples += [probe("/"),probe("/nabd-cortex.html")]
+    if samples!=["down"]*4:
+        raise SystemExit("Primary not confirmed healthy or fully down; no mutation")
+    token=os.environ["GH_TOKEN"]
+    config=api(GH,"/pages",token)
+    if config.get("build_type")!="legacy" or config.get("source",{}).get("branch")!="main":
+        raise SystemExit("Unexpected Pages configuration; no mutation")
+    head=api(GH,"/git/ref/heads/main",token)["object"]["sha"]
+    builds=api(GH,"/pages/builds?per_page=30",token)
+    if not pages_policy(samples,builds,head,datetime.now(timezone.utc)):
+        raise SystemExit("No safe rebuild candidate; manual diagnosis required")
+    # Re-read head to reduce races; never change branches or files.
+    if api(GH,"/git/ref/heads/main",token)["object"]["sha"]!=head:
+        raise SystemExit("Revision changed; no mutation")
+    api(GH,"/pages/builds",token,"POST",{})
+    print("Rebuild requested; checking actual public response")
+    for _ in range(3):
+        time.sleep(20)
+        if [probe("/"),probe("/nabd-cortex.html")]==["up","up"]:
+            print("Public routes recovered"); return
+    raise SystemExit("Rebuild requested but recovery not yet verified")
+def monitor():
+    token=os.environ.get("BH_API_KEY")
+    if not token: raise SystemExit("Host secret missing; independent checks unaffected")
+    rows=api(BH,"/deployments?name=NABD-CORTEX-MONITOR",token).get("deployments")
+    if not isinstance(rows,list): raise SystemExit("Unexpected host response")
+    matches=[r for r in rows if isinstance(r,dict) and r.get("name")=="NABD-CORTEX-MONITOR" and r.get("owned") is True]
+    if len(matches)!=1: raise SystemExit("No unique owned monitor; no mutation")
+    item=matches[0]; ident=item.get("id","")
+    if not re.fullmatch(r"dep_[A-Za-z0-9_-]+",ident): raise SystemExit("Invalid monitor id")
+    path="/deployments/"+ident
+    current=api(BH,path,token)
+    if current.get("status")!="active": raise SystemExit("Monitor not active; no renewal or start")
+    first=api(BH,path+"/diagnose",token)
+    if first.get("state")=="running":
+        print("Monitor running; no change"); return
+    time.sleep(15)
+    second=api(BH,path+"/diagnose",token)
+    current=api(BH,path,token)
+    if not monitor_policy(current,first,second): raise SystemExit("No safe restart candidate; independent checks continue")
+    result=api(BH,path+"/power",token,"POST",{"action":"start","waitSeconds":20})
+    check=api(BH,path+"/diagnose",token)
+    if result.get("state")!="running" or check.get("state")!="running":
+        raise SystemExit("Start attempted once; running state not verified")
+    print("Monitor running state verified after recovery; application health not independently verified")
+if __name__=="__main__":
+    tests()
+    try:
+        if sys.argv[1]=="pages": pages()
+        elif sys.argv[1]=="monitor": monitor()
+        elif sys.argv[1]!="test": raise SystemExit("Invalid command")
+    except urllib.error.HTTPError as e:
+        raise SystemExit("Recovery API HTTP "+str(e.code)) from None
+    except (OSError,ValueError,KeyError,TypeError,AttributeError):
+        raise SystemExit("Recovery evidence unavailable or invalid; stopped safely") from None
