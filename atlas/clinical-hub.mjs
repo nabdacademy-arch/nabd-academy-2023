@@ -81,8 +81,10 @@ function readDraft(caseId){
   const record=safeRead(DRAFT_KEY,{});
   const item=clinicalCases.find(v=>v.id===caseId);
   const draft=record && typeof record==="object" && !Array.isArray(record)?record[caseId]:null;
-  if(!item||!validDraft(item,draft))return null;
-  return draft;
+  if(!item || !draft || typeof draft!=="object" || Array.isArray(draft))return null;
+  // Drafts from the first release predate the revision field.
+  const candidate=Object.hasOwn(draft,"revision") ? draft : {...draft,revision:1};
+  return validDraft(item,candidate) ? candidate : null;
 }
 function warning(){
   $("storageWarning").textContent=tr("saveWarning");
