@@ -13,7 +13,8 @@ assert.match(director,/window\.confirm\(first\)/);
 assert.match(director,/window\.confirm\("تأكيد نهائي للحذف الكامل:/);
 assert.match(director,/data\.deleted_exams!==1/,"Explicit confirmation from server");
 assert.match(director,/source_path/,"Safe source file cleanup");
-assert.match(page,/<script src="assets\/js\/quality-director\.js(?:\?v=\d+)?"><\/script>/);
+const directorVersion=page.match(/src="assets\/js\/quality-director\.js\?v=(\d+)"/);
+assert.ok(directorVersion && Number(directorVersion[1])>=14,"Load deletion-capable director script without stale cache");
 assert.match(page,/حتى مع وجود إجابات ودرجات/);
 assert.match(db,/security definer/);
 assert.match(db,/set search_path = ''/);
@@ -30,19 +31,19 @@ assert.match(db,/grant execute on function public\.nabd_quality_delete_exam\(uui
 assert.doesNotMatch(db,/drop table|truncate table|alter table public\.nabd_quality_submissions/i);
 console.log("Director-only, confirmed, transactional exam delete with submissions: PASS");
 
-const deletion = director.slice(director.indexOf("async function deleteExam("), director.indexOf("const closingExams"));
+const deletion = director.slice(director.indexOf("async function cleanExamSource("), director.indexOf("const closingExams"));
 for (const [references, shouldRemove, failure] of [
   [[], true], [[{id:"other"}], false], [null, false], [{}, false], [undefined, false],
-  [[], false, "lookup"], [[], true, "storage"], [[], true, "refresh"]
+  [[], false, "lookup"], [[], true, "storage"], [[], true, "refresh"], [[], false, "lookupError"], [[], true, "storageEmpty"]
 ]) {
   const calls = [];
-  const query = {select(){return this;}, eq(){return this;}, limit(){if(failure==="lookup")throw Error("Offline");return {data:references};}};
+  const query = {select(){return this;}, eq(){return this;}, limit(){if(failure==="lookup")throw Error("Offline");return {data:references,error:failure==="lookupError"?{message:"unavailable"}:null};}};
   const context = {
     director:{}, window:{confirm:()=>true}, editingId:null, bucket:"test",
     client:{
       rpc:async()=>({data:{ok:true, exam_id:"sample", deleted_exams:1}}),
       from:()=>query,
-      storage:{from:()=>({remove(paths){calls.push(...paths);if(failure==="storage")throw Error("Offline");return {error:null};}})}
+      storage:{from:()=>({remove(paths){calls.push(...paths);if(failure==="storage")throw Error("Offline");return failure==="storageEmpty"?undefined:{error:null};}})}
     },
     loadExams:async()=>{if(failure==="refresh")throw Error("Offline");},
     status:(id,message,kind)=>{context.last={message,kind};},
@@ -52,6 +53,7 @@ for (const [references, shouldRemove, failure] of [
   assert.deepEqual(calls,shouldRemove?["lecture.pdf"]:[]);
   assert.equal(context.last.kind,"success");
   assert.equal(context.last.message.includes("تعذّر تحديث قائمة الامتحانات"),failure==="refresh");
-  if(failure==="storage"||failure==="lookup")assert.match(context.last.message,/تعذّر تأكيد تنظيف/);
+  if(failure==="lookup"||failure==="lookupError")assert.match(context.last.message,/تم الاحتفاظ بملف PDF/);
+  if(failure==="storage"||failure==="storageEmpty")assert.match(context.last.message,/تعذّر تأكيد تنظيف/);
   assert.equal(context.trigger.disabled,false);
 }
