@@ -83,7 +83,7 @@ export function learningEvidence(cases,history){
 }
 
 // Recommend unattempted cases in underrepresented departments, not clinical prerequisites.
-export function explorationPath(cases,history,limit=3){
+export function explorationPath(cases,history,limit=3,{includeSameDepartment=false}={}){
   const evidence=learningEvidence(cases,history);
   const visited=new Set(history.slice(-40).filter(row=>{const item=cases.find(c=>c.id===row?.caseId);return item&&row.revision===(item.revision??1)&&isFinished(item,row.answers);}).map(row=>row.caseId));
   const coverage=new Map(evidence.departments.map(d=>[d.department,d.completed/d.available]));
@@ -91,13 +91,20 @@ export function explorationPath(cases,history,limit=3){
   const candidates=cases.filter(c=>!visited.has(c.id)).sort((a,b)=>coverage.get(a.department)-coverage.get(b.department)||(level[a.level]??3)-(level[b.level]??3)||a.id.localeCompare(b.id));
   const chosen=[],used=new Set();
   for(const c of candidates){if(chosen.length>=limit)break;if(!used.has(c.department)){chosen.push(c.id);used.add(c.department);}}
+  if (includeSameDepartment && chosen.length < limit) {
+    const firstChoices = new Set(chosen);
+    for (const item of candidates) {
+      if (chosen.length >= limit) break;
+      if (!firstChoices.has(item.id)) chosen.push(item.id);
+    }
+  }
   return chosen;
 }
 
 // A decision-count budget for disrupted learning, not clinical resource allocation.
 export function crisisStudyPlan(cases,history,budget){
   if(!Number.isInteger(budget)||budget<1||budget>86)throw Error("Invalid study budget");
-  const priorities=[...learningGaps(cases,history).map(x=>x.caseId),...explorationPath(cases,history,cases.length),...cases.map(c=>c.id)];
+  const priorities=[...learningGaps(cases,history).map(x=>x.caseId),...explorationPath(cases,history,cases.length,{includeSameDepartment:true}),...cases.map(c=>c.id)];
   const selected=[];let remaining=budget;
   for(const id of new Set(priorities)){const c=cases.find(x=>x.id===id);if(c.steps.length<=remaining){selected.push({caseId:id,decisions:c.steps.length});remaining-=c.steps.length;}}
   return {budget,remaining,selected};
