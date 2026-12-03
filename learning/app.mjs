@@ -170,7 +170,18 @@ $('view').addEventListener('submit',event=>{event.preventDefault();const form=ev
 $('view').addEventListener('click',event=>{
  const button=event.target.closest('button');if(!button)return;
  if(button.dataset.read){updatePractice(button.dataset.read,{completed:true});button.innerHTML=esc(t('قرأت هذا الدرس ✓','Marked as read ✓'));return}
- if(button.dataset.bookmark){bookmarks=bookmarks.includes(button.dataset.bookmark)?bookmarks.filter(id=>id!==button.dataset.bookmark):[...bookmarks,button.dataset.bookmark];write('nabd-learning-bookmarks',bookmarks);const container=$('library-results');container.innerHTML=libraryCards($('library-topic').value);return}
+ if(button.dataset.bookmark){
+  const id=button.dataset.bookmark;
+  const next=bookmarks.includes(id)?bookmarks.filter(saved=>saved!==id):[...bookmarks,id];
+  if(!write('nabd-learning-bookmarks',next)){
+   notice(t('تعذر تحديث المصادر المحفوظة على هذا الجهاز. تحقق من مساحة التخزين وأعد المحاولة.','Could not update saved resources on this device. Check available storage and retry.'));
+   return;
+  }
+  bookmarks=next;
+  notice('');
+  $('library-results').innerHTML=libraryCards($('library-topic').value);
+  return;
+ }
  if(button.dataset.node){activeNode=button.dataset.node;render();return}
  if(button.dataset.suggest){$('tutor-form').elements.question.value=button.dataset.suggest;$('tutor-form').elements.question.focus();return}
  if(button.dataset.discussion!==undefined){discussionStep=Number(button.dataset.discussion);render();return}

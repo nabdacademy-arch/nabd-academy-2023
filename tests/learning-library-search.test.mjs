@@ -33,3 +33,40 @@ test('Arabic and English search terms can be combined in either order',()=>{
   assert.deepEqual(results('PubMed فهرس'), ['pubmed']);
   assert.deepEqual(results('فهرس PUBMED'), ['pubmed']);
 });
+
+test('failed bookmark changes keep the saved list intact and can be retried', () => {
+  const start = app.indexOf("$('view').addEventListener('click'");
+  const listener = app.slice(start, app.indexOf('\n});', start) + 4);
+  for (const lang of ['ar', 'en']) {
+    let click, writable = false, stored = [], message = '';
+    const view = {addEventListener(event, handler) { click = handler; }};
+    const list = {innerHTML: ''};
+    const context = {
+      bookmarks: [], $: id => id === 'view' ? view : id === 'library-results' ? list : {value: 'saved'},
+      t: (ar, en) => lang === 'ar' ? ar : en, notice: text => { message = text; },
+      libraryCards: () => context.bookmarks.join(','),
+      write(key, next) {
+        assert.equal(key, 'nabd-learning-bookmarks');
+        if (!writable) return false;
+        stored = [...next];
+        return true;
+      }
+    };
+    runInNewContext(listener, context);
+    const toggle = () => click({target: {closest: () => ({dataset: {bookmark: 'pubmed'}})}});
+    for (const before of [[], ['pubmed']]) {
+      writable = false;
+      message = '';
+      toggle();
+      assert.deepEqual([...context.bookmarks], before);
+      assert.deepEqual(stored, before);
+      assert.equal(list.innerHTML, before.join(','));
+      assert.match(message, lang === 'ar' ? /تعذر/ : /could not/i);
+      writable = true;
+      toggle();
+      const after = before.length ? [] : ['pubmed'];
+      assert.deepEqual(stored, after);
+      assert.equal(list.innerHTML, after.join(','));
+    }
+  }
+});
