@@ -3,7 +3,7 @@ export const PRACTICE_KEY = 'nabd-learning-practice-v1';
 export const BACKUP_SCHEMA = 'nabd-zero-practice/v1';
 export const PACKS = Object.freeze({
   learning: {
-    cache: 'nabd-learning-public-v13',
+    cache: 'nabd-learning-public-v14',
     scope: './',
     assets: ['./','./index.html','./zero.html','./zero.css','./zero.mjs','./zero-core.mjs','./styles.css','./visuals.css','./knowledge.css','./app.mjs','./crisis-tracks.mjs','./crisis-evidence.html','./crisis-evidence.mjs','./crisis-observations.json','./knowledge-data.mjs','./knowledge-atlas.mjs','./medical-visuals.mjs','./anatomy-lightbox.mjs','./heart-studio.mjs','./heart-webgl.mjs','./heart-simulator.mjs','./tutor-format.mjs','./core.mjs','./content.mjs','./icon.svg','./manifest.webmanifest','./nexus-lab.html','./nexus-lab.css','./nexus-lab.mjs','./nexus-core.mjs','./medical-dna.mjs','./medical-dna-core.mjs','./medical-dna-gallery.mjs']
   },
