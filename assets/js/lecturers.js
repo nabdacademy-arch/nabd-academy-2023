@@ -16,9 +16,17 @@
   const checked=async query=>{const result=await query;if(result.error)throw result.error;return result.data||[]};
   function report(error){console.error(error);status(['42P01','PGRST205','42883','PGRST202'].includes(error.code)?'مساحة التدريس تحتاج إلى تفعيل مخطط قاعدة البيانات من إدارة الأكاديمية. لم يتم حفظ أي تغيير.':'تعذر إتمام الطلب. تحقق من الاتصال وصلاحية حسابك ثم حاول مجددًا.');}
   function options(items){return items.map(c=>`<option value="${escape(c.id)}">${escape(title(c.id))}</option>`).join('')}
+  function normalizeSearch(text) {
+    return text.normalize('NFKC').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
+  }
   function render(){
-    const q=el('studio-search').value.trim().toLocaleLowerCase(), filter=el('studio-filter').value;
-    const visible=records.filter(x=>(filter==='all'||x.status===filter)&&[x.title,x.objective,title(x.course_id)].join(' ').toLocaleLowerCase().includes(q));
+    const terms = normalizeSearch(el('studio-search').value).trim().split(/\s+/);
+    const filter = el('studio-filter').value;
+    const visible = records.filter(row => {
+      if (filter !== 'all' && row.status !== filter) return false;
+      const searchable = normalizeSearch([row.title, row.objective, title(row.course_id)].join(' '));
+      return terms.every(term => searchable.includes(term));
+    });
     el('studio-records').innerHTML=visible.length?visible.map(x=>{
       const link=safeURL(x.resource_url), date=x.starts_at?new Intl.DateTimeFormat('ar',{dateStyle:'medium',timeStyle:'short'}).format(new Date(x.starts_at)):'';
       return `<article class="nw-record"><span class="nw-badge">${x.status==='published'?'منشور':'مسودة'} · ${x.kind==='session'?'جلسة':'مورد'}</span><h3>${escape(x.title)}</h3><small>${escape(title(x.course_id))}${date?' · '+escape(date):''}</small><p><strong>هدف التعلّم</strong><br>${escape(x.objective)}</p>${x.description?`<p>${escape(x.description)}</p>`:''}${x.reference?`<p>المرجع: ${escape(x.reference)}</p>`:''}${x.attachment_name?`<p>مرفق خاص: ${escape(x.attachment_name)}</p>`:''}<div class="nw-toolbar">${link?`<a href="${escape(link)}" target="_blank" rel="noopener noreferrer">فتح المورد ↗</a>`:''}${canEdit(x)?`<button class="nw-btn secondary" data-edit="${escape(x.id)}">تعديل السجل</button>`:''}</div></article>`;
