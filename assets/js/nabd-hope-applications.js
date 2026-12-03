@@ -120,7 +120,7 @@ verifyForm.addEventListener("submit",async e=>{
  const file=f.get("document");
  if(!(file instanceof File)||file.size<1||file.size>1048576){status("hope-verify-message",t("اختر ملفًا لا يتجاوز 1 MB.","Select a document up to 1 MB."));return;}
  if(!["application/pdf","image/jpeg","image/png"].includes(file.type)){
-   status("hope-verify-message",t(...ve.FILE_TYPE));
+   status("hope-verify-message",t("اختر ملف PDF أو صورة JPG أو PNG ثم أعد الإرسال.","Choose a PDF, JPG or PNG file and submit again."));
    return;
  }
  const number=String(f.get("number")||"").trim().replace(/[٠-٩]/g,x=>String("٠١٢٣٤٥٦٧٨٩".indexOf(x))).replace(/[۰-۹]/g,x=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(x))).toUpperCase();

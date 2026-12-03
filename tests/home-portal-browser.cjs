@@ -14,20 +14,25 @@ const fs=require("node:fs");
    await page.locator("#nabdNeoHome").waitFor({state:"visible"});
    const before=await page.evaluate(()=>{
     const root=document.querySelector("#nabdNeoHome");
-    const cards=[...root.querySelectorAll(".neo-programs > a.neo-program")];
+    const cards=[...root.querySelectorAll("#neo-programs .neo-campus-tile")];
+    const quickCards=[...root.querySelectorAll(".neo-quick-grid .neo-quick-card")];
     const details=root.querySelector(".neo-staff-services");
     const shortcuts=root.querySelector(".neo-student-shortcuts");
     return {
      visible:getComputedStyle(root).display!=="none",
      legacyHidden:getComputedStyle(document.querySelector("#nabdLegacyShell")).display==="none",
      routes:cards.map(a=>a.getAttribute("href")),
+     quickRoutes:quickCards.map(a=>a.getAttribute("href")),
      shortcuts:shortcuts?.querySelectorAll("a").length,
      staffLinks:details?.querySelectorAll("a").length,
      staffInitiallyClosed:!details?.open,
      contained:root.getBoundingClientRect().width<=innerWidth+2
     };
    });
-   const expected=["academy.html","nabd-moodle.html","nabd-global-research.html","scholarships.html"];
+   const expected=["health-campus/medicine.html","health-campus/dentistry.html","health-campus/nursing.html","health-campus/physiotherapy.html","health-campus/psychology.html","health-campus/veterinary.html"];
+   const expectedQuick=["nabd-hope.html","research-news.html","academy-full.html#courses","atlas/hospital-3d.html"];
+   if(JSON.stringify(before.quickRoutes)!==JSON.stringify(expectedQuick))throw Error("Unexpected quick services: "+before.quickRoutes);
+   for(const route of [...expected,...expectedQuick]){const response=await page.request.get("http://127.0.0.1:8123/"+route);if(!response.ok())throw Error("Unavailable homepage destination: "+route);}
    if(JSON.stringify(before.routes)!==JSON.stringify(expected))throw Error("Unexpected primary cards: "+before.routes);
    if(!before.visible||!before.legacyHidden||before.shortcuts<3||before.staffLinks<3||!before.staffInitiallyClosed||!before.contained)
     throw Error("Broken home structure or responsive containment: "+JSON.stringify(before));
@@ -62,7 +67,7 @@ const fs=require("node:fs");
     throw Error("Expected 12 actual language choices");
    await page.locator('[data-home-lang="en"]').click();
    if((await page.locator("#nabdNeoHome").getAttribute("lang"))!=="en")throw Error("English switch failed");
-   if(!(await page.locator("#neo-program-heading").innerText()).includes("Four pathways"))throw Error("Pathway title not translated");
+   if(!(await page.locator("#neo-program-heading").innerText()).includes("NABD Global Health Campus"))throw Error("Pathway title not translated");
    await page.locator("#neoLang").click();
    await page.locator('[data-home-lang="ar"]').click();
    if((await page.locator("#nabdNeoHome").getAttribute("lang"))!=="ar")throw Error("Arabic switch failed");

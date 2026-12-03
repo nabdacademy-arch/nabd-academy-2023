@@ -69,3 +69,5 @@ assert.throws(()=>normalize({questions:Array.from({length:41},()=>({
  type:"essay",prompt:"Describe an original mechanism"
 }))}),/NO_VALID_QUESTIONS/);
 console.log("Ready-made NABD exam import: faithful question fields, missing-key safety, role guard and student compatibility PASS");
+
+require("./director-bulk-answer-keys.test.cjs");
