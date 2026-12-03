@@ -75,3 +75,14 @@ assert.ok(!explorationPath(clinicalCases,[finished.find(x=>x.caseId===exploratio
 for(const budget of [1,4,8,12,20,86]){const p=crisisStudyPlan(clinicalCases,[],budget);assert.equal(p.selected.reduce((n,x)=>n+x.decisions,0)+p.remaining,budget);assert.ok(p.remaining>=0);assert.equal(new Set(p.selected.map(x=>x.caseId)).size,p.selected.length);}
 assert.equal(documentationGaps(clinicalCases).length,22);
 for(const item of clinicalCases){const a=makePracticeRecord(item,item.steps.map(s=>s.options.findIndex(o=>o.points===2)));const b=makePracticeRecord(item,item.steps.map(s=>s.options.findIndex(o=>o.points===0)));assert.deepEqual(checkPracticeRecord(clinicalCases,a),a);assert.equal(checkPracticeRecord(clinicalCases,{...a,score:-1}),null);assert.equal(comparePracticeRecords(clinicalCases,a,a).agreements,item.steps.length);assert.equal(comparePracticeRecords(clinicalCases,a,b).agreements,0);}
+
+const emergencyCases = clinicalCases.filter(item => item.department === "emergency");
+const mastered = emergencyCases[0];
+const mastery = finished.find(row => row.caseId === mastered.id);
+const unseen = emergencyCases.slice(1);
+const unseenBudget = unseen.reduce((sum, item) => sum + item.steps.length, 0);
+const plannedIds = history => crisisStudyPlan(emergencyCases, history, unseenBudget).selected.map(row => row.caseId);
+assert.deepEqual(new Set(plannedIds([mastery])), new Set(unseen.map(item => item.id)));
+assert.equal(explorationPath(emergencyCases, [mastery]).length, 1);
+const needsReview = {...mastery, answers: mastered.steps.map(step => step.options.findIndex(option => option.points === 0))};
+assert.equal(plannedIds([needsReview])[0], mastered.id);
