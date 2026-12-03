@@ -16,9 +16,9 @@ function field(name,value,onchange,tag="input"){const label=el("label","",name);
 function isoDate(x){try{return new Intl.DateTimeFormat("ar-PS",{dateStyle:"medium",timeStyle:"short"}).format(new Date(x))}catch{return ""}}
 function freshQuestion(type){
  const q={id:crypto.randomUUID(),type,prompt:"",source_excerpt:"",rubric:"",answer_key:null};
- if(type==="mcq"){q.options=["","","",""];q.answer_key=0;}
- if(type==="true_false")q.answer_key=true;
- if(type==="matching"){q.left_items=["","",""];q.right_items=["","",""];q.answer_key=[0,1,2];}
+ if(type==="mcq"){q.options=["","","",""];q.answer_key=null;}
+ if(type==="true_false")q.answer_key=null;
+ if(type==="matching"){q.left_items=["","",""];q.right_items=["","",""];q.answer_key=[null,null,null];}
  if(type==="fill_blank")q.answer_key="";
  if(type==="essay")q.answer_key="";
  return q;
@@ -38,8 +38,66 @@ function validateQuestions(){
    if(q.type==="matching"&&(!Array.isArray(q.left_items)||!Array.isArray(q.right_items)||q.left_items.length<2||q.left_items.length!==q.right_items.length||[...q.left_items,...q.right_items].some(v=>!String(v).trim())))throw Error("راجع عناصر التوصيل في السؤال "+(i+1));
  }
 }
+// Review controls for imported exams; never infer an answer from the question.
+function missingKey(q){
+ if(q.type==="mcq")return !Number.isInteger(q.answer_key)||q.answer_key<0||q.answer_key>=q.options.length;
+ if(q.type==="true_false")return typeof q.answer_key!=="boolean";
+ if(q.type==="fill_blank")return typeof q.answer_key!=="string"||!q.answer_key.trim();
+ if(q.type==="matching")return !Array.isArray(q.answer_key)||q.answer_key.length!==q.left_items.length||q.answer_key.some(v=>!Number.isInteger(v)||v<0||v>=q.right_items.length);
+ return false;
+}
+function refreshKeySummary(){
+ const summary=$("ql-key-summary");if(!summary)return;
+ const missing=questions.flatMap((q,i)=>missingKey(q)?[i+1]:[]);
+ summary.textContent=missing.length?"مفاتيح إجابة ناقصة: "+missing.join("، ")+" ("+missing.length+")":"لا توجد مفاتيح إجابة موضوعية ناقصة.";
+ const jump=$("ql-jump-missing");if(jump)jump.disabled=!missing.length;
+}
+function jumpToMissing(){
+ const i=questions.findIndex(missingKey);if(i<0)return;
+ const card=$("ql-question-editor").children[i];
+ card?.scrollIntoView({behavior:"smooth",block:"center"});const key=card?.querySelector("select")||card?.querySelectorAll("textarea")[1];key?.focus({preventScroll:true});
+}
+function parseBulkKeys(input,items){
+ const parts=input.trim().split(/[\s,;،]+/).filter(Boolean);
+ if(!parts.length)throw Error("ألصق مفاتيح الإجابات أولًا.");
+ const updates=[],seen=new Set();
+ for(const part of parts){
+   const match=/^(\d+)[.:=\-]?([A-F]|TRUE|FALSE|T|F|صح|خطأ)$/i.exec(part);
+   if(!match)throw Error("صيغة غير صحيحة: "+part+" (مثال: 1B, 2C, 26T).");
+   const n=Number(match[1]),q=items[n-1],v=match[2].toUpperCase();
+   if(!q||seen.has(n))throw Error("رقم سؤال غير موجود أو مكرر: "+n);
+   let value;
+   if(q.type==="mcq"&&/^[A-F]$/.test(v)&&v.charCodeAt(0)-65<q.options.length)value=v.charCodeAt(0)-65;
+   else if(q.type==="true_false"&&["T","TRUE","F","FALSE","صح","خطأ"].includes(v))value=["T","TRUE","صح"].includes(v);
+   else throw Error("مفتاح غير مناسب لنوع السؤال "+n);
+   seen.add(n);updates.push([n-1,value]);
+ }
+ return updates;
+}
+function syncPreviewMetadata(){
+ for(const [main,preview] of [["ql-title","ql-review-title"],["ql-duration","ql-review-duration"]]){
+   if($(preview))$(preview).value=$(main).value;
+ }
+}
+for(const [main,preview] of [["ql-title","ql-review-title"],["ql-duration","ql-review-duration"]]){
+ $(main)?.addEventListener("input",()=>{if($(preview))$(preview).value=$(main).value;});
+ $(preview)?.addEventListener("input",()=>{$(main).value=$(preview).value;});
+}
+$("ql-jump-missing")?.addEventListener("click",jumpToMissing);
+$("ql-apply-keys")?.addEventListener("click",()=>{
+ try{
+   const changes=parseBulkKeys($("ql-bulk-keys").value,questions);
+   if(!window.confirm("اعتماد وتطبيق "+changes.length+" مفتاح تصحيح على الأسئلة الحالية؟ راجع ترتيب الأسئلة والخيارات أولًا."))return;
+   for(const [i,value] of changes)questions[i].answer_key=value;
+   renderEditor();$("ql-bulk-keys").value="";
+   status("ql-bulk-status","تم تطبيق "+changes.length+" مفتاحًا. راجعها قبل الحفظ.","success");
+ }catch(e){status("ql-bulk-status",e.message,"error");}
+});
+$("ql-question-editor")?.addEventListener("change",refreshKeySummary);
+$("ql-question-editor")?.addEventListener("input",refreshKeySummary);
 function renderEditor(){
  const container=$("ql-question-editor");container.replaceChildren();
+ syncPreviewMetadata();refreshKeySummary();
  $("ql-question-counter").textContent=questions.length+" سؤال";
  if(!questions.length){container.append(el("p","ql-empty","لا توجد أسئلة بعد. ارفع المحاضرة وولّد الأسئلة، أو أضف سؤالًا يدويًا."));return;}
  questions.forEach((q,index)=>{
@@ -115,35 +173,49 @@ async function authenticate(){
  await Promise.all([loadCourses(),loadExams(),loadGraderStatus(),loadSmartCourses()]);
 }
 // Persistent server-side AI grading agent. Only the logged-in director may toggle it.
-let graderEnabled=false,graderBusy=false;
+let graderEnabled=null,graderBusy=false;
+let graderStatusRequest=0;
+const graderReadError="تعذّر قراءة حالة بوت التصحيح. تحقق من اتصال قاعدة البيانات.";
 function graderButtons(){
- $("ql-bot-start").disabled=graderBusy||graderEnabled;
- $("ql-bot-stop").disabled=!graderEnabled;
+ $("ql-bot-start").disabled=graderBusy||graderEnabled!==false;
+ $("ql-bot-stop").disabled=graderEnabled===false;
  $("ql-bot-run").disabled=graderBusy||!graderEnabled;
  $("ql-bot-refresh").disabled=graderBusy;
 }
 async function loadGraderStatus(){
- if(!director)return;
- const {data,error}=await client.rpc("nabd_gradebot_status");
- if(error||!data){
-   status("ql-bot-status","تعذّر قراءة حالة بوت التصحيح. تحقق من اتصال قاعدة البيانات.","error");
+ const owner=director;
+ if(!owner)return;
+ const request=++graderStatusRequest;
+ let reply;
+ try{reply=await client.rpc("nabd_gradebot_status");}catch{reply=null;}
+ if(owner!==director||request!==graderStatusRequest)return;
+ const data=reply?.data;
+ if(reply?.error||typeof data?.enabled!=="boolean"){
+   graderEnabled=null;
+   $("ql-bot-state").textContent="غير معروف";
+   $("ql-bot-state").className="ql-tag";
+   $("ql-bot-summary").textContent="إحصاءات التصحيح غير متاحة.";
+   graderButtons();
+   status("ql-bot-status",graderReadError,"error");
    return;
  }
- graderEnabled=Boolean(data.enabled);
+ if($("ql-bot-status").textContent===graderReadError)status("ql-bot-status","");
+ graderEnabled=data.enabled;
+ const count=value=>Number.isSafeInteger(value)&&value>=0?String(value):"غير متاح";
  const state=$("ql-bot-state");
  state.textContent=graderEnabled?"يعمل تلقائيًا":"متوقف";
  state.className="ql-tag"+(graderEnabled?" ql-tag-green":"");
  const last=data.last_run?isoDate(data.last_run):"لم يبدأ بعد";
  $("ql-bot-summary").textContent=
-   "بانتظار التصحيح الآلي: "+(data.pending||0)+
-   " · تتطلب مراجعة: "+(data.needs_review||0)+
-   " · مرات التصحيح: "+(data.total_graded||0)+
+   "بانتظار التصحيح الآلي: "+count(data.pending)+
+   " · تتطلب مراجعة: "+count(data.needs_review)+
+   " · مرات التصحيح: "+count(data.total_graded)+
    " · آخر تشغيل: "+last;
  if(data.last_error)status("ql-bot-status","آخر مشكلة تشغيل: "+String(data.last_error).slice(0,200),"error");
  graderButtons();
 }
 async function setGrader(enabled){
- if(!director||(graderBusy&&enabled))return;
+ if(!director||(enabled&&(graderBusy||graderEnabled!==false)))return;
  if(enabled&&!window.confirm("تشغيل بوت التصحيح الذكي؟ سيصحح جميع الإجابات المعلّقة تدريجيًا، ويعرض درجات أولية وملاحظات للطلاب. ستظل درجات الأسئلة المقالية قابلة لمراجعتك واعتمادك."))return;
  if(!enabled&&!window.confirm("إيقاف بوت التصحيح؟ سيتوقف التقييم الآلي الجديد على الخادم، وستبقى النتائج المحفوظة كما هي."))return;
  graderBusy=true;graderButtons();
@@ -595,7 +667,7 @@ async function uploadFile(f){
 }
 $("ql-save-draft").addEventListener("click",async()=>{
  if(!director||$("ql-save-draft").disabled)return;
- try{validateQuestions()}catch(e){return status("ql-save-status",e.message,"error");}
+ try{validateQuestions()}catch(e){refreshKeySummary();status("ql-save-status",e.message,"error");jumpToMissing();return;}
  const title=$("ql-title").value.trim(),mins=Number($("ql-duration").value),course=$("ql-course").value||null;
  if(title.length<3||title.length>220||!Number.isInteger(mins)||mins<5||mins>180)return status("ql-save-status","تحقق من عنوان الامتحان والمدة من 5 إلى 180 دقيقة.","error");
  const b=$("ql-save-draft");b.disabled=true;status("ql-save-status","جارٍ حفظ المسودة…");
@@ -637,17 +709,27 @@ $("ql-save-draft").addEventListener("click",async()=>{
        if(cleanup.error)throw cleanup.error;
      }
    }catch{status("ql-save-status","تم حفظ المسودة والمرفق الحالي. تعذّر تنظيف المرفق السابق.","success");}
-   try{await loadExams();}catch{status("ql-list-status","تعذّر تحديث قائمة الامتحانات. حدّث الصفحة لعرض المسودة.","error");}
+   try{await loadExams();status("ql-list-status","تم حفظ المسودة. اضغط «اعتماد ونشر الآن» على بطاقتها عندما تصبح جاهزًا.","success");$("ql-manage").scrollIntoView({behavior:"smooth",block:"start"});}catch{status("ql-list-status","تعذّر تحديث قائمة الامتحانات. حدّث الصفحة لعرض المسودة.","error");}
  }catch(e){status("ql-save-status",e.message||"تعذر حفظ المسودة.","error")}
  finally{b.disabled=false}
 });
+let examListRequest=0;
 async function loadExams(){
- if(!director)return;
- const {data,error}=await client.from("nabd_quality_exams")
+ const owner=director;
+ if(!owner)return;
+ const request=++examListRequest;
+ let response;
+ try{
+   response=await client.from("nabd_quality_exams")
    .select("id,title,source_filename,source_path,questions,course_id,duration_minutes,status,opens_at,closes_at,created_at")
-   .eq("created_by",director.id).order("created_at",{ascending:false}).limit(100);
- if(error){status("ql-list-status","تعذر تحميل الامتحانات.","error");return;}
- exams=data||[];
+   .eq("created_by",owner.id).order("created_at",{ascending:false}).limit(100);
+ }catch(error){
+   if(director===owner && request===examListRequest)throw error;
+   return;
+ }
+ if(director!==owner || request!==examListRequest)return;
+ if(response?.error || !Array.isArray(response?.data)){status("ql-list-status","تعذر تحميل الامتحانات.","error");return;}
+ exams=response.data;
  $("ql-draft-count").textContent=exams.filter(x=>x.status==="draft").length;
  $("ql-active-count").textContent=exams.filter(x=>x.status==="published"&&new Date(x.closes_at)>new Date()).length;
  renderExams();
@@ -771,7 +853,7 @@ function renderExams(){
    if(x.status==="draft"){
      actions.append(btn("مراجعة وتعديل",()=>editExam(x)));
      const publish=btn("✓ اعتماد ونشر الآن",async()=>{
-       if(!window.confirm("اعتماد ونشر الامتحان «"+x.title+"» الآن لمدة "+x.duration_minutes+" دقيقة؟ سيتمكن طلاب الأكاديمية من دخوله فورًا ولا يمكن التراجع عن تسليماتهم."))return;
+       if(!window.confirm("اعتماد مفاتيح التصحيح ونشر الامتحان «"+x.title+"» الآن لمدة "+x.duration_minutes+" دقيقة؟ سيتمكن طلاب الأكاديمية من دخوله فورًا ولا يمكن التراجع عن تسليماتهم."))return;
        publish.disabled=true;
        status("ql-list-status","جارٍ طلب الاعتماد والتحقق من حالة الامتحان…");
        try{

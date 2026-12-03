@@ -37,7 +37,7 @@ jobs:
           node --check assets/js/nabd-2050.js
           node tests/nabd-2050-integrity.test.mjs
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 17
     steps:
       - uses: actions/checkout@v4

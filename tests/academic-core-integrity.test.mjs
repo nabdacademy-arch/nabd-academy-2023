@@ -21,7 +21,7 @@ const pages={
 };
 for(const [path,ids] of Object.entries(pages)){
  const html=read(path);
- check(html.includes('assets/css/academic-core.css?v=1')&&html.includes('assets/js/academic-core.js?v=1'),path+" includes academic UI sources");
+ check(html.includes('assets/css/academic-core.css?v=1')&&html.includes('assets/js/academic-core.js?v=2'),path+" includes academic UI sources");
  for(const id of ids)check(html.includes('id="'+id+'"'),"Missing "+id+" on "+path);
  const found=[...html.matchAll(/\bid="(nc-[^"]+)"/g)].map(x=>x[1]);check(found.length===new Set(found).size,path+" has unique module IDs");
  check(html.includes('class="ncore"'),path+" has integrated substantive new module");

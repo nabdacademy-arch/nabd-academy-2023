@@ -1,0 +1,44 @@
+name: NABD independent continuity checks
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nabd-independent-continuity.yml'
+permissions: {}
+concurrency:
+  group: nabd-independent-continuity
+  cancel-in-progress: false
+jobs:
+  smoke-test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public academy and Cortex console
+        shell: bash
+        run: |
+          set -euo pipefail
+          root='https://nabdacademy-arch.github.io/nabd-academy-2023'
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          failed=0
+          for route in / /nabd-cortex.html; do
+            if curl --fail --silent --show-error --location --max-redirs 3 --proto '=https' --proto-redir '=https' --connect-timeout 8 --max-time 15 --retry 2 --retry-delay 3 --retry-max-time 45 "$root$route" --output "$tmp/page" && test -s "$tmp/page"; then
+              if [[ "$route" == '/nabd-cortex.html' ]] && ! grep -qi 'CORTEX' "$tmp/page"; then
+                echo "::error::Cortex console content marker missing"
+                failed=1
+              else
+                echo "OK: $route"
+              fi
+            else
+              echo "::error::Public endpoint unavailable: $route"
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Scope of check
+        if: always()
+        run: echo 'Public HTTP smoke test only; does not prove database, authentication, or AI availability. No external host credentials required.'
