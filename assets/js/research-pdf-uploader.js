@@ -104,7 +104,7 @@ function create({client,bucket,userId,showStatus}){
    let bytes;
    try{
      bytes=new Uint8Array(await body.slice(0,5).arrayBuffer());
-   }catch(_){try{bytes=new Uint8Array((await readFileReader(body)).slice(0,5));}catch(err){
+   }catch(_){try{bytes=new Uint8Array(await readFileReader(body.slice(0,5)));}catch(err){
      throw Error("المتصفح لا يستطيع قراءة البيانات التي أتاحها التطبيق المصدر. أعد اختيار الملف باستخدام متصفح Chrome أو Firefox في الهاتف.");
    }}
    if(bytes.length<5||bytes[0]!==37||bytes[1]!==80||bytes[2]!==68||bytes[3]!==70||bytes[4]!==45)

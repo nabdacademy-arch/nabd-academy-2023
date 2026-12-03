@@ -7,7 +7,7 @@ const source = readFileSync(require.resolve('../assets/js/research-pdf-uploader.
 const small = new Blob(['%PDF-test']);
 const large = new Blob([small, new Uint8Array(6 * 1024 * 1024)]);
 
-function fixture(withTus = true) {
+function fixture(withTus = true, FileReader) {
   const paths = [];
   let owner = 'researcher-a';
   let offline = true;
@@ -24,7 +24,7 @@ function fixture(withTus = true) {
   if (withTus) window.tus = { Upload };
   let sequence = 0;
   runInNewContext(source, {
-    window, document: { getElementById: () => null }, URL,
+    window, FileReader, document: { getElementById: () => null }, URL,
     crypto: { randomUUID: () => String(++sequence) }
   });
   const client = {
@@ -66,4 +66,26 @@ test('another researcher gets an independent resumable path', async () => {
   f.switchOwner();
   f.reconnect();
   assert.match(await f.upload(large), /^researcher-b\//);
+});
+
+test('legacy mobile reader inspects only the header before accepting or rejecting a PDF', async () => {
+  const reads = [];
+  class Reader {
+    readAsArrayBuffer(blob) {
+      reads.push(blob.size);
+      this.result = Uint8Array.from(Buffer.from(blob.header)).buffer;
+      this.onload();
+    }
+  }
+  const f = fixture(false, Reader);
+  f.reconnect();
+  function file(header) {
+    return { size: 48 * 1024 * 1024, header,
+      slice(start, end) { return { size: end - start, header: header.slice(start, end) }; }
+    };
+  }
+  await f.upload(file('%PDF-'));
+  await assert.rejects(f.upload(file('other')), /PDF/);
+  assert.deepEqual(reads, [5, 5]);
+  assert.equal(f.paths.length, 1);
 });
