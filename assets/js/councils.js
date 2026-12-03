@@ -185,6 +185,7 @@
     if(!state.user)return;
     const extraLink=$("#all-statement-link"), assignLink=$("#assign-statement-link");
     if(assignLink)assignLink.hidden=!state.isAdmin;
+    const councilPilot=$("#council-pilot-link");if(councilPilot)councilPilot.hidden=!state.isAdmin;
     if(extraLink){extraLink.hidden=true;const e=state.authEpoch;state.db.rpc("nabd_ccd_catalog").then(({data,error})=>{if(e===state.authEpoch&&state.user)extraLink.hidden=!!error||!Array.isArray(data)||!data.some(c=>c.can_issue);}).catch(()=>{});}
     const statementLink=$("#research-statement-link");
     if(statementLink){statementLink.hidden=true;const epoch=state.authEpoch;state.db.rpc("nabd_src_can_issue").then(({data,error})=>{if(epoch===state.authEpoch && state.user)statementLink.hidden=!!error||data!==true;}).catch(()=>{});}

@@ -7,6 +7,10 @@ on:
       - 'tests/gateway-browser-smoke.cjs'
       - 'tests/home-portal-browser.cjs'
       - 'tests/nabd-visitor-journey.cjs'
+      - 'tests/nabd-council-pilot*'
+      - 'assets/js/nabd-council-pilot*'
+      - 'assets/css/nabd-council-pilot.css'
+      - 'council-ai-pilot.html'
       - 'tests/nabd-certificate-verification*'
       - 'assets/js/nabd-certificate-*'
       - 'assets/css/nabd-certificate-verification.css'
@@ -31,6 +35,10 @@ on:
       - 'tests/gateway-browser-smoke.cjs'
       - 'tests/home-portal-browser.cjs'
       - 'tests/nabd-visitor-journey.cjs'
+      - 'tests/nabd-council-pilot*'
+      - 'assets/js/nabd-council-pilot*'
+      - 'assets/css/nabd-council-pilot.css'
+      - 'council-ai-pilot.html'
       - 'tests/nabd-certificate-verification*'
       - 'assets/js/nabd-certificate-*'
       - 'assets/css/nabd-certificate-verification.css'
@@ -71,6 +79,8 @@ jobs:
           NABD_SCREENSHOTS=gateway-browser-results node tests/nabd-visitor-journey.cjs
           node --test tests/nabd-certificate-verification.test.mjs
           node tests/nabd-certificate-verification-browser.cjs
+          node --test tests/nabd-council-pilot.test.mjs
+          node tests/nabd-council-pilot-browser.cjs
           node tests/nabd-exam-ui-browser.cjs
           node tests/impact-lab-browser.cjs
       - name: Save responsive screenshots
