@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b35">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="التحقق من شهادات إتمام أكاديمية نبض للعلوم الطبية برقم الشهادة، من دون حساب. Verify NABD course completion certificates without signing in.">
+<title>التحقق من الشهادات | أكاديمية نبض</title>
+<link rel="stylesheet" href="assets/css/nabd-certificate-verification.css?v=1">
+<script defer src="assets/js/config.js?v=14"></script>
+<script type="module" src="assets/js/nabd-certificate-verification.mjs?v=1"></script>
+</head>
+<body>
+<a class="cv-skip" href="#main" data-ar="تجاوز إلى المحتوى" data-en="Skip to content">تجاوز إلى المحتوى</a>
+<header class="cv-bar">
+ <div class="cv-wrap cv-nav">
+  <a class="cv-brand" href="index.html">
+   <svg class="cv-mark" width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="8"/><path d="M6 19h6l4-8 4 13 3-5h7" stroke-width="1.7" stroke-linejoin="round"/></svg>
+   <span data-ar="أكاديمية نبض للعلوم الطبية" data-en="NABD Academy for Medical Sciences">أكاديمية نبض للعلوم الطبية</span>
+  </a>
+  <div class="cv-nav-actions">
+   <a href="login-portals.html" data-ar="بوابات نبض" data-en="NABD Portals">بوابات نبض</a>
+   <button type="button" id="cv-lang" aria-label="English" lang="en">EN</button>
+  </div>
+ </div>
+</header>
+<main id="main" class="cv-wrap">
+ <div class="cv-grid">
+  <section class="cv-intro" aria-labelledby="cv-title">
+   <svg class="cv-seal" width="208" height="208" viewBox="0 0 200 200" fill="none" aria-hidden="true"><path d="M100 8 174 49v82l-74 61-74-61V49l74-41Z"/><path d="M100 28l57 31v64l-57 48-57-48V59l57-31Z"/><circle cx="100" cy="94" r="33"/><path stroke-width="3" d="m83 94 11 11 22-25"/><path d="M56 143h88M72 150h56"/></svg>
+   <p class="cv-kicker" data-ar="أكاديمية نبض · غزة، فلسطين" data-en="NABD ACADEMY · GAZA, PALESTINE">أكاديمية نبض · غزة، فلسطين</p>
+   <h1 id="cv-title" data-ar="التحقّق من الشهادات" data-en="Certificate verification">التحقّق من الشهادات</h1>
+   <p data-ar="تحقّق من شهادة إتمام صادرة عن نبض بالرجوع إلى سجل الأكاديمية، بدون إنشاء حساب." data-en="Check a NABD course completion certificate against the academy’s register. No account required.">تحقّق من شهادة إتمام صادرة عن نبض بالرجوع إلى سجل الأكاديمية، بدون إنشاء حساب.</p>
+   <span class="cv-chip" data-ar="رقم الشهادة أو الرابط الموجود في رمز QR" data-en="Certificate ID or the link in its QR code">رقم الشهادة أو الرابط الموجود في رمز QR</span>
+  </section>
+  <section id="verify" class="cv-card" aria-labelledby="cv-form-title">
+   <p class="cv-kicker" data-ar="سجل الشهادات الأكاديمية" data-en="ACADEMY CERTIFICATE REGISTER">سجل الشهادات الأكاديمية</p>
+   <h2 id="cv-form-title" data-ar="أدخل رقم الشهادة" data-en="Enter the certificate ID">أدخل رقم الشهادة</h2>
+   <form id="verifyForm">
+    <label for="certificateId" data-ar="رقم الشهادة كما هو مطبوع" data-en="Certificate ID as printed">رقم الشهادة كما هو مطبوع</label>
+    <div class="cv-form-row">
+     <input id="certificateId" name="certificate" dir="ltr" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="260" required aria-describedby="cv-help">
+     <button id="cv-verify" type="submit" disabled data-ar="تحقّق" data-en="Verify">تحقّق</button>
+    </div>
+    <p id="cv-help" class="cv-hint" data-ar="يمكنك أيضًا لصق رابط التحقق أو فتحه بمسح رمز QR بكاميرا هاتفك." data-en="You can also paste a verification link or open one by scanning the printed QR code with your phone’s camera.">يمكنك أيضًا لصق رابط التحقق أو فتحه بمسح رمز QR بكاميرا هاتفك.</p>
+   </form>
+   <noscript><p>فعّل JavaScript للتحقق من السجل. / Enable JavaScript to check the register.</p></noscript>
+   <div id="verifyResult" class="cv-result" role="status" aria-live="polite" aria-atomic="true">
+    <p data-ar="ستظهر نتيجة التحقّق هنا." data-en="Your verification result will appear here.">ستظهر نتيجة التحقّق هنا.</p>
+   </div>
+   <div id="cv-share" hidden>
+    <button type="button" id="cv-copy" data-ar="نسخ رابط التحقق" data-en="Copy verification link">نسخ رابط التحقق</button>
+    <label id="cv-share-label" class="cv-hint" for="cv-share-url" hidden data-ar="انسخ الرابط يدويًا" data-en="Copy the link manually">انسخ الرابط يدويًا</label>
+    <input type="url" readonly id="cv-share-url" dir="ltr" hidden>
+    <p id="cv-copy-status" class="cv-hint" role="status"></p>
+   </div>
+  </section>
+ </div>
+ <section class="cv-other" aria-labelledby="cv-other-title">
+  <div>
+   <h2 id="cv-other-title" data-ar="تبحث عن نوع آخر من الوثائق؟" data-en="Looking for another document type?">تبحث عن نوع آخر من الوثائق؟</h2>
+   <p data-ar="هذه الصفحة لشهادات إتمام المساقات، وليست للتحقق من ترخيص مهني أو درجة جامعية." data-en="This page checks course completion certificates, not a professional licence or university degree.">هذه الصفحة لشهادات إتمام المساقات، وليست للتحقق من ترخيص مهني أو درجة جامعية.</p>
+  </div>
+  <div class="cv-other-links">
+   <a href="council-verify.html" data-ar="عضوية المجالس" data-en="Council membership">عضوية المجالس</a>
+   <a href="council-statements.html" data-ar="إفادات المجالس" data-en="Council statements">إفادات المجالس</a>
+   <a href="official-document-verify.html" data-ar="الوثائق الرسمية" data-en="Official documents">الوثائق الرسمية</a>
+  </div>
+ </section>
+</main>
+<footer class="cv-wrap cv-footer">
+ <a href="policies.html" data-ar="الخصوصية والسياسات" data-en="Privacy and policies">الخصوصية والسياسات</a>
+ <a href="nabd-connect.html" data-ar="الدعم" data-en="Support">الدعم</a>
+</footer>
+</body>
+</html>

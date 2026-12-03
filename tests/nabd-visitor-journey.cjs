@@ -49,7 +49,7 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await page.getByRole("heading",{name:/Anatomy: directions and planes/i}).first().waitFor();
    await page.locator("#language").click(); await lang("ar");
    await page.goto(new URL("login-portals.html",base).href); await lang("ar");
-   await page.locator('.nw-services a[href="academy-full.html#verify"]').click();
+   await page.locator('.nw-services a[href="verify-certificate.html"]').click();
    await page.locator("#verifyForm").waitFor();
    await page.close(); console.log("PASS guest, quiz, language, mobile geometry, teaching and verification routes at "+width+"px");
   }
