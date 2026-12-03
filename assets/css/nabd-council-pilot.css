@@ -10,3 +10,11 @@ button,.action,select{font:inherit;border-radius:.38rem;min-height:44px;padding:
 .actions{display:flex;flex-wrap:wrap;gap:.45rem}.items{margin-block-end:0}.items li+li{margin-top:.35rem}.fine{font-size:.85rem;color:var(--muted);margin-block:.48rem}.advice:not(:empty){margin-top:.55rem;background:#eff3ec;border-radius:.5rem;padding:.65rem;white-space:pre-wrap}footer{color:var(--muted);font-size:.85rem}
 @media(max-width:770px){.control,.grid{grid-template-columns:1fr}.rail{grid-template-columns:repeat(2,minmax(0,1fr))}.control dl{margin-block-start:.6rem}}
 @media(max-width:360px){.control dl{grid-template-columns:1fr 1fr}.control select{font-size:.88rem}}
+
+.skip{position:absolute;inset:0 auto auto 0;transform:translateY(-130%);padding:.45rem .75rem;background:#fff;z-index:2}
+.skip:focus{transform:none}
+.run-panel{display:grid;grid-template-columns:1.15fr 1fr;gap:.8rem;align-items:center;border-inline-start:.28rem solid #387663}
+#pilot-auto-status[data-state=running]{font-weight:760;color:var(--green)}
+html[data-director-embed] :is(header,footer,.skip,.hero){display:none}
+html[data-director-embed] main{padding-block:.45rem}
+@media(max-width:770px){.run-panel{grid-template-columns:1fr}}

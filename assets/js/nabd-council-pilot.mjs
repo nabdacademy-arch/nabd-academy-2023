@@ -1,4 +1,6 @@
 import {stages,fixtures,makePilot,step,replay,available,cortexRequest} from "./nabd-council-pilot-core.mjs?v=1";
+import {autoBlocker,createAutoRunner} from "./nabd-council-auto.mjs?v=1";
+if(window.parent!==window&&new URLSearchParams(location.search).get("embed")==="director")document.documentElement.dataset.directorEmbed="";
 const $=id=>document.getElementById(id),db=window.nabdSupabase,key="nabd-council-relay-sim-v1";
 const names={academic:"المجلس العلمي والأكاديمي",research:"مجلس البحث العلمي",quality:"مجلس الجودة",digital:"التحول الرقمي",human:"المسؤول البشري",complete:"اكتملت المحاكاة",operator:"مشغّل التجربة",coordinator:"منسّق المسار",backup:"البديل المخوّل"};
 const deliverables={
@@ -8,11 +10,11 @@ const deliverables={
  digital:"حزمة مسودة للمراجعة وخطة فحص الهاتف. لم يُنشأ محتوى في مودل."
 };
 const labels={advance:"أنجز الخطوة وسلّمها",outage:"حاكِ تعطل المسؤول",restore:"أعد المسؤول الأساسي",attach:"أرفق الدليل التجريبي الناقص",human:"اعتماد تجريبي فقط"};
-let pilot=makePilot("missing"),allowed=false,epoch=0,actor=null,ownerStamp=null,request=null;
+let pilot=makePilot("missing"),allowed=false,epoch=0,actor=null,ownerStamp=null,request=null,auto;
 const num=value=>new Intl.NumberFormat("ar").format(value);
 function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
 function setGate(message){
- allowed=false;request=null;
+ allowed=false;request=null;auto?.stop("unavailable");
  $("pilot-workspace").hidden=true;$("pilot-gate").hidden=false;$("gate-status").textContent=message;
 }
 function saved(){
@@ -80,7 +82,7 @@ function render(){
  for(const action of available(pilot)){
   const b=node("button",labels[action]);b.type="button";b.dataset.pilotAction=action;
   if(action==="outage"||action==="restore")b.className="secondary";
-  b.addEventListener("click",()=>run(action,shownVersion),{once:true});approve.append(b);
+  b.disabled=auto.running;b.addEventListener("click",()=>{if(!auto.running)run(action,shownVersion);},{once:true});approve.append(b);
  }
  const out=$("pilot-artifacts");out.replaceChildren();
  if(!Object.keys(pilot.artifacts).length)out.append(node("li","لا توجد مخرجات موثقة لهذه النسخة بعد."));
@@ -91,23 +93,33 @@ function render(){
  const audit=$("pilot-audit");audit.replaceChildren();
  if(!pilot.audit.length)audit.append(node("li","ابدأ الخطوة الأولى لعرض أثر التسليم هنا."));
  for(const e of [...pilot.audit].reverse())audit.append(node("li","سجل "+num(e.seq)+" · نسخة "+num(e.revision)+" · "+auditLabel(e)));
- $("pilot-advisor").disabled=Boolean(request)||!cortexRequest(pilot.stage,pilot.scenario,pilot.evidence)||pilot.state!=="running";
+ $("pilot-start").disabled=auto.running;$("pilot-scenario").disabled=auto.running;
+ $("pilot-auto-start").disabled=auto.running||Boolean(request)||Boolean(autoBlocker(pilot));
+ $("pilot-auto-stop").disabled=!auto.running;
+ $("pilot-advisor").disabled=auto.running||Boolean(request)||!cortexRequest(pilot.stage,pilot.scenario,pilot.evidence)||pilot.state!=="running";
 }
 function run(action,version){
- if(!allowed)return;
+ if(!allowed)return false;
  const result=step(pilot,action,version);
- if(!result.ok){$("pilot-feedback").textContent="لم تتغير المهمة. أعد المحاولة من آخر خطوة معروضة.";render();return;}
+ if(!result.ok){$("pilot-feedback").textContent="لم تتغير المهمة. أعد المحاولة من آخر خطوة معروضة.";render();return false;}
  pilot=result.pilot;persist();
  request=null;$("pilot-advice").textContent="";$("pilot-feedback").textContent="تم تسجيل خطوة المحاكاة.";
- render();
+ render();return true;
 }
+const autoLabels={running:"قيد التشغيل: تُسلّم الخطوات التجريبية تلقائيًا.",manual:"تم الإيقاف. آخر خطوة محفوظة ويمكن استئنافها.",evidence:"توقّف تلقائيًا: أرفق الدليل الناقص يدويًا.",reviewer:"توقّف تلقائيًا: المراجع المخوّل غير متاح.",approval:"توقّف تلقائيًا: بانتظار اعتماد بشري تجريبي.",complete:"انتهت المحاكاة.",unavailable:"أُوقف التشغيل عند انتهاء الجلسة أو مغادرة التبويب.",invalid:"أُوقف التشغيل لأن الخطوة لم تعد قابلة للمتابعة.",limit:"بلغ التشغيل الحدّ الآمن لهذه الدفعة."};
+auto=createAutoRunner({read:()=>pilot,advance:version=>run("advance",version),allowed:()=>allowed&&!document.hidden&&!request,onChange:({reason})=>{const status=$("pilot-auto-status");status.dataset.state=reason;status.textContent=autoLabels[reason];render();}});
+$("pilot-auto-start").addEventListener("click",()=>auto.start());
+$("pilot-auto-stop").addEventListener("click",()=>auto.stop("manual"));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)auto.stop("unavailable");});
+window.addEventListener("pagehide",()=>auto.stop("unavailable"));
 $("pilot-start").addEventListener("click",()=>{
- if(!allowed||!fixtures.includes($("pilot-scenario").value))return;
+ if(!allowed||auto.running||!fixtures.includes($("pilot-scenario").value))return;
+ $("pilot-auto-status").dataset.state="idle";$("pilot-auto-status").textContent="التشغيل التلقائي متوقف.";
  request=null;pilot=makePilot($("pilot-scenario").value);
  $("pilot-advice").textContent="";$("pilot-feedback").textContent="بدأت مهمة اصطناعية جديدة.";persist();render();
 });
 $("pilot-advisor").addEventListener("click",async()=>{
- if(!allowed||request||pilot.state!=="running")return;
+ if(!allowed||auto.running||request||pilot.state!=="running")return;
  const body=cortexRequest(pilot.stage,pilot.scenario,pilot.evidence);if(!body)return;
  const token={};request=token;$("pilot-advice").textContent="جارٍ طلب توصية للتمرين…";render();
  try{

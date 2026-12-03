@@ -9,6 +9,10 @@ on:
       - 'tests/nabd-visitor-journey.cjs'
       - 'tests/nabd-council-pilot*'
       - 'assets/js/nabd-council-pilot*'
+      - 'assets/js/nabd-council-auto.mjs'
+      - 'assets/js/nabd-admin-council-launcher.js'
+      - 'tests/nabd-council-auto-browser.cjs'
+      - 'admin.html'
       - 'assets/css/nabd-council-pilot.css'
       - 'council-ai-pilot.html'
       - 'tests/nabd-certificate-verification*'
@@ -37,6 +41,10 @@ on:
       - 'tests/nabd-visitor-journey.cjs'
       - 'tests/nabd-council-pilot*'
       - 'assets/js/nabd-council-pilot*'
+      - 'assets/js/nabd-council-auto.mjs'
+      - 'assets/js/nabd-admin-council-launcher.js'
+      - 'tests/nabd-council-auto-browser.cjs'
+      - 'admin.html'
       - 'assets/css/nabd-council-pilot.css'
       - 'council-ai-pilot.html'
       - 'tests/nabd-certificate-verification*'
@@ -81,6 +89,7 @@ jobs:
           node tests/nabd-certificate-verification-browser.cjs
           node --test tests/nabd-council-pilot.test.mjs
           node tests/nabd-council-pilot-browser.cjs
+          node tests/nabd-council-auto-browser.cjs
           node tests/nabd-exam-ui-browser.cjs
           node tests/impact-lab-browser.cjs
       - name: Save responsive screenshots
