@@ -409,6 +409,26 @@
           "primary": true
         },
         {
+          "title": "تحلل الغلوكوز 1 — Glycolysis 1",
+          "url": "https://www.youtube.com/watch?v=6eINAz_diHU",
+          "reference": "Carbohydrate metabolism · CHO-MET",
+          "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
+          "kind": "video",
+          "metadataVerified": true,
+          "durationSeconds": 3672,
+          "primary": true
+        },
+        {
+          "title": "تحلل الغلوكوز 2 — Glycolysis 2",
+          "url": "https://www.youtube.com/watch?v=2-98FjSqiRE",
+          "reference": "Carbohydrate metabolism · CHO-MET",
+          "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
+          "kind": "video",
+          "metadataVerified": true,
+          "durationSeconds": 2123,
+          "primary": true
+        },
+        {
           "title": "مراجعة الكيمياء الحيوية (ليست بديلاً عن الكورس الكامل)",
           "url": "https://www.youtube.com/playlist?list=PL1rwcXyr-ClB-pcoV-dktB00DJghx1e2I",
           "reference": "Metabolism / Molecular foundations: review remaining coverage",

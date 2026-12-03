@@ -26,7 +26,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://www.ncbi.nlm.nih.gov/sites/books/NBK607453/",
       "review": "draft"
     },
     {
@@ -54,7 +54,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://medlineplus.gov/appendixa.html",
       "review": "draft"
     },
     {
@@ -82,7 +82,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://medlineplus.gov/appendixa.html",
       "review": "draft"
     },
     {
@@ -110,14 +110,14 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://medlineplus.gov/appendixa.html",
       "review": "draft"
     },
     {
       "course": "physiology",
       "id": "homeostasis",
       "title": "الاتزان الداخلي | Homeostasis",
-      "summary": "التغذية الراجعة السلبية (Negative feedback) تقاوم تغير المتغير المنظّم. الغشاء ينظم النقل السلبي والنشط، ويعتمد الانتشار على التدرج.",
+      "summary": "التغذية الراجعة السلبية (Negative feedback) تقاوم تغير المتغير المنظّم. الغشاء ينظم النقل السلبي والنشط، ويعتمد الانتشار البسيط على تدرج التركيز.",
       "questions": [
         {
           "q": "وظيفة التغذية الراجعة السلبية؟",
@@ -138,7 +138,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis",
       "review": "draft"
     },
     {
@@ -166,7 +166,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/18-introduction",
       "review": "draft"
     },
     {
@@ -185,7 +185,7 @@
           "correct": 0
         },
         {
-          "q": "زيادة المقاومة الوعائية مع ثبات النتاج تؤدي إلى؟",
+          "q": "مع ثبات النتاج القلبي والضغط الوريدي المركزي، ما أثر زيادة المقاومة الوعائية الجهازية؟",
           "options": [
             "انخفاضه دائمًا",
             "زيادة الضغط المتوسط",
@@ -194,7 +194,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system",
       "review": "draft"
     },
     {
@@ -222,7 +222,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange",
       "review": "draft"
     },
     {
@@ -250,7 +250,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/25-introduction",
       "review": "draft"
     },
     {
@@ -278,7 +278,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/17-introduction",
       "review": "draft"
     },
     {
@@ -306,7 +306,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/biology-2e/pages/3-chapter-summary",
       "review": "draft"
     },
     {
@@ -334,14 +334,14 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/biology-2e/pages/3-chapter-summary",
       "review": "draft"
     },
     {
       "course": "biochemistry",
       "id": "proteins",
       "title": "البروتينات | Protein chemistry",
-      "summary": "ترتبط الأحماض الأمينية بروابط ببتيدية. البنية الأولية هي التسلسل؛ الثانوية تشمل α-helix وβ-sheet. التمسخ قد يفقد الوظيفة دون قطع الروابط الببتيدية.",
+      "summary": "ترتبط الأحماض الأمينية بروابط ببتيدية. البنية الأولية هي التسلسل؛ الثانوية تشمل α-helix وβ-sheet. التمسخ قد يؤدي إلى فقدان الوظيفة دون تحلّل الروابط الببتيدية.",
       "questions": [
         {
           "q": "البنية الأولية؟",
@@ -362,7 +362,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/biology-2e/pages/3-chapter-summary",
       "review": "draft"
     },
     {
@@ -390,7 +390,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://www.ncbi.nlm.nih.gov/books/NBK554481/",
       "review": "draft"
     },
     {
@@ -418,7 +418,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://www.ncbi.nlm.nih.gov/books/NBK482303/",
       "review": "draft"
     },
     {
@@ -446,7 +446,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-chapter-review",
       "review": "draft"
     },
     {
@@ -474,7 +474,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-chapter-review",
       "review": "draft"
     },
     {
@@ -502,7 +502,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/details/books/anatomy-and-physiology-2e",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-chapter-review",
       "review": "draft"
     },
     {
@@ -530,7 +530,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-introduction",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-2-embryonic-development",
       "review": "draft"
     },
     {
@@ -558,13 +558,13 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-introduction",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-2-embryonic-development",
       "review": "draft"
     },
     {
       "course": "general-anatomy",
       "id": "gastrulation",
-      "title": "التمعّد | Gastrulation",
+      "title": "تكوّن المعيدة | Gastrulation",
       "summary": "تتشكل الطبقات الجنينية الثلاث: Ectoderm وMesoderm وEndoderm. ينشأ الجهاز العصبي أساسًا من الأديم الظاهر، والعضلات الهيكلية أساسًا من المتوسط.",
       "questions": [
         {
@@ -586,13 +586,13 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-introduction",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-2-embryonic-development",
       "review": "draft"
     },
     {
       "course": "general-anatomy",
       "id": "neurulation",
-      "title": "التعصّب وتكوّن الأعضاء | Neurulation",
+      "title": "تكوّن الأنبوب العصبي والأعضاء | Neurulation",
       "summary": "تتكون الصفيحة العصبية ثم الأنبوب العصبي، الذي يعطي الجهاز العصبي المركزي. الأسابيع 3–8 بعد الإخصاب فترة تكوّن أعضاء مهمة.",
       "questions": [
         {
@@ -614,7 +614,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-introduction",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-2-embryonic-development",
       "review": "draft"
     },
     {
@@ -642,7 +642,7 @@
           "correct": 1
         }
       ],
-      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/28-introduction",
+      "reference": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-6-development-of-blood-vessels-and-fetal-circulation",
       "review": "draft"
     }
   ],
@@ -684,8 +684,9 @@
       "title": "Glycolysis 1",
       "durationSeconds": 3672,
       "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
-      "videoId": null,
-      "status": "channel-metadata-only"
+      "videoId": "6eINAz_diHU",
+      "status": "direct-video-matched",
+      "evidence": "https://www.youtube.com/watch?v=6eINAz_diHU"
     },
     {
       "course": "biochemistry",
@@ -694,8 +695,9 @@
       "title": "Glycolysis 2",
       "durationSeconds": 2123,
       "source": "https://www.youtube.com/channel/UCIg1bjhtgwP51u4fmvQTNgw",
-      "videoId": null,
-      "status": "channel-metadata-only"
+      "videoId": "2-98FjSqiRE",
+      "status": "direct-video-matched",
+      "evidence": "https://www.youtube.com/watch?v=2-98FjSqiRE"
     },
     {
       "course": "biochemistry",

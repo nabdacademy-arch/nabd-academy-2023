@@ -1,7 +1,7 @@
 (function(root){"use strict";
 let generation=0,cleanup=()=>{};
 function videoKey(item){if(item.kind!=="video"||item.metadataVerified!==true||!Number.isInteger(item.durationSeconds)||item.durationSeconds<=0)return null;try{const u=new URL(item.url);if(u.protocol!=="https:"||!["www.youtube.com","youtube.com","youtu.be"].includes(u.hostname))return null;const id=u.hostname==="youtu.be"?u.pathname.slice(1):u.pathname==="/watch"?u.searchParams.get("v"):null;return /^[A-Za-z0-9_-]{11}$/.test(id||"")?"video:"+id:null}catch{return null}}
-function catalog(courses,paths,data){return courses.map(c=>{const items=(paths[c.slug]?.ar?.items||[]).filter(i=>i.primary===true).map(i=>({key:videoKey(i),item:i})).filter(x=>x.key);const seen=new Set();return{course:c,units:data.units.filter(u=>u.course===c.slug),videos:items.filter(x=>!seen.has(x.key)&&seen.add(x.key)),audit:data.audit.filter(a=>a.course===c.slug)}}).filter(r=>r.units.length||r.videos.length);}
+function catalog(courses,paths,data){return courses.map(c=>{const items=(paths[c.slug]?.ar?.items||[]).filter(i=>i.primary===true).map(i=>({key:videoKey(i),item:i})).filter(x=>x.key);const seen=new Set();return{course:c,units:data.units.filter(u=>u.course===c.slug),videos:items.filter(x=>!seen.has(x.key)&&seen.add(x.key)),audit:data.audit.filter(a=>a.course===c.slug&&!a.videoId)}}).filter(r=>r.units.length||r.videos.length);}
 function grade(unit,answers){return unit.questions.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0)}
 function clear(){generation++;cleanup();cleanup=()=>{}}
 function mount(host,courses,owner,db,valid,lang){clear();if(!host||!owner||!db||!valid()||!root.NABDStudyUnits)return;
