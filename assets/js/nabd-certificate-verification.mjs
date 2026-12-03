@@ -1,3 +1,4 @@
+import {loadCertificatePdf} from "./nabd-certificate-pdf.mjs?v=1";
 const arDigits="٠١٢٣٤٥٦٧٨٩", faDigits="۰۱۲۳۴۵۶۷۸۹";
 export function normalizeId(value){
  const id=String(value??"").trim().replace(/[٠-٩]/g,c=>String(arDigits.indexOf(c)))
@@ -50,7 +51,7 @@ const messages={
   not_found:["الشهادة غير موجودة في السجل","تأكد من الرقم وأعد المحاولة. إذا استمرّت النتيجة، راجع الأكاديمية."],
   unconfirmed:["لا يمكن تأكيد الحالة","السجل لم يرجع حالة صالحة قابلة للتأكيد. تواصل مع الأكاديمية."],
   unavailable:["تعذّر الاتصال بسجل الشهادات","هذا لا يعني أن الشهادة مرفوضة. جرّب مجددًا عند توفر الاتصال."],
-  id:"رقم الشهادة",name:"الاسم المنشور",course:"المساق",issue:"تاريخ الإصدار",hours:"الساعات",copied:"نُسخ رابط التحقّق."
+  id:"رقم الشهادة",name:"الاسم المنشور",course:"المساق",issue:"تاريخ الإصدار",hours:"الساعات",copied:"نُسخ رابط التحقّق.",pdfBusy:"جارٍ تجهيز الشهادة…",pdfMissing:"لا توجد نسخة قابلة للتنزيل لهذا الرقم. تواصل مع الأكاديمية للحصول عليها.",pdfError:"تعذّر تنزيل الشهادة. حاول مرة أخرى.",pdfDone:"تم تجهيز ملف الشهادة للتنزيل."
  },
  en:{
   idle:["","Your verification result will appear here."],pending:["Checking","Looking up the academy’s certificate register."],
@@ -61,13 +62,16 @@ const messages={
   not_found:["Certificate not found","Check the ID and try again. Contact NABD if this result persists."],
   unconfirmed:["Status could not be confirmed","The register did not return a confirmed valid status. Contact NABD."],
   unavailable:["Register unavailable","This does not mean the certificate is invalid. Try again when the connection is available."],
-  id:"Certificate ID",name:"Published name",course:"Course",issue:"Issue date",hours:"Study hours",copied:"Verification link copied."
+  id:"Certificate ID",name:"Published name",course:"Course",issue:"Issue date",hours:"Study hours",copied:"Verification link copied.",pdfBusy:"Preparing the certificate…",pdfMissing:"No downloadable copy is available for this ID. Contact the academy for a copy.",pdfError:"Could not download the certificate. Please try again.",pdfDone:"The certificate file is ready to download."
  }
 };
 function boot(){
  const $=id=>document.getElementById(id),form=$("verifyForm"),input=$("certificateId"),button=$("cv-verify");
  const box=$("verifyResult"),share=$("cv-share"),urlInput=$("cv-share-url"),copyStatus=$("cv-copy-status"),shareLabel=$("cv-share-label");
- let lang="ar",current={state:"idle"},active;
+ const pdfButton=$("cv-pdf"),pdfStatus=$("cv-pdf-status");
+ let lang="ar",current={state:"idle"},active,downloading,pdfMessage;
+ function renderPdfStatus(){pdfButton.disabled=Boolean(downloading);pdfStatus.textContent=messages[lang][pdfMessage]||"";}
+ function clearDownload(){downloading?.abort();downloading=undefined;pdfMessage=undefined;renderPdfStatus();}
  try{if(localStorage.getItem("nabd_lang")==="en")lang="en"}catch{}
  function el(tag,value){const item=document.createElement(tag);item.textContent=value;return item;}
  function formatDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return "";
@@ -95,14 +99,14 @@ function boot(){
   document.title=lang==="ar"?"التحقق من الشهادات | أكاديمية نبض":"Certificate Verification | NABD Academy";
   document.querySelectorAll("[data-ar][data-en]").forEach(n=>n.textContent=n.dataset[lang]);
   const toggle=$("cv-lang");toggle.textContent=lang==="ar"?"EN":"ع";toggle.lang=lang==="ar"?"en":"ar";
-  toggle.setAttribute("aria-label",lang==="ar"?"English":"العربية");copyStatus.textContent="";render();
+  toggle.setAttribute("aria-label",lang==="ar"?"English":"العربية");copyStatus.textContent="";render();renderPdfStatus();
  }
  $("cv-lang").addEventListener("click",()=>{
   lang=lang==="ar"?"en":"ar";try{localStorage.setItem("nabd_lang",lang);const h=localStorage.getItem("nabdCompactHomeLanguage");
    if(!h||h==="ar"||h==="en")localStorage.setItem("nabdCompactHomeLanguage",lang);}catch{}applyLanguage();
  });
  async function run(raw){
-  active?.abort();
+  clearDownload();active?.abort();
   const id=readVerificationInput(raw,location.href);
   if(!id){active=undefined;current={state:"invalid"};render();return;}
   input.value=id;
@@ -115,12 +119,32 @@ function boot(){
   finally{clearTimeout(timer);if(active===controller){active=undefined;render();}}
  }
  form.addEventListener("submit",e=>{e.preventDefault();void run(input.value)});
- input.addEventListener("input",()=>{active?.abort();active=undefined;current={state:"idle"};render();});
+ input.addEventListener("input",()=>{clearDownload();active?.abort();active=undefined;current={state:"idle"};render();});
  $("cv-copy").addEventListener("click",async()=>{
   if(current.state!=="valid")return;
   const url=urlInput.value;
   try{await navigator.clipboard.writeText(url);if(current.state==="valid"&&urlInput.value===url)copyStatus.textContent=messages[lang].copied;}
   catch{if(current.state==="valid"&&urlInput.value===url){urlInput.hidden=false;shareLabel.hidden=false;urlInput.focus();urlInput.select();}}
+ });
+ pdfButton.addEventListener("click",async()=>{
+  if(current.state!=="valid"||downloading)return;
+  const id=current.record.id,controller=new AbortController();downloading=controller;
+  const isCurrent=()=>downloading===controller&&current.state==="valid"&&current.record.id===id;
+  pdfMessage="pdfBusy";renderPdfStatus();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const fresh=await verifyFromRegister(window.NABD_CONFIG,id,{signal:controller.signal});
+   if(!isCurrent())return;
+   if(fresh.state==="unavailable")throw new Error("Register unavailable");
+   if(fresh.state!=="valid"){current=fresh;pdfMessage=undefined;render();return;}
+   const pdf=await loadCertificatePdf(id,location.href,{signal:controller.signal});
+   if(!isCurrent())return;
+   if(!pdf){pdfMessage="pdfMissing";return;}
+   const url=URL.createObjectURL(pdf),link=document.createElement("a");
+   link.href=url;link.download=id+".pdf";link.hidden=true;document.body.append(link);
+   link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);pdfMessage="pdfDone";
+  }catch{if(isCurrent())pdfMessage="pdfError";}
+  finally{clearTimeout(timer);if(downloading===controller){downloading=undefined;renderPdfStatus();}}
  });
  applyLanguage();
  button.disabled=false;

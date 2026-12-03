@@ -55,3 +55,8 @@ h1{font-size:clamp(2.25rem,5vw,4.05rem);line-height:1.12;margin-block:.45em .3em
 .cv-footer{padding-block:1.3rem 2rem}
 @media(max-width:750px){.cv-grid{grid-template-columns:1fr}.cv-intro{min-height:13rem}.cv-nav{gap:.4rem}}
 @media(max-width:360px){.cv-form-row{grid-template-columns:1fr}.cv-wrap{width:calc(100% - 1.2rem)}.cv-result dl{grid-template-columns:1fr}}
+
+.cv-document-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#cv-share #cv-pdf{background:var(--green);border-color:var(--green);color:white}
+#cv-share #cv-pdf:hover:not(:disabled){background:#123d33}
+#cv-pdf-status:empty{display:none}

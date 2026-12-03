@@ -8,9 +8,9 @@
 <meta name="robots" content="noindex,follow">
 <meta name="description" content="التحقق من شهادات إتمام أكاديمية نبض للعلوم الطبية برقم الشهادة، من دون حساب. Verify NABD course completion certificates without signing in.">
 <title>التحقق من الشهادات | أكاديمية نبض</title>
-<link rel="stylesheet" href="assets/css/nabd-certificate-verification.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-certificate-verification.css?v=2">
 <script defer src="assets/js/config.js?v=14"></script>
-<script type="module" src="assets/js/nabd-certificate-verification.mjs?v=1"></script>
+<script type="module" src="assets/js/nabd-certificate-verification.mjs?v=2"></script>
 </head>
 <body>
 <a class="cv-skip" href="#main" data-ar="تجاوز إلى المحتوى" data-en="Skip to content">تجاوز إلى المحتوى</a>
@@ -51,7 +51,11 @@
     <p data-ar="ستظهر نتيجة التحقّق هنا." data-en="Your verification result will appear here.">ستظهر نتيجة التحقّق هنا.</p>
    </div>
    <div id="cv-share" hidden>
+    <div class="cv-document-actions">
+     <button type="button" id="cv-pdf" data-ar="تنزيل الشهادة PDF" data-en="Download certificate PDF">تنزيل الشهادة PDF</button>
     <button type="button" id="cv-copy" data-ar="نسخ رابط التحقق" data-en="Copy verification link">نسخ رابط التحقق</button>
+    </div>
+    <p id="cv-pdf-status" class="cv-hint" role="status"></p>
     <label id="cv-share-label" class="cv-hint" for="cv-share-url" hidden data-ar="انسخ الرابط يدويًا" data-en="Copy the link manually">انسخ الرابط يدويًا</label>
     <input type="url" readonly id="cv-share-url" dir="ltr" hidden>
     <p id="cv-copy-status" class="cv-hint" role="status"></p>

@@ -1,5 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),{chromium}=require("playwright");
+const fs=require("node:fs");
 const root=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
 const id="NABD-TEST-CERT-2026";
 const link=(path)=>new URL(path,root).href;
@@ -10,7 +11,8 @@ async function main(){
   for(const width of [320,390,1440]){
    const context=await browser.newContext({viewport:{width,height:850},serviceWorkers:"block",permissions:["clipboard-read","clipboard-write"]});
    const page=await context.newPage();page.setDefaultTimeout(10000);
-   let responses=0;
+   let responses=0, revocableCalls=0, assetGets=0;
+   const revocable="NABD-TEST-REVOKE-ON-PDF",missing="NABD-TEST-NO-PUBLISHED-PDF";
    await page.route("**/*",route=>route.request().url().startsWith(root)?route.continue():route.abort());
    await page.route(rpc,async route=>{
     const request=route.request(),headers={"access-control-allow-origin":"*","access-control-allow-headers":"apikey, content-type","access-control-allow-methods":"POST, OPTIONS"};
@@ -20,13 +22,27 @@ async function main(){
     const cert=request.postDataJSON().input_certificate_id;responses++;
     if(cert==="NABD-TEST-SERVICE-DOWN")return route.fulfill({status:503,headers, json:{}});
     if(cert==="NABD-TEST-REVOKED")return route.fulfill({headers,json:[{certificate_id:cert,status:"revoked"}]});
-    if(cert===id)return route.fulfill({headers,json:[{certificate_id:cert,status:"valid",public_name:"Test published name",student_name:"Test private name",course_title:"Medical terminology",issue_date:"2026-01-01",hours:12}]});
+    if(cert===revocable&&++revocableCalls>1)return route.fulfill({headers,json:[{certificate_id:cert,status:"revoked"}]});
+    if([id,revocable,missing].includes(cert))return route.fulfill({headers,json:[{certificate_id:cert,status:"valid",public_name:"Test published name",student_name:"Test private name",course_title:"Medical terminology",issue_date:"2026-01-01",hours:12}]});
     return route.fulfill({headers,json:[]});
    });
    const result=page.locator("#verifyResult");
    const state=(expected)=>page.locator('#verifyResult[data-state="'+expected+'"]').waitFor();
    async function submit(text){await page.locator("#certificateId").fill(text);await page.locator("#cv-verify").click();}
    await page.goto(link("login-portals.html"));
+   const jpg=Buffer.from(await page.evaluate(()=>{
+    const c=document.createElement("canvas");c.width=1200;c.height=840;
+    const g=c.getContext("2d");g.fillStyle="#f3eee2";g.fillRect(0,0,1200,840);
+    g.strokeStyle="#224845";g.lineWidth=18;g.strokeRect(25,25,1150,790);
+    g.fillStyle="#224845";g.font="bold 44px sans-serif";g.fillText("QA TEST ARTWORK - NOT A CERTIFICATE",100,260);
+    return c.toDataURL("image/jpeg",.94).split(",")[1];
+   }),"base64");
+   await page.route("**/assets/certificates/*.jpg",route=>{
+    assetGets++;
+    if(route.request().url().endsWith(missing+".jpg"))return route.fulfill({status:404});
+    assert.ok(route.request().url().endsWith(id+".jpg"),"only the verified code may request public artwork");
+    return route.fulfill({contentType:"image/jpeg",body:jpg});
+   });
    await page.locator('.nw-services a[href="verify-certificate.html"]').click();
    await page.waitForURL(link("verify-certificate.html"));
    assert.equal(await page.locator("html").getAttribute("dir"),"rtl");
@@ -45,6 +61,23 @@ async function main(){
    await submit("NABD-TEST-MISSING");await state("not_found");
    await submit("NABD-TEST-REVOKED");await state("revoked");
    assert.equal(await page.locator("#cv-copy").isVisible(),false);
+   assert.equal(await page.locator("#cv-pdf").isVisible(),false);
+   await submit(missing);await state("valid");
+   await page.locator("#cv-pdf").click();
+   await page.locator("#cv-pdf-status").filter({hasText:"No downloadable copy"}).waitFor();
+   const beforeRevoked=assetGets;
+   await submit(revocable);await state("valid");
+   await page.locator("#cv-pdf").click();await state("revoked");
+   assert.equal(assetGets,beforeRevoked,"a newly revoked certificate cannot request artwork");
+   await submit(id);await state("valid");
+   const download=page.waitForEvent("download");
+   await page.locator("#cv-pdf").click();
+   const file=await download;
+   assert.equal(file.suggestedFilename(),id+".pdf");
+   const bytes=fs.readFileSync(await file.path());
+   assert.ok(bytes.subarray(0,8).equals(Buffer.from("%PDF-1.4")));
+   assert.ok(bytes.includes(jpg),"PDF embeds exact published JPEG bytes, not a recreated record");
+   if(process.env.NABD_PDF_SAMPLE&&width===390)await file.saveAs(process.env.NABD_PDF_SAMPLE);
    for(const p of ["?certificate="+id+"#verify","index.html?cert="+id+"#verify","academy-full.html?certificate="+id+"#verify"]){
     await page.goto(link(p));await page.waitForURL(link("verify-certificate.html?certificate="+id));
     await state("valid");
