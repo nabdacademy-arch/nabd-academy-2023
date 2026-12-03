@@ -21,7 +21,7 @@ for (const role of ["student","lecturer"]) {
         signOut:()=>new Promise((resolve,reject)=>requests.push({resolve,reject}))},
       from:()=>({select(){return this;},eq(){return this;},order(){return this;},
         limit:async()=>({data:[]}),maybeSingle:async()=>({data:{full_name:user.id,role:user.id==="old"?role:"student"}})}),
-      rpc:async name=>name==="nabd_quality_student_history" && user.id==="old"
+      rpc:async name=>name==="nabd_quality_student_history_v2" && user.id==="old"
         ?new Promise(resolve=>{finishHistory=resolve;}) : {data:[]}
     };
     vm.runInNewContext(fs.readFileSync(require.resolve("../assets/js/nabd-moodle.js"),"utf8"),{
