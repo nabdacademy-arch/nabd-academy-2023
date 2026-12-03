@@ -24,9 +24,10 @@ function page(lang) {
   }});
   const api = {from() { return this; }, select() { return this; }, eq() { return this; }};
   window.supabase = {createClient: () => api};
-  return {count, status: element('hope-metrics-updated'), async receive(value) {
+  return {count, element, status: element('hope-metrics-updated'), async receive(value, overrides = {}) {
     api.single = async () => { if (value instanceof Error) throw value; return {data: {beneficiaries_served: value, beneficiary_target: 100,
-      updated_at: '2026-01-01T00:00:00Z'}}; };
+      planned_acceptances: null, planned_waitlist: null, published_accepted: null, published_waitlisted: null,
+      updated_at: '2026-01-01T00:00:00Z', ...overrides}}; };
     await refresh();
   }};
 }
@@ -48,5 +49,28 @@ for (const [lang, error] of [['ar', /تعذر/], ['en', /Unable/]]) {
       assert.equal(view.count.textContent, (17).toLocaleString(lang));
       assert.match(view.status.textContent, error);
     }
+  });
+}
+
+for (const [lang, error] of [['ar', /تعذر/], ['en', /Unable/]]) {
+  test(lang + ': incomplete refresh retains the entire last confirmed snapshot', async () => {
+    const view = page(lang);
+    await view.receive(7, {published_accepted: 12});
+    const confirmed = view.status.textContent;
+    for (const overrides of [
+      {beneficiary_target: null}, {planned_acceptances: -1}, {planned_waitlist: 1.5},
+      {published_accepted: '0'}, {published_waitlisted: undefined}, {updated_at: 'invalid'}
+    ]) {
+      await view.receive(9, overrides);
+      assert.equal(view.count.textContent, (7).toLocaleString(lang));
+      assert.equal(view.element('hope-real-accepted').textContent, (12).toLocaleString(lang));
+      assert.ok(view.status.textContent.startsWith(confirmed));
+      assert.match(view.status.textContent, error);
+    }
+    await view.receive(9, {published_accepted: 0});
+    assert.equal(view.count.textContent, (9).toLocaleString(lang));
+    assert.equal(view.element('hope-real-accepted').textContent, (0).toLocaleString(lang));
+    assert.equal(view.element('hope-real-wait-box').hidden, true);
+    assert.doesNotMatch(view.status.textContent, error);
   });
 }
