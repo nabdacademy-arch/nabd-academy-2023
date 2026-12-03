@@ -69,7 +69,7 @@ function applyLanguage(l){
    const text=el.getAttribute("data-"+state.language);
    if(text!==null)el.textContent=text;
  });
- try{localStorage.setItem("nabdMoodleLanguage",state.language)}catch(_){}
+ try{localStorage.setItem("nabdMoodleLanguage",state.language);localStorage.setItem("nabd_lang",state.language);const homeLocale=localStorage.getItem("nabdCompactHomeLanguage");if(!homeLocale||homeLocale==="ar"||homeLocale==="en")localStorage.setItem("nabdCompactHomeLanguage",state.language)}catch(_){}
  render();
 }
 function showLogin(message=""){
@@ -363,7 +363,7 @@ function renderGrades(){
    }
  }
 }
-let startLang="ar";try{if(localStorage.getItem("nabdMoodleLanguage")==="en")startLang="en"}catch(_){}
+let startLang="ar";try{if((localStorage.getItem("nabd_lang")??localStorage.getItem("nabdMoodleLanguage"))==="en")startLang="en"}catch(_){}
 state.language=startLang;
 $("mdl-language").textContent=startLang==="ar"?"EN":"عربي";
 applyLanguage(startLang);

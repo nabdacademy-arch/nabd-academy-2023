@@ -6,6 +6,13 @@ on:
       - 'assets/js/nabd-gateway-system.js'
       - 'tests/gateway-browser-smoke.cjs'
       - 'tests/home-portal-browser.cjs'
+      - 'tests/nabd-visitor-journey.cjs'
+      - 'assets/css/nabd-welcome.css'
+      - 'login-portals.html'
+      - 'nabd-moodle.html'
+      - 'faculty-portal.html'
+      - 'health-campus/medicine.html'
+      - 'learning/app.mjs'
       - 'tests/nabd-exam-ui-browser.cjs'
       - 'student-exams.html'
       - 'quality-exams.html'
@@ -19,6 +26,13 @@ on:
       - 'assets/js/nabd-gateway-system.js'
       - 'tests/gateway-browser-smoke.cjs'
       - 'tests/home-portal-browser.cjs'
+      - 'tests/nabd-visitor-journey.cjs'
+      - 'assets/css/nabd-welcome.css'
+      - 'login-portals.html'
+      - 'nabd-moodle.html'
+      - 'faculty-portal.html'
+      - 'health-campus/medicine.html'
+      - 'learning/app.mjs'
       - 'tests/nabd-exam-ui-browser.cjs'
       - 'student-exams.html'
       - 'quality-exams.html'
@@ -46,6 +60,7 @@ jobs:
           sleep 2
           node tests/gateway-browser-smoke.cjs
           node tests/home-portal-browser.cjs
+          NABD_SCREENSHOTS=gateway-browser-results node tests/nabd-visitor-journey.cjs
           node tests/nabd-exam-ui-browser.cjs
           node tests/impact-lab-browser.cjs
       - name: Save responsive screenshots

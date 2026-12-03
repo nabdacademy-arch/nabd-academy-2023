@@ -9,7 +9,8 @@ import {escapeHTML as esc,safeURL,gradePractice,searchLessons,normalizeSearch,re
 const $=id=>document.getElementById(id);
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
-let lang=read('nabd-learning-language','ar')==='en'?'en':'ar';
+let sharedLanguage;try{sharedLanguage=localStorage.getItem('nabd_lang')}catch{}
+let lang=(sharedLanguage??read('nabd-learning-language','ar'))==='en'?'en':'ar';
 const t=(ar,en)=>lang==='ar'?ar:en;
 const text=value=>typeof value==='object'&&value?value[lang]||value.ar||value.en||'':String(value??'');
 const key='nabd-learning-practice-v1';
@@ -241,7 +242,7 @@ $('view').addEventListener('change',event=>{
   document.getElementById('knowledge-system')?.focus({preventScroll:true});return;
  }
  if(event.target.id==='library-topic'){write('nabd-learning-library-topic',event.target.value);$('library-results').innerHTML=libraryCards(event.target.value)}if(event.target.dataset.checklist){const state=read('nabd-learning-checklist',{});state[event.target.dataset.checklist]=event.target.checked;write('nabd-learning-checklist',state)}});
-$('language').onclick=()=>{lang=lang==='ar'?'en':'ar';write('nabd-learning-language',lang);query='';render()};
+$('language').onclick=()=>{lang=lang==='ar'?'en':'ar';write('nabd-learning-language',lang);try{localStorage.setItem('nabd_lang',lang);const homeLocale=localStorage.getItem("nabdCompactHomeLanguage");if(!homeLocale||homeLocale==="ar"||homeLocale==="en")localStorage.setItem("nabdCompactHomeLanguage",lang)}catch{}query='';render()};
 window.addEventListener('hashchange',()=>{query='';notice('');render();$('workspace').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})});
 window.addEventListener('offline',()=>{epoch++;user=null;profile=null;enrollments=[];certificates=[];cloudCourses=[];cloudLessons=[];cloudQuestions=[];cloudProgress=[];cloudAttempts=[];cloudSubmissions=[];posts=[];rounds=[];accountStatus=t('أنت دون اتصال؛ سجلات الحساب غير معروضة.','You are offline; account records are not displayed.');render()});
 window.addEventListener('online',()=>{shell();loadAccount()});

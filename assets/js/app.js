@@ -203,12 +203,11 @@ async function loadPublicData(){
 
 function applyLanguage(){
 
-  document.documentElement.lang = lang;
-
-  document.documentElement.dir =
-    lang === "ar"
-      ? "rtl"
-      : "ltr";
+  // The compact homepage owns its language, including non-AR/EN locales.
+  if (!document.getElementById("nabdNeoHome")) {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }
 
   document
     .querySelectorAll("[data-i18n]")

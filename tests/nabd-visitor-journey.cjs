@@ -1,0 +1,49 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {chromium}=require("playwright");
+const fs=require("node:fs");
+const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:["--no-sandbox"]});
+ try {
+  for(const width of [320,390,1440]){
+   const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
+   page.setDefaultTimeout(10000);
+   // Use the real public content and deliberately simulate unavailable external APIs.
+   await page.route("**/*",route=>route.request().url().startsWith(base)?route.continue():route.abort());
+   const within=async(label)=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),label+" has horizontal overflow at "+width);
+   const snap=async label=>{if(process.env.NABD_SCREENSHOTS){fs.mkdirSync(process.env.NABD_SCREENSHOTS,{recursive:true});await page.screenshot({path:process.env.NABD_SCREENSHOTS+"/"+label+"-"+width+".png"});}};
+   const lang=async expected=>page.waitForFunction(value=>document.documentElement.lang===value&&document.documentElement.dir===(value==="ar"?"rtl":"ltr"),expected,{polling:100});
+   await page.goto(base);
+   await lang("ar");
+   await within("Home"); await snap("home");
+   await page.locator(".nw-home-start").click();
+   await page.locator("#page-title").filter({hasText:"فكّ شفرة المصطلح الطبي"}).waitFor();
+   await page.getByRole("radio",{name:"بطيء",exact:true}).check();
+   await page.getByRole("radio",{name:"cardi",exact:true}).check();
+   await page.getByRole("radio",{name:/لا؛ نحتاج/}).check();
+   await page.getByRole("button",{name:"صحّح إجاباتي"}).click();
+   await page.getByRole("heading",{name:"3/3"}).waitFor();
+   await page.goto(new URL("login-portals.html",base).href); await lang("ar"); await within("Portal AR"); await snap("portals-ar");
+   await page.locator('[data-language="en"]').click(); await lang("en"); await within("Portal EN"); await snap("portals-en");
+   assert.equal(await page.locator("#main-title").innerText(),"NABD Portals");
+   await page.getByRole("link",{name:"Student sign-in",exact:true}).click();
+   await page.locator("#gateway-login input[type=email]").waitFor();
+   await page.locator('a[href="nabd-moodle.html"]').first().click(); await lang("en"); await within("Moodle");
+   await page.getByRole("link",{name:"Browse open lessons without an account"}).click();
+   await lang("en"); await page.getByRole("heading",{name:"NABD LMS",exact:true}).first().waitFor();
+   await page.goto(new URL("login-portals.html",base).href); await lang("en");
+   await page.locator('a[href="faculty-portal.html#n360-faculty-access"]').click(); await lang("en");
+   await page.getByRole("link",{name:"Open faculty invitation",exact:true}).waitFor();
+   assert.ok(await page.locator("#n360-faculty-login").count()); await within("Faculty");
+   await page.goto(new URL("health-campus/medicine.html",base).href);
+   await page.locator(".nw-pathway-start a").click(); await lang("en");
+   await page.getByRole("heading",{name:/Anatomy: directions and planes/i}).first().waitFor();
+   await page.locator("#language").click(); await lang("ar");
+   await page.goto(new URL("login-portals.html",base).href); await lang("ar");
+   await page.locator('.nw-services a[href="academy-full.html#verify"]').click();
+   await page.locator("#verifyForm").waitFor();
+   await page.close(); console.log("PASS guest, quiz, language, mobile geometry, teaching and verification routes at "+width+"px");
+  }
+ } finally {await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

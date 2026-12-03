@@ -1347,6 +1347,7 @@
 <link rel="stylesheet" href="assets/css/nabd-neo-mobile-languages.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-global-home.css?v=3">
 <script defer src="assets/js/nabd-global-home.js?v=2"></script>
+<link rel="stylesheet" href="assets/css/nabd-welcome.css?v=1">
 </head>
 <body class="nfs-home">
 
@@ -1403,7 +1404,7 @@
           <div class="neo-cortex-shortcut-line"><a class="neo-cortex-inline" href="nabd-cortex.html" aria-label="NABD CORTEX — لوحة قيادة الإدارة">✦ NABD CORTEX</a></div>
           <h1 id="neo-h1"><span data-neo-ar="معرفة طبية تُفتح" data-neo-en="Medical knowledge,">معرفة طبية تُفتح</span><strong data-neo-ar="أبوابها للجميع." data-neo-en="open to everyone.">أبوابها للجميع.</strong></h1>
           <p class="neo-hero-lead" data-neo-ar="أكاديمية نبض للعلوم الطبية مبادرة تعليمية مستقلة تسعى إلى إتاحة المعرفة الطبية والتعلّم الرقمي والبحث العلمي للطلاب، عبر تجربة أكاديمية واضحة، متاحة، وتركّز على الإنسان." data-neo-en="NABD Academy for Medical Sciences is an independent educational initiative expanding access to medical knowledge, digital learning and research literacy through an accessible, human-centred academic experience.">أكاديمية نبض للعلوم الطبية مبادرة تعليمية مستقلة تسعى إلى إتاحة المعرفة الطبية والتعلّم الرقمي والبحث العلمي للطلاب، عبر تجربة أكاديمية واضحة، متاحة، وتركّز على الإنسان.</p>
-          <div class="neo-hero-buttons"><a class="neo-btn neo-btn--portals" href="login-portals.html" data-neo-ar="بوابات نبض" data-neo-en="Login portals ↗">بوابات نبض</a><a class="neo-btn neo-btn--gold" href="#neo-programs" data-neo-ar="استكشف برامج الأكاديمية ←" data-neo-en="Explore our programs →">استكشف برامج الأكاديمية ←</a><a class="neo-btn neo-btn--clear" href="#neo-about" data-neo-ar="تعرف على الأكاديمية ←" data-neo-en="About the academy →">تعرف على الأكاديمية ←</a></div>
+          <p class="nw-home-meta" data-neo-ar="مصطلحات طبية · ٨ دقائق · بلا حساب" data-neo-en="Medical terminology · 8 minutes · No account">مصطلحات طبية · ٨ دقائق · بلا حساب</p><div class="neo-hero-buttons"><a class="neo-btn nw-home-start" href="learning/#lesson/medical-words" data-neo-ar="ابدأ درسًا مجانًا" data-neo-en="Start a free lesson">ابدأ درسًا مجانًا</a><a class="neo-btn neo-btn--portals" href="login-portals.html" data-neo-ar="بوابات نبض" data-neo-en="Login portals ↗">بوابات نبض</a><a class="neo-btn neo-btn--gold" href="#neo-programs" data-neo-ar="استكشف برامج الأكاديمية ←" data-neo-en="Explore our programs →">استكشف برامج الأكاديمية ←</a><a class="neo-btn neo-btn--clear" href="#neo-about" data-neo-ar="تعرف على الأكاديمية ←" data-neo-en="About the academy →">تعرف على الأكاديمية ←</a></div>
           <div class="neo-trust"><span data-neo-ar="تعليم تكميلي مفتوح" data-neo-en="Open supplementary learning">تعليم تكميلي مفتوح</span><span data-neo-ar="منظومة متعددة المسارات" data-neo-en="Multiple learning pathways">منظومة متعددة المسارات</span><span data-neo-ar="تأسست 2023" data-neo-en="Founded 2023">تأسست 2023</span></div>
         </div>
         <div class="neo-hero-illustration" aria-hidden="true"><img src="assets/images/nabd-medical-globe-concept.svg" width="259" height="150" alt="" decoding="async" fetchpriority="high"></div><figure class="neo-portrait">
@@ -2628,7 +2629,7 @@
 <script src="assets/js/supabase-client.js?v=12"></script>
 <script src="assets/js/scholarship-center.js?v=1"></script>
 <script src="assets/js/research-center.js?v=4"></script>
-<script src="assets/js/app.js?v=12"></script>
+<script src="assets/js/app.js?v=13"></script>
 <script src="assets/js/nabd-mode.js?v=1"></script>
 <script src="assets/js/nabd-signature.js?v=4"></script>
 <script id="nabd-local-language-sync">
@@ -2678,7 +2679,7 @@
 </script>
 </div>
 
-<script src="assets/js/nabd-neo-locale-data.js?v=3"></script>
+<script src="assets/js/nabd-neo-locale-data.js?v=4"></script>
 <script id="nabd-neo-home-script">
 (function(){
 "use strict";
@@ -2717,6 +2718,7 @@ async function applyLanguage(lang){
  active=lang;
  const meta=service.locales.find(x=>x.code===lang);
  root.lang=lang;root.dir=meta.dir;
+ document.documentElement.lang=lang;document.documentElement.dir=meta.dir;
  label.textContent=abbreviations[lang];
  switcher.setAttribute("aria-label","Language: "+meta.name+" / تغيير اللغة");
  for(const el of root.querySelectorAll("[data-neo-ar][data-neo-en]")){
@@ -2732,18 +2734,17 @@ async function applyLanguage(lang){
   localStorage.setItem("nabdCompactHomeLanguage",lang);
   if(lang==="ar"||lang==="en"){
    localStorage.setItem("nabd_lang",lang);
-   document.documentElement.lang=lang;
-   document.documentElement.dir=meta.dir;
   }
  }catch(_){}
 }
 let saved="ar";
 try{
  const candidate=localStorage.getItem("nabdCompactHomeLanguage");
- if(supported.has(candidate))saved=candidate;
+ if(supported.has(candidate)&&candidate!=="ar"&&candidate!=="en")saved=candidate;
  else{
   const common=localStorage.getItem("nabd_lang");
   if(common==="ar"||common==="en")saved=common;
+  else if(candidate==="ar"||candidate==="en")saved=candidate;
  }
 }catch(_){}
 applyLanguage(saved);
