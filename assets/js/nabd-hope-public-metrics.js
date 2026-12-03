@@ -29,7 +29,14 @@ function draw(){
   el("hope-metrics-updated").textContent=l[7]+": "+new Date(data.updated_at).toLocaleString(lang)+(failed?" · "+l[8]:"");
  }else el("hope-metrics-updated").textContent=failed?l[8]:"";
 }
-async function refresh(){if(loading)return;loading=true;try{const r=await getClient().from("nabd_hope_public_metrics").select("beneficiary_target,planned_acceptances,planned_waitlist,beneficiaries_served,published_accepted,published_waitlisted,updated_at").eq("id",1).single();if(r.error||!Number.isSafeInteger(r.data?.beneficiaries_served)||r.data.beneficiaries_served<0)throw Error("Unavailable");data=r.data;failed=false;}catch{failed=true;}finally{loading=false;draw();}}
+function validMetrics(row) {
+ const count = value => Number.isSafeInteger(value) && value >= 0;
+ if (!row || !count(row.beneficiary_target) || !count(row.beneficiaries_served)) return false;
+ const optionalCounts = [row.planned_acceptances, row.planned_waitlist, row.published_accepted, row.published_waitlisted];
+ return optionalCounts.every(value => value === null || count(value))
+  && typeof row.updated_at === "string" && Number.isFinite(Date.parse(row.updated_at));
+}
+async function refresh(){if(loading)return;loading=true;try{const r=await getClient().from("nabd_hope_public_metrics").select("beneficiary_target,planned_acceptances,planned_waitlist,beneficiaries_served,published_accepted,published_waitlisted,updated_at").eq("id",1).single();if(r.error||!validMetrics(r.data))throw Error("Unavailable");data=r.data;failed=false;}catch{failed=true;}finally{loading=false;draw();}}
 capture();draw();refresh();
 document.getElementById("language")?.addEventListener("change",()=>{capture();draw()});
 window.addEventListener("focus",refresh);setInterval(()=>{if(!document.hidden)refresh()},30000);
