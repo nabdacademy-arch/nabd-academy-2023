@@ -171,7 +171,18 @@ $("mdl-path-sign-out").addEventListener("click",signOut);
 $("mdl-path-retry").addEventListener("click",()=>authenticate().catch(()=>{}));
 $("mdl-refresh").addEventListener("click",()=>refreshAll(true));
 $("mdl-language").addEventListener("click",()=>applyLanguage(state.language==="ar"?"en":"ar"));
-let lastSuccessfulRefresh=null;
+let lastSuccessfulRefresh=null,unlockRefresh=false;
+document.addEventListener("nabd:exam-unlocked",async()=>{
+ const owner=state.user;
+ if(!owner||unlockRefresh||$("mdl-app").hidden)return;
+ unlockRefresh=true;
+ try{
+  const r=await db.rpc("nabd_quality_active_exams");
+  if(state.user===owner&&!$("mdl-app").hidden&&!r.error&&Array.isArray(r.data)){
+   state.exams=r.data;stat("mdl-live-count",r.data.length);renderExams();
+  }
+ }catch{}finally{unlockRefresh=false;}
+});
 async function refreshAll(manual=false){
  if(!state.user||state.loading)return;
  const owner=state.user;
@@ -232,7 +243,7 @@ function renderExams(){
    box.append(node("p","mdl-empty",t("تعذر تحميل الامتحانات. حاول تحديث الصفحة.","Could not load examinations.")));return;
  }
  if(state.exams.length===0){
-   box.append(node("p","mdl-empty",t("لا توجد امتحانات مفتوحة حاليًا. ستظهر هنا فور اعتمادها من مدير الأكاديمية، وتختفي تلقائيًا بعد انتهاء وقتها.","No exams are open now. Director-approved exams will appear here during their active window.")));return;
+   box.append(node("p","mdl-empty",t("لا توجد امتحانات مفتوحة حاليًا. اختبار المساق يظهر بعد إكمال محاضراته المطلوبة ونشره من الإدارة، ويختفي بعد انتهاء وقته.","No exams are open now. Course exams appear once required videos are complete and the assessment is published, during its active window.")));return;
  }
  const gradeIds=new Set((state.grades||[]).map(g=>g.exam_id));
  for(const exam of state.exams){
