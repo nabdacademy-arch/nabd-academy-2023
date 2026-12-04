@@ -34,7 +34,7 @@ function renderLectures(){
   const head=node("div","mdl-lecture-course-head");head.append(node("span","mdl-lecture-icon",symbols[course.slug]||"▷"),node("h3","",t(course.title_ar||course.title_en,course.title_en||course.title_ar)));card.append(head);box.append(card);
  }
  const owner=state.user;
- api.mount(box,courses.map(c=>byId.get(String(c.id))),owner,()=>state.user===owner&&!$("mdl-app").hidden,db,courses,value=>state.language==="ar"?(classroomLabels.get(value)||value):value);
+ api.mount(box,courses.map(c=>byId.get(String(c.id))),owner,()=>state.user===owner&&!$("mdl-app").hidden,db,courses,value=>state.language==="ar"?(classroomLabels.get(value)||value):value,$("mdl-lecture-player"));
  window.NABDLectureSignature?.mount($("mdl-lecture-signature"),box,courses,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
  window.NABDStructuredStudy?.mount($("mdl-structured-study"),courses,owner,db,()=>state.user===owner&&!$("mdl-app").hidden,state.language);
 }

@@ -42,13 +42,14 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  assert.equal(await first.locator(".nsc-language-path").first().locator(".nsc-lecture-number").count(),10);
  await first.locator(".nsc-language-path").first().locator("summary").click();
  await first.locator(".nsc-language-path").first().getByRole("button",{name:"Open lecture",exact:true}).first().click();
- const studio=page.getByRole("dialog");await studio.waitFor();
+ const studio=page.locator(".nsc-study-viewer");await studio.waitFor();
+ assert.equal(await page.locator("dialog[open]").count(),0);
  await studio.getByRole("tab",{name:"Notes"}).click();await studio.getByRole("textbox",{name:"Lecture notes"}).fill("Study note");await studio.getByRole("button",{name:"Save note"}).click();
  assert.match(await studio.innerText(),/Note saved for this session/);
  await studio.getByRole("tab",{name:"Files & sources"}).click();assert.equal(await studio.getByRole("link",{name:"Source reference ↗"}).count(),1);
  await studio.getByRole("tab",{name:"Notes"}).click();assert.equal(await studio.getByRole("textbox").inputValue(),"Study note");
  assert.equal(await first.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/o3dUpdKI5UU?playsinline=1");
- await studio.getByRole("button",{name:"Back to lectures"}).click();
+ await studio.getByRole("button",{name:"Back to list"}).click();
  await first.locator("iframe").waitFor({state:"detached"});
  await first.locator(".nsc-language-path").first().getByRole("button",{name:"Open lecture",exact:true}).first().click();
  await studio.getByRole("tab",{name:"Notes"}).click();assert.equal(await studio.getByRole("textbox").inputValue(),"Study note");
@@ -67,9 +68,9 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  assert.equal(await first.locator("iframe").getAttribute("sandbox"),"");
  assert.equal(await page.evaluate(()=>window.signs.length),0);
  await first.getByRole("button",{name:"Open attachment",exact:true}).click();
- await first.locator(".nsc-attachment iframe").waitFor();
- assert.match(await first.locator(".nsc-attachment iframe").getAttribute("src"),/mock\.supabase\.co.*token=mock$/);
- assert.equal(await first.locator(".nsc-attachment iframe").getAttribute("sandbox"),"");
+ await first.locator(".nsc-study-viewer iframe").waitFor();
+ assert.match(await first.locator(".nsc-study-viewer iframe").getAttribute("src"),/mock\.supabase\.co.*token=mock$/);
+ assert.equal(await first.locator(".nsc-study-viewer iframe").getAttribute("sandbox"),"");
  assert.equal(await first.locator("iframe").count(),1);
  assert.equal(await page.evaluate(()=>window.signs[0].ttl),600);
  assert.equal(await page.evaluate(()=>window.signs[0].bucket),"nabd-classroom-files");
@@ -90,11 +91,11 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  await moodle.goto("https://nabd.test/moodle");
  await moodle.setContent(fs.readFileSync("nabd-moodle.html","utf8").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<link[^>]*rel="stylesheet"[^>]*>/gi,""));
  for(const css of ["assets/css/nabd-moodle.css","assets/css/student-classroom.css"])await moodle.addStyleTag({path:path.resolve(css)});
- for(const script of ["assets/js/student-study-paths.js","assets/js/classroom-attachments.js","assets/js/student-classroom.js"])await moodle.addScriptTag({path:path.resolve(script)});
+ for(const script of ["assets/js/student-study-paths.js","assets/js/classroom-attachments.js","assets/js/student-classroom.js","assets/js/student-academic-path.js"])await moodle.addScriptTag({path:path.resolve(script)});
  await moodle.evaluate(()=>{
   const courses=[{id:"c1",slug:"medical-terminology",title_ar:"المصطلحات الطبية",title_en:"Medical terminology"},{id:"c2",slug:"physiology",title_ar:"علم وظائف الأعضاء",title_en:"Physiology"}];
   const enrollments=[{course_id:"c1",status:"active"},{course_id:"c2",status:"pending"}];
-  window.nabdSupabase={auth:{getUser:async()=>({data:{user:{id:"student"}}}),signOut:async()=>({})},from(name){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:name==="courses"?courses:name==="enrollments"?enrollments:[]}),range:async()=>({data:[]}),maybeSingle:async()=>({data:{role:"student",full_name:"Test Student"}})}},rpc:async()=>({data:[]})};
+  window.nabdSupabase={auth:{getUser:async()=>({data:{user:{id:"student"}}}),signOut:async()=>({})},from(name){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:name==="courses"?courses:name==="enrollments"?enrollments:[]}),range:async()=>({data:[]}),maybeSingle:async()=>({data:name==="profiles"?{role:"student",full_name:"Test Student"}:{major_code:"medicine",academic_year:2}})}},rpc:async()=>({data:[]})};
  });
  await moodle.addScriptTag({path:path.resolve("assets/js/nabd-moodle.js")});
  await moodle.locator("#mdl-lecture-c1").waitFor();
@@ -103,7 +104,7 @@ const assert=require("node:assert/strict"),path=require("node:path"),fs=require(
  await moodle.locator("#mdl-lecture-c1 > .nsc-classroom > summary").click();
  const ar=moodle.locator("#mdl-lecture-c1 .nsc-language-path").first();await ar.locator("summary").click();
  await ar.getByRole("button",{name:"فتح المحاضرة",exact:true}).first().click();
- const viewer=moodle.getByRole("dialog");await viewer.waitFor();
+ const viewer=moodle.locator("#mdl-lecture-player .nsc-study-viewer");await viewer.waitFor();
  assert.equal(await viewer.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/o3dUpdKI5UU?playsinline=1");
  await moodle.evaluate(()=>document.querySelector("#mdl-refresh").click());await moodle.waitForFunction(()=>!document.querySelector("#mdl-refresh").disabled);
  assert.equal(await viewer.count(),1);
