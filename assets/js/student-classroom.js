@@ -66,13 +66,21 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    submit.textContent=lx("أرسل طلب مراجعة الشهادة","Request certificate review");submit.hidden=true;
    refresh.textContent=lx("تحديث الاستحقاق","Refresh eligibility");box.append(header,summaryText,refresh,submit);body.prepend(box);
    summaryText.setAttribute("role","status");
-   const args={p_course:enrollment.course_id};let seq=0;
+   const args={p_course:enrollment.course_id};let seq=0,wasReady=false;
    async function statusCheck(){
     const serial=++seq;
     try{const {data,error}=await db.rpc("nabd_watch_course_status",args);if(!valid()||serial!==seq)return;
      if(error||!data)throw error;
-     if(data.configured){summaryText.textContent=lx("المحاضرات المطلوبة: ","Required lectures: ")+data.completed+"/"+data.required+" · "+
-      (data.passed?lx("الاختبار مجتاز","Assessment passed"):lx("الاختبار لم يُجتز بعد","Assessment not yet passed"));}
+     if(data.configured){
+      const watcher=Boolean(data.watch_ready);
+      const gate=watcher?
+       (data.final_linked?(data.passed?lx("الاختبار مجتاز","Assessment passed"):lx("تستطيع دخول الاختبار عند فتحه","You can take the assessment when open")):
+        lx("المشاهدة مكتملة. يظهر الاختبار عند نشره.","Viewing complete. The assessment will appear once published.")):
+       lx("الاختبار مقفل إلى أن تكمّل الفيديوهات المطلوبة.","Assessment locked until all required lectures are complete.");
+      summaryText.textContent=lx("المحاضرات المطلوبة: ","Required lectures: ")+data.completed+"/"+data.required+" · "+gate;
+      if(watcher&&!wasReady)card.dispatchEvent(new Event("nabd:exam-unlocked",{bubbles:true}));
+      wasReady=watcher;
+     }
      else summaryText.textContent=lx("مشاهدة مكتملة: ","Recorded lectures completed: ")+data.completed+(data.tracked?"/"+data.tracked:"")+" · "+lx("شروط الشهادة لم يحددها المدير بعد.","Certificate requirements have not been configured.");
      submit.hidden=!data.ready;
     }catch{if(valid()&&serial===seq){submit.hidden=true;summaryText.textContent=lx("تعذّر التحقق الآن.","Could not verify status now.");}}

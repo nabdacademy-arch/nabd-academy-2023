@@ -198,12 +198,12 @@ async function loadWatchPlan(){
   const plan=await q(db.rpc("nabd_watch_plan",{p_course:course}));
   if(now!==watchPlanSeq||epoch!==S.sessionEpoch||!S.isAdmin)return;
   const exams=S.exams.filter(x=>x.course_id===course&&x.status==="published");
-  updateSelect("osWatchExam",exams.map(x=>[x.id,loc(x.title_ar,x.title_en)]),plan.exam_id);
+  updateSelect("osWatchExam",[["",tr("لم يُنشر أو لم يُربط بعد","Not published or linked yet")],...exams.map(x=>[x.id,loc(x.title_ar,x.title_en)])],plan.exam_id||"");
   const selected=new Set(plan.required_ids||[]);
   for(const v of (plan.media||[])){const op=elt("option","",v.title);op.value=v.id;op.selected=selected.has(v.id);videos.append(op);}
-  save.disabled=!exams.length||videos.options.length===0;
-  disable.disabled=!plan.exam_id;
-  status.textContent=exams.length?tr("اختر الفيديوهات المطلوبة فعليًا، وليس كل المصادر الاختيارية.","Choose only genuinely required videos, not the entire optional catalogue."):tr("انشر اختبارًا لهذا المقرر أولًا من بنك الاختبارات.","Publish an assessment for this course in the exam bank first.");
+  save.disabled=videos.options.length===0;
+  disable.disabled=selected.size===0;
+  status.textContent=exams.length?tr("اختر الفيديوهات المطلوبة فعليًا، وليس كل المصادر الاختيارية.","Choose only genuinely required videos, not the entire optional catalogue."):tr("يمكنك حفظ الفيديوهات الآن وربط الاختبار النهائي بعد نشره.","Save the required videos now and link a final assessment after publication.");
  }catch(e){if(now===watchPlanSeq&&epoch===S.sessionEpoch)status.textContent=errMessage(e);}
 }
 function renderWatchPlan(){
@@ -217,11 +217,11 @@ async function saveWatchPlan(disable){
  const list=Array.from($("osWatchVideos").selectedOptions,v=>v.value);
  const exam=$("osWatchExam").value,submit=$("osWatchPlanForm").querySelector('[type="submit"]');
  if(!course)return;
- if(!disable&&(!exam||!list.length)){context.textContent=tr("اختر اختبارًا وفيديو واحدًا على الأقل.","Choose an assessment and at least one video.");return;}
+ if(!disable&&!list.length){context.textContent=tr("اختر فيديو واحدًا على الأقل.","Choose at least one video.");return;}
  if(disable&&!confirm(tr("إيقاف شرط المشاهدة لهذا المقرر دون حذف السجل؟","Disable this rule without deleting recorded viewing?")))return;
  submit.disabled=true;
  try{
-  await q(db.rpc("nabd_watch_configure",{p_course:course,p_exam:disable?null:exam,p_videos:disable?null:list}));
+  await q(db.rpc("nabd_watch_configure",{p_course:course,p_exam:disable?null:(exam||null),p_videos:disable?null:list}));
   if(epoch!==S.sessionEpoch||!S.isAdmin)return;
   report(disable?tr("أُوقف الشرط؛ سجل المشاهدة محفوظ.","Rule disabled; evidence retained."):tr("تم حفظ شروط المراجعة. لم تُصدر أي شهادة.","Review rules saved. No certificate was issued."));
   await loadWatchPlan();
