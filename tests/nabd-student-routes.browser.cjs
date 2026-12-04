@@ -15,6 +15,18 @@ const base=process.env.BASE_URL||"http://127.0.0.1:8876/nabd-academy-2023/";
    assert.equal(await hub.locator("h2").innerText(),"مسارات الطالب");
    const widthOfHub=()=>hub.evaluate(el=>el.scrollWidth<=el.clientWidth+2);
    assert.ok(await widthOfHub(),"Arabic hub should fit at "+width);
+   await page.waitForFunction(()=>document.querySelector(".sn-visual img")?.naturalWidth>0);
+   assert.equal(await hub.locator(".sn-specialty").count(),6,"all specialty cards are visible");
+   assert.equal(await hub.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(246, 243, 237)");
+   assert.ok(await hub.locator(".sn-specialty a").first().count());
+   assert.ok(await hub.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"directory has no horizontal overflow");
+   if(width<500){
+    await page.locator("#nb-chat-launch").waitFor();
+    const controls=await Promise.all(["#nabdInstitutionalLauncher",".nfs-floating-search","#nb-chat-launch"].map(id=>page.locator(id).boundingBox()));
+    const [left,middle,right]=controls;
+    assert.ok(left.x+left.width<=middle.x&&middle.x+middle.width<=right.x,"compact tools share one nonoverlapping row");
+    assert.ok(Math.abs(left.y+left.height-right.y-right.height)<=2,"tools share a bottom edge");
+   }
    const id=width===320?"dentistry":width===390?"nursing":"medicine";
    await hub.locator('a[href="health-campus/'+id+'.html"]').click();
    await page.waitForURL("**/health-campus/"+id+".html");
