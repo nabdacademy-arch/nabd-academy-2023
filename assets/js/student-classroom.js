@@ -75,6 +75,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   const t=(a,e)=>document.documentElement.lang==="ar"?a:e;
   function begin(button,title,returnFocus){
    if(!valid()||!node.open||!button.isConnected)return null;
+   const chapter=button.closest(".nsc-study-chapter");if(chapter)chapter.open=true;
    stop();for(const other of mounted)if(other.node!==node)other.stop?.();
    const host=viewerHost||body;
    const viewer=el("section","nsc-study-viewer"),header=el("header","nsc-study-header"),brand=el("div","nsc-study-brand","NABD · "+t("عارض المحاضرة","Lecture player")),tools=el("div","nsc-study-toolbar");
@@ -149,7 +150,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     }else frame.src=media.src;
    }else{
     stage.classList.add("nsc-study-unavailable");
-    stage.append(el("p","",t("هذا المصدر فهرس أو ملف للقراءة من مصدره. استخدم الرابط الموجود في العارض.","This source is an index or a file to open from its original link.")));
+    stage.append(el("p","",media?.kind==="external"?t("هذا المرجع لم يُتحقّق من تشغيله داخل نبض. اضغط «فتح المصدر الأصلي» لمشاهدته.","In-page playback is not verified for this source. Choose Open original source to watch."):t("هذا المصدر فهرس أو ملف للقراءة من مصدره. استخدم الرابط الموجود في العارض.","This source is an index or a file to open from its original link.")));
    }
   }
   function addSourceControls(current,media,title){
@@ -176,7 +177,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    row.append(swap,retry,original);tools.append(tip,row,note);current.main.append(tools);
   }
   function studyViewer(item,path,trigger,track,index,returnFocus){
-   const media=classify(item.url);
+   const sourceMedia=classify(item.url),media=item.embedAllowed===false&&sourceMedia?{kind:"external",url:sourceMedia.url}:sourceMedia;
    const viewer=begin(trigger,item.title,returnFocus);
    if(!viewer)return false;
    const {main,stage,info}=viewer;
@@ -251,7 +252,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     });
    }
    if(study){
-    const actions=el("div","nsc-actions"),trigger=action("Open lecture");trigger.setAttribute("aria-expanded","false");
+    const actions=el("div","nsc-actions"),trigger=action(study.item.embedAllowed===false?t("خيارات المصدر","Source options"):"Open lecture");trigger.setAttribute("aria-expanded","false");
     const titleButton=el("button","nsc-study-title-button",row.title);titleButton.type="button";title.replaceChildren(titleButton);
     const open=prior=>studyViewer(study.item,study.path,trigger,study.track,study.index,prior||trigger);
     study.track[study.index]={open};
@@ -293,7 +294,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
       group.append(el("p","nsc-reference","Index figures are separate from verified individual links."));
     }
     group.append(numbers,el("p","nsc-reference","Uncounted playlists are not counted as single lectures."));
-    let number=0;const track=[];
+    let number=0;const track=[],chapters=new Map();
     for(const [index,item] of path.items.entries()){
      const lesson=render({kind:"resource",title:item.title,objective:item.reference,reference:item.teacher||path.teacher,resource_url:item.url},{item,path,track,index});
      lesson.dataset.nscCourse=String(course.id);lesson.dataset.nscLanguage=lang;lesson.dataset.nscIndex=String(index);
@@ -304,7 +305,17 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
      }
      lesson.append(el("p","nsc-reference",item.kind==="directory"?"Series directory — open original index":item.kind==="series"?"Playlist — multiple lessons":item.metadataVerified===true?"Documented individual lecture":"Individual link — metadata needs review"));
      const source=el("a","nsc-link","Source reference ↗");source.href=item.source;source.target="_blank";source.rel="noopener noreferrer";lesson.append(source);
-     group.append(lesson);
+     let host=group;
+     if(item.unit?.ar&&item.unit?.en){
+      let chapter=chapters.get(item.unit.en);
+      if(!chapter){
+       chapter=el("details","nsc-study-chapter");
+       chapter.append(el("summary","nsc-summary",t(item.unit.ar,item.unit.en)));
+       chapters.set(item.unit.en,chapter);group.append(chapter);
+      }
+      host=chapter;
+     }
+     host.append(lesson);
     }
     group.addEventListener("toggle",()=>{if(!group.open&&active&&group.contains(active.button))stop()});
     external.append(group);
