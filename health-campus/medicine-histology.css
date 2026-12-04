@@ -1,0 +1,24 @@
+:root{font-family:system-ui,Arial,sans-serif;color:#172b46;background:#f4f7fb;line-height:1.6;--blue:#214d82;--line:#dbe5f1;--muted:#425974;--paper:#fff}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0} a{color:#214c80;text-underline-offset:.2em} :focus-visible{outline:3px solid #845003;outline-offset:4px}[hidden]{display:none!important}
+.wrap{width:min(100% - 2rem,1040px);margin-inline:auto}
+header{background:var(--paper);border-block-end:1px solid var(--line)}.bar{padding-block:.8rem;display:flex;gap:.75rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:.65rem;align-items:center;color:inherit;text-decoration:none;font-weight:800}.brand small,.back span,.en{display:block}.brand small,.back span,.cta small{font-size:.72rem}
+.mark,.badge{display:inline-grid;place-items:center;border-radius:8px;background:#e7effa;color:#214c80;min-width:2rem;min-height:2rem;font-weight:800;line-height:1.2}.mark{width:2.45rem;height:2.45rem;background:var(--blue);color:white}
+.back,.cta{display:inline-block;border-radius:9px;padding:.55rem .85rem;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}.back{background:white;border:1px solid #adbfd4;color:#214c80}.cta{background:var(--blue);border:1px solid var(--blue);color:white}.cta small{display:block}
+.intro{display:grid;gap:1rem;padding:clamp(1.2rem,4vw,3rem);border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,#eaf2fb,#fff 74%);margin-block:1.4rem 2rem}
+.kicker{letter-spacing:.1em;font-size:.75rem;color:#345780;font-weight:800;margin:0 0 .35rem;text-align:start;direction:ltr}
+h1,h2,h3,p,figure,dl{margin:0}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.22}h1 span,h2 .en,h3 .en{display:block;font-size:.60em;color:var(--muted);text-align:start;margin-block-start:.25rem}h2{font-size:clamp(1.4rem,3vw,2rem)}h3{font-size:1.25rem}
+p .en,legend .en,.choices .en,summary .en{font-size:.88em;color:var(--muted);text-align:start}.intro p:not(.kicker),.note,.quiz>p:not(.kicker){margin-block:.7rem 1rem}
+.brief{align-self:center;background:#fff;border:1px solid var(--line);border-radius:13px;padding:1rem}.brief dl div{display:flex;justify-content:space-between;gap:.5rem;padding:.34rem 0;border-block-end:1px solid var(--line)}.brief dl div:last-child{border:none}.brief dd{margin:0;font-weight:800}
+.grid{display:grid;gap:1rem}.slide,.question,.next{min-width:0;border:1px solid var(--line);border-radius:14px;background:white;padding:1rem}
+.slide-title{display:flex;align-items:center;gap:.55rem;margin-block-end:.75rem}
+img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fef6f8;border:1px solid #ecdde3;border-radius:9px}
+figcaption{margin-block:.65rem}details{border-block-start:1px solid var(--line);padding-block:.6rem}.slide details{background:#f5f8fc;border-radius:8px;padding-inline:.65rem}
+summary{cursor:pointer;font-weight:700}details>p{margin-block-start:.5rem}.credits{font-size:.73rem;overflow-wrap:anywhere;margin-block-start:.55rem;color:var(--muted)}
+.quiz,.next,footer{margin-block:2rem}.question{margin:.95rem 0;padding:.85rem}.question legend{font-weight:800;padding:0 .25rem;max-width:100%}
+.choices{display:grid;gap:.45rem;margin-block:.5rem}.choices label{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.5rem;border:1px solid var(--line);border-radius:8px;cursor:pointer}.choices input{flex:none;accent-color:var(--blue);margin:0;width:1.05rem;height:1.05rem}
+.choices label:has(input:checked){border-color:#527caa;background:#f0f6ff}.actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.feedback,.result{font-weight:800;margin-block:.5rem;padding:.45rem .7rem;background:#eaf3ff;border-radius:7px}.feedback[data-correct=true]{background:#e6f6eb;color:#205237}.feedback[data-correct=false]{background:#fff1e9;color:#7e311e}
+.next>a{display:inline-block;margin-block:.5rem}footer{font-size:.85rem;color:var(--muted)}
+@media(min-width:700px){.intro{grid-template-columns:1fr minmax(185px,25%)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
