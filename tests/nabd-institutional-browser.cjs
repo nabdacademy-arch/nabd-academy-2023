@@ -91,7 +91,7 @@ async function main(){
   const adminPage=await browser.newPage({viewport:{width:390,height:844}});
   await adminPage.goto(url("admin.html"),{waitUntil:"domcontentloaded"});
   const initialTabs=await adminPage.evaluate(()=>[...document.querySelectorAll("#app .tabs [data-tab]")].filter(n=>!n.hidden).map(n=>n.dataset.tab).sort());
-  assert.deepEqual(initialTabs,["hopeScholarship","overview","students","enrollments","os-admin-suite","executiveTasks","consultations"].sort(),"Essential navigation must retain the seven approved modules, including the Hope Scholarship");
+  assert.deepEqual(initialTabs,["hopeScholarship","overview","students","enrollments","os-admin-suite","executiveTasks","consultations","eventRegistrations"].sort(),"Essential navigation must retain the approved modules, including Hope Scholarship and event registrations");
   const allCount=await adminPage.evaluate(()=>{
    const area=document.getElementById("nabdAdminCategory");
    area.value="all";area.dispatchEvent(new Event("change",{bubbles:true}));
@@ -108,7 +108,8 @@ async function main(){
   const studentPage=await browser.newPage({viewport:{width:390,height:844}});
   await studentPage.goto(url("portal.html"),{waitUntil:"domcontentloaded"});
   assert.equal(await studentPage.locator("details.portal-more-actions").count(),1);
-  assert.equal(await studentPage.locator("details.portal-more-actions .portal-more-links a").count(),3);
+  const studentLinks=await studentPage.locator("details.portal-more-actions .portal-more-links a").evaluateAll(links=>links.map(link=>link.getAttribute("href")).sort());
+  assert.deepEqual(studentLinks,["academy.html","index.html#courses","lecturers.html","nabd-campus.html#student-navigation"]);
   assert.equal(await studentPage.locator("#logoutButton").count(),1);
   await studentPage.close();
   const facultyPage=await browser.newPage({viewport:{width:390,height:844}});
