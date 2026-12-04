@@ -507,11 +507,11 @@
           "metadataVerified": true
         },
         {
-          "title": "Biochemistry",
-          "url": "https://www.youtube.com/playlist?list=PLTF9h-T1TcJhcNo9M1VFXz6rMKT6CM_wd",
-          "reference": "Enzymes / Biomolecules",
-          "source": "https://gist.github.com/dagvany/0c41dffdfde0c8c1f323e10ed7144ac4",
-          "kind": "series"
+          "title": "Biochemistry lecture syllabus",
+          "url": "https://ninjanerd.org/topic/biochemistry",
+          "reference": "Official Ninja Nerd index: enzymes and biomolecules",
+          "source": "https://ninjanerd.org/topic/biochemistry",
+          "kind": "directory"
         },
         {
           "title": "Metabolism",
