@@ -393,6 +393,212 @@ const catalog={
         }
       ]
     }
+  ],
+  "biostatistics-data-analysis": [
+    {
+      "title": "الإحصاء الحيوي وتحليل البيانات",
+      "presenter": "د. جمال فرحان ود. جمال الكحلوت ومحاضرون آخرون؛ الأسماء في المصدر الأصلي لكل تسجيل",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "١٠ محاضرات مرتبة في البيانات والعينات والترميز، والوصف والرسوم، والاحتمال الشرطي وفترات الثقة واختبار الفرضيات والارتباط والسببية. المشروع يبقى في وحدات نبض.",
+        "10 ordered lectures on data, sampling and coding, descriptive statistics, charts, conditional probability, confidence intervals, hypothesis testing, and correlation versus causation. The NABD project remains in the course units."
+      ],
+      "url": "https://www.youtube.com/watch?v=UGDBiPPiQPo",
+      "clips": [
+        {
+          "id": "UGDBiPPiQPo",
+          "title": "مدخل الإحصاء الحيوي: البيانات والمتغيرات · د. جمال فرحان"
+        },
+        {
+          "id": "FmPWE125tuo",
+          "title": "وحدة التحليل، المجتمع، وطرق اختيار العينة · محمود شمران"
+        },
+        {
+          "id": "A9TXOhIo4II",
+          "title": "تعريف المتغيرات وترميز القيم المفقودة · محمد حبشي"
+        },
+        {
+          "id": "lOtF6WOpL48",
+          "title": "مقاييس النزعة المركزية والتشتت · د. جمال فرحان"
+        },
+        {
+          "id": "8pBAN2iECfs",
+          "title": "تمثيل البيانات والمقارنة البصرية · د. جمال الكحلوت"
+        },
+        {
+          "id": "lZWGI61Phjc",
+          "title": "قراءة الجداول التقاطعية والرسوم · د. جمال الكحلوت"
+        },
+        {
+          "id": "raeVQxzY7iE",
+          "title": "الاحتمال الشرطي · د. أحمد حجاج"
+        },
+        {
+          "id": "0bSFyhUzKUQ",
+          "title": "التقدير وفترات الثقة · بندر الشراري"
+        },
+        {
+          "id": "xFz1_kdJUxc",
+          "title": "اختبار الفرضيات وتفسير الدلالة · بندر الشراري"
+        },
+        {
+          "id": "PnIEzq_Dlw8",
+          "title": "الارتباط والفرق بينه وبين السببية · بندر الشراري"
+        }
+      ]
+    }
+  ],
+  "science-general-chemistry": [
+    {
+      "title": "الكيمياء العامة للعلوم الحياتية",
+      "presenter": "الجامعة الإسلامية بغزة ومعلّمون عرب؛ الأسماء موضحة في كل تسجيل",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "١٢ درسًا مرتبة من القياس والدقة والنظائر إلى الروابط وشكل الجزيء وقطبية الماء، ثم المول والتركيز والاتزان ومقياس الحموضة. تضم القائمة شروحات تأسيسية، وتبقى التطبيقات والمشروع في وحدات نبض.",
+        "12 ordered lessons on measurement, precision, isotopes, bonding, molecular shape, water polarity, moles, concentration, equilibrium and pH. NABD keeps its own applications and project."
+      ],
+      "url": "https://www.youtube.com/watch?v=ZEuHxehYi7w",
+      "clips": [
+        {
+          "id": "ZEuHxehYi7w",
+          "title": "القياس والوحدات والتحويل بينها · أحمد صلاح الساهي"
+        },
+        {
+          "id": "t5yPO6mGH_k",
+          "title": "الضبط والدقة في القياس · نبض العلوم"
+        },
+        {
+          "id": "wkOYpbB5vwo",
+          "title": "الذرات والمركّبات · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "n3ZypKwLzlM",
+          "title": "العدد الكتلي والنظائر · شرح تأسيسي"
+        },
+        {
+          "id": "4_eBJ4F3NoM",
+          "title": "قراءة الجدول الدوري · عبدالله حبشي"
+        },
+        {
+          "id": "AqnOQT-9vUE",
+          "title": "الروابط الأيونية والتساهمية · محمد مصطفى"
+        },
+        {
+          "id": "bJVRBRpWbBc",
+          "title": "الشكل الجزيئي وتنافر أزواج الإلكترونات · محمد رمضان"
+        },
+        {
+          "id": "cyaOoB4QdJc",
+          "title": "قطبية الماء · الدفراوي في العلوم والكيمياء"
+        },
+        {
+          "id": "fXM7YwWVNlw",
+          "title": "المولات والكتلة المولية · أحمد الحربي"
+        },
+        {
+          "id": "94dB9PP8ECI",
+          "title": "قراءة تراكيز المحاليل · محمد رمضان"
+        },
+        {
+          "id": "R-kykxtk6CQ",
+          "title": "معنى الاتزان الديناميكي · كيمياء عمار عمر"
+        },
+        {
+          "id": "Q70H28hCK-k",
+          "title": "قراءة مقياس الحموضة · أكاديمية خان بالعربي"
+        }
+      ]
+    }
+  ],
+  "psych-learning-memory": [
+    {
+      "title": "التعلّم والذاكرة",
+      "presenter": "الجامعة الإسلامية بغزة، د. صفاء عبد الرسول، د. رياض طه ومحاضرون آخرون",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "١٦ محاضرة مرتبة من نظريات التعلّم والتعزيز والتعلّم بالملاحظة إلى الترميز والذاكرة العاملة وأنظمة الذاكرة والنسيان، وتنتهي بتطبيق الاسترجاع والمراجعة المتباعدة. تمارين نبض ومشروعها في وحدات المساق.",
+        "16 ordered lectures spanning learning theories, reinforcement and observation, encoding, working memory and memory systems, forgetting, active recall and spaced review. NABD assignments and capstone remain in the course units."
+      ],
+      "url": "https://www.youtube.com/watch?v=K5488G5p14Q",
+      "clips": [
+        {
+          "id": "K5488G5p14Q",
+          "title": "مدخل إلى التعلّم · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "y0AYXrZCBdE",
+          "title": "الاشتراط الكلاسيكي عند بافلوف · محمود العربي"
+        },
+        {
+          "id": "XN9oGPk6LQI",
+          "title": "نظرية سكنر والاشتراط الإجرائي · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "_LmrHw19fT8",
+          "title": "التعزيز والتعلّم · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "UPMFx3_KCfA",
+          "title": "التعلّم بالملاحظة والنمذجة · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "XfURRbjdDyk",
+          "title": "الترميز والتخزين والاسترجاع · شرح تأسيسي"
+        },
+        {
+          "id": "FBaWnOG8ebc",
+          "title": "الذاكرة العاملة · د. رياض طه"
+        },
+        {
+          "id": "nkRfrAcwxk8",
+          "title": "علم النفس المعرفي: الذاكرة · ١ · د. صفاء عبد الرسول"
+        },
+        {
+          "id": "Bzji4RvQZdY",
+          "title": "علم النفس المعرفي: الذاكرة · ٢ · د. صفاء عبد الرسول"
+        },
+        {
+          "id": "eI4POu1it3w",
+          "title": "علم النفس المعرفي: الذاكرة · ٤ · د. صفاء عبد الرسول"
+        },
+        {
+          "id": "s53pqzjqmrQ",
+          "title": "علم النفس المعرفي: الذاكرة · ٥ · د. صفاء عبد الرسول"
+        },
+        {
+          "id": "51XCC7A55JQ",
+          "title": "أنواع الذاكرة ومستوياتها · خبايا النفس"
+        },
+        {
+          "id": "JLkMrnB5fyI",
+          "title": "النسيان · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "Bzn1m4A-hFY",
+          "title": "استراتيجيات التعلّم · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "1b-bXrZjh4M",
+          "title": "تطبيقات الاسترجاع النشط والمراجعة المتباعدة · عبدالرحمن منصور"
+        },
+        {
+          "id": "6I_S9I5XQMM",
+          "title": "الذاكرة والتعلّم: ممارسات للمذاكرة · شرح تأسيسي"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://lectures.iugaza.edu.ps/playlist/134/",
+          "label": [
+            "مصدر المحاضرات الجامعية ↗",
+            "University lecture index ↗"
+          ]
+        }
+      ]
+    }
   ]
 };
 root.NABDArabicSeriesCatalog=Object.freeze(catalog);

@@ -83,6 +83,26 @@ const assert=require("node:assert/strict");
   await page.evaluate(()=>window.playbackFixture.onReady({}));
   await lifePlayer.getByRole("button",{name:"أغلق المشغّل"}).click();
   assert.equal(await lifePlayer.locator("iframe").count(),0);
+  for(const [slug,count,first] of [
+   ["biostatistics-data-analysis",10,"UGDBiPPiQPo"],
+   ["science-general-chemistry",12,"ZEuHxehYi7w"],
+   ["psych-learning-memory",16,"K5488G5p14Q"]
+  ]){
+   await page.evaluate(id=>{
+    const host=document.createElement("div"), target=document.createElement("div");
+    host.id="pathway-"+id;target.id="media-"+id;document.body.append(host,target);
+    window.NABDArabicSeries.mount(host,{course:{id,slug:id},enrollment:{course_id:id,status:"active"},lang:"ar",isCurrent:()=>true,player:target});
+   },slug);
+   const deck=page.locator("#pathway-"+slug),target=page.locator("#media-"+slug);
+   await deck.locator("summary").click();
+   assert.equal(await deck.locator("li button").count(),count);
+   assert.equal(await target.locator("iframe").count(),0);
+   await deck.locator("li button").first().click();
+   assert.equal(new URL(await target.locator("iframe").getAttribute("src")).pathname,"/embed/"+first);
+   assert.equal(await target.locator("a").getAttribute("href"),"https://www.youtube.com/watch?v="+first);
+   await target.getByRole("button",{name:"أغلق المشغّل"}).click();
+   assert.equal(await target.locator("iframe").count(),0);
+  }
   assert.deepEqual(errors,[]);
   await ctx.close();
   console.log(width+": enrollment gate, legacy exclusion, inline player, original link, locale and sign-out verified");
