@@ -5,7 +5,16 @@ export function gradePractice(lesson,answers){
  return {score:feedback.filter(x=>x.correct).length,total:feedback.length,feedback};
 }
 export const normalizeSearch=value=>String(value).toLocaleLowerCase().normalize('NFKC').replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا');
-export function searchLessons(catalog,query){const tokens=normalizeSearch(query).trim().split(/\s+/).filter(Boolean);return catalog.lessons.filter(l=>tokens.every(token=>normalizeSearch(JSON.stringify([l.title,l.objectives,l.sections,l.topic,l.quiz])).includes(token)))}
+export function searchLessons(catalog, query) {
+  const tokens = normalizeSearch(query).trim().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return catalog.lessons.slice();
+  return catalog.lessons.filter(lesson => {
+    const text = normalizeSearch(JSON.stringify([
+      lesson.title, lesson.objectives, lesson.sections, lesson.topic, lesson.quiz
+    ]));
+    return tokens.every(token => text.includes(token));
+  });
+}
 export function relatedSources(catalog,lessons){return catalog.sources.filter(s=>new Set(lessons.flatMap(l=>l.source_ids)).has(s.id))}
 export function progressSummary(lessons,progress){const completed=lessons.filter(l=>progress[l.id]?.completed).length;const passed=lessons.filter(l=>progress[l.id]?.score===l.quiz.length).length;return {completed,passed,percent:Math.round(completed/Math.max(1,lessons.length)*100),points:completed*10+passed*20}}
 export const GRAPH={nodes:[
