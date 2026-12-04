@@ -74,3 +74,19 @@ for (const [lang, error] of [['ar', /تعذر/], ['en', /Unable/]]) {
     assert.doesNotMatch(view.status.textContent, error);
   });
 }
+
+for (const [lang, error] of [['ar', /تعذر/], ['en', /Unable/]]) {
+  test(lang + ': an older metrics response cannot replace a newer publication', async () => {
+    const view = page(lang);
+    await view.receive(8, {published_accepted: 10, updated_at: '2026-01-02T10:00:00Z'});
+    const confirmed = view.status.textContent;
+    await view.receive(12, {published_accepted: 15, updated_at: '2026-01-02T11:00:00+02:00'});
+    assert.equal(view.count.textContent, (8).toLocaleString(lang));
+    assert.equal(view.element('hope-real-accepted').textContent, (10).toLocaleString(lang));
+    assert.ok(view.status.textContent.startsWith(confirmed));
+    assert.match(view.status.textContent, error);
+    await view.receive(7, {published_accepted: 9, updated_at: '2026-01-02T11:00:00Z'});
+    assert.equal(view.count.textContent, (7).toLocaleString(lang));
+    assert.doesNotMatch(view.status.textContent, error);
+  });
+}

@@ -36,7 +36,9 @@ function validMetrics(row) {
  return optionalCounts.every(value => value === null || count(value))
   && typeof row.updated_at === "string" && Number.isFinite(Date.parse(row.updated_at));
 }
-async function refresh(){if(loading)return;loading=true;try{const r=await getClient().from("nabd_hope_public_metrics").select("beneficiary_target,planned_acceptances,planned_waitlist,beneficiaries_served,published_accepted,published_waitlisted,updated_at").eq("id",1).single();if(r.error||!validMetrics(r.data))throw Error("Unavailable");data=r.data;failed=false;}catch{failed=true;}finally{loading=false;draw();}}
+async function refresh(){if(loading)return;loading=true;try{const r=await getClient().from("nabd_hope_public_metrics").select("beneficiary_target,planned_acceptances,planned_waitlist,beneficiaries_served,published_accepted,published_waitlisted,updated_at").eq("id",1).single();if(r.error||!validMetrics(r.data))throw Error("Unavailable");
+ if (data && Date.parse(r.data.updated_at) < Date.parse(data.updated_at)) throw Error("Stale metrics");
+ data=r.data;failed=false;}catch{failed=true;}finally{loading=false;draw();}}
 capture();draw();refresh();
 document.getElementById("language")?.addEventListener("change",()=>{capture();draw()});
 window.addEventListener("focus",refresh);setInterval(()=>{if(!document.hidden)refresh()},30000);
