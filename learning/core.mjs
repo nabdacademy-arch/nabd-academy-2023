@@ -15,7 +15,11 @@ export function searchLessons(catalog, query) {
     return tokens.every(token => text.includes(token));
   });
 }
-export function relatedSources(catalog,lessons){return catalog.sources.filter(s=>new Set(lessons.flatMap(l=>l.source_ids)).has(s.id))}
+export function relatedSources(catalog, lessons) {
+  if (!catalog.sources.length) return [];
+  const citedIds = new Set(lessons.flatMap(lesson => lesson.source_ids));
+  return catalog.sources.filter(source => citedIds.has(source.id));
+}
 export function progressSummary(lessons,progress){const completed=lessons.filter(l=>progress[l.id]?.completed).length;const passed=lessons.filter(l=>progress[l.id]?.score===l.quiz.length).length;return {completed,passed,percent:Math.round(completed/Math.max(1,lessons.length)*100),points:completed*10+passed*20}}
 export const GRAPH={nodes:[
  {id:'heart',label:{ar:'القلب',en:'Heart'},group:'anatomy',x:280,y:160,summary:{ar:'عضو عضلي يضخ الدم خلال الدورتين الرئوية والجهازية.',en:'Muscular organ pumping blood through pulmonary and systemic circuits.'},sources:['openstax','heart']},
