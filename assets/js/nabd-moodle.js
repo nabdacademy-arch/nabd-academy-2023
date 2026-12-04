@@ -75,13 +75,13 @@ function applyLanguage(l){
 }
 function showLogin(message=""){$("mdl-path-setup").hidden=true;
  window.NABDMoodleNews?.stop();
- clearLectureArea();
+ clearLectureArea();renderRecommendations(null);
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=false;
  notice("mdl-login-message",message,message?"error":"");
 }
 function showDenied(){$("mdl-path-setup").hidden=true;
  window.NABDMoodleNews?.stop();
- clearLectureArea();
+ clearLectureArea();renderRecommendations(null);
  $("mdl-app").hidden=true;$("mdl-denied").hidden=false;$("mdl-login").hidden=true;
 }
 function showApp(){
@@ -101,7 +101,7 @@ async function authenticate(){
  try{path=await window.NABDAcademicPath.get(db,user);}catch{path=undefined;}
  if(!path){
    window.NABDMoodleNews?.stop();
-   state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();
+   state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();renderRecommendations(null);
    $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
    $("mdl-path-setup").hidden=false;
    $("mdl-path-message").textContent=path===null
@@ -147,7 +147,7 @@ async function signOut(){
  window.NABDMoodleNews?.stop();
  $("mdl-path-setup").hidden=true;
  state.user=null;state.profile=null;state.academicPath=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
- state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();
+ state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();renderRecommendations(null);
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
  $("mdl-exit").hidden=false;retry.hidden=true;
  notice("mdl-load-message","");notice("mdl-course-message","");
@@ -235,7 +235,11 @@ function render(){
  stat("mdl-graded-count",state.grades===null?null:state.grades.filter(g=>["final","auto"].includes(gradeSummary(g).kind)).length);
  stat("mdl-pending-count",state.grades===null?null:state.grades.filter(g=>!["final","auto"].includes(gradeSummary(g).kind)).length);
  $("mdl-course-total").textContent=state.courses===null?"—":state.courses.length+" "+t("دورات","courses");
- renderExams();renderCourses();renderGrades();renderLectures();
+ const pathway=window.NABDMoodlePathways?.build(state.academicPath,state.courses,state.enrollments,state.language);
+ const coursePath=$("mdl-course-path");
+ coursePath.hidden=!pathway;
+ coursePath.textContent=pathway?window.NABDAcademicPath.label(state.academicPath,state.language):"";
+ renderExams();renderCourses(pathway);renderRecommendations(pathway);renderGrades();renderLectures();
 }
 function renderExams(){
  const box=$("mdl-exams");box.replaceChildren();
@@ -293,16 +297,18 @@ function courseStatus(enrollment){
  if(enrollment.status==="active"||enrollment.status==="enrolled")return t("مسجّل بالدورة","Enrolled");
  return t("حالة التسجيل: ","Enrollment: ")+String(enrollment.status||"—");
 }
-function renderCourses(){
+function renderCourses(pathway){
  const box=$("mdl-courses");box.replaceChildren();
  if(state.courses===null||state.enrollments===null){
    box.append(node("p","mdl-empty",t("تعذر التحقق من الدورات أو تسجيلاتك. جرّب التحديث.","Unable to verify courses or your enrollments.")));return;
  }
  if(state.courses.length===0){
-   box.append(node("p","mdl-empty",t("لا توجد مساقات مفتوحة لتخصصك حاليًا.","No courses are open to your specialty right now.")));return;
+   const empty=t("لا توجد مساقات تسجيل مفتوحة لتخصصك حاليًا.","No courses are open for enrollment in your specialty yet.");
+   const picks=pathway?.recommendations.length?t(" يمكنك البدء بالمختارات المفتوحة أدناه."," Explore the open picks below."):"";
+   box.append(node("p","mdl-empty",empty+picks));return;
  }
  const byCourse=new Map(state.enrollments.map(e=>[e.course_id,e]));
- for(const course of state.courses){
+ for(const course of pathway?.ordered||state.courses){
    const enrol=byCourse.get(course.id);
    const card=node("article","mdl-course");card.dataset.course=course.slug||"";
    const banner=node("div","mdl-course-banner");
@@ -311,6 +317,7 @@ function renderCourses(){
    const content=node("div","mdl-course-main");
    const title=node("h3","",state.language==="en"?(course.title_en||course.title_ar):(course.title_ar||course.title_en));
    title.append(node("small","",course.code||""));content.append(title);
+   if(pathway?.firstSuggested===course.id)content.append(node("span","mdl-study-tag",t("مقترح لتخصصك وسنتك","Suggested for your specialty and year")));
    content.append(node("p","mdl-course-desc",
       state.language==="en"?(course.description_en||course.description_ar||""):
         (course.description_ar||course.description_en||"")));
@@ -330,6 +337,20 @@ function renderCourses(){
      actions.append(button);
    }
    content.append(actions);card.append(content);box.append(card);
+ }
+}
+function renderRecommendations(pathway){
+ const section=$("mdl-recommendations-section"),box=$("mdl-recommendations");
+ section.hidden=!pathway?.recommendations.length;
+ $("mdl-recommendations-nav").hidden=section.hidden;
+ box.replaceChildren();
+ for(const resource of pathway?.recommendations||[]){
+   const card=node("article","mdl-study-pick");
+   const link=node("a","mdl-study-link",t("افتح ","Open ")+resource.title);
+   link.href=resource.href;
+   card.append(node("span","mdl-study-tag",resource.kind),node("h3","",resource.title),
+     node("p","",resource.description),link);
+   box.append(card);
  }
 }
 async function enroll(course,button){

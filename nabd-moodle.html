@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#061e2c"><meta name="description" content="مودل نبض: بوابة الطالب الأكاديمية للدورات الخمس، الامتحانات المعتمدة، ونتائج التصحيح البشري.">
+<meta name="theme-color" content="#061e2c"><meta name="description" content="مودل نبض: بوابة الطالب الأكاديمية لمساقات التخصص، التوصيات الدراسية، والامتحانات المعتمدة.">
 <title>مودل نبض | بوابة الطالب الأكاديمية</title>
-<link rel="stylesheet" href="assets/css/nabd-moodle.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-moodle.css?v=3">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/student-classroom.css?v=9">
 <link rel="stylesheet" href="assets/css/nabd-lecture-signature.css?v=3">
@@ -36,7 +36,8 @@
     <a href="#mdl-overview" class="mdl-side-item"><span>◫</span><span data-ar="لوحة الطالب" data-en="My dashboard">لوحة الطالب</span></a>
     <a href="#mdl-event-news" id="mdl-news-nav" class="mdl-side-item" hidden><span aria-hidden="true">◉</span><span data-ar="أخبار نبض" data-en="NABD news">أخبار نبض</span><span class="mnews-dot" id="mdl-news-nav-dot" hidden aria-hidden="true"></span><span class="mnews-sr" id="mdl-news-nav-label"></span></a>
     <a href="#mdl-exams-section" class="mdl-side-item"><span>✎</span><span data-ar="الامتحانات الآن" data-en="Live exams">الامتحانات الآن</span></a>
-    <a href="#mdl-courses-section" class="mdl-side-item"><span>▤</span><span data-ar="الدورات المتاحة" data-en="Available courses">الدورات المتاحة</span></a>
+    <a href="#mdl-courses-section" class="mdl-side-item"><span>▤</span><span data-ar="مساقات تخصصي" data-en="My specialty courses">مساقات تخصصي</span></a>
+    <a href="#mdl-recommendations-section" id="mdl-recommendations-nav" class="mdl-side-item" hidden><span aria-hidden="true">✦</span><span data-ar="مختارات تفيدني" data-en="Recommended for me">مختارات تفيدني</span></a>
     <a href="#mdl-lectures-section" class="mdl-side-item" id="mdl-lectures-nav" hidden><span>▷</span><span data-ar="محاضرات المساق" data-en="Course lectures">محاضرات المساق</span></a>
     <a href="#mdl-grades-section" class="mdl-side-item"><span>▥</span><span data-ar="درجاتي ونتائجي" data-en="My grades">درجاتي ونتائجي</span></a>
   </nav>
@@ -115,9 +116,14 @@
     <div id="mdl-exams" class="mdl-exam-grid" aria-live="polite"><p class="mdl-empty">جارٍ تحميل الامتحانات…</p></div>
   </section>
   <section class="mdl-section" id="mdl-courses-section" aria-labelledby="mdl-courses-title">
-    <div class="mdl-section-head"><div><span class="mdl-section-no">02 / ACADEMY COURSES</span><h2 id="mdl-courses-title" data-ar="الدورات التعليمية المتاحة" data-en="Available academy courses">الدورات التعليمية المتاحة</h2><p data-ar="تظهر هنا المساقات المفتوحة لتخصصك. يمكنك التسجيل فيها بحسابك." data-en="See courses open to your specialty. Enroll using your student account.">تظهر هنا المساقات المفتوحة لتخصصك. يمكنك التسجيل فيها بحسابك.</p></div><span id="mdl-course-total" class="mdl-count-pill">—</span></div>
+    <div class="mdl-section-head"><div><span class="mdl-section-no">02 / ACADEMY COURSES</span><h2 id="mdl-courses-title" data-ar="مساقات تخصصي" data-en="My specialty courses">مساقات تخصصي</h2><p data-ar="مساقات نبض المفتوحة لتخصصك. تظهر مساقاتك المسجّل بها أولًا." data-en="See NABD courses open to your specialty. Your enrolled courses appear first.">مساقات نبض المفتوحة لتخصصك. تظهر مساقاتك المسجّل بها أولًا.</p></div><span id="mdl-course-total" class="mdl-count-pill">—</span></div>
+    <p id="mdl-course-path" class="mdl-course-path" hidden></p>
     <div id="mdl-courses" class="mdl-course-grid" aria-live="polite"><p class="mdl-empty">جارٍ تحميل الدورات…</p></div>
     <p class="mdl-alert" id="mdl-course-message" role="status" hidden></p>
+  </section>
+  <section class="mdl-section mdl-recommendations" id="mdl-recommendations-section" aria-labelledby="mdl-recommendations-title" hidden>
+    <div class="mdl-section-head"><div><span class="mdl-section-no">NABD / STUDY PICKS</span><h2 id="mdl-recommendations-title" data-ar="مختارات تفيدني" data-en="Recommended for me">مختارات تفيدني</h2><p data-ar="دروس وموارد مفتوحة مقترحة حسب تخصصك وسنتك. ليست مساقات تسجيل أو شروطًا للشهادة." data-en="Open lessons and resources selected for your specialty and year. They do not enroll you in a course or count toward a certificate.">دروس وموارد مفتوحة مقترحة حسب تخصصك وسنتك. ليست مساقات تسجيل أو شروطًا للشهادة.</p></div></div>
+    <div id="mdl-recommendations" class="mdl-course-grid"></div>
   </section>
   <section class="mdl-section" id="mdl-lectures-section" aria-labelledby="mdl-lectures-title">
     <div class="mdl-section-head"><div><span class="mdl-section-no">03 / COURSE LECTURES</span><h2 id="mdl-lectures-title" data-ar="محاضرات المساق" data-en="Course lectures">محاضرات المساق</h2><p data-ar="اختر دورة مسجّلاً بها، ثم المسار العربي أو الإنجليزي. تُعرض الفيديوهات حسب ترتيب المصادر الحالية." data-en="Choose an enrolled course, then its Arabic or English study path. Videos follow the existing source order.">اختر دورة مسجّلاً بها، ثم المسار العربي أو الإنجليزي. تُعرض الفيديوهات حسب ترتيب المصادر الحالية.</p></div></div>
@@ -147,7 +153,8 @@
 <script defer src="assets/js/nabd-structured-study.js?v=1"></script>
 <script defer src="assets/js/student-academic-path.js?v=1"></script>
 <script defer src="assets/js/nabd-moodle-news.js?v=1"></script>
-<script defer src="assets/js/nabd-moodle.js?v=11"></script>
+<script defer src="assets/js/nabd-moodle-pathways.js?v=1"></script>
+<script defer src="assets/js/nabd-moodle.js?v=12"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer data-nabd-nexus="moodle" src="assets/js/nabd-nexus.js?v=2"></script>
 </body></html>
