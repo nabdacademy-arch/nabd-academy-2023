@@ -53,3 +53,23 @@ test("oral tissues uses a complete ordered sequence and an additional trusted in
   assert.equal(api.series("dental-oral-tissues-development")[0].sources.length,0);
  } finally { original.sources=prior; }
 });
+
+test("the lifespan path preserves source fallback and covers all stages in order",()=>{
+ const [row]=api.series("psych-lifespan-development");
+ assert.equal(row.curated,true);
+ assert.equal(row.clips.length,23);
+ assert.match(row.clips[0].title,/مناهج/);
+ assert.ok(row.clips.some(c=>c.title==="الرشد الأوسط"));
+ assert.equal(row.clips.at(-1).title,"الشيخوخة");
+ assert.ok(row.clips.some(c=>c.external===true));
+ assert.equal(row.sources.length,1);
+});
+
+test("life physics spans the taught topics without changing NABD course work",()=>{
+ const [row]=api.series("science-life-physics");
+ assert.equal(row.curated,true);
+ assert.equal(row.clips.length,12);
+ assert.match(row.clips[0].title,/القياس/);
+ assert.match(row.clips[5].title,/السائل الساكن/);
+ assert.match(row.clips.at(-1).title,/المقاومة/);
+});

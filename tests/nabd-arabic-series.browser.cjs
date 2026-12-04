@@ -50,6 +50,16 @@ const assert=require("node:assert/strict");
   await page.locator("#mdl-sign-out").click();
   assert.equal(await details.count(),0);
   assert.equal(await player.locator("iframe").count(),0);
+  await page.evaluate(()=>{
+   const host=document.createElement("div"),region=document.createElement("div");
+   host.id="lifespan-fixture";region.id="lifespan-player";document.body.append(host,region);
+   window.NABDArabicSeries.mount(host,{course:{id:"test",slug:"psych-lifespan-development"},enrollment:{course_id:"test",status:"active"},lang:"ar",isCurrent:()=>true,player:region});
+  });
+  const life=page.locator("#lifespan-fixture");
+  await life.locator("summary").click();
+  assert.equal(await life.locator("ol > li").count(),23);
+  assert.match(await life.locator("ol > li").last().locator("a").getAttribute("href"),/Nk25gtZOuH8/);
+  assert.equal(await page.locator("#lifespan-player iframe").count(),0);
   assert.deepEqual(errors,[]);
   await ctx.close();
   console.log(width+": enrollment gate, legacy exclusion, inline player, original link, locale and sign-out verified");

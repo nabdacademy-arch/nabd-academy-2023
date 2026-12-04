@@ -58,15 +58,15 @@ function mount(parent,{course,enrollment,lang,isCurrent,player}){
  box.append(head,info);parent.append(box);
  for(const item of items){
   const sect=n("section","mdl-ar-item");
-  const scope=t("دورة عربية كاملة","Complete Arabic course");
+  const scope=item.curated===true?t("مسار عربي يغطي محاور المساق","Arabic pathway covering the course topics"):t("دورة عربية كاملة","Complete Arabic course");
   sect.append(n("span","mdl-study-tag",scope),n("h4","",item.title),n("p","mdl-ar-presenter",item.presenter),n("p","mdl-ar-note",item.topics[lang==="en"?1:0]));
-  if(item.url)sect.append(anchor(item.url,item.sources.length?t("الفهرس الأساسي ↗","Primary source index ↗"):t("افتح جميع المحاضرات في المصدر ↗","Open all lectures at the source ↗")));
+  if(item.url)sect.append(anchor(item.url,item.curated===true?t("بداية المسار من المصدر ↗","First lecture at the source ↗"):item.sources.length?t("الفهرس الأساسي ↗","Primary source index ↗"):t("افتح جميع المحاضرات في المصدر ↗","Open all lectures at the source ↗")));
   for(const source of item.sources)sect.append(anchor(source.url,t(...source.label)));
   if(item.clips.length){
    const list=n("ol","mdl-ar-clips");
    for(const clip of item.clips){
     const li=n("li");
-    if(player){
+    if(player&&clip.external!==true){
      const b=n("button","mdl-ar-play",clip.title);b.type="button";
      b.addEventListener("click",()=>{
       if(!box.isConnected||!box.open||!isCurrent())return;
@@ -81,7 +81,7 @@ function mount(parent,{course,enrollment,lang,isCurrent,player}){
       if(typeof player.scrollIntoView==="function")player.scrollIntoView({block:"start"});
      });
      li.append(b);
-    }else li.append(anchor("https://www.youtube.com/watch?v="+clip.id,clip.title));
+    }else li.append(anchor("https://www.youtube.com/watch?v="+clip.id,clip.title+(clip.external===true?t(" · يوتيوب ↗"," · YouTube ↗"):"")));
     list.append(li);
    }
    sect.append(list);
