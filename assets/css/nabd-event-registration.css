@@ -1,0 +1,42 @@
+.nre-admin,.nre-public{--nre-ink:#173651;--nre-blue:#245482;--nre-line:#d3e1ee;--nre-mute:#3e5d75;--nre-bg:#edf5fb;color:var(--nre-ink);line-height:1.65}
+.nre-admin *, .nre-public *{box-sizing:border-box}
+.nre-admin [hidden],.nre-public [hidden]{display:none!important}
+.nre-public{margin:0;background:#f3f7fc;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+.nre-public main,.nre-brand,.nre-footer{width:min(100% - 2rem,790px);margin-inline:auto}
+.nre-public main{margin-block:1rem 2rem}
+.nre-brand{display:flex;align-items:center;gap:.65rem;padding-block:.85rem}
+.nre-brand>span{display:grid;place-items:center;border-radius:10px;background:#194674;color:white;width:2.6rem;height:2.6rem;font-weight:800}
+.nre-brand small{display:block;font-size:.7rem;color:var(--nre-mute)}
+.nre-footer{font-size:.85rem;color:var(--nre-mute);border-block-start:1px solid var(--nre-line);padding-block:1rem}
+.nre-kicker{font:750 .73rem/1.5 system-ui,sans-serif;letter-spacing:.1em;color:#355c7e}
+.nre-head,.nre-subhead{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.nre-head,.nre-event-banner{border-radius:16px;border:1px solid var(--nre-line);padding:clamp(1rem,3vw,1.5rem);background:linear-gradient(125deg,#f9fcff,#eaf4fc)}
+.nre-head p,.nre-event-banner p,.nre-box p{margin:.45rem 0;overflow-wrap:anywhere}
+.nre-admin h2,.nre-admin h3,.nre-public h1,.nre-public h2{margin:.15rem 0;color:var(--nre-ink);line-height:1.25;overflow-wrap:anywhere}
+.nre-public h1{font-size:clamp(1.55rem,4.5vw,2.45rem)}
+.nre-event-banner p{white-space:pre-wrap}
+.nre-event-meta{font-weight:700;color:#355c7e}
+.nre-purpose{border-inline-start:3px solid #34698e;padding-inline-start:.65rem}
+.nre-box,.nre-record{border:1px solid var(--nre-line);background:#fff;border-radius:13px;padding:1rem;margin-block:.8rem;min-width:0}
+.nre-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;margin-block:1rem}
+.nre-wide{grid-column:1/-1}
+.nre-admin label,.nre-public label{display:block;font-weight:700;font-size:.93rem;color:var(--nre-ink)}
+.nre-admin label small,.nre-public label small{color:var(--nre-mute);font-weight:500}
+.nre-admin input,.nre-admin textarea,.nre-public input,.nre-public select,.nre-public textarea{display:block;width:100%;min-height:44px;min-width:0;border:1px solid #9fb7ce;border-radius:8px;padding:.5rem .65rem;font:inherit;background:#fff;color:var(--nre-ink);margin-top:.25rem}
+.nre-public textarea,.nre-admin textarea{resize:vertical}
+.nre-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-block:.65rem .1rem}
+.nre-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#245482;color:#fff;border:1px solid #245482;border-radius:8px;padding:.55rem .8rem;font:700 .9rem/1.45 system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.nre-btn:disabled{opacity:.58;cursor:wait}.nre-light{background:#edf5fb;color:#173e63;border-color:#b3c8d9}.nre-danger{background:#fceff0;color:#782e3c;border-color:#e5b8c0}
+.nre-admin :focus-visible,.nre-public :focus-visible{outline:3px solid #9c5810;outline-offset:3px}
+.nre-message,.nre-help{color:var(--nre-mute);font-size:.91rem}.nre-message{background:#eaf3fb;border:1px solid var(--nre-line);border-radius:9px;padding:.65rem;margin-block:.6rem}
+.nre-message[data-error=true]{background:#fff2ee;color:#803c28;border-color:#dcad9e}
+.nre-subhead{margin-block:.85rem .4rem}
+.nre-record{margin-block:0;overflow-wrap:anywhere}.nre-list{display:grid;gap:.6rem}
+.nre-record strong,.nre-record small{display:block}
+.nre-record p{margin:.25rem 0;white-space:pre-wrap}
+.nre-tag{display:inline-block;font-size:.81rem;font-weight:750;border-radius:10px;background:#ecf4f9;color:#254868;padding:.15rem .55rem}
+.nre-tag[data-state=published]{background:#e1f5ea;color:#1e5945}
+.nre-tag[data-state=archived]{background:#f2eef0;color:#6f4051}
+.nre-answers{margin:.4rem 0}.nre-answers dt{font-weight:750}.nre-answers dd{margin:0 0 .4rem;color:#32526c;white-space:pre-wrap}
+.nre-receipt{background:#e6f6ee;border-color:#a8cdbb}
+@media(max-width:520px){.nre-grid{grid-template-columns:1fr}.nre-head h2{font-size:1.35rem}}

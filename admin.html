@@ -83,6 +83,7 @@
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-workspaces-organized.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-event-registration.css?v=1">
 </head>
 <body class="nabd-admin-page"><nav aria-label="Academy workspaces" style="display:flex;flex-wrap:wrap;gap:16px;padding:14px 4%;background:#071d2c;color:#64e3d3"><a href="academy.html" style="color:inherit">مسارات نبض ←</a><a href="lecturers.html" style="color:inherit">إدارة المحاضرين والتكليفات ←</a><a href="portal/" style="color:inherit">المجلس التنفيذي ←</a> <a href="university-os.html" style="color:inherit">◈ UNIVERSITY OS V22 ←</a></nav><section id="login" class="wrap"><div class="card" style="max-width:450px;margin:60px auto"><h1>Director Login</h1><form id="loginForm"><p>Email</p><input id="email" class="input" type="email" required><p>Password</p><input id="password" class="input" type="password" required><button class="btn" style="margin-top:15px;width:100%">Sign in</button></form><div id="loginMsg" class="status hidden"></div></div></section>
 <main id="app" class="wrap hidden"><div class="hero"><h1>Control Center</h1><p>Signed in as <b id="adminName"></b> · ADMIN</p><button id="logout" class="btn secondary">Sign out</button></div><div id="msg" class="status hidden"></div>
@@ -113,8 +114,45 @@
 <button type="button" class="btn secondary" data-tab="resources">الروابط والوثائق</button>
 <button type="button" class="btn secondary" data-tab="audit">سجل القرارات</button>
 <button type="button" class="btn secondary" data-tab="consultations" id="consultationsTab">🩺 الاستشارات الطبية</button>
+<button type="button" class="btn secondary" data-tab="eventRegistrations" id="eventRegistrationTab">روابط تسجيل اللقاءات</button>
 <button type="button" class="btn secondary" data-tab="hopeScholarship" id="hopeScholarshipTab">منحة نبض الأمل</button>
 </div>
+<section id="eventRegistrations" class="panel card hidden nre-admin" dir="rtl" lang="ar" aria-labelledby="nre-title">
+ <header class="nre-head"><div><p class="nre-kicker" lang="en" dir="ltr">NABD ACADEMY · EVENT DESK</p><h2 id="nre-title">روابط تسجيل اللقاءات</h2><p>أنشئ رابطًا مستقلًا لكل لقاء. الرابط يعرض الإعلان والنموذج فقط، وقائمة المسجلين تبقى هنا.</p></div><button type="button" class="nre-btn" id="nre-new">＋ إنشاء رابط جديد</button></header>
+ <p id="nre-status" class="nre-message" role="status" hidden></p>
+ <form id="nre-editor" class="nre-box" hidden>
+   <h3 id="nre-editor-title" tabindex="-1">لقاء جديد</h3>
+   <p class="nre-help" id="nre-editor-help">تظهر هذه التفاصيل للزائر بعد النشر فقط. لا تضع رابط الاجتماع الخاص في الإعلان.</p>
+   <div class="nre-grid">
+    <label>عنوان اللقاء<input name="title" maxlength="140" minlength="3" required placeholder="مثال: لقاء مع محاضر دولي"></label>
+    <label>اسم المقدّم <small>اختياري</small><input name="speaker" maxlength="140" placeholder="الاسم والصفة"></label>
+    <label>الموعد والتوقيت <small>اختياري</small><input name="schedule" maxlength="140" placeholder="مثال: الثلاثاء، ٢ ظهرًا بتوقيت غزة"></label>
+    <label>الحد الأقصى للمسجّلين<input name="capacity" type="number" min="1" max="1000" value="100" required></label>
+    <label class="nre-wide">لماذا يسجّل الحضور؟ <small>اختياري</small><input name="purpose" maxlength="300" placeholder="ما الذي يخرج به المشارك من اللقاء؟"></label>
+    <label class="nre-wide">ملخّص اللقاء <small>مطلوب للنشر</small><textarea name="summary" maxlength="1600" rows="4" placeholder="اكتب عن المحاضرة أو الحوار في بضعة أسطر."></textarea></label>
+   </div>
+   <div class="nre-actions">
+    <button class="nre-btn nre-light" type="submit" value="draft" id="nre-draft">حفظ مسودة</button>
+    <button class="nre-btn" type="submit" value="published" id="nre-publish">نشر وتفعيل التسجيل</button>
+    <button class="nre-btn nre-danger" type="button" id="nre-editor-delete" hidden>حذف الرابط</button>
+    <button class="nre-btn nre-light" type="button" id="nre-cancel">إلغاء</button>
+   </div>
+ </form>
+ <div id="nre-share" class="nre-box" hidden>
+  <label for="nre-link">الرابط الجاهز للمشاركة</label>
+  <input id="nre-link" dir="ltr" type="url" readonly>
+  <div class="nre-actions"><button class="nre-btn" type="button" id="nre-copy">انسخ الرابط</button><a class="nre-light nre-btn" id="nre-open" target="_blank" rel="noopener noreferrer">افتح نموذج التسجيل ↗</a></div>
+ </div>
+ <div class="nre-subhead"><h3>لقاءاتي</h3><button class="nre-btn nre-light" id="nre-list-reload" type="button">تحديث</button></div>
+ <div id="nre-list" class="nre-list"></div>
+ <div class="nre-actions"><button class="nre-btn nre-light" id="nre-prev" type="button" hidden>السابق</button><button class="nre-btn nre-light" id="nre-next" type="button" hidden>التالي</button></div>
+ <section id="nre-people" class="nre-box" hidden aria-labelledby="nre-people-title">
+  <div class="nre-subhead"><h3 id="nre-people-title" tabindex="-1">المسجّلون</h3><button class="nre-btn nre-light" id="nre-people-close" type="button">إخفاء القائمة</button></div>
+  <p class="nre-help">قائمة خاصة بحسابك. لا تشارك بيانات الحضور دون إذن.</p>
+  <div id="nre-roster" class="nre-list" aria-live="polite"></div>
+  <button class="nre-btn nre-light" id="nre-more" type="button" hidden>عرض المزيد</button>
+ </section>
+</section>
 <section id="hopeScholarship" class="panel card hidden" dir="rtl" lang="ar" aria-labelledby="hope-admin-heading">
 <div class="module-toolbar"><div><h2 id="hope-admin-heading">إدارة منحة نبض الأمل · 2027</h2><p class="dim">ملف خاص بالمدير العام. لا تظهر بيانات المتقدمين للعامة. فتح التسجيل لا يعني توفير التمويل.</p></div><button class="btn secondary" type="button" id="hopeAdminRefresh">تحديث</button></div>
 <p id="hopeAdminState" role="status">جارٍ التحقق من الصلاحيات…</p>
@@ -527,10 +565,11 @@ q('mcRequests').addEventListener('click',e=>{
 <script defer src="assets/js/nabd-frontier-admin.js?v=1"></script>
 <script defer src="assets/js/nabd-councils-director.js?v=2"></script>
 <script type="module" src="assets/js/nabd-director-exam-bot.js?v=7"></script>
-<script defer src="assets/js/nabd-admin-module-finder.js?v=3"></script>
+<script defer src="assets/js/nabd-admin-module-finder.js?v=4"></script>
 <script defer src="assets/js/nabd-admin-council-launcher.js?v=1"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer src="assets/js/nabd-hope-admin.js?v=3"></script>
 <script defer src="assets/js/nabd-hope-admin-metrics.js?v=1"></script>
 <script defer data-nabd-nexus="admin" src="assets/js/nabd-nexus.js?v=2"></script>
+<script defer src="assets/js/nabd-event-registration.js?v=1"></script>
 </body></html>

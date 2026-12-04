@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#153754">
+<title>التسجيل في لقاء | أكاديمية نبض</title>
+<link rel="stylesheet" href="assets/css/nabd-event-registration.css?v=1">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="assets/js/config.js?v=1"></script>
+<script defer src="assets/js/supabase-client.js?v=12"></script>
+<script defer src="assets/js/nabd-event-registration.js?v=1"></script>
+</head>
+<body class="nre-public">
+<header class="nre-brand"><span aria-hidden="true">N</span><div><strong>أكاديمية نبض للعلوم الطبية</strong><small lang="en" dir="ltr">NABD ACADEMY FOR MEDICAL SCIENCES</small></div></header>
+<main id="nre-public-root">
+ <section class="nre-event-banner" aria-labelledby="nre-event-title">
+  <p class="nre-kicker" lang="en" dir="ltr">NABD ACADEMY · EVENT REGISTRATION</p>
+  <h1 id="nre-event-title">التسجيل في لقاء نبض</h1>
+  <p id="nre-event-meta" class="nre-event-meta" hidden></p>
+  <p id="nre-event-summary" hidden></p>
+  <p id="nre-event-purpose" class="nre-purpose" hidden></p>
+ </section>
+ <p id="nre-public-status" class="nre-message" role="status" aria-live="polite">جارٍ تحميل تفاصيل اللقاء…</p>
+ <button id="nre-public-retry" type="button" class="nre-btn nre-light" hidden>إعادة المحاولة</button>
+ <form id="nre-signup" class="nre-box" hidden>
+  <h2>بيانات التسجيل</h2>
+  <div class="nre-grid">
+   <label>الاسم الكامل بالعربية<input name="name_ar" required minlength="3" maxlength="120" autocomplete="name" dir="rtl"></label>
+   <label>الاسم الكامل بالإنجليزية <small lang="en" dir="ltr">Full name in English</small><input name="name_en" required minlength="3" maxlength="120" dir="ltr"></label>
+   <label>التخصص<select name="major" required>
+    <option value="">اختر تخصصك</option>
+    <option value="medicine">الطب البشري</option><option value="dentistry">طب الأسنان</option>
+    <option value="nursing">التمريض</option><option value="physiotherapy">العلاج الطبيعي</option>
+    <option value="psychology">علم النفس والصحة النفسية</option><option value="veterinary">الطب البيطري</option>
+    <option value="natural-sciences">العلوم الطبيعية</option><option value="other">أخرى / غير منطبق</option>
+   </select></label>
+   <label>السنة الدراسية<select name="year" required>
+    <option value="">اختر السنة</option><option value="0">لست طالبًا / غير منطبق</option>
+    <option value="1">الأولى</option><option value="2">الثانية</option><option value="3">الثالثة</option>
+    <option value="4">الرابعة</option><option value="5">الخامسة</option><option value="6">السادسة</option>
+    <option value="7">السابعة</option><option value="8">الثامنة</option>
+   </select></label>
+   <label class="nre-wide">ماذا تأمل أن تستفيد من هذا اللقاء؟ <small>اختياري</small><textarea name="benefit" maxlength="500" rows="2"></textarea></label>
+   <label class="nre-wide">ما رأيك بأكاديمية نبض؟ <small>اختياري</small><textarea name="academy" maxlength="500" rows="2"></textarea></label>
+   <label class="nre-wide">ماذا تعرف عن محمد خالد العرجا، مؤسس أكاديمية نبض؟ <small>اختياري</small><textarea name="founder" maxlength="500" rows="2"></textarea></label>
+  </div>
+  <p class="nre-help">تُستخدم بياناتك لإدارة التسجيل لهذا اللقاء، وتظهر لمسؤول التسجيل فقط. لا تضع بيانات طبية أو معلومات شخصية إضافية في إجاباتك.</p>
+  <button type="submit" class="nre-btn" id="nre-submit">تأكيد التسجيل</button>
+ </form>
+ <section id="nre-receipt" class="nre-box nre-receipt" hidden tabindex="-1"><h2>تم تسجيل اسمك</h2><p>طلبك محفوظ لهذا اللقاء. هذه الصفحة ليست رابط الدخول للاجتماع.</p></section>
+ <noscript><p class="nre-message">تحتاج إلى تفعيل JavaScript لإرسال التسجيل.</p></noscript>
+</main>
+<footer class="nre-footer">أكاديمية نبض للعلوم الطبية</footer>
+</body>
+</html>
