@@ -32,10 +32,29 @@ async function main(){
    await page.click('[data-filter="management"]');
    assert.ok(await page.locator("#directoryGrid a:visible").count()>=5);
    assert.equal(await page.locator(".directory-item-restricted:visible").count()>=5,true);
+   const ops=page.locator('[data-filter="management"]');
+   const paths=()=>page.locator('#directoryGrid a:visible').evaluateAll(links=>links.map(link=>link.href));
+   const managementPaths=await paths();
+   // Wait for the shared language observer to arm. Reassigning the same language
+   // keeps the directory local state intact and proves the observer is persisting.
+   await page.waitForFunction(()=>{
+    const lang=document.documentElement.lang;
+    if(window.__directoryObserverProbe && localStorage.getItem("nabd_lang")===lang) return true;
+    window.__directoryObserverProbe=true;
+    localStorage.removeItem("nabd_lang");
+    document.documentElement.setAttribute("lang",lang);
+    return false;
+   });
    await page.click("#directoryLang");
    assert.equal(await page.locator("html").getAttribute("lang"),"en");
    assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
    assert.match(await page.locator("#directoryHeading").textContent(),/Management|Operations/);
+   assert.equal(await ops.getAttribute("aria-pressed"),"true");
+   assert.deepEqual(await paths(),managementPaths,"Switching language must retain the selected operation cards");
+   await page.click("#directoryLang");
+   assert.equal(await page.locator("#directoryHeading").textContent(),"الإدارة والتشغيل");
+   assert.equal(await ops.getAttribute("aria-pressed"),"true");
+   assert.deepEqual(await paths(),managementPaths);
    await page.click('[data-filter="all"]');
    assert.equal(await page.locator("#directoryGrid a:visible").count(),41);
    assert.equal(await page.locator('#directoryGrid a[href$="/next-generation/index.html"]:visible').count(),1);
