@@ -34,7 +34,8 @@ export function cleanPractice(catalog, value, strict = false) {
       if (strict) throw Error('Invalid lesson record');
       continue;
     }
-    clean[id] = {completed: progress.completed === true, score: progress.score ?? 0};
+    clean[id] = {completed: progress.completed === true};
+    if (progress.score !== undefined) clean[id].score = progress.score;
   }
   return clean;
 }
@@ -49,8 +50,10 @@ export function mergeBackup(catalog, existing, json) {
   const imported = cleanPractice(catalog, data.lessons, true);
   const current = cleanPractice(catalog, existing);
   for (const [id, row] of Object.entries(imported)) {
-    current[id] = {completed: Boolean(current[id]?.completed || row.completed),
-      score: Math.max(current[id]?.score ?? 0, row.score)};
+    const merged = current[id] ?? {completed: false};
+    merged.completed ||= row.completed;
+    if (row.score !== undefined) merged.score = Math.max(merged.score ?? 0, row.score);
+    current[id] = merged;
   }
   return {progress:current, imported: Object.keys(imported).length};
 }
