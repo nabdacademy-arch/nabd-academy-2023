@@ -40,6 +40,18 @@ class GuardianTests(unittest.TestCase):
                 sleep.assert_called_once_with(2)
 
     @patch.object(guardian.time, "sleep")
+    @patch.object(guardian, "request_status")
+    def test_blank_site_response_is_retried(self, request, sleep):
+        for second_body, healthy in [(b"<!doctype html>", True), (b"", False)]:
+            with self.subTest(healthy=healthy):
+                request.reset_mock()
+                sleep.reset_mock()
+                request.side_effect = [b" \r\n", second_body]
+                self.assertEqual(guardian.check("site", "https://example.invalid", {}), healthy)
+                self.assertEqual(request.call_count, 2)
+                sleep.assert_called_once_with(2)
+
+    @patch.object(guardian.time, "sleep")
     @patch.object(guardian, "request_status", side_effect=urllib.error.URLError("offline"))
     def test_persistent_failure_is_bounded(self, request, sleep):
         self.assertFalse(guardian.check("site", "https://example.invalid", {}))
