@@ -45,7 +45,7 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await page.getByRole("link",{name:"Open faculty invitation",exact:true}).waitFor();
    assert.ok(await page.locator("#n360-faculty-login").count()); await within("Faculty");
    await page.goto(new URL("health-campus/medicine.html",base).href);
-   await page.locator(".nw-pathway-start a").click(); await lang("en");
+   await page.locator('.nw-pathway-start a[href="../learning/#lesson/anatomical-language"]').click(); await lang("en");
    await page.getByRole("heading",{name:/Anatomy: directions and planes/i}).first().waitFor();
    await page.locator("#language").click(); await lang("ar");
    await page.goto(new URL("login-portals.html",base).href); await lang("ar");
