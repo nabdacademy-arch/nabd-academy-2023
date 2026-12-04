@@ -19,7 +19,7 @@ h1{font-size:clamp(2.25rem,5.7vw,4.85rem);letter-spacing:-.025em}
 .role{color:var(--brand);font-weight:740;font-size:clamp(1rem,2.2vw,1.35rem);margin:.75rem 0 .65rem}
 .lede{max-width:42rem;color:var(--sub);font-size:1.06rem;margin:.4rem 0 0}
 .hero figure{margin:0;position:relative;justify-self:center;width:100%;max-width:20rem;padding:.52rem;background:white;border:1px solid var(--line);border-radius:1.35rem;box-shadow:0 .75rem 2.5rem #13345717}
-.hero img{display:block;width:100%;height:auto;aspect-ratio:7/8;object-fit:cover;object-position:50% 38%;border-radius:1rem;background:#dbe7f1}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:7/8;object-fit:cover;object-position:50% 23%;border-radius:1rem;background:#dbe7f1}
 figcaption{padding:.55rem .28rem .15rem;font-size:.82rem;color:var(--sub)}
 .tracks{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.05rem 0 0;padding:0;list-style:none}
 .tracks li,.tag{display:inline-flex;align-items:center;background:#e7f2fb;border-radius:99rem;color:var(--brand);font-size:.8rem;font-weight:720;padding:.27rem .65rem}
