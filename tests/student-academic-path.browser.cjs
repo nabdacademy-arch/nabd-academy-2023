@@ -54,6 +54,8 @@ window.nabdSupabase={
   await p.locator("#signUpButton").click();
   await p.locator("#studentAcademicLabel:visible").waitFor();
   assert.deepEqual(await p.evaluate(()=>window.fixtureSignup),{major:"dentistry",year:2});
+  assert.equal(await p.locator("#academicCatalogCourses a").count(),1);
+  assert.equal(await p.locator("#academicCatalogCourses a").getAttribute("href"),"course.html?id=general-anatomy");
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await p.locator("#studentSubjectLink").click();
   await p.locator("#mdl-courses [data-course='general-anatomy']").waitFor();

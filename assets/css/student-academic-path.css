@@ -7,3 +7,7 @@
 .academic-label{display:inline-block;margin-top:.65rem;padding:.4rem .7rem;border-radius:.6rem;background:#d8edf9;color:#113653;font-weight:750}
 .academic-label[hidden],.academic-setup [hidden],.academic-setup[hidden],#studentSubjectLink[hidden]{display:none!important}
 @media(max-width:460px){.academic-fields{grid-template-columns:1fr}}
+
+#academicCatalog[hidden]{display:none!important}
+.academic-catalog{display:flex;flex-wrap:wrap;gap:.55rem}
+.academic-catalog a{display:inline-flex;align-items:center;min-height:44px;background:#edf6fc;color:#123853;border:1px solid #a5bfd3;border-radius:.55rem;padding:.5rem .7rem;font-weight:700}

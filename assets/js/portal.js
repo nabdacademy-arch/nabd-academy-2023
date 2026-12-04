@@ -512,6 +512,22 @@ function renderAcademicPath(result) {
   label.textContent = labelText;
   label.hidden = !labelText;
   course.hidden = !labelText;
+  const catalogue = $("#academicCatalog");
+  const rows = $("#academicCatalogCourses");
+  if (catalogue && rows) {
+    catalogue.hidden = !labelText;
+    rows.replaceChildren();
+    if (labelText) {
+      const available = state.courses.filter(c => c.status === "active");
+      if (!available.length) rows.textContent = academicText("ما في مساقات منشورة لهذا التخصص حاليًا.", "No courses are published for this specialty yet.");
+      for (const subject of available) {
+        const link = document.createElement("a");
+        link.href = "course.html?id=" + encodeURIComponent(subject.slug || "");
+        link.textContent = academicText(subject.title_ar || subject.title_en, subject.title_en || subject.title_ar);
+        rows.append(link);
+      }
+    }
+  }
   section.hidden = !!labelText;
   form.hidden = result !== null;
   retry.hidden = result !== undefined;
