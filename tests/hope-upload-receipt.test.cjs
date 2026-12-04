@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'assets/js/nabd-hope-applications.js'), 'utf8');
 
-function page(lang, online, responses) {
+function page(lang, online, responses, sdkAvailable=true) {
   const nodes = new Map();
   const calls = [];
   const captcha = new Map();
@@ -31,6 +31,8 @@ function page(lang, online, responses) {
   const query = {select(){return this;}, eq(){return this;}, async single(){return {data:{registration_open:true}};}};
   const window = {supabase:{createClient:()=>({from:()=>query})},
     turnstile:{render(selector,options){captcha.set(selector,options.callback);options.callback('sample-token');return selector;},reset(){}}};
+  const sdk=window.supabase;
+  if(!sdkAvailable) delete window.supabase;
   vm.runInNewContext(source,{window,navigator:{onLine:online},document:doc,File,FormData,fetch:async (url,options)=>{
     calls.push(options.body);
     const reply=responses.shift();
@@ -38,7 +40,7 @@ function page(lang, online, responses) {
     return {ok:reply.httpOk!==false,json:async()=>reply};
   }});
   element('hope-verify-next').listeners.click();
-  return {calls, element, completeVerification:()=>captcha.get('#hope-verify-captcha')('fresh-token'), lookup:()=>element('hope-lookup-form').listeners.submit({preventDefault(){}}), submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
+  return {calls, element, restoreSdk:()=>{window.supabase=sdk;}, completeVerification:()=>captcha.get('#hope-verify-captcha')('fresh-token'), lookup:()=>element('hope-lookup-form').listeners.submit({preventDefault(){}}), submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
     message:()=>element('hope-verify-message').textContent};
 }
 
@@ -87,5 +89,19 @@ for(const lang of ['ar','en']){
       assert.equal(view.calls.length,1);
       assert.match(view.element('hope-verification-status').textContent,lang==='ar'?/تعذّر تأكيد/:/unconfirmed/);
     }
+  });
+}
+
+for(const lang of ['ar','en']){
+  test(lang + ': lookup works while the registration status SDK is unavailable',async()=>{
+    const view=page(lang,true,[{found:true,verification:'submitted'}],false);
+    assert.equal(view.element('hope-form-fields').disabled,true);
+    await view.lookup();
+    assert.equal(view.calls.length,1);
+    assert.equal(JSON.parse(view.calls[0]).action,'lookup');
+    assert.match(view.element('hope-verification-status').textContent,lang==='ar'?/تم استلام الوثيقة/:/Document received/);
+    view.restoreSdk();
+    await view.element('hope-refresh-state').listeners.click();
+    assert.equal(view.element('hope-form-fields').disabled,false);
   });
 }

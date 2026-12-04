@@ -2,7 +2,7 @@
 "use strict";
 const $=id=>document.getElementById(id),root=$("hope-applications");if(!root)return;
 const url="https://zsmmmljgguycrvyrmakl.supabase.co",key="sb_publishable_PEDwhSNvOky8CIP79ihA4Q_ozLI2CnM",site="0x4AAAAAAFW8jGnVSDWdHdLz";
-const db=window.supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+let db;
 let state=null,widgets={},tokens={},busy=false,pending=null;
 const ar=()=>document.documentElement.lang==="ar",t=(a,e)=>ar()?a:e;
 // Result presentation only. The server remains the source of every decision.
@@ -45,7 +45,9 @@ function local(){
  $("hope-open-note").hidden=state===true;
  renderResult();
 }
-async function refresh(){try{const {data,error}=await db.from("nabd_hope_control").select("registration_open").eq("id",1).single();state=error?null:data.registration_open;}catch{state=null;}local();}
+async function refresh(){try{
+ if(!db)db=window.supabase.createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const {data,error}=await db.from("nabd_hope_control").select("registration_open").eq("id",1).single();state=error?null:data.registration_open;}catch{state=null;}local();}
 function renderCaptcha(kind){
  if(widgets[kind]!==undefined||!window.turnstile)return;
  widgets[kind]=window.turnstile.render("#hope-"+kind+"-captcha",{sitekey:site,action:kind==="submit"?"hope_submit":kind==="verify"?"hope_verify":"hope_lookup",callback:token=>{tokens[kind]=token;}, "expired-callback":()=>{tokens[kind]="";},"error-callback":()=>{tokens[kind]="";}});
