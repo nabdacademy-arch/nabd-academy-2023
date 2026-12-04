@@ -10,7 +10,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/js/config.js"></script>
 <script defer src="assets/js/supabase-client.js"></script>
-<script defer src="assets/js/university-os.js?v=3"></script>
+<script defer src="assets/js/university-os.js?v=4"></script>
 <link rel="stylesheet" href="assets/css/nabd-campus-navigator.css?v=1">
 
 <link rel="stylesheet" href="assets/css/nabd-gateway-system.css?v=1">
@@ -134,6 +134,15 @@
 <button type="submit" class="os-button primary" data-ar="حفظ السؤال ومفتاحه بأمان" data-en="Save question and private answer key">حفظ السؤال ومفتاحه بأمان</button></form></div>
 <h4 data-ar="الاختبارات الموجودة" data-en="Existing exams">الاختبارات الموجودة</h4><div id="osAdminExams" class="os-list"></div></section>
 <section class="os-view" data-os-panel="review" hidden>
+<details class="os-callout" id="osWatchPlanBox">
+<summary data-ar="شروط شهادة المشاهدة للمقرر" data-en="Course viewing certificate rules">شروط شهادة المشاهدة للمقرر</summary>
+<p data-ar="الشرط اختياري لكل مقرر: اختر الفيديوهات الإلزامية واختبارًا منشورًا. لا تصدر شهادة تلقائيًا." data-en="Optional per course: select required videos and a published assessment. This does not issue a certificate.">الشرط اختياري لكل مقرر: اختر الفيديوهات الإلزامية واختبارًا منشورًا. لا تصدر شهادة تلقائيًا.</p>
+<form class="os-form" id="osWatchPlanForm"><label><span data-ar="المقرر" data-en="Course">المقرر</span><select id="osWatchCourse"></select></label>
+<label><span data-ar="الاختبار النهائي المنشور" data-en="Published assessment">الاختبار النهائي المنشور</span><select id="osWatchExam"></select></label>
+<label><span data-ar="الفيديوهات المطلوبة للحساب" data-en="Required recorded videos">الفيديوهات المطلوبة للحساب</span><select id="osWatchVideos" multiple size="6"></select></label>
+<button class="os-button primary" type="submit" data-ar="حفظ شروط الاستحقاق" data-en="Save eligibility rules">حفظ شروط الاستحقاق</button>
+<button class="os-button secondary" type="button" id="osWatchDisable" data-ar="إيقاف الشرط لهذا المقرر" data-en="Disable rule for this course">إيقاف الشرط لهذا المقرر</button>
+<p id="osWatchStatus" role="status"></p></form></details>
 <div class="os-section-head"><span class="os-kicker">V19 + V21 / REVIEW QUEUES</span><h3 data-ar="مراجعة الشهادات والمقترحات" data-en="Credential and research reviews">مراجعة الشهادات والمقترحات</h3><p data-ar="يمكن للمدير مراجعة الاستحقاق والمقترحات؛ الموافقة على الاستحقاق لا تُصدر شهادة تلقائيًا ولا تعد تصريحًا لأبحاث المشاركين." data-en="Admins review eligibility and proposals. Marking a request eligible does not issue a certificate or grant research ethics approval.">يمكن للمدير مراجعة الاستحقاق والمقترحات؛ الموافقة على الاستحقاق لا تُصدر شهادة تلقائيًا ولا تعد تصريحًا لأبحاث المشاركين.</p></div>
 <h4 data-ar="طلبات الشهادات" data-en="Credential requests">طلبات الشهادات</h4><div id="osAdminCerts" class="os-list"></div><h4 data-ar="مقترحات البحث" data-en="Research proposals">مقترحات البحث</h4><div id="osAdminResearch" class="os-list"></div></section>
 <section class="os-view" data-os-panel="quality" hidden>

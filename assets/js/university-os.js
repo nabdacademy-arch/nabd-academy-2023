@@ -22,7 +22,7 @@ function newRow(heading,description,tag){const row=elt("article","os-list-row"),
 function runButton(text,fn,variant="secondary"){const b=elt("button","os-button "+variant,text);b.type="button";b.addEventListener("click",async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){report(errMessage(e),true)}finally{b.disabled=false}});return b}
 function updateSelect(id,rows,selected){const el=$(id);if(!el)return;const old=selected??el.value;clear(el);if(!rows.length){const opt=elt("option","",tr("لا توجد خيارات متاحة","No available options"));opt.value="";el.append(opt);el.disabled=true;return}el.disabled=false;rows.forEach(([value,label])=>{const op=elt("option","",label);op.value=value;el.append(op)});if(rows.some(x=>x[0]===old))el.value=old}
 function resetPrivateState(){
- S.sessionEpoch++;
+ S.sessionEpoch++;renderWatchPlanAfterLogout();
  S.user=null;S.profile=null;S.isAdmin=false;S.isFaculty=false;S.view="study";
  for(const k of ["courses","enrollments","modules","attendance","exams","attempts","faculty","requests","proposals","audit","questions","roster"])S[k]=[];
  S.chosenExam=null;S.answers={};S.rosterRequest++;
@@ -185,7 +185,49 @@ function renderReview(){const certs=$("osAdminCerts"),research=$("osAdminResearc
  if(["submitted","in_review"].includes(x.status))reviewActions(row,[[tr("قيد التقييم","Review"),()=>reviewProposal(x,"in_review")],[tr("اعتماد إداري","Admin accept"),()=>reviewProposal(x,"accepted")],[tr("رفض","Decline"),()=>reviewProposal(x,"declined")]]);research.append(row)})}
 function renderQuality(){const out=$("osQualityList");clear(out);if(!S.audit.length){empty(out,"لا توجد أحداث تدقيق مسجلة بعد. سيسجل النظام محاولات الاختبار ونشره وإنشاء أسئلته.","No logged audit events yet. The system logs exam submissions, publishing and question creation.");return}
  S.audit.forEach(x=>out.append(newRow(x.event_type,x.object_type+" · "+(x.object_id||"")+" · "+safeDate(x.created_at),"active").row))}
-function renderAll(){renderMetrics();renderCourses();renderModules();renderAttendance();renderExamList();renderGrades();renderCredentials();renderResearch();renderFaculty();if(S.isAdmin){renderAdminCourses();renderAdminExams();renderReview();renderQuality()}else{for(const id of ["osAdminCourses","osAdminExams","osAdminCerts","osAdminResearch","osQualityList"])clear($(id))}if(S.chosenExam)renderExamQuestions()}
+let watchPlanSeq=0;
+function renderWatchPlanAfterLogout(){watchPlanSeq++;for(const id of ["osWatchCourse","osWatchExam","osWatchVideos"])$(id)?.replaceChildren();if($("osWatchStatus"))$("osWatchStatus").textContent="";if($("osWatchPlanBox"))$("osWatchPlanBox").open=false;}
+async function loadWatchPlan(){
+ const form=$("osWatchPlanForm"),now=++watchPlanSeq,epoch=S.sessionEpoch;
+ if(!form||!S.user||!S.isAdmin||!$("osWatchPlanBox").open)return;
+ const course=$("osWatchCourse").value,status=$("osWatchStatus"),exam=$("osWatchExam"),videos=$("osWatchVideos"),save=form.querySelector('[type="submit"]');
+ const disable=$("osWatchDisable");save.disabled=true;disable.disabled=true;videos.replaceChildren();updateSelect("osWatchExam",[]);
+ if(!course)return;
+ status.textContent=tr("جارٍ تحميل الشروط…","Loading rules…");
+ try{
+  const plan=await q(db.rpc("nabd_watch_plan",{p_course:course}));
+  if(now!==watchPlanSeq||epoch!==S.sessionEpoch||!S.isAdmin)return;
+  const exams=S.exams.filter(x=>x.course_id===course&&x.status==="published");
+  updateSelect("osWatchExam",exams.map(x=>[x.id,loc(x.title_ar,x.title_en)]),plan.exam_id);
+  const selected=new Set(plan.required_ids||[]);
+  for(const v of (plan.media||[])){const op=elt("option","",v.title);op.value=v.id;op.selected=selected.has(v.id);videos.append(op);}
+  save.disabled=!exams.length||videos.options.length===0;
+  disable.disabled=!plan.exam_id;
+  status.textContent=exams.length?tr("اختر الفيديوهات المطلوبة فعليًا، وليس كل المصادر الاختيارية.","Choose only genuinely required videos, not the entire optional catalogue."):tr("انشر اختبارًا لهذا المقرر أولًا من بنك الاختبارات.","Publish an assessment for this course in the exam bank first.");
+ }catch(e){if(now===watchPlanSeq&&epoch===S.sessionEpoch)status.textContent=errMessage(e);}
+}
+function renderWatchPlan(){
+ if(!S.isAdmin){++watchPlanSeq;updateSelect("osWatchCourse",[]);updateSelect("osWatchExam",[]);$("osWatchVideos")?.replaceChildren();if($("osWatchStatus"))$("osWatchStatus").textContent="";return;}
+ updateSelect("osWatchCourse",S.courses.map(x=>[x.id,loc(x.title_ar,x.title_en)]));
+ if($("osWatchPlanBox")?.open)void loadWatchPlan();
+}
+async function saveWatchPlan(disable){
+ if(!S.isAdmin||!S.user)return;
+ const course=$("osWatchCourse").value,epoch=S.sessionEpoch,context=$("osWatchStatus");
+ const list=Array.from($("osWatchVideos").selectedOptions,v=>v.value);
+ const exam=$("osWatchExam").value,submit=$("osWatchPlanForm").querySelector('[type="submit"]');
+ if(!course)return;
+ if(!disable&&(!exam||!list.length)){context.textContent=tr("اختر اختبارًا وفيديو واحدًا على الأقل.","Choose an assessment and at least one video.");return;}
+ if(disable&&!confirm(tr("إيقاف شرط المشاهدة لهذا المقرر دون حذف السجل؟","Disable this rule without deleting recorded viewing?")))return;
+ submit.disabled=true;
+ try{
+  await q(db.rpc("nabd_watch_configure",{p_course:course,p_exam:disable?null:exam,p_videos:disable?null:list}));
+  if(epoch!==S.sessionEpoch||!S.isAdmin)return;
+  report(disable?tr("أُوقف الشرط؛ سجل المشاهدة محفوظ.","Rule disabled; evidence retained."):tr("تم حفظ شروط المراجعة. لم تُصدر أي شهادة.","Review rules saved. No certificate was issued."));
+  await loadWatchPlan();
+ }catch(e){if(epoch===S.sessionEpoch){context.textContent=errMessage(e);if(!disable)submit.disabled=false;}}
+}
+function renderAll(){renderWatchPlan();renderMetrics();renderCourses();renderModules();renderAttendance();renderExamList();renderGrades();renderCredentials();renderResearch();renderFaculty();if(S.isAdmin){renderAdminCourses();renderAdminExams();renderReview();renderQuality()}else{for(const id of ["osAdminCourses","osAdminExams","osAdminCerts","osAdminResearch","osQualityList"])clear($(id))}if(S.chosenExam)renderExamQuestions()}
 async function createCourse(e){e.preventDefault();if(!S.isAdmin)return;
  const input={slug:$("osCourseSlug").value.trim(),code:$("osCourseCode").value.trim().toUpperCase(),title_ar:$("osCourseAr").value.trim(),title_en:$("osCourseEn").value.trim(),hours:Number($("osCourseHours").value),status:"draft"};
  await q(db.from("courses").insert(input).select("id").single());e.target.reset();report(tr("أُنشئت مسودة المقرر في قاعدة البيانات، ولم تُفتح للتسجيل بعد.","Course draft saved to the database; enrolment is not open."));await loadCollections()}
@@ -206,7 +248,8 @@ async function createQuestion(e){e.preventDefault();if(!S.isAdmin)return;
  await q(db.rpc("nabd_os_add_exam_question",{p_exam_id:$("osQuestionExam").value,p_prompt_ar:$("osQuestionAr").value.trim(),p_prompt_en:$("osQuestionEn").value.trim(),p_options_ar:ar,p_options_en:en,p_correct_index:idx,p_points:Number($("osQuestionPoints").value)}));
  e.target.reset();report(tr("تم حفظ السؤال ومفتاح الإجابة الخاص به بأمان على الخادم.","Question and private answer key saved atomically on the server."));await loadCollections()}
 async function requestCredential(e){e.preventDefault();const courseId=$("osCredentialCourse").value;if(!S.enrollments.some(x=>x.course_id===courseId))return;
- await q(db.from("nabd_os_certificate_requests").insert({student_id:S.user.id,course_id:courseId,status:"pending"}).select("id").single());report(tr("تم تسجيل طلب مراجعة الاستحقاق، وليس إصدار شهادة.","Eligibility review requested; no certificate was issued."));await loadCollections()}
+ try{await q(db.from("nabd_os_certificate_requests").insert({student_id:S.user.id,course_id:courseId,status:"pending"}).select("id").single());}
+ catch(err){if(err?.message?.includes("WATCH_AND_ASSESSMENT_REQUIRED")){report(tr("أكمل الفيديوهات المطلوبة واجتز اختبار المقرر قبل طلب مراجعة الشهادة.","Complete the required recorded lectures and pass the course assessment before requesting certificate review."),true);return;}throw err;}report(tr("تم تسجيل طلب مراجعة الاستحقاق، وليس إصدار شهادة.","Eligibility review requested; no certificate was issued."));await loadCollections()}
 async function sendProposal(e){e.preventDefault();
  const p={author_id:S.user.id,title:$("osResearchTitle").value.trim(),question:$("osResearchQuestion").value.trim(),methodology:$("osResearchMethod").value.trim(),status:"submitted"};
  await q(db.from("nabd_os_research_proposals").insert(p).select("id").single());e.target.reset();report(tr("تم تسجيل المقترح للمراجعة الإدارية، دون اعتماد أخلاقي تلقائي.","Proposal submitted for administrative review; no ethics approval implied."));await loadCollections()}
@@ -225,6 +268,10 @@ function bind(){
  $("osSubmitExam").addEventListener("click",submitExam);
  const forms=[["osCreateCourseForm",createCourse],["osAssignForm",assignFaculty],["osModuleForm",saveModule],["osAttendanceForm",saveAttendance],["osCreateExamForm",createExam],["osQuestionForm",createQuestion],["osCredentialForm",requestCredential],["osResearchForm",sendProposal]];
  forms.forEach(([id,handler])=>$(id).addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector('button[type="submit"]');if(!S.user||b?.disabled)return;if(b)b.disabled=true;try{await handler(e)}catch(err){report(errMessage(err),true)}finally{if(b)b.disabled=false}}));
+ $("osWatchPlanBox")?.addEventListener("toggle",()=>{if($("osWatchPlanBox").open)void loadWatchPlan();});
+ $("osWatchCourse")?.addEventListener("change",()=>{void loadWatchPlan();});
+ $("osWatchPlanForm")?.addEventListener("submit",e=>{e.preventDefault();const b=e.submitter;if(b?.disabled)return;void saveWatchPlan(false);});
+ $("osWatchDisable")?.addEventListener("click",()=>{void saveWatchPlan(true);});
  $("osModuleCourse").addEventListener("change",updateAttendanceModules);
  $("osAttendanceModule").addEventListener("change",()=>{void refreshRoster()});
  if(db?.auth?.onAuthStateChange)db.auth.onAuthStateChange((event,session)=>{
