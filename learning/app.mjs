@@ -63,10 +63,13 @@ function lessonView(id){
 }
 function library(){const topic=read('nabd-learning-library-topic','all');return `<div class="intro"><span class="eyebrow">KNOWLEDGE, RESPONSIBLY SHARED</span><h2>${esc(t('المعرفة الطبية، من مصادرها.','Medical knowledge, from its sources.'))}</h2><p>${esc(t('دليل موارد قانونية: كتب مفتوحة، مراجع، مقالات وقواعد أدلة. نربط بالمصدر الأصلي ونوضح اختلاف حقوق القراءة وإعادة الاستخدام.','A legal resource directory: open textbooks, references, articles and evidence databases. We link to originals and distinguish reading access from reuse rights.'))}</p></div>${searchbar(t('ابحث عن مصدر أو مجال','Search a source or subject'),`<select id="library-topic" aria-label="${t('المجال','Subject')}">${[['all','كل المجالات','All subjects'],['anatomy','تشريح','Anatomy'],['physiology','فيزيولوجيا','Physiology'],['terminology','مصطلحات','Terminology'],['research','بحث علمي','Research'],['saved','المحفوظة','Saved']].map(([id,ar,en])=>`<option value="${id}" ${topic===id?'selected':''}>${t(ar,en)}</option>`).join('')}</select>`)}<div id="library-results" class="resource-grid">${libraryCards(topic)}</div>`}
 function libraryCards(topic){
- const terms=normalizeSearch(query).trim().split(/\s+/).filter(Boolean);
+ const normalizeLibraryText=value=>normalizeSearch(value).replace(/\u0640/g,'').replace(/[\p{P}\p{S}]+/gu,' ');
+ const terms=normalizeLibraryText(query).trim().split(/\s+/).filter(Boolean);
+ const punctuationOnly=!terms.length && Boolean(query.trim());
  return CATALOG.sources.filter(source=>{
+   if(punctuationOnly)return false;
    if(topic!=='all' && source.topic!==topic && !(topic==='saved' && bookmarks.includes(source.id)))return false;
-   const searchable=normalizeSearch([source.title,source.note?.ar,source.note?.en,source.topic].join(' '));
+   const searchable=normalizeLibraryText([source.title,source.note?.ar,source.note?.en,source.topic].join(' '));
    return terms.every(term=>searchable.includes(term));
  }).map(s=>`<article class="panel library-card"><div class="row">${tag(s.topic)}<button class="save-button" data-bookmark="${s.id}" aria-pressed="${bookmarks.includes(s.id)}" aria-label="${esc(t('حفظ المصدر','Save resource'))}">${icon(bookmarks.includes(s.id)?'check':'book')}</button></div><h3>${esc(s.title)}</h3><p>${esc(text(s.note))}</p><a class="text-link" href="${esc(safeURL(s.url))}" target="_blank" rel="noopener noreferrer">${esc(t('افتح المصدر الرسمي','Open official source'))} ${icon('arrow')}</a></article>`).join('')||`<p class="empty">${t('لا توجد مصادر مطابقة.','No matching sources.')}</p>`}
 function graph(){return renderKnowledgeAtlas({language:lang,systemId:graphSystem,selectedId:activeNode,mode:graphMode})}

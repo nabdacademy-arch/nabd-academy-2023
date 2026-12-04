@@ -70,3 +70,10 @@ test('failed bookmark changes keep the saved list intact and can be retried', ()
     }
   }
 });
+
+test('copied Arabic and English search terms tolerate typographic punctuation and elongation',()=>{
+  assert.deepEqual(results('«فـهرس، أبحاث»'), ['pubmed']);
+  assert.deepEqual(results('“OpenStax: textbook”','anatomy'), ['openstax']);
+  assert.deepEqual(results('full–text PubMed'), ['pubmed','pmc']);
+  assert.deepEqual(results('؟؟؟'), []);
+});
