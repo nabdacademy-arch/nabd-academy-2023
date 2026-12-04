@@ -26,7 +26,11 @@ function series(slug){
   const clips=Array.isArray(s.clips)?s.clips.filter(c=>c&&videoId.test(c.id)&&typeof c.title==="string"&&c.title.trim()):[];
   // Require the complete original index; selected inline clips are optional.
   if(!url)return [];
-  return [{...s,url,clips}];
+  const sources=Array.isArray(s.sources)?s.sources.flatMap(m=>{
+   const target=secureLink(m?.url);
+   return target&&Array.isArray(m.label)&&m.label.length===2&&m.label.every(v=>typeof v==="string"&&v.trim())?[{url:target,label:m.label}]:[];
+  }):[];
+  return [{...s,url,clips,sources}];
  });
 }
 function n(tag,className,value){
@@ -56,7 +60,8 @@ function mount(parent,{course,enrollment,lang,isCurrent,player}){
   const sect=n("section","mdl-ar-item");
   const scope=t("دورة عربية كاملة","Complete Arabic course");
   sect.append(n("span","mdl-study-tag",scope),n("h4","",item.title),n("p","mdl-ar-presenter",item.presenter),n("p","mdl-ar-note",item.topics[lang==="en"?1:0]));
-  if(item.url)sect.append(anchor(item.url,t("افتح جميع المحاضرات في المصدر ↗","Open all lectures at the source ↗")));
+  if(item.url)sect.append(anchor(item.url,item.sources.length?t("الفهرس الأساسي ↗","Primary source index ↗"):t("افتح جميع المحاضرات في المصدر ↗","Open all lectures at the source ↗")));
+  for(const source of item.sources)sect.append(anchor(source.url,t(...source.label)));
   if(item.clips.length){
    const list=n("ol","mdl-ar-clips");
    for(const clip of item.clips){
