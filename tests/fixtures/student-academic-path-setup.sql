@@ -51,4 +51,4 @@ create policy old_exam_insert on public.nabd_quality_submissions for insert
 create function public.nabd_os_submit_exam(p_exam_id uuid,p_answers jsonb)
 returns jsonb language sql as 'select jsonb_build_object(''ok'',true)';
 create function public.nabd_moodle_self_enroll(p_course_id uuid)
-returns table(course_id uuid,status text) language sql as 'select p_course_id,''old''::text';
+returns table(course_id uuid,enrollment_status text) language sql as 'select p_course_id,''old''::text';

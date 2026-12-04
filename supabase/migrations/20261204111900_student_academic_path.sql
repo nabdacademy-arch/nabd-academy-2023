@@ -130,7 +130,7 @@ create policy academic_enrollment_scope on public.enrollments as restrictive for
  using ((select public.is_admin()) or nabd_academic_private.course_matches(course_id,true));
 
 create or replace function public.nabd_moodle_self_enroll(p_course_id uuid)
-returns table(course_id uuid,status text) language plpgsql security definer set search_path='' as $$
+returns table(course_id uuid,enrollment_status text) language plpgsql security definer set search_path='' as $$
 declare uid uuid := auth.uid();
 begin
  if uid is null or not exists(select 1 from public.profiles p where p.id=uid and p.role='student')
