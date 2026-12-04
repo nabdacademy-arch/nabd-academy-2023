@@ -44,9 +44,46 @@ function anchor(href,label){
 }
 function clear(restore=false){
  if(!active)return;
- const {host,trigger}=active;active=null;
+ const {host,trigger,stop}=active;active=null;
+ stop?.();
  host.hidden=true;host.replaceChildren();
  if(restore&&trigger.isConnected)trigger.focus();
+}
+function monitor(session,frame,status,t,retry){
+ const api=root.NABDWatchEvidence?.playerApi;
+ let adapter=null;
+ const alive=()=>active===session&&frame.isConnected;
+ const paint=(ar,en,canRetry=false)=>{
+  if(!alive())return;
+  status.textContent=t(ar,en);status.hidden=false;retry.hidden=!canRetry;
+ };
+ let timer=setTimeout(()=>paint("لم نتلقَّ تأكيدًا من يوتيوب. جرّب تشغيل الفيديو أو أعد التحميل.","YouTube did not confirm playback. Try pressing play or reload.",true),18000);
+ session.stop=()=>{
+  clearTimeout(timer);
+  try{adapter?.destroy()}catch{}
+ };
+ if(!api){clearTimeout(timer);return}
+ api().then(YT=>{
+  if(!alive())return;
+  adapter=new YT.Player(frame,{events:{
+   onReady:()=>{
+    if(!alive())return;
+    clearTimeout(timer);status.hidden=true;retry.hidden=true;
+   },
+   onStateChange:event=>{
+    if(!alive()||event.data!==1)return;
+    clearTimeout(timer);status.hidden=true;retry.hidden=true;
+   },
+   onError:event=>{
+    clearTimeout(timer);
+    const code=event.data;
+    if(code===101||code===150)paint("ناشر الفيديو لا يسمح بتشغيله داخل نبض. يمكنك فتحه من المصدر.","The publisher does not allow playback inside NABD. You can open the original.");
+    else if(code===100)paint("يوتيوب لم يُتح الفيديو؛ ربما أزاله الناشر أو جعله خاصًا.","YouTube did not make this video available. It may have been removed or made private.");
+    else if(code===153)paint("يوتيوب لم يتعرّف على صفحة نبض. جرّب إعادة التحميل من المتصفح.","YouTube did not recognize the NABD page. Try reloading in your browser.",true);
+    else paint("تعذّر تشغيل الفيديو داخل نبض الآن. جرّب إعادة التحميل.","This video could not play inside NABD right now. Try reloading.",true);
+   }
+  }});
+ }).catch(()=>{}); // Leave the original iframe working when the monitoring script is unavailable.
 }
 function mount(parent,{course,enrollment,lang,isCurrent,player}){
  const items=series(course?.slug);
@@ -66,22 +103,32 @@ function mount(parent,{course,enrollment,lang,isCurrent,player}){
    const list=n("ol","mdl-ar-clips");
    for(const clip of item.clips){
     const li=n("li");
-    if(player&&clip.external!==true){
+    if(player){
      const b=n("button","mdl-ar-play",clip.title);b.type="button";
-     b.addEventListener("click",()=>{
+     const open=()=>{
       if(!box.isConnected||!box.open||!isCurrent())return;
-      clear();active={host:player,trigger:b,box};
+      clear();const session={host:player,trigger:b,box};active=session;
       const title=n("h3","",clip.title);title.tabIndex=-1;
       const close=n("button","mdl-ar-play",t("أغلق المشغّل","Close player"));close.type="button";
       close.addEventListener("click",()=>clear(true));
-      const iframe=n("iframe","mdl-ar-iframe");iframe.title=clip.title;iframe.src="https://www.youtube-nocookie.com/embed/"+clip.id+"?playsinline=1";
+      const iframe=n("iframe","mdl-ar-iframe");iframe.title=clip.title;
+      const media=new URL("https://www.youtube-nocookie.com/embed/"+clip.id);
+      media.searchParams.set("playsinline","1");
+      if(root.NABDWatchEvidence?.playerApi&&/^https?:$/.test(root.location.protocol)){
+       media.searchParams.set("enablejsapi","1");media.searchParams.set("origin",root.location.origin);
+      }
+      iframe.src=media.href;
+      const status=n("p","mdl-ar-note");status.setAttribute("role","status");status.hidden=true;
+      const retry=n("button","mdl-ar-play",t("أعد تحميل الفيديو","Reload video"));retry.type="button";retry.hidden=true;retry.addEventListener("click",open);
       iframe.setAttribute("allowfullscreen","");iframe.referrerPolicy="strict-origin-when-cross-origin";
-      player.append(title,iframe,close,anchor("https://www.youtube.com/watch?v="+clip.id,t("افتح الفيديو على يوتيوب ↗","Open on YouTube ↗")));player.hidden=false;
+      player.append(title,iframe,status,retry,close,anchor("https://www.youtube.com/watch?v="+clip.id,t("افتح الفيديو على يوتيوب ↗","Open on YouTube ↗")));player.hidden=false;
+      monitor(session,iframe,status,t,retry);
       title.focus();
       if(typeof player.scrollIntoView==="function")player.scrollIntoView({block:"start"});
-     });
+     };
+     b.addEventListener("click",open);
      li.append(b);
-    }else li.append(anchor("https://www.youtube.com/watch?v="+clip.id,clip.title+(clip.external===true?t(" · يوتيوب ↗"," · YouTube ↗"):"")));
+    }else li.append(anchor("https://www.youtube.com/watch?v="+clip.id,clip.title));
     list.append(li);
    }
    sect.append(list);

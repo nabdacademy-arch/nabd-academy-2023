@@ -101,6 +101,6 @@ function mount({host,db,course,video,t,valid,refreshPlayer,onChange}){
  rpc("nabd_watch_status").then(result=>{if(!alive())return;if(result?.available){paint(result);if(!result.completed)info.textContent+=t(" اضغط «ابدأ احتساب المشاهدة» للتسجيل."," Choose Start tracking to record playback.");}else{start.hidden=true;info.textContent=t("هذا الفيديو ليس ضمن سجل المشاهدة بعد.","This video is not registered for watch evidence.");}}).catch(()=>failure(t("تعذّر تحميل سجل المشاهدة الآن.","Could not load watch evidence.")));
  return {src(url){if(!active)return url;const u=new URL(url);u.searchParams.set("enablejsapi","1");u.searchParams.set("origin",root.location.origin);return u.href;},onFrame,dispose(){disposed=true;resetAdapter()}};
 }
-const api={plausible,mount};
+const api={plausible,mount,playerApi:youtube};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.NABDWatchEvidence=Object.freeze(api);
 })(typeof window!=="undefined"?window:globalThis);
