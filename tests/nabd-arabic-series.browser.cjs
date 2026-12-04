@@ -9,9 +9,10 @@ const assert=require("node:assert/strict");
    let signed=true,joined=false;
    const mk=(slug,title,code)=>({id:slug,slug,major:"dentistry",code,title_ar:title,title_en:title,hours:30});
    const a=mk("dental-anatomy-morphology","تشريح الأسنان","DEN-D01"),b=mk("general-anatomy","التشريح العام","MED-A01");
+   const oral=mk("dental-oral-tissues-development","أنسجة الفم وتطوّر السن","DEN-D02");
    window.supabase={createClient:()=>({
     auth:{getUser:async()=>({data:{user:signed?{id:"student-test"}:null}}),signOut:async()=>{signed=false;return {}}},
-    from(tab){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:tab==="courses"?[a,b]:tab==="enrollments"?[...(joined?[{course_id:a.id,status:"active"}]:[]),{course_id:b.id,status:"active"}]:[]}),
+    from(tab){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:tab==="courses"?[a,b,oral]:tab==="enrollments"?[...(joined?[{course_id:a.id,status:"active"}]:[]),{course_id:b.id,status:"active"},{course_id:oral.id,status:"active"}]:[]}),
      maybeSingle:async()=>({data:tab==="profiles"?{role:"student"}:tab==="courses"?null:{major_code:"dentistry",academic_year:1}})}},
     rpc:async(n,args)=>{if(n==="nabd_moodle_self_enroll"&&args.p_course_id===a.id){joined=true;return {data:[{course_id:a.id}]}}return {data:[]}}
    })};
@@ -23,7 +24,14 @@ const assert=require("node:assert/strict");
   await page.goto((process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8911/")+"nabd-moodle.html");
   const course=page.locator('[data-course="dental-anatomy-morphology"]');
   await course.waitFor();
-  assert.equal(await page.locator(".mdl-ar-series").count(),0);
+  assert.equal(await course.locator(".mdl-ar-series").count(),0);
+  const oral=page.locator('[data-course="dental-oral-tissues-development"] .mdl-ar-series');
+  await oral.locator("summary").click();
+  assert.equal(await oral.locator(".mdl-ar-play").count(),16);
+  assert.equal(await oral.locator(".mdl-ar-source-link").count(),2);
+  await oral.locator(".mdl-ar-play").last().click();
+  assert.match(await page.locator("#mdl-ar-player iframe").getAttribute("src"),/QhaSgqkpvEA/);
+  await page.locator("#mdl-ar-player").getByRole("button",{name:"أغلق المشغّل"}).click();
   await course.locator("button").first().click();
   const details=course.locator(".mdl-ar-series");
   await details.locator("summary").click();

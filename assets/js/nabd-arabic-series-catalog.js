@@ -95,6 +95,93 @@ const catalog={
         }
       ]
     }
+  ],
+  "dental-oral-tissues-development": [
+    {
+      "title": "أنسجة الفم وتطوّر السن",
+      "presenter": "د. وضّاح الحاج؛ ومحاضرة البزوغ لد. هشام السعودي",
+      "scope": "course",
+      "topics": [
+        "١٦ محاضرة مرتبة في مخاطية الفم واللسان والغدد اللعابية وأنسجة الأسنان ودواعمها، ثم تطوّر السن وتكوّن الجذر والبزوغ.",
+        "16 ordered lectures: oral mucosa, tongue, salivary glands, tooth tissues and support, tooth development, roots and eruption."
+      ],
+      "url": "https://www.youtube.com/playlist?list=PL-TwImXvohxI0Pku_tF8u94J9Upr22gRZ",
+      "sources": [
+        {
+          "url": "https://www.youtube.com/playlist?list=PL-TwImXvohxKXGbs8y8amD_MuQ00iATEv",
+          "label": [
+            "فهرس محاضرات تطوّر الأسنان ↗",
+            "Tooth development source index ↗"
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "XcntlJKyBeY",
+          "title": "مخاطية الفم: البنية والطبقات"
+        },
+        {
+          "id": "k_FHTOkalwg",
+          "title": "المخاطية الماضغة"
+        },
+        {
+          "id": "VrE9Ad3G6b0",
+          "title": "المخاطية المبطنة والمتخصصة وحليمات اللسان"
+        },
+        {
+          "id": "nE72kkaAgNg",
+          "title": "الغدد اللعابية: البنية والقنوات"
+        },
+        {
+          "id": "Q8jMOG8zfcc",
+          "title": "الغدد اللعابية الكبرى والصغرى"
+        },
+        {
+          "id": "1JRc9bcpMfE",
+          "title": "المينا"
+        },
+        {
+          "id": "d4Wl4eX6oks",
+          "title": "العاج: ١"
+        },
+        {
+          "id": "x2qarY3UIqQ",
+          "title": "العاج: ٢"
+        },
+        {
+          "id": "5c9iUTQKSJ0",
+          "title": "لب السن"
+        },
+        {
+          "id": "cMlD25Fwlvw",
+          "title": "الملاط"
+        },
+        {
+          "id": "QV-HqkJXTeQ",
+          "title": "الرباط حول السن"
+        },
+        {
+          "id": "A2PKn4DV5x0",
+          "title": "العظم السنخي"
+        },
+        {
+          "id": "8nsmvmvQEwo",
+          "title": "تطور الأسنان: ١"
+        },
+        {
+          "id": "mlSgUBme4rM",
+          "title": "تطور الأسنان: ٢"
+        },
+        {
+          "id": "MDqQaznaVpY",
+          "title": "تكوّن الجذر"
+        },
+        {
+          "id": "QhaSgqkpvEA",
+          "title": "بزوغ الأسنان ودورة حياتها · د. هشام السعودي"
+        }
+      ]
+    }
   ]
 };
 root.NABDArabicSeriesCatalog=Object.freeze(catalog);

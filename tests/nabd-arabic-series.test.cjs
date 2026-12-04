@@ -39,3 +39,17 @@ test("partial or unindexed material does not appear in the complete-course panel
   finally{catalog[key].pop();}
  }
 });
+
+test("oral tissues uses a complete ordered sequence and an additional trusted index",()=>{
+ const [found]=api.series("dental-oral-tissues-development");
+ assert.equal(found.clips.length,16);
+ assert.match(found.clips.at(-1).title,/بزوغ/);
+ assert.equal(found.sources.length,1);
+ assert.equal(new URL(found.sources[0].url).hostname,"www.youtube.com");
+ const [original]=catalog["dental-oral-tissues-development"];
+ const prior=original.sources;
+ try {
+  original.sources=[{url:"https://www.youtube.com.evil.invalid/playlist",label:["ع","E"]}];
+  assert.equal(api.series("dental-oral-tissues-development")[0].sources.length,0);
+ } finally { original.sources=prior; }
+});
