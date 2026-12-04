@@ -1,0 +1,50 @@
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"],headless:true});
+ try{
+ for(const width of [320,1280]){
+  const ctx=await browser.newContext({viewport:{width,height:900}});
+  await ctx.addInitScript(()=>{
+   let signed=true,joined=false;
+   const mk=(slug,title,code)=>({id:slug,slug,major:"dentistry",code,title_ar:title,title_en:title,hours:30});
+   const a=mk("dental-anatomy-morphology","تشريح الأسنان","DEN-D01"),b=mk("general-anatomy","التشريح العام","MED-A01");
+   window.supabase={createClient:()=>({
+    auth:{getUser:async()=>({data:{user:signed?{id:"student-test"}:null}}),signOut:async()=>{signed=false;return {}}},
+    from(tab){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:tab==="courses"?[a,b]:tab==="enrollments"?[...(joined?[{course_id:a.id,status:"active"}]:[]),{course_id:b.id,status:"active"}]:[]}),
+     maybeSingle:async()=>({data:tab==="profiles"?{role:"student"}:tab==="courses"?null:{major_code:"dentistry",academic_year:1}})}},
+    rpc:async(n,args)=>{if(n==="nabd_moodle_self_enroll"&&args.p_course_id===a.id){joined=true;return {data:[{course_id:a.id}]}}return {data:[]}}
+   })};
+  });
+  await ctx.route("https://**",r=>r.abort());
+  await ctx.route("**/assets/js/*.js*",r=>/nabd-moodle|nabd-arabic-series|nabd-short-courses|config\.js|student-academic-path|supabase-client/.test(r.request().url())?r.continue():r.abort());
+  const page=await ctx.newPage();
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());
+  await page.goto((process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8911/")+"nabd-moodle.html");
+  const course=page.locator('[data-course="dental-anatomy-morphology"]');
+  await course.waitFor();
+  assert.equal(await page.locator(".mdl-ar-series").count(),0);
+  await course.locator("button").first().click();
+  const details=course.locator(".mdl-ar-series");
+  await details.locator("summary").click();
+  assert.equal(await page.locator("#mdl-ar-player iframe").count(),0);
+  await details.locator(".mdl-ar-play").first().click();
+  const player=page.locator("#mdl-ar-player");
+  assert.equal(await player.locator("iframe").getAttribute("src"),"https://www.youtube-nocookie.com/embed/PaTFf8L4m_0?playsinline=1");
+  assert.equal(await player.locator("a").getAttribute("href"),"https://www.youtube.com/watch?v=PaTFf8L4m_0");
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await player.getByRole("button",{name:"أغلق المشغّل"}).click();
+  assert.equal(await player.locator("iframe").count(),0);
+  await page.locator("#mdl-language").click();
+  await course.getByText("Arabic lectures",{exact:true}).click();
+  await details.locator(".mdl-ar-play").nth(1).click();
+  assert.equal(await player.locator("iframe").count(),1);
+  await page.locator("#mdl-sign-out").click();
+  assert.equal(await details.count(),0);
+  assert.equal(await player.locator("iframe").count(),0);
+  assert.deepEqual(errors,[]);
+  await ctx.close();
+  console.log(width+": enrollment gate, legacy exclusion, inline player, original link, locale and sign-out verified");
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});

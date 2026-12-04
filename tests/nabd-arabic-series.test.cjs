@@ -1,0 +1,31 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+require("../assets/js/nabd-arabic-series-catalog.js");
+const api=require("../assets/js/nabd-arabic-series.js");
+const catalog=global.NABDArabicSeriesCatalog;
+const migrations=path.join(__dirname,"../supabase/migrations");
+const sql=fs.readdirSync(migrations).filter(s=>s.startsWith("20261204")).map(f=>fs.readFileSync(path.join(migrations,f),"utf8")).join("\n");
+test("series map to real specialty courses, with usable sources and no duplicate clips per deck",()=>{
+ for(const [slug,rows] of Object.entries(catalog)){
+  assert.ok(sql.includes("'"+slug+"'"),slug);
+  const resolved=api.series(slug);
+  assert.equal(resolved.length,rows.length,slug);
+  for(const [i,s] of resolved.entries()){
+   assert.equal(s.clips.length,(rows[i].clips||[]).length,slug);
+   assert.equal(new Set(s.clips.map(c=>c.id)).size,s.clips.length,slug);
+   if(rows[i].url)assert.ok(s.url,slug);
+  }
+ }
+ assert.ok(Object.keys(catalog).length>=14);
+});
+test("existing five tracks and non-courses are excluded",()=>{
+ for(const slug of ["general-anatomy","medical-terminology","physiology","biochemistry","pathology","constructor","__proto__","missing"])
+  assert.deepEqual(api.series(slug),[]);
+});
+test("only approved HTTPS video and publisher links are accepted",()=>{
+ for(const s of ["javascript:alert(1)","http://www.youtube.com/watch?v=PaTFf8L4m_0","https://www.youtube.com.evil.invalid/","https://www.youtube.com/redirect?to=https://evil.invalid","https://user@www.youtube.com/watch?v=PaTFf8L4m_0","https://www.youtube.com/watch?v=bad"])
+  assert.equal(api.secureLink(s),null,s);
+ assert.equal(api.secureLink("https://www.youtube.com/watch?v=PaTFf8L4m_0"),"https://www.youtube.com/watch?v=PaTFf8L4m_0");
+});

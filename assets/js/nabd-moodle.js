@@ -13,6 +13,7 @@ const classroomLabels=new Map([["Lessons & lectures","الدروس والمحا�
 let lectureSignature=null;
 function clearLectureArea(){
  lectureSignature=null;window.NABDStructuredStudy?.clear();window.NABDLectureSignature?.clear();window.NABDClassroom?.clear();$("mdl-lecture-courses")?.replaceChildren();
+ window.NABDArabicSeries?.clear();
  const nav=$("mdl-lectures-nav");if(nav)nav.hidden=true;
 }
 function lectureId(course){return "mdl-lecture-"+String(course.id);}
@@ -304,7 +305,7 @@ const pendingStudyHourAudit=new Set(["general-anatomy","medical-terminology","ph
 function renderCourses(pathway){
  const signature=JSON.stringify([state.user.id,state.language,state.courses,state.enrollments?.map(e=>[e.course_id,e.status]),pathway?.firstSuggested]);
  if(signature===courseRenderSignature)return;
- courseRenderSignature=signature;
+ courseRenderSignature=signature;window.NABDArabicSeries?.clear();
  const box=$("mdl-courses");box.replaceChildren();
  if(state.courses===null||state.enrollments===null){
    box.append(node("p","mdl-empty",t("تعذر التحقق من الدورات أو تسجيلاتك. جرّب التحديث.","Unable to verify courses or your enrollments.")));return;
@@ -355,6 +356,8 @@ function renderCourses(pathway){
      const owner=state.user;
      window.NABDShortCourses?.mount(content,{course,enrollment:enrol,db,lang:state.language,isCurrent:()=>state.user===owner&&!$("mdl-app").hidden,showPlan:text=>{hoursLabel.textContent=text;}});
    }
+   const current=state.user;
+   window.NABDArabicSeries?.mount(content,{course,enrollment:enrol,lang:state.language,player:$("mdl-ar-player"),isCurrent:()=>state.user===current&&!$("mdl-app").hidden});
    card.append(content);box.append(card);
  }
 }
