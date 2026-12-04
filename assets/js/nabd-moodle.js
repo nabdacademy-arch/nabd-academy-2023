@@ -351,7 +351,7 @@ function renderCourses(pathway){
      actions.append(button);
    }
    content.append(actions);
-   if(short||course.slug==="physiology"){
+   if(short||window.NABDShortCourses?.hasCompanion?.(course.slug)){
      const owner=state.user;
      window.NABDShortCourses?.mount(content,{course,enrollment:enrol,db,lang:state.language,isCurrent:()=>state.user===owner&&!$("mdl-app").hidden,showPlan:text=>{hoursLabel.textContent=text;}});
    }
