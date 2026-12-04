@@ -91,7 +91,7 @@ async function main(){
   const adminPage=await browser.newPage({viewport:{width:390,height:844}});
   await adminPage.goto(url("admin.html"),{waitUntil:"domcontentloaded"});
   const initialTabs=await adminPage.evaluate(()=>[...document.querySelectorAll("#app .tabs [data-tab]")].filter(n=>!n.hidden).map(n=>n.dataset.tab).sort());
-  assert.deepEqual(initialTabs,["hopeScholarship","overview","students","enrollments","os-admin-suite","executiveTasks","consultations"].sort(),"Essential navigation must retain the seven approved modules, including the Hope Scholarship");
+  assert.deepEqual(initialTabs,["hopeScholarship","overview","students","enrollments","os-admin-suite","executiveTasks","consultations","eventRegistrations"].sort(),"Essential navigation must retain the approved modules, including Hope Scholarship and event registrations");
   const allCount=await adminPage.evaluate(()=>{
    const area=document.getElementById("nabdAdminCategory");
    area.value="all";area.dispatchEvent(new Event("change",{bubbles:true}));
