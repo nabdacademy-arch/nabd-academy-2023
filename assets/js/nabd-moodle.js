@@ -23,7 +23,7 @@ function renderLectures(){
  const nav=$("mdl-lectures-nav");if(nav)nav.hidden=false;
  const available=state.courses!==null&&state.enrollments!==null;
  const byId=new Map((state.enrollments||[]).filter(e=>api?.eligible(e)).map(e=>[String(e.course_id),e]));
- const courses=(state.courses||[]).filter(c=>byId.has(String(c.id)));
+ const courses=(state.courses||[]).filter(c=>byId.has(String(c.id))&&!window.NABDShortCourses?.has(c.slug));
  const signature=JSON.stringify([state.user.id,state.language,available,!!api,courses.map(c=>[c.id,c.slug,c.title_ar,c.title_en,byId.get(String(c.id)).status])]);
  if(signature===lectureSignature)return;
  window.NABDStructuredStudy?.clear();window.NABDLectureSignature?.clear();api?.clear();box.replaceChildren();lectureSignature=signature;
@@ -148,6 +148,7 @@ async function signOut(){
  $("mdl-path-setup").hidden=true;
  state.user=null;state.profile=null;state.academicPath=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
  state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();renderRecommendations(null);
+ courseRenderSignature=null;$("mdl-courses").replaceChildren();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
  $("mdl-exit").hidden=false;retry.hidden=true;
  notice("mdl-load-message","");notice("mdl-course-message","");
@@ -297,7 +298,11 @@ function courseStatus(enrollment){
  if(enrollment.status==="active"||enrollment.status==="enrolled")return t("مسجّل بالدورة","Enrolled");
  return t("حالة التسجيل: ","Enrollment: ")+String(enrollment.status||"—");
 }
+let courseRenderSignature=null;
 function renderCourses(pathway){
+ const signature=JSON.stringify([state.user.id,state.language,state.courses,state.enrollments?.map(e=>[e.course_id,e.status]),pathway?.firstSuggested]);
+ if(signature===courseRenderSignature)return;
+ courseRenderSignature=signature;
  const box=$("mdl-courses");box.replaceChildren();
  if(state.courses===null||state.enrollments===null){
    box.append(node("p","mdl-empty",t("تعذر التحقق من الدورات أو تسجيلاتك. جرّب التحديث.","Unable to verify courses or your enrollments.")));return;
@@ -321,22 +326,30 @@ function renderCourses(pathway){
    content.append(node("p","mdl-course-desc",
       state.language==="en"?(course.description_en||course.description_ar||""):
         (course.description_ar||course.description_en||"")));
-   content.append(node("div","mdl-course-info",
+   const short=window.NABDShortCourses?.has(course.slug);
+   content.append(node("div","mdl-course-info",short?t("دورة قصيرة · 3 دروس مكتوبة","Short course · 3 written lessons"):
       String(course.hours||0)+" "+t("ساعة تعليمية","learning hours")));
    const actions=node("div","mdl-course-actions");
    if(enrol){
      actions.append(node("span","mdl-pill "+(enrol.status==="completed"?"graded":""),courseStatus(enrol)));
-     const enter=node("a","",t("افتح مساحة التعلم","Open learning"));
-     if(window.NABDClassroom?.eligible(enrol)){
-       enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",e=>{if(focusLecture(course))e.preventDefault()});
-     }else{enter.href="learning/"}
-     actions.append(enter);
+     if(!short){
+       const enter=node("a","",t("افتح مساحة التعلم","Open learning"));
+       if(window.NABDClassroom?.eligible(enrol)){
+         enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",e=>{if(focusLecture(course))e.preventDefault()});
+       }else{enter.href="learning/"}
+       actions.append(enter);
+     }
    }else{
      const button=node("button","mdl-primary",t("التسجيل في الدورة","Enroll now"));button.type="button";
      button.addEventListener("click",()=>enroll(course,button));
      actions.append(button);
    }
-   content.append(actions);card.append(content);box.append(card);
+   content.append(actions);
+   if(short){
+     const owner=state.user;
+     window.NABDShortCourses.mount(content,{course,enrollment:enrol,db,lang:state.language,isCurrent:()=>state.user===owner&&!$("mdl-app").hidden});
+   }
+   card.append(content);box.append(card);
  }
 }
 function renderRecommendations(pathway){
@@ -359,7 +372,7 @@ async function enroll(course,button){
  const courseLabel=state.language==="ar"?course.title_ar:course.title_en;
  if(!window.confirm(t("تأكيد التسجيل في دورة ","Confirm enrollment in ")+courseLabel+"؟"))return;
  button.disabled=true;button.textContent=t("جارٍ التسجيل…","Enrolling…");
- const {data,error}=await db.rpc("nabd_moodle_self_enroll",{p_course_id:course.id});
+ const {data,error}=await db.rpc("nabd_moodle_self_enroll",{p_course_id:course.id}).catch(()=>({error:true}));
  if(state.user!==owner)return;
  if(error||!Array.isArray(data)||data.length===0){
    button.disabled=false;button.textContent=t("التسجيل في الدورة","Enroll now");
