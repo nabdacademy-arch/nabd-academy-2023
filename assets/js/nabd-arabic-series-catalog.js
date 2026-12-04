@@ -182,6 +182,217 @@ const catalog={
         }
       ]
     }
+  ],
+  "psych-lifespan-development": [
+    {
+      "title": "علم نفس النمو عبر مراحل العمر",
+      "presenter": "أساتذة من الجامعة الإسلامية بغزة والجامعة المستنصرية",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "مسار يجمع المحاضرات الجامعية بحسب ترتيب نبض: من مناهج دراسة النمو والرضاعة والطفولة والمراهقة إلى الرشد والشيخوخة. تبقى تمارين نبض ومشروعها في وحدات المساق.",
+        "An ordered pathway of university lectures on methods, infancy, childhood, adolescence, adulthood and aging. NABD assignments remain in the course units."
+      ],
+      "url": "https://www.youtube.com/watch?v=LmgegLWmKUE",
+      "sources": [
+        {
+          "url": "https://lectures.iugaza.edu.ps/playlist/111/رعاية-الشباب",
+          "label": [
+            "مصدر محاضرات الشباب ↗",
+            "Source for the youth lectures ↗"
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "id": "LmgegLWmKUE",
+          "title": "مناهج البحث في النمو · ١"
+        },
+        {
+          "id": "HRjk4QccwZI",
+          "title": "مناهج البحث في النمو · ٢",
+          "external": true
+        },
+        {
+          "id": "F-cqex2OAik",
+          "title": "مبادئ النمو والعوامل المؤثرة فيه",
+          "external": true
+        },
+        {
+          "id": "uC3E3wkrVY8",
+          "title": "الوراثة والبيئة في النمو",
+          "external": true
+        },
+        {
+          "id": "LU7k766zseQ",
+          "title": "مرحلة الرضاعة · ١",
+          "external": true
+        },
+        {
+          "id": "1dJYA12R-6Q",
+          "title": "مرحلة الرضاعة · ٢",
+          "external": true
+        },
+        {
+          "id": "cq25fOc634o",
+          "title": "الطفولة المبكرة · ١",
+          "external": true
+        },
+        {
+          "id": "qecZ9ukV6j8",
+          "title": "الطفولة المبكرة · ٢",
+          "external": true
+        },
+        {
+          "id": "xTkz8SnDCGk",
+          "title": "الطفولة المبكرة · ٣",
+          "external": true
+        },
+        {
+          "id": "lIp8RSFvLTM",
+          "title": "الطفولة الوسطى والمتأخرة · ١",
+          "external": true
+        },
+        {
+          "id": "sq5VaAfe9fk",
+          "title": "الطفولة الوسطى والمتأخرة · ٢",
+          "external": true
+        },
+        {
+          "id": "onfCPwPmzlY",
+          "title": "الطفولة الوسطى والمتأخرة · ٣",
+          "external": true
+        },
+        {
+          "id": "09m29dOkq8g",
+          "title": "الطفولة الوسطى والمتأخرة · ٤",
+          "external": true
+        },
+        {
+          "id": "w2ivsiwm8VI",
+          "title": "المراهقة · ١",
+          "external": true
+        },
+        {
+          "id": "l44ZVwFRePc",
+          "title": "المراهقة · ٢",
+          "external": true
+        },
+        {
+          "id": "wM0ghUHkudI",
+          "title": "المراهقة · ٣",
+          "external": true
+        },
+        {
+          "id": "AenJKuq_QHU",
+          "title": "المراهقة · ٤",
+          "external": true
+        },
+        {
+          "id": "FBeVXKJArVc",
+          "title": "المراهقة · ٥",
+          "external": true
+        },
+        {
+          "id": "D8PvNiEyvuQ",
+          "title": "الشباب والانتقال إلى الرشد",
+          "external": true
+        },
+        {
+          "id": "72HDMuGP-7c",
+          "title": "الخصائص المعرفية والاجتماعية لدى الشباب",
+          "external": true
+        },
+        {
+          "id": "5kHFMWUZBM4",
+          "title": "حاجات الشباب النمائية",
+          "external": true
+        },
+        {
+          "id": "JCmNe242oUk",
+          "title": "الرشد الأوسط",
+          "external": true
+        },
+        {
+          "id": "Nk25gtZOuH8",
+          "title": "الشيخوخة",
+          "external": true
+        }
+      ]
+    }
+  ],
+  "science-life-physics": [
+    {
+      "title": "الفيزياء للعلوم الحياتية",
+      "presenter": "د. حازم فلاح سكيك، جامعة الأزهر بغزة؛ وشرح الضغط الساكن من منصة دليل",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "١٢ محاضرة مرتبة من القياس والحركة والطاقة إلى ضغط السوائل والحرارة والموجات والصوت والضوء والمقاومة. مشروع المحاكاة يبقى ضمن وحدات نبض.",
+        "12 ordered videos from measurement, motion and energy through fluids, heat, waves, sound, refraction and resistance; the NABD project remains in course units."
+      ],
+      "url": "https://www.youtube.com/watch?v=75XaWXcal7M",
+      "clips": [
+        {
+          "id": "75XaWXcal7M",
+          "title": "الكميات والوحدات والقياس",
+          "external": true
+        },
+        {
+          "id": "08JZrmDim4U",
+          "title": "مفهوم تحليل الأبعاد",
+          "external": true
+        },
+        {
+          "id": "Ggeq4REmo6g",
+          "title": "الموضع والإزاحة والسرعة",
+          "external": true
+        },
+        {
+          "id": "T2wNZ-mGTqE",
+          "title": "الشغل وتغيّر الطاقة الحركية",
+          "external": true
+        },
+        {
+          "id": "NbxpY-FPFV8",
+          "title": "خواص الموائع ومفهوم الضغط"
+        },
+        {
+          "id": "Y6M3aI2fbl0",
+          "title": "ضغط السائل الساكن والعمق · شرح تأسيسي من منصة دليل",
+          "external": true
+        },
+        {
+          "id": "Y3uFItSbtvE",
+          "title": "درجة الحرارة ومقاييسها",
+          "external": true
+        },
+        {
+          "id": "CcfzPPPjHHI",
+          "title": "انتقال الحرارة",
+          "external": true
+        },
+        {
+          "id": "scm7BqcB_Q8",
+          "title": "الموجات والطول الموجي والتردد",
+          "external": true
+        },
+        {
+          "id": "RKKLNFGfFEE",
+          "title": "شدة الصوت وكيف نقرأ الديسيبل",
+          "external": true
+        },
+        {
+          "id": "IC9H0MQT7-8",
+          "title": "الضوء والانكسار",
+          "external": true
+        },
+        {
+          "id": "oXjJbDnbkMA",
+          "title": "المقاومة الكهربائية ومقارنتها بالمفاعلة والمعاوقة"
+        }
+      ]
+    }
   ]
 };
 root.NABDArabicSeriesCatalog=Object.freeze(catalog);
