@@ -16,7 +16,7 @@ function mount(language) {
   const db = {auth:{getUser:async()=>({data:{user:null}})}};
   vm.runInNewContext(fs.readFileSync(require.resolve("../assets/js/nabd-moodle.js"),"utf8"), {
     document:{getElementById:get, documentElement:{}, querySelector:()=>true, querySelectorAll:()=>[], addEventListener(){}, createElement:element},
-    window:{nabdSupabase:db,addEventListener(){}}, localStorage:{getItem:()=>language,setItem(){}}, setInterval(){}
+    window:{nabdSupabase:db,NABDAcademicPath:require("../assets/js/student-academic-path.js"),addEventListener(){}}, localStorage:{getItem:()=>language,setItem(){}}, setInterval(){}
   });
   function submit() {
     get("mdl-email").value="student@example.test";
@@ -52,8 +52,8 @@ for (const language of ["ar","en"]) {
     db.auth.signInWithPassword=async()=>({error:null});
     db.auth.getUser=async()=>({data:{user:{id:"fixture",email:"student@example.test"}}});
     let role="lecturer";
-    db.from=()=>({select(){return this;},eq(){return this;},order(){return this;},
-      limit:async()=>({data:[]}),maybeSingle:async()=>({data:{role,full_name:"Test Student"}})});
+    db.from=table=>({select(){return this;},eq(){return this;},order(){return this;},
+      limit:async()=>({data:[]}),maybeSingle:async()=>({data:table==="nabd_student_academic_paths"?{major_code:"dentistry",academic_year:2}:{role,full_name:"Test Student"}})});
     db.rpc=async()=>({data:[]});
     await submit();
     assert.equal(get("mdl-denied").hidden,false);

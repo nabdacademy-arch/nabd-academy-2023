@@ -19,14 +19,14 @@ for (const role of ["student","lecturer"]) {
     const db={
       auth:{getUser:async()=>({data:{user}}),signInWithPassword:async()=>({}),
         signOut:()=>new Promise((resolve,reject)=>requests.push({resolve,reject}))},
-      from:()=>({select(){return this;},eq(){return this;},order(){return this;},
-        limit:async()=>({data:[]}),maybeSingle:async()=>({data:{full_name:user.id,role:user.id==="old"?role:"student"}})}),
+      from:table=>({select(){return this;},eq(){return this;},order(){return this;},
+        limit:async()=>({data:[]}),maybeSingle:async()=>({data:table==="nabd_student_academic_paths"?{major_code:"medicine",academic_year:2}:{full_name:user.id,role:user.id==="old"?role:"student"}})}),
       rpc:async name=>name==="nabd_quality_student_history_v2" && user.id==="old"
         ?new Promise(resolve=>{finishHistory=resolve;}) : {data:[]}
     };
     vm.runInNewContext(fs.readFileSync(require.resolve("../assets/js/nabd-moodle.js"),"utf8"),{
       document:{getElementById:get,querySelector:()=>true,querySelectorAll:()=>[],documentElement:{},createElement:element,addEventListener(){}},
-      window:{nabdSupabase:db,addEventListener(){}},localStorage:{getItem:()=>"en",setItem(){}},setInterval(){}
+      window:{nabdSupabase:db,NABDAcademicPath:require("../assets/js/student-academic-path.js"),addEventListener(){}},localStorage:{getItem:()=>"en",setItem(){}},setInterval(){}
     });
     await new Promise(resolve=>setImmediate(resolve));
     const trigger=get(role==="student"?"mdl-sign-out":"mdl-change-account");

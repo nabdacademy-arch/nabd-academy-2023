@@ -16,14 +16,14 @@ function setup(history, browser = {}) {
   }
   const db = {
     auth: { getUser: async () => ({data:{user:{id:'student'}}}), signOut: async () => ({}) },
-    from() {
+    from(table) {
       return {select(){return this;},eq(){return this;},order(){return this;},
-        limit:async()=>({data:[]}),maybeSingle:async()=>({data:{role:'student'}})};
+        limit:async()=>({data:[]}),maybeSingle:async()=>({data:table==='nabd_student_academic_paths'?{major_code:'medicine',academic_year:2}:{role:'student'}})};
     },
     rpc(name) {return name==='nabd_quality_student_history_v2'?history():Promise.resolve({data:[{id:'e',title:'Exam'}]});}
   };
   vm.runInNewContext(fs.readFileSync(require.resolve('../assets/js/nabd-moodle.js'),'utf8'),{
-    window:{nabdSupabase:db,navigator:browser,addEventListener(name,cb){browser[name]=cb;}},Date:browser.clock||Date,
+    window:{nabdSupabase:db,NABDAcademicPath:require("../assets/js/student-academic-path.js"),navigator:browser,addEventListener(name,cb){browser[name]=cb;}},Date:browser.clock||Date,
     setInterval(cb,ms){if(ms===60000)browser.poll=cb;},document:{get visibilityState(){return browser.visibility;},getElementById:el,documentElement:{},
       querySelector:()=>true,querySelectorAll:()=>[],addEventListener(name,cb){browser[name]=cb;},createElement:element}
   });

@@ -10,6 +10,7 @@ const $ = selector => document.querySelector(selector);
 const state = {
   user: null,
   profile: null,
+  academicPath: null,
   courses: [],
   enrollments: [],
   certificates: [],
@@ -496,6 +497,67 @@ function findCourseForEnrollment(enrollment) {
 }
 
 
+function academicText(ar,en) {
+  return document.documentElement.lang === "ar" ? ar : en;
+}
+function renderAcademicPath(result) {
+  const section = $("#academicSetup");
+  if (!section) return;
+  const label = $("#studentAcademicLabel");
+  const course = $("#studentSubjectLink");
+  const form = $("#academicSetupForm");
+  const retry = $("#academicSetupRetry");
+  const message = $("#academicSetupMessage");
+  const labelText = window.NABDAcademicPath?.label(result, document.documentElement.lang) || "";
+  label.textContent = labelText;
+  label.hidden = !labelText;
+  course.hidden = !labelText;
+  const catalogue = $("#academicCatalog");
+  const rows = $("#academicCatalogCourses");
+  if (catalogue && rows) {
+    catalogue.hidden = !labelText;
+    rows.replaceChildren();
+    if (labelText) {
+      const available = state.courses.filter(c => c.status === "active");
+      if (!available.length) rows.textContent = academicText("ما في مساقات منشورة لهذا التخصص حاليًا.", "No courses are published for this specialty yet.");
+      for (const subject of available) {
+        const link = document.createElement("a");
+        link.href = "course.html?id=" + encodeURIComponent(subject.slug || "");
+        link.textContent = academicText(subject.title_ar || subject.title_en, subject.title_en || subject.title_ar);
+        rows.append(link);
+      }
+    }
+  }
+  section.hidden = !!labelText;
+  form.hidden = result !== null;
+  retry.hidden = result !== undefined;
+  if (!labelText) {
+    message.textContent = result === null
+      ? academicText("اختيار التخصص يحدد المساقات التي يمكنك دخولها. للتصحيح لاحقًا تواصل مع الإدارة.", "Your specialty controls course access. Contact the academy if it needs correcting.")
+      : academicText("لم نتمكن من التحقق من مسارك. أعد المحاولة. لن نعرض مساقات غير مؤكدة.", "Could not verify your study path. Retry; unverified courses are not shown.");
+  }
+}
+async function saveExistingAcademicPath(event) {
+  event.preventDefault();
+  const owner = state.user;
+  const button = event.currentTarget.querySelector("button");
+  if (!owner || button.disabled || state.academicPath !== null) return;
+  button.disabled = true;
+  try {
+    const saved = await window.NABDAcademicPath.choose(window.nabdSupabase,$("#existingMajor").value,$("#existingYear").value);
+    if (state.user !== owner) return;
+    await loadDashboard(owner);
+    if (state.user === owner && (saved.major_code !== $("#existingMajor").value || saved.academic_year !== Number($("#existingYear").value)))
+      setStatus($("#studentAcademicLabel"),window.NABDAcademicPath.label(saved,document.documentElement.lang));
+  } catch {
+    if (state.user === owner) $("#academicSetupMessage").textContent =
+      academicText("تعذّر حفظ الاختيار. تحقق من الاتصال وحاول مجددًا.", "Could not save your choice. Check your connection and retry.");
+  } finally { button.disabled = false; }
+}
+if (typeof MutationObserver !== "undefined") new MutationObserver(() => {
+  if (state.user && $("#dashboardSection")?.classList.contains("active")) renderAcademicPath(state.academicPath);
+}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+
 /* =========================================================
    RENDER HEADER
    ========================================================= */
@@ -604,6 +666,11 @@ function renderCourses() {
   window.NABDClassroom?.clear();
   if (!container) return;
 
+
+  if (!state.academicPath) {
+    container.textContent = academicText("أكمل بيانات مسارك لعرض المساقات.", "Set up your study path to see your courses.");
+    return;
+  }
 
   if (!state.enrollments.length) {
     container.innerHTML = `
@@ -1137,8 +1204,10 @@ async function loadDashboard(user) {
 
   showLoader(true);
 
-
   try {
+    let academicPath;
+    try { academicPath = await window.NABDAcademicPath.get(window.nabdSupabase,user); } catch { academicPath = undefined; }
+    if (!isCurrent()) return;
     const [
       profile,
       courses,
@@ -1147,8 +1216,8 @@ async function loadDashboard(user) {
       claims
     ] = await Promise.all([
       loadProfile(user),
-      loadAllCourses(),
-      loadEnrollments(user),
+      academicPath ? loadAllCourses() : [],
+      academicPath ? loadEnrollments(user) : [],
       loadCertificates(user),
       loadClaims(user)
     ]);
@@ -1157,8 +1226,11 @@ async function loadDashboard(user) {
     if (!isCurrent()) return;
 
     state.profile = profile;
+    state.academicPath = academicPath;
     state.courses = courses;
-    state.enrollments = enrollments;
+    const allowed = new Set(courses.map(c => String(c.id)));
+    state.enrollments = enrollments.filter(e => allowed.has(String(e.course_id)));
+    renderAcademicPath(academicPath);
     state.certificates = certificates;
     state.claims = claims;
 
@@ -1219,6 +1291,7 @@ async function handleSignUp(event) {
       .toLowerCase() || "";
 
 
+  const path = window.NABDAcademicPath?.validate($("#signUpMajor")?.value,$("#signUpYear")?.value);
   const passwordField = $("#signUpPassword");
   const confirmationField = $("#signUpPasswordConfirm");
   const password = passwordField?.value || "";
@@ -1256,6 +1329,11 @@ async function handleSignUp(event) {
     return;
   }
 
+
+  if (!path) {
+    setStatus(status, academicText("اختر التخصص والسنة الدراسية.", "Choose your specialty and academic year."), "error");
+    return;
+  }
 
   if (password.length < 6) {
     setStatus(
@@ -1298,7 +1376,9 @@ async function handleSignUp(event) {
           options: {
             data: {
               full_name: name,
-              name
+              name,
+              nabd_major: path.major_code,
+              nabd_academic_year: path.academic_year
             }
           }
         });
@@ -1971,6 +2051,9 @@ document.addEventListener(
         handleSignIn
       );
 
+
+    $("#academicSetupForm")?.addEventListener("submit", saveExistingAcademicPath);
+    $("#academicSetupRetry")?.addEventListener("click", () => state.user && loadDashboard(state.user));
 
     $("#signUpForm")
       ?.addEventListener(

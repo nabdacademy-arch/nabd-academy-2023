@@ -986,6 +986,7 @@ body.portal-body{
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-workspaces-organized.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
+<link rel="stylesheet" href="assets/css/student-academic-path.css?v=1">
 </head>
 <body class="portal-body nabd-student-workspace">
 <!-- =====================================================
@@ -1089,6 +1090,7 @@ body.portal-body{
 
                 <input autocomplete="email" id="signUpEmail" placeholder="name@example.com" required="" type="email"/>
 </label>
+<div class="academic-fields"><label for="signUpMajor"><span data-academic-en="Specialty" data-academic-ar="التخصص">Specialty</span><select required id="signUpMajor"><option value="" data-academic-en="Choose your specialty" data-academic-ar="اختر تخصصك">Choose your specialty</option><option value="medicine" data-academic-en="Human Medicine" data-academic-ar="الطب البشري">Human Medicine</option><option value="dentistry" data-academic-en="Dentistry" data-academic-ar="طب الأسنان">Dentistry</option><option value="nursing" data-academic-en="Nursing" data-academic-ar="التمريض">Nursing</option><option value="physiotherapy" data-academic-en="Physiotherapy" data-academic-ar="العلاج الطبيعي">Physiotherapy</option><option value="psychology" data-academic-en="Psychology and Mental Health" data-academic-ar="علم النفس والصحة النفسية">Psychology and Mental Health</option><option value="veterinary" data-academic-en="Veterinary Medicine" data-academic-ar="الطب البيطري">Veterinary Medicine</option><option value="natural-sciences" data-academic-en="Natural Sciences" data-academic-ar="العلوم الطبيعية">Natural Sciences</option></select></label><label for="signUpYear"><span data-academic-en="Academic year" data-academic-ar="السنة الدراسية">Academic year</span><select required id="signUpYear"><option value="" data-academic-en="Choose your year" data-academic-ar="اختر سنتك الدراسية">Choose your year</option><option value="1" data-academic-en="Year 1" data-academic-ar="السنة 1">Year 1</option><option value="2" data-academic-en="Year 2" data-academic-ar="السنة 2">Year 2</option><option value="3" data-academic-en="Year 3" data-academic-ar="السنة 3">Year 3</option><option value="4" data-academic-en="Year 4" data-academic-ar="السنة 4">Year 4</option><option value="5" data-academic-en="Year 5" data-academic-ar="السنة 5">Year 5</option><option value="6" data-academic-en="Year 6" data-academic-ar="السنة 6">Year 6</option><option value="7" data-academic-en="Year 7" data-academic-ar="السنة 7">Year 7</option><option value="8" data-academic-en="Year 8" data-academic-ar="السنة 8">Year 8</option></select></label></div>
 <label>
 
                 Password
@@ -1225,10 +1227,11 @@ body.portal-body{
             </span>
 </h1>
 <p class="student-email" id="studentEmail"></p>
+<p class="academic-label" id="studentAcademicLabel" hidden></p>
 </div>
 <div class="dashboard-actions" aria-label="خدمات الطالب الأساسية">
-<a class="btn" href="nabd-moodle.html">◈ مودل نبض · دوراتي وامتحاناتي ودرجاتي</a>
-<a class="btn" href="nabd-campus.html#student-navigation"><span lang="ar" dir="rtl">مسارات الطالب والتخصصات</span><small lang="en" dir="ltr">Student pathways &amp; specialties</small></a>
+<a class="btn" id="studentSubjectLink" href="nabd-moodle.html" hidden><span data-academic-en="My specialty courses" data-academic-ar="مساقات تخصصي">My specialty courses</span></a>
+
 <a class="btn" href="learning/">عالمي التعليمي · Student Universe</a>
 <a class="btn" href="university-os.html">◈ نظام الدراسة V22 · UNIVERSITY OS</a>
 <button class="btn logout-btn" id="logoutButton" type="button">Sign out</button>
@@ -1237,11 +1240,24 @@ body.portal-body{
   <nav class="portal-more-links" aria-label="خدمات طالب إضافية">
     <a class="btn btn-ghost" href="lecturers.html">موارد المحاضرين · Teaching resources</a>
     <a class="btn btn-ghost" href="academy.html">مسارات نبض · Pathways</a>
+    <a class="btn btn-ghost" href="nabd-campus.html#student-navigation">التخصصات العامة · Public specialties</a>
     <a class="btn btn-light" href="index.html#courses">Explore Courses</a>
   </nav>
 </details>
 </div>
 </div>
+<section class="dashboard-section" id="academicCatalog" hidden aria-labelledby="academicCatalogHeading">
+<div class="dashboard-section-head"><h2 id="academicCatalogHeading" data-academic-en="Courses in my specialty" data-academic-ar="المساقات المتاحة لتخصصي">Courses in my specialty</h2></div>
+<div class="academic-catalog" id="academicCatalogCourses"></div>
+</section>
+<section class="academic-setup" id="academicSetup" hidden aria-labelledby="academicSetupHeading">
+<h2 id="academicSetupHeading"><span data-academic-en="Set up your study path" data-academic-ar="حدّد مسارك الدراسي">Set up your study path</span></h2>
+<p id="academicSetupMessage" role="status"></p>
+<form id="academicSetupForm" class="stack-form" hidden><div class="academic-fields"><label for="existingMajor"><span data-academic-en="Specialty" data-academic-ar="التخصص">Specialty</span><select required id="existingMajor"><option value="" data-academic-en="Choose your specialty" data-academic-ar="اختر تخصصك">Choose your specialty</option><option value="medicine" data-academic-en="Human Medicine" data-academic-ar="الطب البشري">Human Medicine</option><option value="dentistry" data-academic-en="Dentistry" data-academic-ar="طب الأسنان">Dentistry</option><option value="nursing" data-academic-en="Nursing" data-academic-ar="التمريض">Nursing</option><option value="physiotherapy" data-academic-en="Physiotherapy" data-academic-ar="العلاج الطبيعي">Physiotherapy</option><option value="psychology" data-academic-en="Psychology and Mental Health" data-academic-ar="علم النفس والصحة النفسية">Psychology and Mental Health</option><option value="veterinary" data-academic-en="Veterinary Medicine" data-academic-ar="الطب البيطري">Veterinary Medicine</option><option value="natural-sciences" data-academic-en="Natural Sciences" data-academic-ar="العلوم الطبيعية">Natural Sciences</option></select></label><label for="existingYear"><span data-academic-en="Academic year" data-academic-ar="السنة الدراسية">Academic year</span><select required id="existingYear"><option value="" data-academic-en="Choose your year" data-academic-ar="اختر سنتك الدراسية">Choose your year</option><option value="1" data-academic-en="Year 1" data-academic-ar="السنة 1">Year 1</option><option value="2" data-academic-en="Year 2" data-academic-ar="السنة 2">Year 2</option><option value="3" data-academic-en="Year 3" data-academic-ar="السنة 3">Year 3</option><option value="4" data-academic-en="Year 4" data-academic-ar="السنة 4">Year 4</option><option value="5" data-academic-en="Year 5" data-academic-ar="السنة 5">Year 5</option><option value="6" data-academic-en="Year 6" data-academic-ar="السنة 6">Year 6</option><option value="7" data-academic-en="Year 7" data-academic-ar="السنة 7">Year 7</option><option value="8" data-academic-en="Year 8" data-academic-ar="السنة 8">Year 8</option></select></label></div>
+<button type="submit" class="btn"><span data-academic-en="Confirm my specialty" data-academic-ar="ثبّت تخصصي">Confirm my specialty</span></button>
+</form>
+<button type="button" class="btn" id="academicSetupRetry" hidden><span data-academic-en="Try again" data-academic-ar="أعد المحاولة">Try again</span></button>
+</section>
 <!-- =================================================
            METRICS
            ================================================= -->
@@ -1396,7 +1412,8 @@ body.portal-body{
 <script src="assets/js/student-study-paths.js?v=2"></script>
 <script src="assets/js/classroom-attachments.js?v=1"></script>
 <script src="assets/js/student-classroom.js?v=7"></script>
-<script src="assets/js/portal.js?v=17"></script>
+<script src="assets/js/student-academic-path.js?v=1"></script>
+<script src="assets/js/portal.js?v=19"></script>
 
 <script id="nabd-portal-safe-i18n">
 (function(){
