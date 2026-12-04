@@ -40,7 +40,7 @@ function page(lang, online, responses, sdkAvailable=true) {
     return {ok:reply.httpOk!==false,json:async()=>reply};
   }});
   element('hope-verify-next').listeners.click();
-  return {calls, element, restoreSdk:()=>{window.supabase=sdk;}, completeVerification:()=>captcha.get('#hope-verify-captcha')('fresh-token'), lookup:()=>element('hope-lookup-form').listeners.submit({preventDefault(){}}), submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
+  return {calls, element, restoreSdk:()=>{window.supabase=sdk;}, completeLookup:()=>captcha.get('#hope-lookup-captcha')('fresh-token'), completeVerification:()=>captcha.get('#hope-verify-captcha')('fresh-token'), lookup:()=>element('hope-lookup-form').listeners.submit({preventDefault(){}}), submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
     message:()=>element('hope-verify-message').textContent};
 }
 
@@ -103,5 +103,19 @@ for(const lang of ['ar','en']){
     view.restoreSdk();
     await view.element('hope-refresh-state').listeners.click();
     assert.equal(view.element('hope-form-fields').disabled,false);
+  });
+}
+
+for(const lang of ['ar','en']){
+  test(lang + ': unsuccessful HTTP response cannot confirm a lookup result',async()=>{
+    const accepted={found:true,published:true,status:'accepted',verification:'verified'};
+    const view=page(lang,true,[{...accepted,httpOk:false},accepted]);
+    await view.lookup();
+    assert.equal(view.element('hope-lookup-message').dataset.resultTone,'notice');
+    assert.equal(view.element('hope-verification').hidden,true);
+    view.completeLookup();
+    await view.lookup();
+    assert.equal(view.element('hope-lookup-message').dataset.resultTone,'accepted');
+    assert.match(view.element('hope-verification-status').textContent,lang==='ar'?/تم اعتماد/:/marked the document verified/);
   });
 }
