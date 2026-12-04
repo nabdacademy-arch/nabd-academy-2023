@@ -6,9 +6,9 @@ const priorities={
  dentistry:[["medical-terminology","general-anatomy"],["general-anatomy","medical-terminology"]],
  nursing:[["medical-terminology","physiology","general-anatomy"],["physiology","general-anatomy","medical-terminology"]],
  physiotherapy:[["general-anatomy","physiology"],["physiology","general-anatomy"]],
- psychology:[["psych-learning-memory","psych-research-foundations"],["psych-research-foundations","psych-learning-memory"]],
- veterinary:[["vet-animal-welfare","vet-comparative-digestion"],["vet-comparative-digestion","vet-animal-welfare"]],
- "natural-sciences":[["biochemistry"],["biochemistry"]]
+ psychology:[["psych-learning-memory","psych-lifespan-development","psych-research-foundations"],["psych-research-foundations","psych-lifespan-development","psych-learning-memory"]],
+ veterinary:[["vet-animal-welfare","vet-comparative-locomotor","vet-comparative-digestion"],["vet-comparative-locomotor","vet-comparative-digestion","vet-animal-welfare"]],
+ "natural-sciences":[["biochemistry","biostatistics-data-analysis"],["biostatistics-data-analysis","biochemistry"]]
 };
 const lessons="learning/#lesson/";
 const resources={
