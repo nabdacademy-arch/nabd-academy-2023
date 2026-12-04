@@ -58,8 +58,31 @@ const assert=require("node:assert/strict");
   const life=page.locator("#lifespan-fixture");
   await life.locator("summary").click();
   assert.equal(await life.locator("ol > li").count(),23);
-  assert.match(await life.locator("ol > li").last().locator("a").getAttribute("href"),/Nk25gtZOuH8/);
   assert.equal(await page.locator("#lifespan-player iframe").count(),0);
+  await page.evaluate(()=>{
+   window.NABDWatchEvidence={playerApi:async()=>({Player:class {
+    constructor(frame,{events}){window.playbackFixture=events;}
+    destroy(){}
+   }})};
+  });
+  await life.locator("ol > li").last().locator("button").click();
+  const lifePlayer=page.locator("#lifespan-player");
+  const frame=lifePlayer.locator("iframe");
+  const media=new URL(await frame.getAttribute("src"));
+  assert.equal(media.pathname,"/embed/Nk25gtZOuH8");
+  assert.equal(media.searchParams.get("enablejsapi"),"1");
+  assert.equal(media.searchParams.get("origin"),new URL(page.url()).origin);
+  assert.equal(await frame.getAttribute("referrerpolicy"),"strict-origin-when-cross-origin");
+  assert.equal(await frame.evaluate(f=>f.getBoundingClientRect().height>=200&&f.getBoundingClientRect().width>=200),true);
+  await page.evaluate(()=>window.playbackFixture.onError({data:150}));
+  assert.match(await lifePlayer.getByRole("status").innerText(),/ناشر الفيديو لا يسمح/);
+  assert.equal(await lifePlayer.locator("a").getAttribute("href"),"https://www.youtube.com/watch?v=Nk25gtZOuH8");
+  await life.locator("ol > li").nth(1).locator("button").click();
+  await page.evaluate(()=>window.playbackFixture.onError({data:153}));
+  await lifePlayer.getByRole("button",{name:"أعد تحميل الفيديو"}).click();
+  await page.evaluate(()=>window.playbackFixture.onReady({}));
+  await lifePlayer.getByRole("button",{name:"أغلق المشغّل"}).click();
+  assert.equal(await lifePlayer.locator("iframe").count(),0);
   assert.deepEqual(errors,[]);
   await ctx.close();
   console.log(width+": enrollment gate, legacy exclusion, inline player, original link, locale and sign-out verified");
