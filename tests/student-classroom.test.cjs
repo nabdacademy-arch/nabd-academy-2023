@@ -71,3 +71,20 @@ test("Abdomen points to the verified lecturer playlist and three individual offi
  assert.deepEqual(videos.map(row=>[new URL(row.url).searchParams.get("v"),row.durationSeconds]),[["IXCZY0hJUP8",461],["qyFmEsLQp-I",314],["0WeIT3X-ZHc",324]]);
  assert.ok(videos.every(row=>row.kind==="video"&&row.source===series.url&&row.metadataVerified&&api.classify(row.url).kind==="embed"));
 });
+
+test("expanded Arabic courses retain verified video IDs, source order and timed chapters",()=>{
+ const d=require("../assets/js/student-study-paths.js");
+ for(const [key,min,chapters,head] of [["physiology",25,10,"9lXeRZEdE-w"],["biochemistry",61,10,"-9qwpiB2CRg"],["pathology",8,3,"iJMD3iTRv0k"]]){
+  const ar=d[key].ar,videos=ar.items.filter(i=>i.kind==="video"&&i.primary===true);
+  assert.equal(videos.length,min);
+  assert.equal(new Set(videos.map(i=>i.unit.en)).size,chapters);
+  assert.equal(new Set(videos.map(i=>i.url)).size,min);
+  assert.equal(new URL(videos[0].url).searchParams.get("v"),head);
+  assert.ok(videos.every(i=>i.unit.ar&&i.unit.en&&i.metadataVerified&&i.durationSeconds>0&&api.classify(i.url).kind==="embed"));
+ }
+ assert.ok(!d.biochemistry.ar.items.some(x=>x.url.includes("PL1rwcXyr-ClCEX-e4_4sbYXClKbDDSf")));
+ assert.ok(!d.physiology.ar.items.some(x=>x.url.includes("PLbOrf2iRc2f3")));
+ assert.equal(d.physiology.ar.items.filter(x=>x.kind==="series"&&x.embedAllowed===false).length,12);
+ assert.equal(d.biochemistry.ar.items.filter(x=>x.kind==="video"&&x.embedAllowed===false).length,4);
+ assert.ok(d.pathology.ar.items.some(x=>x.teacher==="د. أحمد النمر"&&x.url.endsWith("3F7vzT0Sow4")));
+});
