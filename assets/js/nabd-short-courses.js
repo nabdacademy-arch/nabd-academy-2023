@@ -1,7 +1,7 @@
 /* Existing course RLS limits reads to the verified student's specialty. */
 (function(root){
 "use strict";
-const slugs=new Set(["psych-research-foundations","psych-learning-memory","vet-animal-welfare","vet-comparative-digestion"]);
+const slugs=new Set(["psych-research-foundations","psych-learning-memory","vet-animal-welfare","vet-comparative-digestion","biostatistics-data-analysis","psych-lifespan-development","vet-comparative-locomotor"]);
 const has=slug=>slugs.has(slug);
 const tidy=(list,lang)=>Array.isArray(list)&&list.length===2&&list.every(s=>typeof s==="string"&&s.trim())?list[lang==="en"?1:0]:null;
 function lessons(modules,lang){
