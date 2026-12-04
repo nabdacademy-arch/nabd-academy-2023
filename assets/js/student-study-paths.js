@@ -192,10 +192,37 @@
         },
         {
           "title": "البطن",
-          "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5GJENBsb3q7K7QG2WU6jJTt",
-          "reference": "Abdomen",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
+          "url": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+          "reference": "Abdomen · official series",
+          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
           "kind": "series"
+        },
+        {
+          "title": "البطن: جدار البطن الأمامي",
+          "url": "https://www.youtube.com/watch?v=IXCZY0hJUP8",
+          "reference": "Anterior abdominal wall",
+          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+          "kind": "video",
+          "durationSeconds": 461,
+          "metadataVerified": true
+        },
+        {
+          "title": "البطن: الصفاق",
+          "url": "https://www.youtube.com/watch?v=qyFmEsLQp-I",
+          "reference": "Peritoneum",
+          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+          "kind": "video",
+          "durationSeconds": 314,
+          "metadataVerified": true
+        },
+        {
+          "title": "البطن: التروية الدموية للأمعاء",
+          "url": "https://www.youtube.com/watch?v=0WeIT3X-ZHc",
+          "reference": "Gut blood supply",
+          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+          "kind": "video",
+          "durationSeconds": 324,
+          "metadataVerified": true
         },
         {
           "title": "الرأس والرقبة",
