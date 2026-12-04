@@ -102,6 +102,19 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   function showMedia(current,media,title){
    const {stage}=current;stage.replaceChildren();stage.classList.remove("nsc-study-unavailable","nsc-study-document");
    if(media?.kind==="embed"){
+    if(root.navigator?.onLine===false){
+     stage.classList.add("nsc-study-unavailable");
+     const notice=el("p","nsc-study-media-message",t("لا يوجد اتصال. أعد محاولة تشغيل المحاضرة عند عودة الإنترنت.","You are offline. Retry playing the lecture when your connection returns."));
+     notice.setAttribute("role","status");
+     const retry=action(t("إعادة المحاولة","Retry"));
+     retry.addEventListener("click",()=>{
+      if(active!==current||!valid()||root.navigator?.onLine===false)return;
+      showMedia(current,media,title);
+      stage.querySelector("iframe")?.focus();
+     });
+     stage.append(notice,retry);
+     return;
+    }
     const frame=el("iframe","nsc-study-video");frame.title=title;
     frame.referrerPolicy="strict-origin-when-cross-origin";
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
