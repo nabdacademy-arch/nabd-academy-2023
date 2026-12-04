@@ -73,3 +73,18 @@ test("life physics spans the taught topics without changing NABD course work",()
  assert.match(row.clips[5].title,/السائل الساكن/);
  assert.match(row.clips.at(-1).title,/المقاومة/);
 });
+
+test("the next three pathways keep ordered, individually addressable videos",()=>{
+ const specs=[
+  ["biostatistics-data-analysis",10,/العينة/,/السببية/],
+  ["science-general-chemistry",12,/الاتزان الديناميكي/,/الحموضة/],
+  ["psych-learning-memory",16,/الاشتراط الكلاسيكي/,/للمذاكرة/],
+ ];
+ for(const [slug,count,required,end] of specs){
+  const [row]=api.series(slug);
+  assert.equal(row.curated,true);
+  assert.equal(row.clips.length,count);
+  assert.ok(row.clips.some(c=>required.test(c.title)),slug);
+  assert.match(row.clips.at(-1).title,end);
+ }
+});
