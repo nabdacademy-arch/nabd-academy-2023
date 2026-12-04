@@ -99,9 +99,16 @@ function clearDraft(id){
   const records=safeRead(DRAFT_KEY,{});
   if(records && typeof records==="object"&&!Array.isArray(records)){delete records[id];safeWrite(DRAFT_KEY,records);}
 }
+function readHistory(){
+  try{
+    const raw=localStorage.getItem(HISTORY_KEY);
+    if(raw===null)return [];
+    const rows=JSON.parse(raw);
+    return Array.isArray(rows)?rows:null;
+  }catch{return null;}
+}
 function completionHistory(){
-  const v=safeRead(HISTORY_KEY,[]);
-  return Array.isArray(v)?v.filter(item=>item&&typeof item.caseId==="string"&&Number.isFinite(item.score)).slice(-40):[];
+  return (readHistory()??[]).filter(item=>item&&typeof item.caseId==="string"&&Number.isFinite(item.score)).slice(-40);
 }
 function renderHistory(){
   const records=completionHistory();
@@ -343,9 +350,9 @@ function renderReport({record=false}={}){
   if(!isFinished(current,picks))return;
   const result=grade(current,picks),signature=current.id+":"+picks.join(",");
   if(record && signature!==lastRecorded){
-    const records=completionHistory();
-    records.push({caseId:current.id,score:result.score,maxPoints:result.maxPoints,at:new Date().toISOString(),answers:[...picks],revision:current.revision??1});
-    if(safeWrite(HISTORY_KEY,records.slice(-40))){
+    const records=readHistory();
+    const attempt={caseId:current.id,score:result.score,maxPoints:result.maxPoints,at:new Date().toISOString(),answers:[...picks],revision:current.revision??1};
+    if(records && safeWrite(HISTORY_KEY,[...records.slice(-39),attempt])){
       lastRecorded=signature;
       clearDraft(current.id);
     }else{

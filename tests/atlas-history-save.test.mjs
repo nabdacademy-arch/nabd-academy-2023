@@ -55,3 +55,24 @@ for(const initiallyFull of [false,true]){
     assert.deepEqual(JSON.parse(values.get("draft")),{other:{step:1}});
   });
 }
+
+test("unreadable completion history preserves the stored history and resumable draft",()=>{
+  for(const original of ["{", "null", "{}", "read denied"]){
+    const draft=JSON.stringify({practice:{step:0,picks:[0],revision:1}});
+    const values=new Map([["draft",draft],["history",original]]);
+    const writes=[];
+    const page=session({
+      getItem(key){
+        if(key==="history" && original==="read denied") throw Error("unavailable");
+        return values.get(key)??null;
+      },
+      setItem(key,value){writes.push(key);values.set(key,value);}
+    });
+    page.finish();
+    assert.equal(values.get("history"),original);
+    assert.equal(values.get("draft"),draft);
+    assert.equal(writes.includes("history"),false);
+    assert.equal(page.nodes.get("storageWarning").textContent,"saveWarning");
+    assert.equal(page.nodes.get("finalScore").textContent,"1 / 1");
+  }
+});
