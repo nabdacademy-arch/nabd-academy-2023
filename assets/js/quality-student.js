@@ -377,6 +377,11 @@ function tick(){
 }
 $("ql-student-form").addEventListener("submit",e=>{e.preventDefault();submit(false)});
 $("ql-exit-paper").addEventListener("click",()=>{
+ if(submitting){
+   message("ql-paper-status",tr("جارٍ التحقق من استلام الخادم. انتظر قبل العودة إلى قائمة الامتحانات.",
+     "Waiting for the server receipt. Please wait before returning to the exam list."));
+   return;
+ }
  if(!window.confirm(tr("العودة لقائمة الامتحانات دون تسليم؟ لن تُحفظ الإجابات غير المرسلة.",
  "Return to exam list without submitting? Unsaved answers will be lost.")))return;
  if(timer){clearInterval(timer);timer=null}
