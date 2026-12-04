@@ -18,3 +18,8 @@ class OrchestratorTests(unittest.TestCase):
     def test_unknown_health(self):
         for value in [{}, None, {"a": "true"}]:
             self.assertEqual(assess_health(value)["status"], "unknown")
+
+    def test_unnamed_observation_is_unknown(self):
+        for observations in ({"": True}, {" \t": False}, {"service": True, " ": True}):
+            with self.subTest(observations=observations):
+                self.assertEqual(assess_health(observations), {"status": "unknown", "failed": []})
