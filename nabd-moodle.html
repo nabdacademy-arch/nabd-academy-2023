@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/css/nabd-structured-study.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 <link rel="stylesheet" href="assets/css/nabd-welcome.css?v=1">
+<link rel="stylesheet" href="assets/css/student-academic-path.css?v=1">
 </head>
 <body class="mdl-body" data-moodle-root>
 <a class="mdl-skip" href="#mdl-main">تجاوز إلى المحتوى</a>
@@ -64,6 +65,13 @@
   <p data-ar="تم تسجيل الدخول، لكن دور هذا الحساب ليس طالبًا. افتح حساب طالب معتمدًا للوصول إلى الدورات والامتحانات." data-en="You are signed in, but this account is not a student account. Use your registered student account.">تم تسجيل الدخول، لكن دور هذا الحساب ليس طالبًا. افتح حساب طالب معتمدًا للوصول إلى الدورات والامتحانات.</p>
   <button class="mdl-outline" id="mdl-change-account" type="button" data-ar="تغيير الحساب" data-en="Switch account">تغيير الحساب</button>
 </section>
+<section id="mdl-path-setup" class="academic-setup" hidden>
+  <h2 data-ar="مسارك الدراسي" data-en="Your study path">مسارك الدراسي</h2>
+  <p id="mdl-path-message" role="status"></p>
+  <a class="mdl-primary" href="portal.html" data-ar="اذهب إلى بوابة الطالب" data-en="Open Student Portal">اذهب إلى بوابة الطالب</a>
+  <button class="mdl-outline" id="mdl-path-retry" type="button" data-ar="أعد التحقق" data-en="Check again">أعد التحقق</button>
+  <button class="mdl-outline" id="mdl-path-sign-out" type="button" data-ar="تسجيل الخروج" data-en="Sign out">تسجيل الخروج</button>
+</section>
 <div id="mdl-app" hidden>
   <section id="mdl-overview" class="mdl-welcome">
     <div class="mdl-overline"><span class="mdl-live"></span> NABD ACADEMIC EXPERIENCE · STUDENT PORTAL</div>
@@ -72,6 +80,7 @@
         <p class="mdl-greeting" data-ar="لوحتك الأكاديمية الشخصية" data-en="Your personal academic dashboard">لوحتك الأكاديمية الشخصية</p>
         <h1 id="mdl-student-name">—</h1>
         <p id="mdl-student-email" class="mdl-email" dir="ltr">—</p>
+        <p class="academic-label" id="mdl-academic-label"></p>
         <p class="mdl-welcome-note" data-ar="تعلّم، اختبر معرفتك، وتابع نتائجك — في مكان واحد داخل أكاديمية نبض للعلوم الطبية." data-en="Learn, take assessments and follow your results in one connected academy space.">تعلّم، اختبر معرفتك، وتابع نتائجك — في مكان واحد داخل أكاديمية نبض للعلوم الطبية.</p>
       </div>
       <div class="mdl-profile-actions">
@@ -92,7 +101,7 @@
     <div id="mdl-exams" class="mdl-exam-grid" aria-live="polite"><p class="mdl-empty">جارٍ تحميل الامتحانات…</p></div>
   </section>
   <section class="mdl-section" id="mdl-courses-section" aria-labelledby="mdl-courses-title">
-    <div class="mdl-section-head"><div><span class="mdl-section-no">02 / ACADEMY COURSES</span><h2 id="mdl-courses-title" data-ar="الدورات التعليمية المتاحة" data-en="Available academy courses">الدورات التعليمية المتاحة</h2><p data-ar="خمس دورات طبية فعلية من قاعدة بيانات الأكاديمية. يمكنك التسجيل فيها مباشرة بحسابك." data-en="Five real medical courses from the academy catalog. Enroll directly using your student account.">خمس دورات طبية فعلية من قاعدة بيانات الأكاديمية. يمكنك التسجيل فيها مباشرة بحسابك.</p></div><span id="mdl-course-total" class="mdl-count-pill">—</span></div>
+    <div class="mdl-section-head"><div><span class="mdl-section-no">02 / ACADEMY COURSES</span><h2 id="mdl-courses-title" data-ar="الدورات التعليمية المتاحة" data-en="Available academy courses">الدورات التعليمية المتاحة</h2><p data-ar="تظهر هنا المساقات المفتوحة لتخصصك. يمكنك التسجيل فيها بحسابك." data-en="See courses open to your specialty. Enroll using your student account.">تظهر هنا المساقات المفتوحة لتخصصك. يمكنك التسجيل فيها بحسابك.</p></div><span id="mdl-course-total" class="mdl-count-pill">—</span></div>
     <div id="mdl-courses" class="mdl-course-grid" aria-live="polite"><p class="mdl-empty">جارٍ تحميل الدورات…</p></div>
     <p class="mdl-alert" id="mdl-course-message" role="status" hidden></p>
   </section>
@@ -119,7 +128,8 @@
 <script defer src="assets/js/nabd-lecture-signature.js?v=3"></script>
 <script defer src="assets/js/nabd-study-units.js?v=1"></script>
 <script defer src="assets/js/nabd-structured-study.js?v=1"></script>
-<script defer src="assets/js/nabd-moodle.js?v=7"></script>
+<script defer src="assets/js/student-academic-path.js?v=1"></script>
+<script defer src="assets/js/nabd-moodle.js?v=8"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer data-nabd-nexus="moodle" src="assets/js/nabd-nexus.js?v=2"></script>
 </body></html>

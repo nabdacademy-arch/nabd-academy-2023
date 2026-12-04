@@ -1,0 +1,9 @@
+.academic-fields{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.academic-fields label{min-width:0}
+.academic-fields select{display:block;width:100%;margin-top:.35rem;background:#102846;color:#f1f7ff;border:1px solid #7093b4;border-radius:.6rem;padding:.65rem;font:inherit;min-height:44px}
+.academic-fields select:focus-visible,.academic-setup button:focus-visible{outline:2px solid #facb7c;outline-offset:2px}
+.academic-setup{border:1px solid #769abc;border-radius:1rem;background:#0c243c;padding:1rem;color:#f3f8ff;margin:1rem 0}
+.academic-setup h2,.academic-setup p{margin:0 0 .5rem}
+.academic-label{display:inline-block;margin-top:.65rem;padding:.4rem .7rem;border-radius:.6rem;background:#d8edf9;color:#113653;font-weight:750}
+.academic-label[hidden],.academic-setup [hidden],.academic-setup[hidden],#studentSubjectLink[hidden]{display:none!important}
+@media(max-width:460px){.academic-fields{grid-template-columns:1fr}}

@@ -6,7 +6,7 @@
 if(!document.querySelector("[data-moodle-root]"))return;
 const $=id=>document.getElementById(id);
 const db=window.nabdSupabase;
-const state={user:null,profile:null,courses:null,enrollments:null,exams:null,grades:null,language:"ar",loading:false};
+const state={user:null,profile:null,academicPath:null,courses:null,enrollments:null,exams:null,grades:null,language:"ar",loading:false};
 const symbols={"medical-terminology":"ABC","general-anatomy":"♧",physiology:"♥",biochemistry:"⬡",pathology:"✚"};
 const t=(ar,en)=>state.language==="ar"?ar:en;
 const classroomLabels=new Map([["Lessons & lectures","الدروس والمحاضرات"],["Open lecture","فتح المحاضرة"],["External study paths","مسارات تعليمية خارجية"],["Private course attachment","مرفق خاص بالدورة"],["Open attachment","فتح المرفق"],["Open attachment ↗","فتح المرفق ↗"],["Preparing private attachment…","جارٍ تجهيز المرفق الخاص…"],["Private link expires after 10 minutes. Reopen to refresh.","الرابط الخاص ينتهي بعد 10 دقائق. أغلق المعاينة وأعد فتحها لتجديده."],["Could not open attachment. Close and try again.","تعذر فتح المرفق. أغلقه وحاول مرة أخرى."],["Individually documented videos","فيديوهات موثقة فرديًا"],["Sources still to enumerate","مصادر لم تُفهرس بعد"],["Known video duration","إجمالي المدد المعروفة"],["Videos with known duration","فيديوهات معلومة المدة"],["Published index count","عدد المحاضرات في الفهرس المنشور"],["Published index duration","مدة الفهرس المنشور"],["Published index ↗","الفهرس المنشور ↗"],["Index figures are separate from verified individual links.","أرقام الفهرس مستقلة عن الروابط الفردية الموثقة."],["Uncounted playlists are not counted as single lectures.","قوائم التشغيل غير المحصاة لا تُحسب كمحاضرة واحدة."],["Duration not verified","المدة غير متحققة"],["Documented individual lecture","محاضرة فردية موثقة"],["Individual link — metadata needs review","رابط فردي — بياناته تحتاج مراجعة"],["Suggested external materials, not NABD recordings or approved 30-hour courses. Coverage and playback need review.","مواد خارجية مقترحة، وليست تسجيلات نبض أو دورات معتمدة لمدة 30 ساعة. تحتاج التغطية والتشغيل إلى مراجعة."],["Arabic study path","المسار العربي"],["English study path","المسار الإنجليزي"],["Series directory — open original index","فهرس سلسلة المحاضرات — افتح المصدر الأصلي"],["Playlist — multiple lessons","قائمة تشغيل — عدة محاضرات"],["Selected lecture","محاضرة مختارة"],["Source reference ↗","مرجع الرابط ↗"],["Open to load published lessons.","افتح لتحميل الدروس المنشورة."],["Load more lessons","عرض المزيد من الدروس"],["Lecture","محاضرة"],["Learning resource","مورد تعليمي"],["Learning material","مادة تعليمية"],["No preview link has been published.","لم يُنشر رابط معاينة بعد."],["Open original resource ↗","فتح المورد الأصلي ↗"],["Preview","معاينة"],["Close preview","إغلاق المعاينة"],["If preview is unavailable, use the original resource link.","إذا تعذرت المعاينة، استخدم رابط المورد الأصلي."],["Loading lessons…","جارٍ تحميل الدروس…"],["Published lessons","الدروس المنشورة"],["No published lessons yet. New materials appear here when your lecturer publishes them.","لا توجد دروس منشورة بعد. تظهر المواد الجديدة هنا بمجرد نشرها من المحاضر."],["Could not load lessons. Check your connection and try again.","تعذر تحميل الدروس. تحقق من الاتصال وأعد المحاولة."],["Retry","إعادة المحاولة"],["Open lecture","فتح المحاضرة"]]);
@@ -72,12 +72,12 @@ function applyLanguage(l){
  try{localStorage.setItem("nabdMoodleLanguage",state.language);localStorage.setItem("nabd_lang",state.language);const homeLocale=localStorage.getItem("nabdCompactHomeLanguage");if(!homeLocale||homeLocale==="ar"||homeLocale==="en")localStorage.setItem("nabdCompactHomeLanguage",state.language)}catch(_){}
  render();
 }
-function showLogin(message=""){
+function showLogin(message=""){$("mdl-path-setup").hidden=true;
  clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=false;
  notice("mdl-login-message",message,message?"error":"");
 }
-function showDenied(){
+function showDenied(){$("mdl-path-setup").hidden=true;
  clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=false;$("mdl-login").hidden=true;
 }
@@ -94,7 +94,19 @@ async function authenticate(){
    return showLogin(t("تعذر التحقق من ملف الطالب. راجع حسابك في بوابة الطلاب.","Could not verify your student profile."));
  }
  if(profileResult.data.role!=="student")return showDenied();
- state.user=user;state.profile=profileResult.data;render();showApp();
+ let path;
+ try{path=await window.NABDAcademicPath.get(db,user);}catch{path=undefined;}
+ if(!path){
+   state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();
+   $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
+   $("mdl-path-setup").hidden=false;
+   $("mdl-path-message").textContent=path===null
+     ?t("ثبّت التخصص والسنة الدراسية من بوابة الطالب أولًا.","Choose your specialty and academic year in Student Portal first.")
+     :t("تعذر التحقق من المسار الدراسي. أعد المحاولة.","Could not verify your study path. Try again.");
+   return;
+ }
+ $("mdl-path-setup").hidden=true;
+ state.user=user;state.profile=profileResult.data;state.academicPath=path;render();showApp();
  await refreshAll();
 }
 $("mdl-login-form").addEventListener("submit",async e=>{
@@ -127,7 +139,8 @@ async function signOut(){
  const retry=$("mdl-retry-sign-out");
  if(retry.disabled)return;
  retry.disabled=true;
- state.user=null;state.profile=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
+ $("mdl-path-setup").hidden=true;
+ state.user=null;state.profile=null;state.academicPath=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
  state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
  $("mdl-exit").hidden=false;retry.hidden=true;
@@ -148,6 +161,8 @@ async function signOut(){
 $("mdl-retry-sign-out").addEventListener("click",signOut);
 $("mdl-sign-out").addEventListener("click",signOut);
 $("mdl-change-account").addEventListener("click",signOut);
+$("mdl-path-sign-out").addEventListener("click",signOut);
+$("mdl-path-retry").addEventListener("click",()=>authenticate().catch(()=>{}));
 $("mdl-refresh").addEventListener("click",()=>refreshAll(true));
 $("mdl-language").addEventListener("click",()=>applyLanguage(state.language==="ar"?"en":"ar"));
 let lastSuccessfulRefresh=null;
@@ -196,6 +211,7 @@ function render(){
  const name=state.profile.full_name?.trim()||state.user.email?.split("@")[0]||t("طالب الأكاديمية","Academy Student");
  $("mdl-student-name").textContent=name;
  $("mdl-student-email").textContent=state.user.email||"";
+ $("mdl-academic-label").textContent=window.NABDAcademicPath.label(state.academicPath,state.language);
  $("mdl-avatar").textContent=name.trim().charAt(0)||"N";
  stat("mdl-live-count",state.exams===null?null:state.exams.length);
  stat("mdl-enrolled-count",state.enrollments===null?null:state.enrollments.length);
@@ -266,7 +282,7 @@ function renderCourses(){
    box.append(node("p","mdl-empty",t("تعذر التحقق من الدورات أو تسجيلاتك. جرّب التحديث.","Unable to verify courses or your enrollments.")));return;
  }
  if(state.courses.length===0){
-   box.append(node("p","mdl-empty",t("لا توجد دورات مفتوحة للتسجيل حاليًا.","There are no open courses right now.")));return;
+   box.append(node("p","mdl-empty",t("لا توجد مساقات مفتوحة لتخصصك حاليًا.","No courses are open to your specialty right now.")));return;
  }
  const byCourse=new Map(state.enrollments.map(e=>[e.course_id,e]));
  for(const course of state.courses){
