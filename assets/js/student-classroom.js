@@ -57,12 +57,43 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   const card=cards[i];if(!card||!eligible(enrollment))return;
   const node=el("details","nsc-classroom"),summary=el("summary","nsc-summary","Lessons & lectures"),body=el("div","nsc-content"),status=el("p","nsc-status","Open to load published lessons."),list=el("div","nsc-lessons"),more=action("Load more lessons");
   status.setAttribute("role","status");more.hidden=true;body.append(status,list,more);node.append(summary,body);card.append(node);
-  let offset=0,busy=false,request=0,seen=new Set(),hasLoaded=false,active=null;
+  let offset=0,busy=false,request=0,seen=new Set(),hasLoaded=false,active=null,watchObserver=null;
+  if(root.NABDWatchEvidence&&db.rpc){
+   const box=el("section","nsc-watch-evidence"),summaryText=el("p",""),submit=action(""),refresh=action(""),header=el("strong","");
+   const isArabic=()=>document.documentElement.lang==="ar";
+   const lx=(a,e)=>isArabic()?a:e;
+   header.textContent=lx("المشاهدة ومراجعة الشهادة","Viewing and certificate review");
+   submit.textContent=lx("أرسل طلب مراجعة الشهادة","Request certificate review");submit.hidden=true;
+   refresh.textContent=lx("تحديث الاستحقاق","Refresh eligibility");box.append(header,summaryText,refresh,submit);body.prepend(box);
+   summaryText.setAttribute("role","status");
+   const args={p_course:enrollment.course_id};let seq=0;
+   async function statusCheck(){
+    const serial=++seq;
+    try{const {data,error}=await db.rpc("nabd_watch_course_status",args);if(!valid()||serial!==seq)return;
+     if(error||!data)throw error;
+     if(data.configured){summaryText.textContent=lx("المحاضرات المطلوبة: ","Required lectures: ")+data.completed+"/"+data.required+" · "+
+      (data.passed?lx("الاختبار مجتاز","Assessment passed"):lx("الاختبار لم يُجتز بعد","Assessment not yet passed"));}
+     else summaryText.textContent=lx("مشاهدة مكتملة: ","Recorded lectures completed: ")+data.completed+(data.tracked?"/"+data.tracked:"")+" · "+lx("شروط الشهادة لم يحددها المدير بعد.","Certificate requirements have not been configured.");
+     submit.hidden=!data.ready;
+    }catch{if(valid()&&serial===seq){submit.hidden=true;summaryText.textContent=lx("تعذّر التحقق الآن.","Could not verify status now.");}}
+   }
+   node.addEventListener("toggle",()=>{if(node.open)void statusCheck();});
+   // Course-card refresh listens via an abortable handler removed when the card is disposed.
+   watchObserver=new AbortController();
+   card.addEventListener("nabd:watch-change",statusCheck,{signal:watchObserver.signal});
+   refresh.addEventListener("click",statusCheck);
+   submit.addEventListener("click",async()=>{
+    submit.disabled=true;
+    try{const r=await db.rpc("nabd_watch_request_review",args);if(r.error||!r.data?.request_id)throw r.error;if(valid()){submit.hidden=true;summaryText.textContent=lx("تم تسجيل طلب المراجعة. لم تُصدر شهادة.","Review request recorded. No certificate has been issued.");}}
+    catch{if(valid())summaryText.textContent=lx("تعذّر إرسال طلب المراجعة. حدّث الاستحقاق ثم حاول ثانية.","Could not request review. Refresh eligibility and try again.");}
+    finally{submit.disabled=false;}
+   });
+  }
   const studyNotes=new Map();
   function stop(restore=false){
    if(!active)return;
    const old=active;active=null;
-   old.cleanup?.();
+   old.cleanup?.();old.watch?.dispose();
    old.viewer.remove();
    old.button.setAttribute("aria-expanded","false");
    if(restore){
@@ -70,7 +101,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     else summary.focus();
    }
   }
-  function dispose(){request++;busy=false;stop();studyNotes.clear();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
+  function dispose(){watchObserver?.abort();request++;busy=false;stop();studyNotes.clear();list.replaceChildren();more.hidden=true;seen.clear();offset=0;hasLoaded=false;node.open=false;}
   mounted.add({node,dispose});
   const t=(a,e)=>document.documentElement.lang==="ar"?a:e;
   function begin(button,title,returnFocus){
@@ -126,7 +157,8 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     frame.referrerPolicy="strict-origin-when-cross-origin";
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
     frame.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;
-    frame.src=(preferStandard&&youtubeStandardEmbed(media))||media.src;stage.append(frame);
+    const embed=(preferStandard&&youtubeStandardEmbed(media))||media.src;
+    frame.src=current.watch?.src(embed)||embed;stage.append(frame);current.watch?.onFrame(frame);
    }else if(media?.kind==="video"){
     const video=el("video","nsc-study-video");video.setAttribute("aria-label",title);video.controls=true;video.preload="metadata";video.playsInline=true;video.src=media.src;
     video.addEventListener("error",()=>{
@@ -185,6 +217,18 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    const teacher=el("p","nsc-study-teacher",item.teacher||path.teacher);
    const meta=el("p","nsc-study-meta",item.kind==="series"?t("قائمة تشغيل متعددة المحاضرات","Multi-lecture playlist"):item.kind==="directory"?t("فهرس المصدر","Source directory"):item.durationSeconds?durationLabel(item.durationSeconds):t("المدة غير موثقة","Duration not verified"));
    info.append(teacher,meta);
+   if(root.NABDWatchEvidence&&db.rpc){
+    const key=item.kind==="video"&&item.metadataVerified&&item.embedAllowed!==false&&youtubeStandardEmbed(media)?new URL(media.url).searchParams.get("v"):null;
+    if(/^[A-Za-z0-9_-]{11}$/.test(key||"")&&item.durationSeconds>0){
+     const watch=el("section","");
+     viewer.watch=root.NABDWatchEvidence.mount({host:watch,db,course:enrollment.course_id,video:key,t,valid:()=>valid()&&active===viewer,
+      refreshPlayer:()=>showMedia(viewer,media,item.title,standardYouTube),
+      onChange:()=>card.dispatchEvent(new Event("nabd:watch-change"))});
+     main.append(watch);
+    }else if(item.kind==="series"||item.embedAllowed===false){
+     main.append(el("p","nsc-study-meta",t("قوائم التشغيل والروابط الخارجية لا تُحسب ضمن المشاهدة المسجلة. اختر فيديو فرديًا مدرجًا.","Playlists and external links do not count as recorded viewing. Choose a registered individual video.")));
+    }
+   }
    showMedia(viewer,media,item.title,standardYouTube);
    if(media)addSourceControls(viewer,media,item.title);
    const panel=el("section","nsc-study-panel"),tabs=el("div","nsc-study-tabs"),content=el("div","nsc-study-tab-content");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",t("أدوات المحاضرة","Lecture tools"));

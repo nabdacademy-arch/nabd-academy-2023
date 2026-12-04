@@ -23,3 +23,5 @@
 .nsc-player-options{display:grid;min-width:0;gap:7px}.nsc-player-options .nsc-study-toolbar{align-items:center}.nsc-player-options button{min-height:44px;white-space:normal}.nsc-player-options [role="status"]:empty{display:none}
 
 .nsc-study-chapter{margin:10px 0;border:1px solid #bfd4dc;border-radius:10px;overflow:hidden}.nsc-study-chapter>summary{cursor:pointer;padding:10px 12px;background:#e8f3f7;color:#123653}.nsc-study-chapter>.nsc-lesson{margin:8px}
+
+.nsc-watch-evidence{padding:10px 12px;border:1px solid #c5dce7;border-radius:9px;display:grid;gap:6px;background:#f1f8fb;color:#183c4e}.nsc-watch-evidence progress{width:100%;accent-color:#056777}.nsc-watch-evidence p{font-size:.88rem;margin:.15em 0}.nsc-watch-evidence button{justify-self:start}
