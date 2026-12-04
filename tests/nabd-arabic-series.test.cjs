@@ -88,3 +88,16 @@ test("the next three pathways keep ordered, individually addressable videos",()=
   assert.match(row.clips.at(-1).title,end);
  }
 });
+
+test("histology, psychology methods and dental materials include the closing core topics",()=>{
+ for(const [slug,n,required] of [
+  ["med-cell-tissue-foundations",16,/الدبقية/],
+  ["psych-research-foundations",15,/قراءة ورقة/],
+  ["dental-material-properties",9,/زاوية التماس/]
+ ]) {
+  const [row]=api.series(slug);
+  assert.equal(row.curated,true);
+  assert.equal(row.clips.length,n,slug);
+  assert.match(row.clips.at(-1).title,required);
+ }
+});
