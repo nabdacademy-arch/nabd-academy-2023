@@ -34,6 +34,7 @@ test("event links authorize ownership and enforce draft, publish, capacity, repl
   await assert.rejects(save(a.id,a.revision,"لقاء أول",2,"published",""),/INVALID_EVENT/);
   const ap=await save(a.id,a.revision,"لقاء أول",2,"published");
   assert.equal(ap.token,a.token);
+  await assert.rejects(save(a.id,ap.revision,"لقاء أول",2,"draft"),/CLOSE_FIRST/);
   await assert.rejects(save(a.id,a.revision,"قديم",2,"published"),/EVENT_CHANGED/);
   await login(2);
   assert.deepEqual(await list(),[]);

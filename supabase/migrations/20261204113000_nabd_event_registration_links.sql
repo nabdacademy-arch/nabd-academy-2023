@@ -83,6 +83,7 @@ begin
   if not found or e.state='archived' then raise exception 'EVENT_NOT_AVAILABLE'; end if;
   if e.revision is distinct from p_revision then raise exception 'EVENT_CHANGED'; end if;
   if p_capacity<e.signup_count then raise exception 'BELOW_REGISTERED'; end if;
+  if p_action='draft' and e.state='published' then raise exception 'CLOSE_FIRST'; end if;
   if p_action='draft' and e.state<>'draft' then raise exception 'USE_CLOSE'; end if;
   update nabd_event_private.events set title=t,speaker=sp,purpose=pu,summary=s,schedule_note=sc,
     capacity=p_capacity,state=p_action,revision=revision+1,updated_at=now()

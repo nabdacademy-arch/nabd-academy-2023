@@ -49,10 +49,13 @@ const order={
       }catch(e){return {error:{message:e.message}};}
     });tail=job.catch(()=>{});return job;
    });
-   await c.route("https://**",r=>r.request().url().includes("@supabase/supabase-js")?r.fulfill({contentType:"text/javascript",body:fixture}):r.abort());
+   await c.addInitScript({content:fixture});
+   await c.route("https://**",r=>r.abort());
    await c.route("**/assets/js/*.js*",r=>/nabd-event-registration|nabd-admin-module-finder|config\.js|supabase-client/.test(r.request().url())?r.continue():r.abort());
    const page=await c.newPage();page.on("dialog",d=>d.accept());
    await page.goto(root+"admin.html#eventRegistrations");
+   await page.locator("#app:visible").waitFor({timeout:10000});
+   await page.locator("#eventRegistrationTab").click();
    await page.locator("#nre-new").click();
    await page.locator('#nre-editor [name="title"]').fill("لقاء اختبار "+width);
    await page.locator('#nre-editor [name="speaker"]').fill("د. محاضر");
@@ -87,7 +90,7 @@ const order={
    await event.getByRole("button",{name:"أوقف التسجيل"}).click();
    await page.waitForFunction(()=>document.querySelector("#nre-status").textContent.includes("توقّف التسجيل"));
    await pub.reload();
-   await pub.waitForFunction(()=>document.querySelector("#nre-public-status").textContent.includes("غير منشور أو مغلق"));
+   await pub.waitForFunction(()=>document.querySelector("#nre-public-status").textContent.includes("غير متاح أو التسجيل مغلق"));
    await event.getByRole("button",{name:"حذف الرابط"}).click();
    await page.waitForFunction(()=>document.querySelector("#nre-status").textContent.includes("تم حذف الرابط"));
    await event.getByRole("button",{name:"المسجّلون"}).click();

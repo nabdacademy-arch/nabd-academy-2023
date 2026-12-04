@@ -10,6 +10,7 @@ const time=value=>{const d=new Date(value);return Number.isNaN(d.valueOf())?"":n
 const messages={
  DIRECTOR_REQUIRED:"هذه الأداة تتطلب تسجيل الدخول بحساب المدير.",
  INVALID_EVENT:"تحقّق من العنوان والحد الأقصى. النشر يحتاج ملخّصًا من ثمانية أحرف على الأقل.",
+ CLOSE_FIRST:"أوقف التسجيل أولًا إذا أردت إرجاع اللقاء إلى مسودة.",
  BELOW_REGISTERED:"لا يمكن أن يكون الحد الأقصى أقل من عدد المسجّلين الحالي.",
  EVENT_CHANGED:"عُدّل هذا اللقاء من مكان آخر. حدّث القائمة وافتحه من جديد.",
  EVENT_NOT_AVAILABLE:"هذا السجل غير متاح لحسابك.",
@@ -56,6 +57,7 @@ function admin(root){
    $("nre-editor-title").textContent=event?"تعديل اللقاء":"لقاء جديد";
    $("nre-publish").textContent=event?.state==="closed"?"حفظ وإعادة فتح التسجيل":event?.state==="published"?"حفظ التعديلات المنشورة":"نشر وتفعيل التسجيل";
    $("nre-draft").hidden=event?.state==="published";
+   $("nre-draft").disabled=busy||$("nre-draft").hidden;
    $("nre-editor-delete").hidden=!event;
    form.hidden=false;
    event?showLink(event):linkBox.hidden=true;
@@ -130,7 +132,7 @@ function admin(root){
  }
  function lock(set){
    busy=set;
-   ["nre-new","nre-publish","nre-draft","nre-editor-delete"].forEach(id=>$(id).disabled=set);
+   ["nre-new","nre-publish","nre-draft","nre-editor-delete"].forEach(id=>$(id).disabled=set||id==="nre-draft"&&$("nre-draft").hidden);
  }
  async function change(event,action){
    if(busy)return;
