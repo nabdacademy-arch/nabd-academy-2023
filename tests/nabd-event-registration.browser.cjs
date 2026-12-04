@@ -20,7 +20,7 @@ const fixture=`window.supabase={createClient:()=>{
 }};`;
 const order={
  nabd_event_director_list:["p_offset"],
- nabd_event_director_save:["p_id","p_revision","p_title","p_speaker","p_purpose","p_summary","p_schedule","p_capacity","p_action"],
+ nabd_event_director_save_v2:["p_id","p_revision","p_title","p_speaker","p_purpose","p_summary","p_schedule","p_capacity","p_action","p_show_in_moodle","p_urgent_in_moodle"],
  nabd_event_director_change:["p_id","p_revision","p_action"],
  nabd_event_director_signups:["p_id","p_before"],
  nabd_event_public_details:["p_token"],
@@ -32,9 +32,10 @@ const order={
  try{
   await sql.exec(`create role anon;create role authenticated;create schema auth; grant usage on schema auth to anon,authenticated;
      create function auth.uid() returns uuid language sql stable as 'select nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';
-     create table auth.users(id uuid primary key);insert into auth.users values ('${owner}');
+     create table public.profiles(id uuid,role text);create table auth.users(id uuid primary key);insert into auth.users values ('${owner}');
      create function public.is_admin() returns boolean language sql stable as 'select auth.uid()=''${owner}''::uuid';`);
   await sql.exec(src);
+  await sql.exec(fs.readFileSync("supabase/migrations/20261204113900_nabd_moodle_event_news.sql","utf8"));
   let tail=Promise.resolve();
   for(const width of [320,390,1440]){
    const c=await browser.newContext({viewport:{width,height:900}});
@@ -61,6 +62,8 @@ const order={
    await page.locator('#nre-editor [name="speaker"]').fill("د. محاضر");
    await page.locator('#nre-editor [name="summary"]').fill("ملخص تعليمي مع تفاصيل العرض");
    await page.locator('#nre-editor [name="capacity"]').fill("1");
+   assert.equal(await page.locator('[name="show_in_moodle"]').isChecked(),true);
+   await page.locator('[name="urgent_in_moodle"]').check();
    await page.locator("#nre-draft").click();
    await page.waitForFunction(()=>document.querySelector("#nre-status").textContent.includes("حفظت المسودة"));
    assert.equal(await page.locator("#nre-share").isVisible(),false);

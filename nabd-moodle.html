@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 <link rel="stylesheet" href="assets/css/nabd-welcome.css?v=1">
 <link rel="stylesheet" href="assets/css/student-academic-path.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-moodle-news.css?v=1">
 </head>
 <body class="mdl-body" data-moodle-root>
 <a class="mdl-skip" href="#mdl-main">تجاوز إلى المحتوى</a>
@@ -33,6 +34,7 @@
   <strong class="mdl-sidebar-title" data-ar="مساحتي الأكاديمية" data-en="My academic space">مساحتي الأكاديمية</strong>
   <nav class="mdl-side-nav">
     <a href="#mdl-overview" class="mdl-side-item"><span>◫</span><span data-ar="لوحة الطالب" data-en="My dashboard">لوحة الطالب</span></a>
+    <a href="#mdl-event-news" id="mdl-news-nav" class="mdl-side-item" hidden><span aria-hidden="true">◉</span><span data-ar="أخبار نبض" data-en="NABD news">أخبار نبض</span><span class="mnews-dot" id="mdl-news-nav-dot" hidden aria-hidden="true"></span><span class="mnews-sr" id="mdl-news-nav-label"></span></a>
     <a href="#mdl-exams-section" class="mdl-side-item"><span>✎</span><span data-ar="الامتحانات الآن" data-en="Live exams">الامتحانات الآن</span></a>
     <a href="#mdl-courses-section" class="mdl-side-item"><span>▤</span><span data-ar="الدورات المتاحة" data-en="Available courses">الدورات المتاحة</span></a>
     <a href="#mdl-lectures-section" class="mdl-side-item" id="mdl-lectures-nav" hidden><span>▷</span><span data-ar="محاضرات المساق" data-en="Course lectures">محاضرات المساق</span></a>
@@ -89,6 +91,18 @@
       </div>
     </div>
   </section>
+  <section class="mnews" id="mdl-event-news" aria-labelledby="mdl-news-title" hidden>
+    <div class="mnews-head">
+      <div><p class="mnews-kicker" lang="en">NABD · ANNOUNCEMENTS</p><h2 id="mdl-news-title" tabindex="-1" data-ar="أخبار نبض واللقاءات" data-en="NABD news and events">أخبار نبض واللقاءات</h2></div>
+      <div class="mnews-tools">
+        <span id="mdl-news-count" class="mnews-count" role="status" aria-live="polite" hidden></span>
+        <button type="button" class="mnews-action mnews-light" id="mdl-news-mark-all" data-ar="تمييز الكل كمقروء" data-en="Mark all as read" hidden>تمييز الكل كمقروء</button>
+        <button type="button" class="mnews-action mnews-light" id="mdl-news-retry" data-ar="إعادة التحديث" data-en="Retry refresh" hidden>إعادة التحديث</button>
+      </div>
+    </div>
+    <p id="mdl-news-note" class="mnews-note"></p>
+    <div id="mdl-news-cards" class="mnews-grid"></div>
+  </section>
   <div class="mdl-metrics">
     <article class="mdl-metric"><span class="mdl-metric-icon">✎</span><strong id="mdl-live-count">—</strong><span data-ar="امتحانات مفتوحة الآن" data-en="Active exams now">امتحانات مفتوحة الآن</span></article>
     <article class="mdl-metric"><span class="mdl-metric-icon">▤</span><strong id="mdl-enrolled-count">—</strong><span data-ar="دورات مسجّل بها" data-en="Enrolled courses">دورات مسجّل بها</span></article>
@@ -129,7 +143,8 @@
 <script defer src="assets/js/nabd-study-units.js?v=1"></script>
 <script defer src="assets/js/nabd-structured-study.js?v=1"></script>
 <script defer src="assets/js/student-academic-path.js?v=1"></script>
-<script defer src="assets/js/nabd-moodle.js?v=8"></script>
+<script defer src="assets/js/nabd-moodle-news.js?v=1"></script>
+<script defer src="assets/js/nabd-moodle.js?v=9"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer data-nabd-nexus="moodle" src="assets/js/nabd-nexus.js?v=2"></script>
 </body></html>

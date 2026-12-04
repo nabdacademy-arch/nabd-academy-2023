@@ -71,13 +71,16 @@ function applyLanguage(l){
  });
  try{localStorage.setItem("nabdMoodleLanguage",state.language);localStorage.setItem("nabd_lang",state.language);const homeLocale=localStorage.getItem("nabdCompactHomeLanguage");if(!homeLocale||homeLocale==="ar"||homeLocale==="en")localStorage.setItem("nabdCompactHomeLanguage",state.language)}catch(_){}
  render();
+ window.NABDMoodleNews?.language(state.language);
 }
 function showLogin(message=""){$("mdl-path-setup").hidden=true;
+ window.NABDMoodleNews?.stop();
  clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=false;
  notice("mdl-login-message",message,message?"error":"");
 }
 function showDenied(){$("mdl-path-setup").hidden=true;
+ window.NABDMoodleNews?.stop();
  clearLectureArea();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=false;$("mdl-login").hidden=true;
 }
@@ -97,6 +100,7 @@ async function authenticate(){
  let path;
  try{path=await window.NABDAcademicPath.get(db,user);}catch{path=undefined;}
  if(!path){
+   window.NABDMoodleNews?.stop();
    state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();
    $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
    $("mdl-path-setup").hidden=false;
@@ -107,6 +111,7 @@ async function authenticate(){
  }
  $("mdl-path-setup").hidden=true;
  state.user=user;state.profile=profileResult.data;state.academicPath=path;render();showApp();
+ window.NABDMoodleNews?.start(db,user.id,state.language);
  await refreshAll();
 }
 $("mdl-login-form").addEventListener("submit",async e=>{
@@ -139,6 +144,7 @@ async function signOut(){
  const retry=$("mdl-retry-sign-out");
  if(retry.disabled)return;
  retry.disabled=true;
+ window.NABDMoodleNews?.stop();
  $("mdl-path-setup").hidden=true;
  state.user=null;state.profile=null;state.academicPath=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
  state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();

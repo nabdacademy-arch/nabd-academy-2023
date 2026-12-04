@@ -1,0 +1,61 @@
+// NABD_PGLITE_PATH=/path/to/@electric-sql/pglite node --test tests/nabd-moodle-news.db.cjs
+const fs=require("node:fs"),assert=require("node:assert/strict"),test=require("node:test");
+const {PGlite}=require(process.env.NABD_PGLITE_PATH||"@electric-sql/pglite");
+const read=name=>fs.readFileSync("supabase/migrations/"+name,"utf8");
+const old=read("20261204113000_nabd_event_registration_links.sql"),next=read("20261204113900_nabd_moodle_event_news.sql");
+const uid=n=>"10000000-0000-0000-0000-"+String(n).padStart(12,"0");
+test("only students see opted-in published announcements, and changes retain exactly the expected public data",async()=>{
+ const pg=new PGlite();
+ try{
+  await pg.exec(`create role anon;create role authenticated;create schema auth;grant usage on schema auth to anon,authenticated;
+    create function auth.uid() returns uuid language sql stable as 'select nullif(current_setting(''request.jwt.claim.sub'',true),'''')::uuid';
+    create table auth.users(id uuid primary key);
+    create table public.profiles(id uuid primary key,role text);
+    create function public.is_admin() returns boolean language sql stable security definer as 'select exists(select 1 from public.profiles where id=auth.uid() and role=''admin'')';
+    insert into auth.users values ('${uid(1)}'),('${uid(2)}'),('${uid(3)}');
+    insert into public.profiles values ('${uid(1)}','admin'),('${uid(2)}','student'),('${uid(3)}','lecturer');`);
+  const login=(id,role="authenticated")=>pg.exec(`reset role;set request.jwt.claim.sub='${id?uid(id):""}';set role ${role};`);
+  const call=async(name,args=[])=>{const r=await pg.query("select public."+name+"("+args.map((_,i)=>"$"+(i+1)).join(",")+") AS value",args);return r.rows[0].value;};
+  const feed=()=>call("nabd_moodle_event_news");
+  const save=(title,state,listed,urgent,id=null,rev=null)=>call("nabd_event_director_save_v2",
+    [id,rev,title,"محاضر زائر","","ملخص لقاء حقيقي للتجربة فقط","الثلاثاء · غزة",1,state,listed,urgent]);
+  await pg.exec(old);
+  await login(1);
+  const oldEvent=await call("nabd_event_director_save",[null,null,"لقاء قديم خاص","","","ملخص خاص تمامًا","",20,"published"]);
+  await pg.exec("reset role");
+  await pg.exec(next);
+  await login(1);
+  assert.equal(await call("nabd_event_public_details",[oldEvent.token]).then(x=>x.title),"لقاء قديم خاص");
+  await save("خاص جديد","published",false,true);
+  await save("مسودة جديدة","draft",true,true);
+  const other=await save("لقاء عام","published",true,false);
+  const urgent=await save("لقاء عاجل","published",true,true);
+  await login(null,"anon");await assert.rejects(feed,/permission denied/);
+  await login(3);await assert.rejects(feed,/STUDENT_REQUIRED/);
+  await assert.rejects(save("محاولة تعديل","published",true,true),/DIRECTOR_REQUIRED/);
+  await login(2);
+  let rows=await feed();
+  assert.deepEqual(rows.map(r=>r.id),[urgent.id,other.id]);
+  assert.deepEqual(Object.keys(rows[0]).sort(),["id","revision","schedule_note","speaker","status","summary","title","token","urgent"]);
+  await call("nabd_event_public_signup",[urgent.token,uid(4),"اسم تجريبي","Test Name","medicine",3,"","",""]);
+  rows=await feed();
+  const full=rows.find(r=>r.id===urgent.id);
+  assert.equal(full.status,"full");assert.equal(full.token,null);
+  assert.equal(full.revision,urgent.revision);assert.ok(!JSON.stringify(rows).includes("Test Name"));
+  await login(1);
+  const updated=await save("تعديل للقاء العام","published",true,false,other.id,other.revision);
+  const closed=await call("nabd_event_director_change",[urgent.id,urgent.revision,"close"]);
+  await login(2);
+  rows=await feed();
+  assert.equal(rows.find(r=>r.id===urgent.id).status,"closed");
+  assert.equal(rows.find(r=>r.id===urgent.id).revision,closed.revision);
+  assert.equal(rows.find(r=>r.id===other.id).title,"تعديل للقاء العام");
+  await login(1);
+  await call("nabd_event_director_change",[other.id,updated.revision,"archive"]);
+  await login(2);
+  assert(!((await feed()).some(r=>r.id===other.id)));
+  await pg.exec("reset role");
+  await pg.query("update nabd_event_private.events set updated_at=now()-interval '4 days' where id=$1",[urgent.id]);
+  await login(2);assert.deepEqual(await feed(),[]);
+ }finally{await pg.close();}
+});

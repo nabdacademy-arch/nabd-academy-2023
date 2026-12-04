@@ -48,12 +48,21 @@ function admin(root){
    $("nre-link").value=publicLink(event.token);$("nre-open").href=$("nre-link").value;
    linkBox.hidden=false;
  }
+ function syncNews(){
+   const show=form.elements.show_in_moodle,urgent=form.elements.urgent_in_moodle;
+   urgent.disabled=!show.checked;
+   if(!show.checked)urgent.checked=false;
+ }
+ form.elements.show_in_moodle?.addEventListener("change",syncNews);
  function resetEditor(event=null,shouldFocus=true){
    selected=event;
    form.reset();
    for(const name of ["title","speaker","purpose","summary","capacity","schedule"]){
      if(event)form.elements[name].value=event[name==="schedule"?"schedule_note":name]??"";
    }
+   form.elements.show_in_moodle.checked=event?event.show_in_moodle===true:true;
+   form.elements.urgent_in_moodle.checked=event?.urgent_in_moodle===true;
+   syncNews();
    $("nre-editor-title").textContent=event?"تعديل اللقاء":"لقاء جديد";
    $("nre-publish").textContent=event?.state==="closed"?"حفظ وإعادة فتح التسجيل":event?.state==="published"?"حفظ التعديلات المنشورة":"نشر وتفعيل التسجيل";
    $("nre-draft").hidden=event?.state==="published";
@@ -120,6 +129,7 @@ function admin(root){
        const card=make("article",undefined,"nre-record");
        const tag=make("span",states[event.state],"nre-tag");tag.dataset.state=event.state;
        card.append(make("strong",event.title),tag,make("p",num(event.signup_count)+" / "+num(event.capacity)+" مسجّل"));
+       if(event.state==="published"&&event.show_in_moodle)card.append(make("small",event.urgent_in_moodle?"في أخبار المودل · عاجل":"في أخبار المودل"));
        const actions=make("div",undefined,"nre-actions");actions.append(button("المسجّلون",()=>roster(event)));
        if(event.state!=="archived")actions.append(button("تعديل",()=>{notice("");resetEditor(event);}));
        if(event.state==="published")actions.append(button("الرابط",()=>{showLink(event);$("nre-link").focus();}),button("أوقف التسجيل",()=>change(event,"close")));
@@ -163,14 +173,15 @@ function admin(root){
    if(action==="published"&&str("summary").length<8){notice(messages.INVALID_EVENT,true);form.elements.summary.focus();return;}
    lock(true);notice("جارٍ حفظ اللقاء…");
    try{
-     const saved=await call(client,"nabd_event_director_save",{
+     const saved=await call(client,"nabd_event_director_save_v2",{
        p_id:current?.id??null,p_revision:current?.revision??null,p_title:str("title"),p_speaker:str("speaker"),
-       p_purpose:str("purpose"),p_summary:str("summary"),p_schedule:str("schedule"),p_capacity:Number(f.get("capacity")),p_action:action
+       p_purpose:str("purpose"),p_summary:str("summary"),p_schedule:str("schedule"),p_capacity:Number(f.get("capacity")),p_action:action,
+       p_show_in_moodle:f.has("show_in_moodle"),p_urgent_in_moodle:f.has("urgent_in_moodle")
      });
      if(rev!==sessionEpoch)return;
      if(!uuid(saved?.id))throw Error();
      resetEditor(saved,false);
-     notice(action==="published"?"الرابط منشور والتسجيل مفتوح. انسخه وشاركه مع المدعوين.":"حفظت المسودة. لا يستطيع أحد التسجيل قبل النشر.");
+     notice(action==="published"?(saved.show_in_moodle?"نُشر الرابط وسيظهر الإعلان في أخبار المودل.":"نُشر الرابط للدعوات فقط، ولن يظهر في أخبار المودل."):"حفظت المسودة. لا يستطيع أحد التسجيل قبل النشر.");
      await load(0);
    }catch(e){if(rev===sessionEpoch)notice(errorText(e,"تعذّر تأكيد الحفظ. مدخلاتك ما زالت هنا. حدّث القائمة قبل إعادة الإرسال."),true);}
    finally{lock(false);}
