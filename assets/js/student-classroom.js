@@ -3,6 +3,11 @@
 "use strict";
 const pageSize=20, fields="id,course_id,kind,title,objective,description,reference,resource_url,starts_at,status,created_at,attachment_path,attachment_name";
 const eligible=e=>!!e&&["active","approved","completed","complete"].includes(String(e.status??e.enrollment_status??"").trim().toLowerCase())&&!!e.course_id;
+function youtubeStandardEmbed(media){
+ if(media?.kind!=="embed"||typeof media.src!=="string")return null;
+ const embed=media.src.match(/^https:\/\/www\.youtube-nocookie\.com(\/embed\/(?:[A-Za-z0-9_-]{11}\?playsinline=1|videoseries\?list=PL[A-Za-z0-9_-]{10,80}&playsinline=1))$/);
+ return embed?"https://www.youtube.com"+embed[1]:null;
+}
 function classify(value){
  try{
   const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password)return null;
@@ -44,6 +49,7 @@ function clear(){generation++;for(const item of mounted){item.dispose();item.nod
 function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=value=>value,viewerHost=null){
  clear();if(!container||!owner||!db)return;
  const token=generation,valid=()=>token===generation&&isCurrent();
+ let standardYouTube=false; // Opt-in for this signed-in view only; reset on remount/sign-out.
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=String(translate(text));return n}
  function action(text){const b=el("button","nsc-button",text);b.type="button";return b}
  const cards=container.querySelectorAll(".student-course-card");
@@ -99,7 +105,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    const a=el("a","nsc-study-original",caption);a.href=url;
    a.target="_blank";a.rel="noopener noreferrer";return a;
   }
-  function showMedia(current,media,title){
+  function showMedia(current,media,title,preferStandard=false){
    const {stage}=current;stage.replaceChildren();stage.classList.remove("nsc-study-unavailable","nsc-study-document");
    if(media?.kind==="embed"){
     if(root.navigator?.onLine===false){
@@ -109,7 +115,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
      const retry=action(t("إعادة المحاولة","Retry"));
      retry.addEventListener("click",()=>{
       if(active!==current||!valid()||root.navigator?.onLine===false)return;
-      showMedia(current,media,title);
+      showMedia(current,media,title,preferStandard);
       stage.querySelector("iframe")?.focus();
      });
      stage.append(notice,retry);
@@ -119,7 +125,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     frame.referrerPolicy="strict-origin-when-cross-origin";
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
     frame.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;
-    frame.src=media.src;stage.append(frame);
+    frame.src=(preferStandard&&youtubeStandardEmbed(media))||media.src;stage.append(frame);
    }else if(media?.kind==="video"){
     const video=el("video","nsc-study-video");video.setAttribute("aria-label",title);video.controls=true;video.preload="metadata";video.playsInline=true;video.src=media.src;
     video.addEventListener("error",()=>{
@@ -146,6 +152,29 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     stage.append(el("p","",t("هذا المصدر فهرس أو ملف للقراءة من مصدره. استخدم الرابط الموجود في العارض.","This source is an index or a file to open from its original link.")));
    }
   }
+  function addSourceControls(current,media,title){
+   const original=directLink(media.url,t("فتح المصدر الأصلي ↗","Open original source ↗"));
+   if(!youtubeStandardEmbed(media)){current.main.append(original);return;}
+   const tools=el("div","nsc-player-options"),row=el("div","nsc-study-toolbar");
+   const tip=el("p","nsc-study-meta",t("إذا ظهر «الفيديو غير متوفر»، جرّب المشغّل الآخر هنا. اختيارك ينطبق على بقية المحاضرات في عرضك الحالي.","If the video says it is unavailable, try the other player here. Your choice applies to the other lectures in this view."));
+   const note=el("p","nsc-study-meta");note.setAttribute("role","status");
+   const swap=action(""),retry=action(t("إعادة تحميل الفيديو","Reload video"));
+   function label(){
+    swap.textContent=standardYouTube?t("العودة إلى مشغّل الخصوصية","Use privacy-enhanced player"):t("جرّب مشغّل يوتيوب العادي هنا","Try the standard YouTube player here");
+   }
+   label();
+   function reload(){
+    if(active!==current||!valid())return;
+    showMedia(current,media,title,standardYouTube);
+    note.textContent=root.navigator?.onLine===false?t("بانتظار عودة الاتصال.","Waiting for the connection to return."):standardYouTube?t("أُعيد تحميل الفيديو بمشغّل يوتيوب العادي، داخل الصفحة.","Reloaded in the standard YouTube player, inside this page."):t("أُعيد تحميل الفيديو بمشغّل الخصوصية، داخل الصفحة.","Reloaded in the privacy-enhanced player, inside this page.");
+   }
+   swap.addEventListener("click",()=>{
+    if(active!==current||!valid())return;
+    standardYouTube=!standardYouTube;label();reload();
+   });
+   retry.addEventListener("click",reload);
+   row.append(swap,retry,original);tools.append(tip,row,note);current.main.append(tools);
+  }
   function studyViewer(item,path,trigger,track,index,returnFocus){
    const media=classify(item.url);
    const viewer=begin(trigger,item.title,returnFocus);
@@ -155,8 +184,8 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    const teacher=el("p","nsc-study-teacher",item.teacher||path.teacher);
    const meta=el("p","nsc-study-meta",item.kind==="series"?t("قائمة تشغيل متعددة المحاضرات","Multi-lecture playlist"):item.kind==="directory"?t("فهرس المصدر","Source directory"):item.durationSeconds?durationLabel(item.durationSeconds):t("المدة غير موثقة","Duration not verified"));
    info.append(teacher,meta);
-   showMedia(viewer,media,item.title);
-   if(media)main.append(directLink(media.url,t("فتح المصدر الأصلي ↗","Open original source ↗")));
+   showMedia(viewer,media,item.title,standardYouTube);
+   if(media)addSourceControls(viewer,media,item.title);
    const panel=el("section","nsc-study-panel"),tabs=el("div","nsc-study-tabs"),content=el("div","nsc-study-tab-content");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",t("أدوات المحاضرة","Lecture tools"));
    content.setAttribute("role","tabpanel");const key=String(course.slug)+":"+item.url;
    const tabDefs=[[t("التعليق النصي","Transcript"),"transcript"],[t("ملاحظات","Notes"),"notes"],[t("ملفات ومصادر","Files & sources"),"files"]];
@@ -237,8 +266,8 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     const button=action("Preview");button.setAttribute("aria-expanded","false");actions.prepend(button);
     button.addEventListener("click",()=>{
      const current=begin(button,row.title||t("مادة تعليمية","Learning material"));if(!current)return;
-     showMedia(current,media,row.title||t("مادة تعليمية","Learning material"));
-     current.main.append(directLink(media.url,t("فتح المصدر الأصلي ↗","Open original source ↗")));
+     showMedia(current,media,row.title||t("مادة تعليمية","Learning material"),standardYouTube);
+     addSourceControls(current,media,row.title||t("مادة تعليمية","Learning material"));
      position(current);
     });
    }
@@ -302,6 +331,6 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   more.addEventListener("click",load);
  });
 }
-const api={eligible,classify,readPage,mount,clear,trackStats,durationLabel};
+const api={eligible,classify,readPage,mount,clear,trackStats,durationLabel,youtubeStandardEmbed};
 if(typeof module==="object"&&module.exports)module.exports=api;else root.NABDClassroom=Object.freeze(api);
 })(typeof window!=="undefined"?window:globalThis);

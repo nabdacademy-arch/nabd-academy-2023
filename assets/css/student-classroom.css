@@ -19,3 +19,5 @@
 .nsc-study-document [hidden]{display:none!important}
 .nsc-study-stage:not(.nsc-study-unavailable):not(.nsc-study-document){min-height:200px}
 .nsc-study-expanded .nsc-study-stage:not(.nsc-study-unavailable):not(.nsc-study-document){min-height:clamp(260px,55vw,650px)}
+
+.nsc-player-options{display:grid;min-width:0;gap:7px}.nsc-player-options .nsc-study-toolbar{align-items:center}.nsc-player-options button{min-height:44px;white-space:normal}.nsc-player-options [role="status"]:empty{display:none}
