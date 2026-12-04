@@ -47,6 +47,8 @@ def check(name, url, headers, expected_json=False):
     for attempt in range(2):
         try:
             body = request_status(url, headers)
+            if not body.strip():
+                raise ValueError("Empty response body")
             if expected_json and not isinstance(json.loads(body.decode("utf-8")), list):
                 raise ValueError("Expected a JSON array from the public database endpoint")
             print(f"[OK] {name}: HTTP 200")
