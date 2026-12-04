@@ -51,6 +51,6 @@ test('NABD ZERO import and export respect unreadable device records', async t =>
   full=false; await restore(); assert.equal(writes,1);
   assert.deepEqual(JSON.parse(raw)[id],{score:1,completed:true});
   await restore(backup({[id]:{score:0}, [other]:{completed:false}}));
-  assert.deepEqual(JSON.parse(raw),{[id]:{score:1,completed:true},[other]:{score:0,completed:false}});
+  assert.deepEqual(JSON.parse(raw),{[id]:{score:1,completed:true},[other]:{completed:false}});
   node('export').click(); assert.equal(downloads,1);
 });

@@ -75,3 +75,18 @@ test('NABD ZERO is accessible internally and does not replace homepage',()=>{
   assert.match(file('zero.mjs'),/caches\.open/);
   assert.match(file('zero.mjs'),/localStorage\.setItem/);
 });
+
+test('backup distinguishes a read-only lesson from an attempted quiz scoring zero', () => {
+  const lesson = CATALOG.lessons[0];
+  const id = lesson.id;
+  const readOnly = {[id]: {completed: true}};
+  const zero = {[id]: {score: 0}};
+  const backup = progress => createBackup([lesson], progress);
+  const restore = (local, incoming) => mergeBackup([lesson], local, backup(incoming)).progress[id];
+
+  assert.deepEqual(JSON.parse(backup(readOnly)).lessons[id], {completed: true});
+  assert.deepEqual(restore({}, readOnly), {completed: true});
+  assert.deepEqual(restore(readOnly, {}), {completed: true});
+  assert.deepEqual(restore(readOnly, zero), {completed: true, score: 0});
+  assert.deepEqual(restore(zero, readOnly), {completed: true, score: 0});
+});
