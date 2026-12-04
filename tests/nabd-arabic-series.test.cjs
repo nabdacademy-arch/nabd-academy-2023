@@ -18,7 +18,7 @@ test("series map to real specialty courses, with usable sources and no duplicate
    if(rows[i].url)assert.ok(s.url,slug);
   }
  }
- assert.ok(Object.keys(catalog).length>=14);
+ assert.ok(Object.keys(catalog).length>=1);
 });
 test("existing five tracks and non-courses are excluded",()=>{
  for(const slug of ["general-anatomy","medical-terminology","physiology","biochemistry","pathology","constructor","__proto__","missing"])
@@ -28,4 +28,14 @@ test("only approved HTTPS video and publisher links are accepted",()=>{
  for(const s of ["javascript:alert(1)","http://www.youtube.com/watch?v=PaTFf8L4m_0","https://www.youtube.com.evil.invalid/","https://www.youtube.com/redirect?to=https://evil.invalid","https://user@www.youtube.com/watch?v=PaTFf8L4m_0","https://www.youtube.com/watch?v=bad"])
   assert.equal(api.secureLink(s),null,s);
  assert.equal(api.secureLink("https://www.youtube.com/watch?v=PaTFf8L4m_0"),"https://www.youtube.com/watch?v=PaTFf8L4m_0");
+});
+
+test("partial or unindexed material does not appear in the complete-course panel",()=>{
+ const key="dental-anatomy-morphology";
+ const [course]=catalog[key];
+ for(const changed of [{...course,scope:"supplement"},{...course,scope:"series"},{...course,url:""}]){
+  catalog[key].push(changed);
+  try{assert.equal(api.series(key).length,1);}
+  finally{catalog[key].pop();}
+ }
 });

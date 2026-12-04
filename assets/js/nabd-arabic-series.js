@@ -21,11 +21,11 @@ function series(slug){
  return db[slug].flatMap(s=>{
   if(!s||typeof s.title!=="string"||!s.title.trim()||typeof s.presenter!=="string"||!s.presenter.trim()||
       !Array.isArray(s.topics)||s.topics.length!==2||s.topics.some(t=>typeof t!=="string"||!t.trim())||
-      !["course","series","supplement"].includes(s.scope))return [];
+      s.scope!=="course")return [];
   const url=secureLink(s.url);
   const clips=Array.isArray(s.clips)?s.clips.filter(c=>c&&videoId.test(c.id)&&typeof c.title==="string"&&c.title.trim()):[];
-  // Do not show isolated clips as a series, or video metadata stripped of verified links.
-  if(!url&&clips.length<2)return [];
+  // Require the complete original index; selected inline clips are optional.
+  if(!url)return [];
   return [{...s,url,clips}];
  });
 }
@@ -54,9 +54,9 @@ function mount(parent,{course,enrollment,lang,isCurrent,player}){
  box.append(head,info);parent.append(box);
  for(const item of items){
   const sect=n("section","mdl-ar-item");
-  const scope=item.scope==="course"?t("مساق خارجي","External course"):item.scope==="series"?t("سلسلة محاضرات","Lecture series"):t("شرح تكميلي · تغطية جزئية","Supplementary · partial coverage");
+  const scope=t("دورة عربية كاملة","Complete Arabic course");
   sect.append(n("span","mdl-study-tag",scope),n("h4","",item.title),n("p","mdl-ar-presenter",item.presenter),n("p","mdl-ar-note",item.topics[lang==="en"?1:0]));
-  if(item.url)sect.append(anchor(item.url,t("افتح الفهرس في المصدر ↗","Open source index ↗")));
+  if(item.url)sect.append(anchor(item.url,t("افتح جميع المحاضرات في المصدر ↗","Open all lectures at the source ↗")));
   if(item.clips.length){
    const list=n("ol","mdl-ar-clips");
    for(const clip of item.clips){
