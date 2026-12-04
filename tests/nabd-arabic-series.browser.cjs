@@ -86,7 +86,10 @@ const assert=require("node:assert/strict");
   for(const [slug,count,first] of [
    ["biostatistics-data-analysis",10,"UGDBiPPiQPo"],
    ["science-general-chemistry",12,"ZEuHxehYi7w"],
-   ["psych-learning-memory",16,"K5488G5p14Q"]
+   ["psych-learning-memory",16,"K5488G5p14Q"],
+   ["med-cell-tissue-foundations",16,"6f2xCso-1lg"],
+   ["psych-research-foundations",15,"qRqSEP9Uuzk"],
+   ["dental-material-properties",9,"KE3sUMHrtKY"]
   ]){
    await page.evaluate(id=>{
     const host=document.createElement("div"), target=document.createElement("div");

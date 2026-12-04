@@ -599,6 +599,236 @@ const catalog={
         }
       ]
     }
+  ],
+  "med-cell-tissue-foundations": [
+    {
+      "title": "بيولوجيا الخلية والأنسجة البشرية",
+      "presenter": "د. إيمان نبيل · كلية الطب، جامعة الإسكندرية؛ ودرس عضلة القلب لد. أماني عبدالفتاح",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "محاضرات عربية مرتبة من العضيّات والغشاء إلى الظهارة والغدد والنسيج الضام والغضروف والعظم وأنواع العضلات والخلايا العصبية والدبقية. أطلس نبض الختامي يبقى ضمن المساق.",
+        "Ordered Arabic lectures on organelles, membranes, epithelia, glands, connective tissue, cartilage, bone, muscle types, neurons and glia. The NABD atlas project remains in the course."
+      ],
+      "url": "https://www.youtube.com/watch?v=6f2xCso-1lg",
+      "clips": [
+        {
+          "id": "6f2xCso-1lg",
+          "title": "عضيّات الخلية: غولجي والجسيمات الحالّة"
+        },
+        {
+          "id": "l0mmHpWj4q0",
+          "title": "الميتوكوندريا والبيروكسيسومات"
+        },
+        {
+          "id": "lO5lgPCKFNI",
+          "title": "الغشاء الخلوي: الدهون والبروتينات"
+        },
+        {
+          "id": "_hcnkrs9lDg",
+          "title": "من الخلايا إلى النسيج: الظهارة البسيطة"
+        },
+        {
+          "id": "-XENuno86TU",
+          "title": "تعدّد الطبقات في النسيج الظهاري"
+        },
+        {
+          "id": "j-hBrjCqaaM",
+          "title": "الظهارة الغدّية وتصنيف الغدد"
+        },
+        {
+          "id": "fxErP2a0_po",
+          "title": "المادة الأساسية في النسيج الضام"
+        },
+        {
+          "id": "Z2lJx0OBgs4",
+          "title": "ألياف النسيج الضام والمصفوفة"
+        },
+        {
+          "id": "C6QDZlTOlrc",
+          "title": "مقدمة في نسيج الغضروف"
+        },
+        {
+          "id": "v8mICuF-quA",
+          "title": "مصفوفة العظم وأغطيته"
+        },
+        {
+          "id": "As617XSlNOw",
+          "title": "بنية العظم الكثيف"
+        },
+        {
+          "id": "aaRq6DgKzfI",
+          "title": "نسيج العضلات الهيكلية"
+        },
+        {
+          "id": "8dV8SRq7kds",
+          "title": "نسيج العضلة القلبية · د. أماني عبدالفتاح"
+        },
+        {
+          "id": "4wKXKRq3edg",
+          "title": "نسيج العضلات الملساء"
+        },
+        {
+          "id": "sN3VT-T784E",
+          "title": "مدخل إلى النسيج العصبي والعصبونات"
+        },
+        {
+          "id": "rTZAck7Y_Ow",
+          "title": "الأعصاب المحيطية والخلايا الدبقية"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.youtube.com/playlist?list=PLAlbG9dixa2i6W4jSJDHrbUVtA2rxE-Tw",
+          "label": [
+            "فهرس الظهارة لدى المحاضِرة ↗",
+            "Epithelia index ↗"
+          ]
+        },
+        {
+          "url": "https://www.youtube.com/playlist?list=PLAlbG9dixa2hMeIjP1bfacwoVBwioya2l",
+          "label": [
+            "فهرس النسيج العصبي ↗",
+            "Nervous-tissue index ↗"
+          ]
+        }
+      ]
+    }
+  ],
+  "psych-research-foundations": [
+    {
+      "title": "مناهج البحث في علم النفس",
+      "presenter": "محاضرات من الجامعة الإسلامية بغزة وجامعة الملك سعود والجامعة الأسمرية الإسلامية، ومصادر منهجية أخرى",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "١٥ محاضرة مرتبة من صياغة السؤال واختيار العينة إلى أدوات البحث وتصاميمه والصدق والثبات والارتباط والأخلاقيات ووصف البيانات وقراءة الأوراق. تمارين الالتباس وتقليل البيانات والتكرار والمشروع تبقى في وحدات نبض.",
+        "15 ordered lectures on research questions, sampling, tools, design, validity, reliability, association, ethics, descriptive analysis and reading papers. NABD keeps the dedicated exercises and capstone."
+      ],
+      "url": "https://www.youtube.com/watch?v=qRqSEP9Uuzk",
+      "clips": [
+        {
+          "id": "qRqSEP9Uuzk",
+          "title": "اختيار مشكلة البحث وصياغتها · وليد شبير"
+        },
+        {
+          "id": "DJ7Q-heoTYU",
+          "title": "المفاهيم والتعريف الإجرائي · وليد شبير"
+        },
+        {
+          "id": "EXBvxw0CXxg",
+          "title": "اختيار عينة الدراسة · سناء أبو دقة"
+        },
+        {
+          "id": "FQgcppxCM1Y",
+          "title": "الملاحظة أداةً لجمع المعلومات · وليد شبير"
+        },
+        {
+          "id": "i4P3IZl-7L4",
+          "title": "الاستبيان وأسئلة البحث · وليد شبير"
+        },
+        {
+          "id": "Ue5l4IXfYcc",
+          "title": "المنهج الوصفي والمسح والمنهج التجريبي · وليد شبير"
+        },
+        {
+          "id": "sg5IsVeiZzU",
+          "title": "التصميم التجريبي · سناء أبو دقة"
+        },
+        {
+          "id": "8QINDnp9wIo",
+          "title": "الصدق في أدوات البحث · سناء أبو دقة"
+        },
+        {
+          "id": "GQT9T2tRk7k",
+          "title": "ثبات القياس · الجامعة الإسلامية بغزة"
+        },
+        {
+          "id": "xOZruo8ps6Y",
+          "title": "الارتباط والانحدار · سمير صافي"
+        },
+        {
+          "id": "4yXWyWLltPw",
+          "title": "الارتباط وحدود الاستدلال السببي · نبيل العربي"
+        },
+        {
+          "id": "Umz-w4ZG3BY",
+          "title": "أخلاقيات البحث العلمي · ١ · جامعة الملك سعود"
+        },
+        {
+          "id": "HCIwZ4a1Q4U",
+          "title": "أخلاقيات البحث العلمي · ٢ · جامعة الملك سعود"
+        },
+        {
+          "id": "1rga4mm0VFg",
+          "title": "الانحراف المعياري ووصف تشتت البيانات · مشتاق الإبراهيمي"
+        },
+        {
+          "id": "UmWTGvOIzyA",
+          "title": "قراءة ورقة بحثية · الجامعة الأسمرية الإسلامية"
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://lectures.iugaza.edu.ps/playlist/63/research-methodology",
+          "label": [
+            "فهرس منهجية البحث · الجامعة الإسلامية ↗",
+            "IUG research-methodology index ↗"
+          ]
+        }
+      ]
+    }
+  ],
+  "dental-material-properties": [
+    {
+      "title": "مواد طب الأسنان: الخصائص والاختيار",
+      "presenter": "د. هشام السعودي، د. أحمد عبدالآخر، أ.د. علاء حجازي ومصادر تعليمية عربية أخرى",
+      "scope": "course",
+      "curated": true,
+      "topics": [
+        "٩ محاضرات من بنية المادة والمرونة إلى الصلادة والمتانة واللدونة والهشاشة، ثم التمدّد والتوصيل الحراري والبلل وزاوية التماس. المقارنة بين المواد الافتراضية وقراءة جداول الأدلة ومشروع الاختيار تبقى تطبيقات ضمن وحدات نبض.",
+        "Nine Arabic lectures on structure, elasticity, hardness, toughness, ductility, brittleness, thermal expansion and conduction, and wetting/contact angle. The NABD evidence-table and material-selection exercises remain in the course units."
+      ],
+      "url": "https://www.youtube.com/watch?v=KE3sUMHrtKY",
+      "clips": [
+        {
+          "id": "KE3sUMHrtKY",
+          "title": "ترتيب الذرات والبنية المادية · د. هشام السعودي"
+        },
+        {
+          "id": "--fXUXLeou4",
+          "title": "المرونة والخواص الفيزيائية والميكانيكية · د. أحمد عبدالآخر"
+        },
+        {
+          "id": "TDnbOmqD_ho",
+          "title": "الصلادة والمتانة ومقاومة الشد · Innovate Academy"
+        },
+        {
+          "id": "-F7FZs8r3as",
+          "title": "الخواص الميكانيكية واللدونة والهشاشة · أ.د. علاء حجازي"
+        },
+        {
+          "id": "eD9wFSyMxSs",
+          "title": "خواص مواد الأسنان: متابعة المقارنة · د. أحمد عبدالآخر"
+        },
+        {
+          "id": "e6fU4TQVGYc",
+          "title": "التمدّد الحراري الطولي · مهاب عمر"
+        },
+        {
+          "id": "trj5vKo2M-U",
+          "title": "التوصيل الحراري · منصة مدرسة"
+        },
+        {
+          "id": "gjW9w1Tckss",
+          "title": "التماسك والالتصاق في مواد الأسنان · د. أحمد عبدالآخر"
+        },
+        {
+          "id": "q8CVkaPOVgw",
+          "title": "البلل وزاوية التماس والتوتر السطحي · Chemistry World"
+        }
+      ]
+    }
   ]
 };
 root.NABDArabicSeriesCatalog=Object.freeze(catalog);
