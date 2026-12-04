@@ -31,7 +31,7 @@ const path = require("node:path");
       assert.equal(await page.locator("#courseCount").innerText(),"—","public view must not pretend to have course data");
       await page.locator("#languageButton").click();
       assert.equal(await page.locator("html").getAttribute("dir"),"ltr");
-      assert.ok((await page.locator("h1").innerText()).includes("medical world"));
+      assert.ok((await page.locator("h1").innerText()).includes("Health specialties"));
       assert.equal(await page.locator("#studentAction").getAttribute("href"),"portal.html");
       assert.equal(await page.locator("a[href='nabd-partners.html']").count()>0,true);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth+8),"Campus must not overflow viewport");
