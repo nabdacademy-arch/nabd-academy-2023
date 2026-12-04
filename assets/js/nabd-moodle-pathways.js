@@ -2,13 +2,13 @@
 (function(root){
 "use strict";
 const priorities={
- medicine:[["medical-terminology","general-anatomy","physiology","biochemistry","pathology"],["pathology","physiology","general-anatomy","biochemistry","medical-terminology"]],
+ medicine:[["med-cell-tissue-foundations","medical-terminology","general-anatomy","physiology","biochemistry","pathology","med-evidence-reading"],["med-evidence-reading","pathology","physiology","med-cell-tissue-foundations","general-anatomy","biochemistry","medical-terminology"]],
  dentistry:[["medical-terminology","general-anatomy","dental-anatomy-morphology"],["dental-anatomy-morphology","general-anatomy","medical-terminology"]],
  nursing:[["medical-terminology","physiology","general-anatomy","nursing-patient-safety-quality"],["nursing-patient-safety-quality","physiology","general-anatomy","medical-terminology"]],
  physiotherapy:[["general-anatomy","physiology","physio-kinesiology"],["physio-kinesiology","physiology","general-anatomy"]],
  psychology:[["psych-learning-memory","psych-lifespan-development","psych-research-foundations"],["psych-research-foundations","psych-lifespan-development","psych-learning-memory"]],
  veterinary:[["vet-animal-welfare","vet-comparative-locomotor","vet-comparative-digestion"],["vet-comparative-locomotor","vet-comparative-digestion","vet-animal-welfare"]],
- "natural-sciences":[["biochemistry","biostatistics-data-analysis"],["biostatistics-data-analysis","biochemistry"]]
+ "natural-sciences":[["science-general-chemistry","science-life-physics","med-cell-tissue-foundations","science-inheritance-foundations","science-ecology-data","biochemistry","biostatistics-data-analysis"],["biostatistics-data-analysis","science-ecology-data","science-inheritance-foundations","science-general-chemistry","science-life-physics","med-cell-tissue-foundations","biochemistry"]]
 };
 const lessons="learning/#lesson/";
 const resources={
