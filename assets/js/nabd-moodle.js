@@ -299,6 +299,8 @@ function courseStatus(enrollment){
  return t("حالة التسجيل: ","Enrollment: ")+String(enrollment.status||"—");
 }
 let courseRenderSignature=null;
+// Hours on legacy cards are catalog values, not a completed workload audit.
+const pendingStudyHourAudit=new Set(["general-anatomy","medical-terminology","physiology","pathology"]);
 function renderCourses(pathway){
  const signature=JSON.stringify([state.user.id,state.language,state.courses,state.enrollments?.map(e=>[e.course_id,e.status]),pathway?.firstSuggested]);
  if(signature===courseRenderSignature)return;
@@ -330,6 +332,7 @@ function renderCourses(pathway){
    content.append(node("div","mdl-course-info",short?
       (Number(course.hours)>=30?String(course.hours)+t(" ساعة دراسة تقديرية"," planned study hours"):
        t("دروس إثرائية · لا تُحتسب ضمن مساقات 30 ساعة","Supplemental lessons · not a 30-hour course")):
+      pendingStudyHourAudit.has(course.slug)?t("مدة المساق قيد التدقيق","Course hours under review"):
       String(course.hours||0)+" "+t("ساعة تعليمية","learning hours")));
    const actions=node("div","mdl-course-actions");
    if(enrol){
