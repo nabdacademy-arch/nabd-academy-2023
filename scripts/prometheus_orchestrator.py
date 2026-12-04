@@ -22,7 +22,8 @@ def assess_health(observations):
     """Classify explicit synthetic/monitor observations, not live telemetry."""
     if not isinstance(observations, dict) or not observations:
         return {"status": "unknown", "failed": []}
-    if any(not isinstance(k, str) or type(v) is not bool for k,v in observations.items()):
+    if any(not isinstance(name, str) or not name.strip() or type(result) is not bool
+           for name, result in observations.items()):
         return {"status": "unknown", "failed": []}
     failed = sorted(k for k,v in observations.items() if not v)
     return {"status": "degraded" if failed else "healthy", "failed": failed}
