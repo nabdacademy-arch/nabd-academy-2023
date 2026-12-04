@@ -45,7 +45,7 @@ test("five course paths, bilingual source attribution and safe playlist previews
  assert.equal(api.classify("https://evil.test/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O").kind,"link");
 });
 
-test("lecture counts never conflate playlists with individual videos",()=>{const d=require("../assets/js/student-study-paths.js");const ar=api.trackStats(d["medical-terminology"].ar);assert.equal(ar.videos,10);assert.equal(ar.timed,10);assert.equal(ar.seconds,13140);assert.equal(api.trackStats(d.biochemistry.en).videos,9);assert.equal(d.biochemistry.en.indexedCount,34);assert.equal(api.trackStats(d["general-anatomy"].ar).videos,0);assert.equal(api.trackStats({items:[{kind:"series",url:"https://www.youtube.com/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O"}]}).videos,0);});
+test("lecture counts never conflate playlists with individual videos",()=>{const d=require("../assets/js/student-study-paths.js");const ar=api.trackStats(d["medical-terminology"].ar);assert.equal(ar.videos,10);assert.equal(ar.timed,10);assert.equal(ar.seconds,13140);assert.equal(api.trackStats(d.biochemistry.en).videos,9);assert.equal(d.biochemistry.en.indexedCount,34);assert.equal(api.trackStats(d["general-anatomy"].ar).videos,3);assert.equal(api.trackStats({items:[{kind:"series",url:"https://www.youtube.com/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O"}]}).videos,0);});
 
 test("private attachment uploads validate size, path, MIME and short-lived signed URLs",async()=>{const f=require("../assets/js/classroom-attachments.js");const id="12345678-1234-1234-1234-123456789abc",p=id+"/"+id+"/"+id+".pdf";assert.equal(f.limit,6291456);assert.ok(f.validPath(p));assert.ok(!f.validPath("../"+p));assert.throws(()=>f.typeFor({name:"a.html",size:3,type:"text/html"}));assert.throws(()=>f.typeFor({name:"a.pdf",size:f.limit+1,type:"application/pdf"}));assert.throws(()=>f.typeFor({name:"a.pdf",size:2,type:"text/html"}));let called=0;const db={storage:{from(bucket){assert.equal(bucket,f.bucket);return {upload:async(path,file,opts)=>{assert.equal(path,p);assert.equal(opts.upsert,false);assert.equal(opts.cacheControl,"0");called++;return {data:{path}}},createSignedUrl:async(path,ttl,opts)=>{assert.equal(path,p);assert.equal(ttl,600);assert.equal(opts.download,true);return {data:{signedUrl:"https://example.supabase.co/storage/v1/object/sign/"+p+"?token=mock"}}}}}}};assert.deepEqual(await f.upload(db,{name:"Notes.pdf",size:20,type:"application/pdf"},id,id,id),{attachment_path:p,attachment_name:"Notes.pdf"});assert.equal(called,1);assert.match(await f.signed(db,p,true),/token=mock$/);await assert.rejects(f.signed(db,"../bad"));});
 
@@ -59,4 +59,15 @@ test("standard YouTube fallback preserves only validated video and playlist IDs"
  const playlist=api.classify("https://www.youtube.com/playlist?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O");
  assert.equal(api.youtubeStandardEmbed(playlist),"https://www.youtube.com/embed/videoseries?list=PLTF9h-T1TcJhB0HeD3fba49FTJuwPN8_O&playsinline=1");
  for(const src of ["https://www.youtube-nocookie.com.evil.example/embed/abcdefghijk?playsinline=1","https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1&origin=evil","https://player.vimeo.com/video/12"])assert.equal(api.youtubeStandardEmbed({kind:"embed",src}),null);
+});
+
+test("Abdomen points to the verified lecturer playlist and three individual official videos",()=>{
+ const nodes=require("../assets/js/student-study-paths.js")["general-anatomy"].ar.items;
+ const series=nodes.find(row=>row.title==="البطن");
+ assert.equal(series.kind,"series");
+ assert.equal(api.classify(series.url).src,"https://www.youtube-nocookie.com/embed/videoseries?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8&playsinline=1");
+ assert.ok(!nodes.some(row=>row.url.includes("PL-lf_6wR0G5GJENBsb3q7K7QG2WU6jJTt")));
+ const videos=nodes.filter(row=>row.title.startsWith("البطن:"));
+ assert.deepEqual(videos.map(row=>[new URL(row.url).searchParams.get("v"),row.durationSeconds]),[["IXCZY0hJUP8",461],["qyFmEsLQp-I",314],["0WeIT3X-ZHc",324]]);
+ assert.ok(videos.every(row=>row.kind==="video"&&row.source===series.url&&row.metadataVerified&&api.classify(row.url).kind==="embed"));
 });
