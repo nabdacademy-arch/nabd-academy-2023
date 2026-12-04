@@ -59,7 +59,12 @@ $("hope-refresh-state").addEventListener("click",async()=>{await refresh();if(st
 $("language")?.addEventListener("change",local);
 window.nabdHopeCaptchaReady=()=>{if(!root.hidden){if(!$("hope-verification-form").hidden&&!$("hope-verification").hidden)renderCaptcha("verify");if(!$("hope-lookup-area").hidden)renderCaptcha("lookup");if(!$("hope-apply-area").hidden&&state===true)renderCaptcha("submit");}};
 const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=nabdHopeCaptchaReady";script.async=true;script.defer=true;document.head.append(script);
-async function call(body){const r=await fetch(url+"/functions/v1/nabd-hope-register",{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(body)});const d=await r.json();return d;}
+async function call(body){
+ const r=await fetch(url+"/functions/v1/nabd-hope-register",{method:"POST",headers:{"Content-Type":"application/json","apikey":key},body:JSON.stringify(body)});
+ const d=await r.json();
+ if(!r.ok&&!d?.error)throw new Error("Unconfirmed scholarship response");
+ return d;
+}
 const errors={CLOSED:["التسجيل مغلق. لم يُستقبل الطلب الجديد.","Registration is closed. No new application was submitted."],DUPLICATE_OR_CONFLICT:["تعذر تسجيل طلب جديد. إن سبق لك التقديم فاستخدم رمز المتابعة الأصلي.","A new application could not be registered. If you applied before, use your original tracking code."],INVALID_INPUT:["راجع البيانات المطلوبة.","Check the required information."],CAPTCHA_FAILED:["أعد التحقق الأمني وحاول مرة أخرى.","Repeat security verification and try again."],SERVICE_UNAVAILABLE:["الخدمة غير متاحة الآن، حاول لاحقًا بنفس رمز المتابعة.","Service unavailable; retry later using the same tracking code."]};
 function errorText(code){const a=errors[code]||errors.SERVICE_UNAVAILABLE;return t(...a);}
 $("hope-form").addEventListener("submit",async e=>{
