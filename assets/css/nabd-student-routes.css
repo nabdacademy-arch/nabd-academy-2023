@@ -1,0 +1,15 @@
+/* Student route links only. Existing page layouts, theme and content are not restyled. */
+.student-routes{scroll-margin-block-start:6rem}
+.student-routes h2{margin-block:0 .35rem}
+.student-routes .sn-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-block-start:1rem;align-items:start}
+.student-routes .sn-group{min-width:0;border:1px solid currentColor;border-radius:.6rem;padding-inline:.8rem}
+.student-routes .sn-group:first-child{grid-column:1/-1}
+.student-routes .sn-group summary{min-height:44px;padding-block:.58rem;font-weight:700;cursor:pointer}
+.student-routes .sn-group p{margin-block:.1rem .4rem}
+.student-routes .sn-group ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.25rem .5rem;list-style:none;margin:0 0 .6rem;padding:0}
+.student-routes .sn-group a,.sn-trail>a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .45rem;min-height:44px;max-width:100%;padding:.2rem .45rem;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:.18em}
+.sn-trail{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem;margin-block:0 .65rem}
+.sn-trail>span{padding-inline:.45rem;font-weight:700}
+.sn-trail small{margin-inline-start:.25rem}
+.student-routes :is(a,summary):focus-visible,.sn-trail a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:650px){.student-routes .sn-sections{grid-template-columns:minmax(0,1fr)}}
