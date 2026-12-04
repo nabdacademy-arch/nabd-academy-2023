@@ -83,3 +83,17 @@ test('lecturers can search loaded records across Arabic spelling and English cas
   assert.match(el('studio-records').innerHTML, /موارد أخرى/);
   assert.equal(pages.length, 1);
 });
+
+test('a non-finite session date leaves the page of teaching records usable', async () => {
+  const {el, pages} = await studio();
+  const records = rows(1, 3);
+  records[0].starts_at = 'infinity';
+  records[1].starts_at = '2026-12-04T10:00:00Z';
+  pages[0].resolve({data: records});
+  await tick();
+  assert.equal(el('studio-workspace').hidden, false);
+  const html = el('studio-records').innerHTML;
+  assert.match(html, /موعد غير متاح/);
+  for (const row of records) assert.ok(html.includes(row.title));
+  assert.match(el('studio-status').textContent, /تم تحميل/);
+});
