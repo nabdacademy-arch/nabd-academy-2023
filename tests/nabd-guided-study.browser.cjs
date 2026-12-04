@@ -1,0 +1,74 @@
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const sql=fs.readFileSync(require.resolve("../supabase/migrations/20261204204500_specialty_short_courses.sql"),"utf8");
+const rows=[...sql.matchAll(/\('([^']+)','(psychology|veterinary)','([^']+)','([^']+)','([^']+)',[^$]+\$lessons\$\s*([\s\S]*?)\s*\$lessons\$/g)]
+ .map(([,slug,major,code,title_ar,title_en,raw])=>({id:slug,slug,major,code,title_ar,title_en,modules:JSON.parse(raw)}));
+const guided=JSON.parse(fs.readFileSync(require.resolve("../supabase/migrations/20261204205300_psych_research_30h.sql"),"utf8").split("$curriculum$")[1]);
+rows[0]={...rows[0],modules:guided,hours:30};
+const origin=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8911/";
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"],headless:true});
+ try{
+  for(const [major,width] of [["psychology",320],["psychology",1440]]){
+   const ctx=await browser.newContext({viewport:{width,height:900}});
+   await ctx.addInitScript(({major,rows})=>{
+    let signed=true,enrolled=null,failedOnce=false;
+    const allowed=rows.filter(c=>c.major===major);
+    window.supabase={createClient:()=>({
+     auth:{getUser:async()=>({data:{user:signed?{id:"fixture"}:null}}),signOut:async()=>{signed=false;return {};}},
+     from(tab){let id="";
+      return {select(){return this;},eq(k,v){if(k==="id")id=v;return this;},order(){return this;},
+       limit:async()=>({data:tab==="courses"?allowed.map(({modules,...c})=>c):tab==="enrollments"&&enrolled?[{course_id:enrolled,status:"active"}]:[]}),
+       maybeSingle:async()=>{
+        if(tab==="profiles")return {data:{role:"student"}};
+        if(tab==="courses"){
+         if(!failedOnce){failedOnce=true;return {error:{message:"fixture offline"}};}
+         return {data:id===enrolled?allowed.find(c=>c.id===id):null};
+        }
+        return {data:{major_code:major,academic_year:1}};
+       }};
+     },
+     rpc:async(n,a)=>{
+      if(n==="nabd_moodle_self_enroll"&&allowed.some(c=>c.id===a.p_course_id)){enrolled=a.p_course_id;return {data:[{course_id:enrolled}]};}
+      return {data:[]};
+     }
+    })};
+   },{major,rows});
+   await ctx.route("https://**",r=>r.abort());
+   await ctx.route("**/assets/js/*.js*",r=>/nabd-moodle|nabd-short-courses|config\.js|student-academic-path|supabase-client/.test(r.request().url())?r.continue():r.abort());
+   const page=await ctx.newPage();page.on("dialog",d=>d.accept());
+   const errors=[];page.on("pageerror",e=>errors.push(e.message));
+   await page.goto(origin+"nabd-moodle.html");
+   const courses=page.locator("#mdl-courses article");
+   await courses.first().waitFor();
+   assert.equal(await courses.count(),2);
+   const slugs=await courses.evaluateAll(items=>items.map(x=>x.dataset.course));
+   assert.ok(slugs.every(s=>rows.find(c=>c.slug===s).major===major));
+   assert.equal(await page.locator(".mdl-short-lessons").count(),0);
+   await courses.filter({hasText:"مناهج البحث"}).locator("button").click();
+   const box=page.locator(".mdl-short-lessons");
+   assert.equal(await page.getByText("30 ساعة دراسة تقديرية",{exact:true}).count(),1);
+   await box.locator(":scope > summary").click();
+   await box.getByRole("button",{name:"أعد المحاولة"}).click();
+   await box.locator("li").first().waitFor();
+   assert.equal(await box.locator(":scope > ol > li").count(),10);
+   await box.locator("li").first().locator("summary").first().click();
+   assert.equal(await box.locator("li").first().locator(".mdl-unit-work > li").count(),4);
+   await box.locator("li").first().getByText("قارن إجابتك",{exact:true}).click();
+   assert.equal(await box.getByRole("link",{name:"اقرأ المرجع"}).count(),1);
+   await page.locator("#mdl-refresh").click();
+   assert.equal(await box.locator(":scope > ol > li").count(),10);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.locator("#mdl-language").click();
+   await box.getByText("Open course units",{exact:true}).click();
+   await box.locator("li").first().waitFor();
+   assert.equal(await box.locator(":scope > ol > li").count(),10);
+   await page.locator("#mdl-sign-out").click();
+   assert.equal(await box.count(),0);
+   assert.deepEqual(errors,[]);
+   await ctx.close();
+   console.log(major+": correct catalog, enrollment, retry, all lessons, review, refresh, English and sign-out");
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

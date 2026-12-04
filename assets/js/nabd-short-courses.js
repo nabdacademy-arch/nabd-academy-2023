@@ -6,20 +6,27 @@ const has=slug=>slugs.has(slug);
 const tidy=(list,lang)=>Array.isArray(list)&&list.length===2&&list.every(s=>typeof s==="string"&&s.trim())?list[lang==="en"?1:0]:null;
 function lessons(modules,lang){
  if(!Array.isArray(modules))return [];
- return modules.filter(m=>m?.kind==="nabd-short-lesson-v1").map(m=>{
+ return modules.filter(m=>["nabd-short-lesson-v1","nabd-guided-lesson-v1"].includes(m?.kind)).map(m=>{
+  const guided=m.kind==="nabd-guided-lesson-v1";
+  const work=guided&&Array.isArray(m.work)?m.work.map(w=>({label:tidy(w?.label,lang),task:tidy(w?.task,lang),minutes:w?.minutes})):null;
   const title=tidy(m.title,lang),practice=tidy(m.practice,lang),answer=tidy(m.answer,lang);
   const body=Array.isArray(m.body)&&m.body.length===4&&m.body.every(s=>typeof s==="string"&&s.trim())?m.body.slice(lang==="en"?2:0,lang==="en"?4:2):[];
   let source="";
   try{const u=new URL(m.source);if(u.protocol==="https:"&&!u.username&&!u.password)source=u.href;}catch{}
-  return {title,body,practice,answer,source};
- }).filter(l=>l.title&&l.body.length&&l.practice&&l.answer&&l.source);
+  return {title,body,practice,answer,source,guided,work};
+ }).filter(l=>l.title&&l.body.length&&l.practice&&l.answer&&l.source&&(!l.guided||
+   l.work?.length>=2&&l.work.every(w=>w.label&&w.task&&Number.isInteger(w.minutes)&&w.minutes>0)));
+}
+function workMinutes(items){
+ return items.reduce((total,item)=>total+(item.work||[]).reduce((sum,w)=>sum+w.minutes,0),0);
 }
 function mount(parent,{course,enrollment,db,lang,isCurrent}){
+ const planned=Number(course?.hours)>=30;
  if(!has(course?.slug)||enrollment?.course_id!==course.id||!["active","enrolled","completed"].includes(enrollment?.status)||!db)return;
  const t=(a,b)=>lang==="en"?b:a;
  const n=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el;};
  const box=n("details");box.className="mdl-short-lessons";
- const summary=n("summary",t("افتح الدروس المكتوبة","Open written lessons"));
+ const summary=n("summary",planned?t("افتح وحدات المساق","Open course units"):t("افتح الدروس المكتوبة","Open written lessons"));
  const feedback=n("p");feedback.setAttribute("role","status");
  const retry=n("button",t("أعد المحاولة","Try again"));retry.type="button";retry.hidden=true;
  const list=n("ol");box.append(summary,feedback,retry,list);parent.append(box);
@@ -32,14 +39,25 @@ function mount(parent,{course,enrollment,db,lang,isCurrent}){
    if(error||!data)throw Error("LESSONS_UNAVAILABLE");
    if(!box.isConnected||!isCurrent())return;
    const items=lessons(data.modules,lang);
-   if(!items.length)throw Error("LESSONS_UNAVAILABLE");
-   feedback.textContent=t("دروس وتمارين ذاتية للمراجعة، وليست اختبارًا رسميًا.","Lessons and self-checks for practice, not a formal assessment.");
+   if(!items.length||planned&&(items.some(l=>!l.guided)||workMinutes(items)!==Number(course.hours)*60))throw Error("LESSONS_UNAVAILABLE");
+   feedback.textContent=planned?
+    t("الوقت تقديري للقراءة والتطبيق والمراجعة، وليس حضورًا موثقًا. اشتغل على بيانات اصطناعية فقط.","Times are estimated for reading, application and review, not verified attendance. Use synthetic data only."):
+    t("دروس وتمارين ذاتية للمراجعة، وليست اختبارًا رسميًا.","Lessons and self-checks for practice, not a formal assessment.");
    for(const item of items){
     const li=n("li"),details=n("details"),heading=n("summary",item.title);
     const goal=n("p",item.practice),task=n("details"),reveal=n("summary",t("قارن إجابتك","Compare your answer"));
     const source=n("a",t("اقرأ المرجع","Read the source"));source.href=item.source;source.target="_blank";source.rel="noopener noreferrer";
     task.append(reveal,n("p",item.answer));
-    details.append(heading,...item.body.map(p=>n("p",p)),n("strong",t("جرّب بنفسك","Try it yourself")),goal,task,source);
+    details.append(heading,...item.body.map(p=>n("p",p)));
+    if(item.guided){
+     const schedule=n("ul");schedule.className="mdl-unit-work";
+     for(const work of item.work){
+      const step=n("li");
+      step.append(n("strong",work.label+" · "+work.minutes+t(" دقيقة"," min")),n("p",work.task));schedule.append(step);
+     }
+     details.append(n("h4",t("خطة العمل لهذه الوحدة","Work plan for this unit")),schedule);
+    }
+    details.append(n("strong",t("جرّب بنفسك","Try it yourself")),goal,task,source);
     li.append(details);list.append(li);
    }
    loaded=true;
@@ -49,7 +67,7 @@ function mount(parent,{course,enrollment,db,lang,isCurrent}){
  }
  box.addEventListener("toggle",open);retry.addEventListener("click",open);
 }
-const api=Object.freeze({has,lessons,mount});
+const api=Object.freeze({has,lessons,workMinutes,mount});
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 root.NABDShortCourses=api;
 })(typeof window!=="undefined"?window:globalThis);

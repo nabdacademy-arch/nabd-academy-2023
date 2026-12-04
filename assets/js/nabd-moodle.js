@@ -327,7 +327,9 @@ function renderCourses(pathway){
       state.language==="en"?(course.description_en||course.description_ar||""):
         (course.description_ar||course.description_en||"")));
    const short=window.NABDShortCourses?.has(course.slug);
-   content.append(node("div","mdl-course-info",short?t("دورة قصيرة · 3 دروس مكتوبة","Short course · 3 written lessons"):
+   content.append(node("div","mdl-course-info",short?
+      (Number(course.hours)>=30?String(course.hours)+t(" ساعة دراسة تقديرية"," planned study hours"):
+       t("دروس إثرائية · لا تُحتسب ضمن مساقات 30 ساعة","Supplemental lessons · not a 30-hour course")):
       String(course.hours||0)+" "+t("ساعة تعليمية","learning hours")));
    const actions=node("div","mdl-course-actions");
    if(enrol){
