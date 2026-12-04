@@ -43,6 +43,7 @@ test("physiology practice is four bilingual units and never misrepresented as re
   assert.ok(lessons.every(l=>api.workMinutes([l])===120));
  }
  assert.match(js,/Tracked required videos/);
- assert.match(js,/8 estimated applied study hours/);
+ assert.match(js,/estimated applied study hours/);
+ assert.match(js,/nabd_moodle_physiology_study_plan",minutes:480/);
  assert.doesNotMatch(sql,/update public|insert into public|delete from/i);
 });

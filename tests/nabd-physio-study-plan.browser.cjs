@@ -38,7 +38,7 @@ const modules=JSON.parse(fs.readFileSync(require.resolve("../supabase/migrations
    assert.equal(await box.locator(":scope > ol > li").count(),4);
    assert.match(await box.locator('[role="status"]').innerText(),/ليست اختبارًا/);
    assert.equal(await p.evaluate(()=>fixtureRequests),1);
-   assert.match(await card.locator(".mdl-course-info").innerText(),seconds?/تتجاوز ٣٠ ساعة/:/قيد التدقيق/);
+   assert.match(await card.locator(".mdl-course-info").innerText(),seconds?/تبلغ ٣٠ ساعة/:/قيد التدقيق/);
    await p.locator("#mdl-sign-out").click();assert.equal(await box.count(),0);
   }else{assert.equal(await card.locator(".mdl-short-lessons").count(),0);}
   assert.deepEqual(errors,[]);await ctx.close();
