@@ -1,7 +1,7 @@
 /* Existing course RLS limits reads to the verified student's specialty. */
 (function(root){
 "use strict";
-const slugs=new Set(["psych-research-foundations","psych-learning-memory","vet-animal-welfare","vet-comparative-digestion","biostatistics-data-analysis","psych-lifespan-development","vet-comparative-locomotor","dental-anatomy-morphology","physio-kinesiology","nursing-patient-safety-quality","med-evidence-reading","med-cell-tissue-foundations","science-general-chemistry","science-life-physics","science-ecology-data","science-inheritance-foundations"]);
+const slugs=new Set(["psych-research-foundations","psych-learning-memory","vet-animal-welfare","vet-comparative-digestion","biostatistics-data-analysis","psych-lifespan-development","vet-comparative-locomotor","dental-anatomy-morphology","physio-kinesiology","nursing-patient-safety-quality","med-evidence-reading","med-cell-tissue-foundations","science-general-chemistry","science-life-physics","science-ecology-data","science-inheritance-foundations","dental-oral-tissues-development","dental-material-properties","physio-function-participation","psych-cognition-attention","vet-general-physiology"]);
 const has=slug=>slugs.has(slug);
 const tidy=(list,lang)=>Array.isArray(list)&&list.length===2&&list.every(s=>typeof s==="string"&&s.trim())?list[lang==="en"?1:0]:null;
 function lessons(modules,lang){
