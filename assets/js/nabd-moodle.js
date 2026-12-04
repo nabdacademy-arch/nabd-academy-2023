@@ -329,11 +329,12 @@ function renderCourses(pathway){
       state.language==="en"?(course.description_en||course.description_ar||""):
         (course.description_ar||course.description_en||"")));
    const short=window.NABDShortCourses?.has(course.slug);
-   content.append(node("div","mdl-course-info",short?
+   const hoursLabel=node("div","mdl-course-info",short?
       (Number(course.hours)>=30?String(course.hours)+t(" ساعة دراسة تقديرية"," planned study hours"):
        t("دروس إثرائية · لا تُحتسب ضمن مساقات 30 ساعة","Supplemental lessons · not a 30-hour course")):
       pendingStudyHourAudit.has(course.slug)?t("مدة المساق قيد التدقيق","Course hours under review"):
-      String(course.hours||0)+" "+t("ساعة تعليمية","learning hours")));
+      String(course.hours||0)+" "+t("ساعة تعليمية","learning hours"));
+   content.append(hoursLabel);
    const actions=node("div","mdl-course-actions");
    if(enrol){
      actions.append(node("span","mdl-pill "+(enrol.status==="completed"?"graded":""),courseStatus(enrol)));
@@ -350,9 +351,9 @@ function renderCourses(pathway){
      actions.append(button);
    }
    content.append(actions);
-   if(short){
+   if(short||course.slug==="physiology"){
      const owner=state.user;
-     window.NABDShortCourses.mount(content,{course,enrollment:enrol,db,lang:state.language,isCurrent:()=>state.user===owner&&!$("mdl-app").hidden});
+     window.NABDShortCourses?.mount(content,{course,enrollment:enrol,db,lang:state.language,isCurrent:()=>state.user===owner&&!$("mdl-app").hidden,showPlan:text=>{hoursLabel.textContent=text;}});
    }
    card.append(content);box.append(card);
  }

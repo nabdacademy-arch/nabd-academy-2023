@@ -1,7 +1,7 @@
 /* Existing course RLS limits reads to the verified student's specialty. */
 (function(root){
 "use strict";
-const slugs=new Set(["psych-research-foundations","psych-learning-memory","vet-animal-welfare","vet-comparative-digestion","biostatistics-data-analysis","psych-lifespan-development","vet-comparative-locomotor","dental-anatomy-morphology","physio-kinesiology","nursing-patient-safety-quality","med-evidence-reading","med-cell-tissue-foundations","science-general-chemistry","science-life-physics","science-ecology-data","science-inheritance-foundations","dental-oral-tissues-development","dental-material-properties","physio-function-participation","psych-cognition-attention","vet-general-physiology"]);
+const slugs=new Set(["psych-research-foundations","psych-learning-memory","vet-animal-welfare","vet-comparative-digestion","biostatistics-data-analysis","psych-lifespan-development","vet-comparative-locomotor","dental-anatomy-morphology","physio-kinesiology","nursing-patient-safety-quality","med-evidence-reading","med-cell-tissue-foundations","science-general-chemistry","science-life-physics","science-ecology-data","science-inheritance-foundations","dental-oral-tissues-development","dental-material-properties","physio-function-participation","psych-cognition-attention","vet-general-physiology","nursing-team-communication","physio-evidence-rehabilitation","psych-social-behavior","vet-domestic-behavior"]);
 const has=slug=>slugs.has(slug);
 const tidy=(list,lang)=>Array.isArray(list)&&list.length===2&&list.every(s=>typeof s==="string"&&s.trim())?list[lang==="en"?1:0]:null;
 function lessons(modules,lang){
@@ -20,13 +20,14 @@ function lessons(modules,lang){
 function workMinutes(items){
  return items.reduce((total,item)=>total+(item.work||[]).reduce((sum,w)=>sum+w.minutes,0),0);
 }
-function mount(parent,{course,enrollment,db,lang,isCurrent}){
+function mount(parent,{course,enrollment,db,lang,isCurrent,showPlan}){
+ const companion=course?.slug==="physiology";
  const planned=Number(course?.hours)>=30;
- if(!has(course?.slug)||enrollment?.course_id!==course.id||!["active","enrolled","completed"].includes(enrollment?.status)||!db)return;
+ if((!has(course?.slug)&&!companion)||enrollment?.course_id!==course.id||!["active","enrolled","completed"].includes(enrollment?.status)||!db)return;
  const t=(a,b)=>lang==="en"?b:a;
  const n=(tag,text)=>{const el=document.createElement(tag);if(text)el.textContent=text;return el;};
  const box=n("details");box.className="mdl-short-lessons";
- const summary=n("summary",planned?t("افتح وحدات المساق","Open course units"):t("افتح الدروس المكتوبة","Open written lessons"));
+ const summary=n("summary",companion?t("افتح وحدات التطبيق · ٨ ساعات","Open applied units · 8 hours"):planned?t("افتح وحدات المساق","Open course units"):t("افتح الدروس المكتوبة","Open written lessons"));
  const feedback=n("p");feedback.setAttribute("role","status");
  const retry=n("button",t("أعد المحاولة","Try again"));retry.type="button";retry.hidden=true;
  const list=n("ol");box.append(summary,feedback,retry,list);parent.append(box);
@@ -35,12 +36,21 @@ function mount(parent,{course,enrollment,db,lang,isCurrent}){
   if(busy||loaded||!box.open||!isCurrent())return;
   busy=true;retry.hidden=true;feedback.textContent=t("جارٍ تحميل الدروس…","Loading lessons…");
   try{
-   const {data,error}=await db.from("courses").select("modules").eq("id",course.id).eq("status","active").maybeSingle();
+   const {data,error}=companion?await db.rpc("nabd_moodle_physiology_study_plan",{p_course:course.id}):
+    await db.from("courses").select("modules").eq("id",course.id).eq("status","active").maybeSingle();
    if(error||!data)throw Error("LESSONS_UNAVAILABLE");
    if(!box.isConnected||!isCurrent())return;
    const items=lessons(data.modules,lang);
-   if(!items.length||planned&&(items.some(l=>!l.guided)||workMinutes(items)!==Number(course.hours)*60))throw Error("LESSONS_UNAVAILABLE");
-   feedback.textContent=planned?
+   const minutes=workMinutes(items);
+   if(!items.length||(companion||planned)&&(items.some(l=>!l.guided)||minutes!==(companion?480:Number(course.hours)*60)))throw Error("LESSONS_UNAVAILABLE");
+   if(companion){
+    const secs=data.required_video_seconds;
+    if(!Number.isSafeInteger(secs)||secs<0||items.length!==4)throw Error("LESSONS_UNAVAILABLE");
+    const videoFmt=new Intl.NumberFormat(lang==="en"?"en":"ar",{maximumFractionDigits:2}).format(secs/3600);
+    feedback.textContent=t("مدة الفيديوهات المطلوبة المسجّلة: "+videoFmt+" ساعة تقريبًا، إضافة إلى ٨ ساعات تطبيق تقديرية. تمارين للمراجعة، ليست اختبارًا رسميًا أو إثبات حضور.",
+      "Tracked required videos: approximately "+videoFmt+" hours, plus 8 estimated applied study hours. Practice only, not a formal exam or proof of attendance.");
+    if(secs+minutes*60>=108000)showPlan?.(t("خطة دراسة تتجاوز ٣٠ ساعة · فيديو وتطبيق","30+ hour study plan · video and practice"));
+   }else feedback.textContent=planned?
     t("الوقت تقديري للقراءة والتطبيق والمراجعة، وليس حضورًا موثقًا. اشتغل على بيانات اصطناعية فقط.","Times are estimated for reading, application and review, not verified attendance. Use synthetic data only."):
     t("دروس وتمارين ذاتية للمراجعة، وليست اختبارًا رسميًا.","Lessons and self-checks for practice, not a formal assessment.");
    for(const item of items){
