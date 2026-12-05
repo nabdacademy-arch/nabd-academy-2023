@@ -757,6 +757,20 @@ async function countPending(){
 // Director-controlled permanent deletion of ANY exam, including one with
 // student submissions. The server RPC owns all cascading deletes in one
 // transaction. A cancellation or DB failure must leave everything intact.
+async function cleanExamSource(path){
+ const retained=" تم الاحتفاظ بملف PDF لتعذّر التحقق من مراجع التخزين.";
+ let lookup;
+ try{
+   lookup=await client.from("nabd_quality_exams").select("id").eq("source_path",path).limit(1);
+ }catch{return retained;}
+ if(!lookup||lookup.error||!Array.isArray(lookup.data))return retained;
+ if(lookup.data.length)return "";
+ const unconfirmed=" تعذّر تأكيد تنظيف ملف PDF المرتبط.";
+ try{
+   const result=await client.storage.from(bucket).remove([path]);
+   return result && result.error===null ? "" : unconfirmed;
+ }catch{return unconfirmed;}
+}
 async function deleteExam(x,trigger){
  if(!director||!x?.id)return;
  const label="«"+x.title+"»";
@@ -780,18 +794,8 @@ async function deleteExam(x,trigger){
      throw Error("تعذّر الحذف من الخادم. لم يتم تأكيد حذف الامتحان. "+raw.slice(0,160));
    }
    if(editingId===x.id)resetBuilder();
-   let fileNotice="";
-   if(x.source_path){
-     const {data:references,error:referenceError}=await client.from("nabd_quality_exams")
-       .select("id").eq("source_path",x.source_path).limit(1);
-     if(referenceError){
-       fileNotice=" تم الاحتفاظ بملف PDF لأننا لم نتمكن من التحقق من مراجع التخزين.";
-     }else if(!references?.length){
-       const {error:storageError}=await client.storage.from(bucket).remove([x.source_path]);
-       if(storageError)fileNotice=" حُذف الامتحان لكن تعذّر تنظيف ملف PDF المرتبط.";
-     }
-   }
-   await loadExams();
+   let fileNotice=x.source_path ? await cleanExamSource(x.source_path) : "";
+   try{await loadExams();}catch{fileNotice+=" تعذّر تحديث قائمة الامتحانات.";}
    status("ql-list-status","تم حذف الامتحان "+label+" نهائيًا، مع "+
      Number(data.deleted_submissions||0)+" تسليم/نتيجة و"+
      Number(data.deleted_proctor_events||0)+" حدث مراقبة."+fileNotice,"success");

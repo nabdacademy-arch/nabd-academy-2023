@@ -30,3 +30,30 @@ assert.match(db,/revoke all on function public\.nabd_quality_delete_exam\(uuid\)
 assert.match(db,/grant execute on function public\.nabd_quality_delete_exam\(uuid\) to authenticated/);
 assert.doesNotMatch(db,/drop table|truncate table|alter table public\.nabd_quality_submissions/i);
 console.log("Director-only, confirmed, transactional exam delete with submissions: PASS");
+
+const deletion = director.slice(director.indexOf("async function cleanExamSource("), director.indexOf("const closingExams"));
+for (const [references, shouldRemove, failure] of [
+  [[], true], [[{id:"other"}], false], [null, false], [{}, false], [undefined, false],
+  [[], false, "lookup"], [[], true, "storage"], [[], true, "refresh"], [[], false, "lookupError"], [[], true, "storageEmpty"]
+]) {
+  const calls = [];
+  const query = {select(){return this;}, eq(){return this;}, limit(){if(failure==="lookup")throw Error("Offline");return {data:references,error:failure==="lookupError"?{message:"unavailable"}:null};}};
+  const context = {
+    director:{}, window:{confirm:()=>true}, editingId:null, bucket:"test",
+    client:{
+      rpc:async()=>({data:{ok:true, exam_id:"sample", deleted_exams:1}}),
+      from:()=>query,
+      storage:{from:()=>({remove(paths){calls.push(...paths);if(failure==="storage")throw Error("Offline");return failure==="storageEmpty"?undefined:{error:null};}})}
+    },
+    loadExams:async()=>{if(failure==="refresh")throw Error("Offline");},
+    status:(id,message,kind)=>{context.last={message,kind};},
+    trigger:{disabled:false}
+  };
+  await new Script(deletion+';deleteExam({id:"sample",title:"Sample",source_path:"lecture.pdf"},trigger)').runInNewContext(context);
+  assert.deepEqual(calls,shouldRemove?["lecture.pdf"]:[]);
+  assert.equal(context.last.kind,"success");
+  assert.equal(context.last.message.includes("تعذّر تحديث قائمة الامتحانات"),failure==="refresh");
+  if(failure==="lookup"||failure==="lookupError")assert.match(context.last.message,/تم الاحتفاظ بملف PDF/);
+  if(failure==="storage"||failure==="storageEmpty")assert.match(context.last.message,/تعذّر تأكيد تنظيف/);
+  assert.equal(context.trigger.disabled,false);
+}
