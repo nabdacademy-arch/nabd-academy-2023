@@ -14,7 +14,7 @@ assert.match(director,/window\.confirm\("تأكيد نهائي للحذف الك
 assert.match(director,/data\.deleted_exams!==1/,"Explicit confirmation from server");
 assert.match(director,/source_path/,"Safe source file cleanup");
 const deletion=director.slice(director.indexOf("async function deleteExam"),director.indexOf("const closingExams"));
-assert.doesNotMatch(deletion,/storage\\.from\\(bucket\\)\\.remove/,"Exam deletion must not remove shared storage objects from a non-atomic client flow");
+assert.doesNotMatch(deletion,/storage\.from\(bucket\)\.remove/,"Exam deletion must not remove shared storage objects from a non-atomic client flow");
 assert.match(deletion,/احتُفظ بملف PDF المرتبط/,"Retain the source until serialized server-side cleanup exists");
 
 const directorVersion=page.match(/src="assets\/js\/quality-director\.js\?v=(\d+)"/);
