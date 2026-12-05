@@ -13,6 +13,10 @@ assert.match(director,/window\.confirm\(first\)/);
 assert.match(director,/window\.confirm\("تأكيد نهائي للحذف الكامل:/);
 assert.match(director,/data\.deleted_exams!==1/,"Explicit confirmation from server");
 assert.match(director,/source_path/,"Safe source file cleanup");
+const deletion=director.slice(director.indexOf("async function deleteExam"),director.indexOf("const closingExams"));
+assert.doesNotMatch(deletion,/storage\.from\(bucket\)\.remove/,"Exam deletion must not remove shared storage objects from a non-atomic client flow");
+assert.match(deletion,/احتُفظ بملف PDF المرتبط/,"Retain the source until serialized server-side cleanup exists");
+
 const directorVersion=page.match(/src="assets\/js\/quality-director\.js\?v=(\d+)"/);
 assert.ok(directorVersion && Number(directorVersion[1])>=14,"Load deletion-capable director script without stale cache");
 assert.match(page,/حتى مع وجود إجابات ودرجات/);
