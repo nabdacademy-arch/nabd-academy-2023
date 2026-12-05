@@ -9,7 +9,7 @@ const html = fs.readFileSync(path.join(root, 'nabd-hope.html'), 'utf8');
 const script = html.match(/src="([^"?]*nabd-hope-applications\.js)/)[1];
 const source = fs.readFileSync(path.join(root, script), 'utf8');
 
-function page(lang, consent, reply = {ok:true,state:"submitted"}) {
+function page(lang, consent, reply = {ok:true,state:"submitted"}, fileType = "application/pdf") {
   const nodes = new Map();
   const calls = [];
   function element(id) {
@@ -22,7 +22,7 @@ function page(lang, consent, reply = {ok:true,state:"submitted"}) {
   }
   const doc = {getElementById:element, querySelectorAll:()=>[], querySelector:()=>null,
     createElement:()=>({}), head:{append(){}}, documentElement:{lang}};
-  class File {size=16;}
+  class File {size=16; type=fileType;}
   class FormData extends Map {
     constructor() {
       super([['document', new File()], ['number','123456789'], ['issuer','PS'], ['kind','national_id']]);
@@ -38,7 +38,7 @@ function page(lang, consent, reply = {ok:true,state:"submitted"}) {
     return {ok:true,json:async()=>reply};
   }});
   element('hope-verify-next').listeners.click();
-  return {calls, renewChallenge(){verifyChallenge("fresh-test-token");}, setConsent(value){ consent=value; }, submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
+  return {calls, renewChallenge(){verifyChallenge("fresh-test-token");}, setConsent(value){ consent=value; }, selectType(type){fileType=type;}, submit:()=>element('hope-verification-form').listeners.submit({preventDefault(){}}),
     message:()=>element('hope-verify-message').textContent};
 }
 
@@ -76,4 +76,35 @@ test('withdrawing consent after a storage failure prevents a second upload',asyn
   await view.submit();
   assert.equal(view.calls.length,1);
   assert.match(view.message(),/consent checkbox/);
+});
+
+ 
+for (const lang of ['ar','en']) {
+  test(lang + ': rejects unsupported or undeclared document MIME types before upload',async()=>{
+    for (const type of ['image/heic','text/plain','']) {
+      const view=page(lang,'on',undefined,type);
+      await view.submit();
+      assert.equal(view.calls.length,0);
+      assert.match(view.message(),/PDF/);
+    }
+  });
+  test(lang + ': permits only PDF, JPEG and PNG document MIME types',async()=>{
+    for (const type of ['application/pdf','image/jpeg','image/png']) {
+      const view=page(lang,'on',undefined,type);
+      await view.submit();
+      assert.equal(view.calls.length,1);
+      assert.equal(view.calls[0].get('document').type,type);
+    }
+  });
+}
+ 
+test('replacing an unsupported document allows a single valid retry',async()=>{
+  const view=page('en','on',undefined,'image/heic');
+  await view.submit();
+  assert.equal(view.calls.length,0);
+  view.selectType('image/jpeg');
+  await view.submit();
+  assert.equal(view.calls.length,1);
+  assert.equal(view.calls[0].get('document').type,'image/jpeg');
+  assert.match(view.message(),/Document received/);
 });
