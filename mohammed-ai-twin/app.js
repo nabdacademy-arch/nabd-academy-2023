@@ -640,7 +640,52 @@ function renderChallengeHistory(){
   }
 }
 
-$('exportData').addEventListener('click',async()=>{
+
+/* Integrated Russian + English learning institute (offline-first lesson content). */
+const langState={track:'ru',tab:'lessons',done:JSON.parse(localStorage.getItem('mohLangDone')||'{}'),quizIndex:0,score:0,answers:[]};
+const langCourses={
+ ru:{name:'الروسية',alphabet:'А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я'.split(' '),lessons:[
+ {title:'التحية والتعارف',desc:'أول محادثة لك باللغة الروسية',items:[['Привет','مرحبًا','privet'],['Здравствуйте','مرحبًا رسميًا','zdravstvuyte'],['Меня зовут…','اسمي…','menya zovut'],['Как дела?','كيف حالك؟','kak dela'],['Спасибо','شكرًا','spasibo']]},
+ {title:'الأبجدية والنطق',desc:'تعرف إلى الحروف والأصوات الأساسية',items:[['А а','آ / a','a'],['Б б','ب / b','be'],['В в','ڤ / v','ve'],['Г г','گ / g','ge'],['Д д','د / d','de']]},
+ {title:'الأرقام من 1 إلى 10',desc:'الأعداد الأولى في حياتك اليومية',items:[['один','واحد','adin'],['два','اثنان','dva'],['три','ثلاثة','tri'],['четыре','أربعة','chityre'],['пять','خمسة','pyat']]},
+ {title:'الجمل الأساسية',desc:'كوّن جملتك الروسية الأولى',items:[['Я студент.','أنا طالب.','ya student'],['Я из Палестины.','أنا من فلسطين.','ya iz palestiny'],['Я изучаю русский.','أنا أتعلم الروسية.','ya izuchayu russkiy']]},
+ {title:'الضمائر وفعل يكون',desc:'الضمائر وبناء الجملة الاسمية',items:[['Я','أنا','ya'],['Ты','أنت','ty'],['Он / Она','هو / هي','on / ana'],['Мы','نحن','my'],['Они','هم','ani']]},
+ {title:'في المقهى',desc:'اطلب مشروبًا أو طعامًا بأدب',items:[['Воду, пожалуйста','ماء من فضلك','vodu pozhaluysta'],['Сколько стоит?','كم السعر؟','skolko stoit'],['Очень вкусно','لذيذ جدًا','ochen vkusno']]}
+ ],conversation:[['Здравствуйте!','مرحبًا!'],['Как вас зовут?','ما اسمك؟'],['Меня зовут Мохаммед.','اسمي محمد.'],['Откуда вы?','من أين أنت؟'],['Я из Палестины.','أنا من فلسطين.']]},
+ en:{name:'الإنجليزية',alphabet:'A B C D E F G H I J K L M N O P Q R S T U V W X Y Z'.split(' '),lessons:[
+ {title:'Greetings & Introductions',desc:'ابدأ محادثتك الأولى',items:[['Hello','مرحبًا','heh-low'],['Good morning','صباح الخير','good morning'],['My name is…','اسمي…','my name is'],['How are you?','كيف حالك؟','how are you'],['Nice to meet you','سعيد بلقائك','nice to meet you']]},
+ {title:'Alphabet & Sounds',desc:'الحروف والأصوات الإنجليزية',items:[['A a','إيه','ay'],['B b','بي','bee'],['C c','سي','see'],['D d','دي','dee'],['E e','إي','ee']]},
+ {title:'Numbers 1–10',desc:'الأرقام الأساسية',items:[['one','واحد','one'],['two','اثنان','two'],['three','ثلاثة','three'],['four','أربعة','four'],['five','خمسة','five']]},
+ {title:'Everyday Sentences',desc:'عبارات تستخدمها كل يوم',items:[['I am a student.','أنا طالب.','I am a student'],['I live in Gaza.','أعيش في غزة.','I live in Gaza'],['I am learning English.','أنا أتعلم الإنجليزية.','I am learning English']]},
+ {title:'Pronouns & Present Simple',desc:'الضمائر والمضارع البسيط',items:[['I','أنا','I'],['You','أنت','you'],['He / She','هو / هي','he / she'],['We','نحن','we'],['They','هم','they']]},
+ {title:'At a Café',desc:'اطلب الطعام والشراب',items:[['A glass of water, please.','كوب ماء من فضلك','a glass of water please'],['How much is it?','كم السعر؟','how much is it'],['That was delicious.','كان لذيذًا','that was delicious']]}
+ ],conversation:[['Hello!','مرحبًا!'],['What is your name?','ما اسمك؟'],['My name is Mohammed.','اسمي محمد.'],['Where are you from?','من أين أنت؟'],['I am from Palestine.','أنا من فلسطين.']]}}
+};
+const langQuiz={ru:[['ما معنى Спасибо؟',['مرحبًا','شكرًا','وداعًا'],1],['كيف تقول أنا؟',['Я','Ты','Мы'],0],['ما معنى Как дела؟',['كم السعر؟','كيف حالك؟','إلى أين؟'],1],['اختر كلمة اثنان',['один','три','два'],2]],en:[['ما معنى Hello؟',['وداعًا','مرحبًا','شكرًا'],1],['كيف تقول أنا؟',['They','We','I'],2],['ما معنى Good morning؟',['مساء الخير','صباح الخير','تصبح على خير'],1],['اختر كلمة اثنان',['one','two','three'],1]]};
+function langSave(){localStorage.setItem('mohLangDone',JSON.stringify(langState.done));}
+function langSpeak(text){if(!('speechSynthesis'in window)){toast('القراءة الصوتية غير مدعومة في هذا المتصفح.',true);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=langState.track==='ru'?'ru-RU':'en-US';u.rate=.82;speechSynthesis.speak(u);}
+function langCourse(){return langCourses[langState.track];}
+function langRender(){
+ const course=langCourse(),lessons=course.lessons,done=langState.done[langState.track]||[];
+ $('languageProgress').textContent=Math.round(done.length/lessons.length*100)+'%';$('languageProgressBar').style.width=(done.length/lessons.length*100)+'%';
+ const root=$('languageLessons');clearNode(root);
+ lessons.forEach((l,i)=>{const card=make('article','panel language-card');card.append(make('span','version-tag','UNIT '+String(i+1).padStart(2,'0')),make('h2','',l.title),make('p','',l.desc),make('small','muted',l.items.length+' مفردات وتراكيب'));
+ const b=make('button','btn '+(done.includes(i)?'ghost':'primary'),done.includes(i)?'✓ مكتمل — راجع الدرس':'ابدأ الدرس ←');b.addEventListener('click',()=>langOpenLesson(i));card.append(b);root.append(card);});
+ const alphabet=$('languageAlphabet');clearNode(alphabet);alphabet.append(make('h2','',langState.track==='ru'?'الأبجدية السيريلية':'English Alphabet'),make('p','muted',langState.track==='ru'?'33 حرفًا. استمع إلى اسم الحرف وتدرّب على تمييز شكله.':'26 letters. Tap any letter to hear its name.'));
+ const letters=make('div','alphabet-grid');course.alphabet.forEach(ch=>{const b=make('button','letter-tile',ch);b.addEventListener('click',()=>langSpeak(ch));letters.append(b);});alphabet.append(letters);
+ const vocab=$('languageVocabulary');clearNode(vocab);vocab.append(make('h2','', 'مفردات أساسية'));lessons.slice(0,3).forEach(l=>l.items.forEach(it=>{const row=make('div','vocab-row');row.append(make('strong','',it[0]),make('span','',it[1]));const b=make('button','tiny-btn','🔊');b.addEventListener('click',()=>langSpeak(it[0]));row.append(b);vocab.append(row);}));
+ const conv=$('languageConversation');clearNode(conv);conv.append(make('h2','','محادثة نموذجية'));course.conversation.forEach(pair=>{const row=make('div','conversation-line');row.append(make('strong','',pair[0]),make('span','',pair[1]));const b=make('button','tiny-btn','🔊');b.addEventListener('click',()=>langSpeak(pair[0]));row.append(b);conv.append(row);});
+ langRenderQuiz();
+}
+function langOpenLesson(index){const l=langCourse().lessons[index],root=$('languageLessons');clearNode(root);const card=make('article','panel lesson-detail');card.append(make('button','tiny-btn','← كل الدروس'));card.querySelector('button').addEventListener('click',langRender);card.append(make('h2','',l.title),make('p','muted',l.desc));l.items.forEach(it=>{const row=make('div','vocab-row');row.append(make('strong','',it[0]),make('span','',it[1]));const b=make('button','btn ghost','🔊 استمع');b.addEventListener('click',()=>langSpeak(it[0]));row.append(b);card.append(row);});const done=make('button','btn primary','✓ أكملت هذا الدرس');done.addEventListener('click',()=>{const a=langState.done[langState.track]||[];if(!a.includes(index))a.push(index);langState.done[langState.track]=a;langSave();langRender();toast('أحسنت! تم حفظ تقدمك على هذا الجهاز.');});card.append(done);root.append(card);}
+function langRenderQuiz(){const root=$('languageQuiz');clearNode(root);const qs=langQuiz[langState.track];if(langState.quizIndex>=qs.length){root.append(make('h2','', 'نتيجتك: '+langState.score+' / '+qs.length),make('p','',langState.score===qs.length?'ممتاز! إجابات كلها صحيحة.':'واصل التدريب، ثم أعد الاختبار.'));const retry=make('button','btn primary','إعادة الاختبار');retry.addEventListener('click',()=>{langState.quizIndex=0;langState.score=0;langState.answers=[];langRenderQuiz();});root.append(retry);return;}const [q,opts,answer]=qs[langState.quizIndex];root.append(make('span','version-tag','السؤال '+(langState.quizIndex+1)+' من '+qs.length),make('h2','',q));opts.forEach((o,i)=>{const b=make('button','quiz-option',o);b.addEventListener('click',()=>{if(langState.answers[langState.quizIndex]!==undefined)return;langState.answers[langState.quizIndex]=i;if(i===answer)langState.score++;toast(i===answer?'إجابة صحيحة!':'ليست الإجابة الصحيحة. الإجابة: '+opts[answer]);langState.quizIndex++;langRenderQuiz();});root.append(b);});}
+document.querySelectorAll('[data-ltab]').forEach(b=>b.addEventListener('click',()=>{langState.tab=b.dataset.ltab;document.querySelectorAll('[data-ltab]').forEach(x=>x.classList.toggle('active',x===b));['lessons','alphabet','vocabulary','conversation','quiz','coach'].forEach(k=>{const el=$(k==='lessons'?'languageLessons':'language'+k[0].toUpperCase()+k.slice(1));if(el)el.hidden=k!==langState.tab;});}));
+$('languageTrack').addEventListener('change',e=>{langState.track=e.target.value;langState.quizIndex=0;langState.score=0;langState.answers=[];langRender();});
+$('languageLevel').addEventListener('change',e=>toast('تم اختيار المستوى '+e.target.value+'. ستتدرج الوحدات حسب مستواك.'));
+$('languageAsk').addEventListener('click',async()=>{const prompt=$('languagePrompt').value.trim();if(!prompt)return toast('اكتب سؤالك أولًا.',true);if(!state.user)return toast('سجّل الدخول أولًا.',true);if(!state.profile?.consent_to_ai){toast('فعّل موافقتك على الذكاء الاصطناعي من صفحة الهوية.',true);navigate('identity');return;}const b=$('languageAsk');buttonBusy(b,true,'المعلم يجهز الإجابة...');try{const track=langCourse().name;const out=await invokeAI('chat',{message:'أنت معلم لغات محترف. ساعدني في تعلم '+track+'، اشرح بالعربية مع أمثلة باللغة الهدف، وصحح الأخطاء بلطف. مستوى المتعلم: '+$('languageLevel').value+'. سؤالي: '+prompt});$('languageAnswer').textContent=out.answer||'لم تصل إجابة.';}catch(e){toast(safe(e.message),true);}finally{buttonBusy(b,false);}});
+$('languageMic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('الإملاء الصوتي غير مدعوم في هذا المتصفح.',true);const rec=new SR();rec.lang=langState.track==='ru'?'ru-RU':'en-US';rec.onresult=e=>$('languagePrompt').value+=' '+e.results[0][0].transcript;rec.onerror=()=>toast('تعذر التعرف على الصوت.',true);rec.start();});
+const oldNavigate=navigate;navigate=function(name){oldNavigate(name);if(name==='language')langRender();};
+\n$('exportData').addEventListener('click',async()=>{
   if(!state.user)return;
   try{
     const all={exported_at:new Date().toISOString(),profile:state.profile,
