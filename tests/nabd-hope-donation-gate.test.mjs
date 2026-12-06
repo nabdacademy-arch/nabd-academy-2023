@@ -13,6 +13,9 @@ test("inactive NABD Hope page exposes no unverified payment destination", () => 
   assert.match(give, /data-t="giveText"/);
   assert.match(give, /data-t="warning"/);
   assert.match(give, /data-t="qrText"/);
+  assert.match(html, /<span data-t="giveTag">/);
+  assert.match(html, /<a href="#give" data-t="giveButton">/);
+  assert.doesNotMatch(html, /data-hope="sticky(Label|Cta)"/);
   assert.doesNotMatch(html, /TMcYCsXodV13piF7CgCX3VJgaqLezm1hEZ/);
   assert.doesNotMatch(html, /hopeWalletQR|hopeCopyButton|hopeWalletAddress|hopeCopyStatus/);
   assert.doesNotMatch(give, /USDT|TRC20|Binance|wallet|deposit address/i);
