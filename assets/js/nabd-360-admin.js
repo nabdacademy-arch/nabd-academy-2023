@@ -75,7 +75,7 @@ function renderPilot(host){
 }
 function renderFaculty(host){
  host.append(el("h3","", "طلبات المحاضرين وتفعيلهم"));
- const hint=el("p","n360adm-hint","راجع الطلب أولًا. بعد اعتماده أكاديميًا، اختر المقرر واضغط «تفعيل المحاضر» لمنحه دور المحاضر وإسناد المقرر.");host.append(hint);
+ const hint=el("p","n360adm-hint","بعد موافقتك على الطلب، يُفعّل حساب صاحبه تلقائيًا ويُمنح دور المحاضر. يُسند المقرر وجدول التدريس لاحقًا من إدارة التكليفات.");host.append(hint);
  host.append(a("lecturers.html","استوديو المحاضرين ↗"),a("admin.html#nabd-one-operations","جدولة المحاضرات المدققة ↗"));
  const list=el("div","n360adm-applications");
  if(!s.applications.length)list.append(el("p","n360adm-empty","لا توجد طلبات محاضرين ظاهرة حتى الآن. لا نفترض وجود متطوعين دون تسجيلهم."));
@@ -86,42 +86,19 @@ function renderFaculty(host){
   box.append(el("p","",app.offer_topic));
   box.append(el("small","", "التفرغ الأسبوعي: "+app.weekly_hours+" ساعة"));
   const row=el("div","n360adm-formline");const label=el("label","", "حالة المراجعة"),sel=el("select","n360adm-select");
-  for(const [value,text] of [["pending","بانتظار المراجعة"],["reviewing","قيد التقييم"],["approved","مقبول للمراجعة الأكاديمية اللاحقة"],["declined","غير مقبول"]]){
+  for(const [value,text] of [["pending","بانتظار المراجعة"],["reviewing","قيد التقييم"],["approved","مقبول — تفعيل الحساب تلقائيًا"],["declined","غير مقبول"]]){
    const opt=el("option","",text);opt.value=value;opt.selected=app.status===value;sel.append(opt)
   }
   label.append(sel);row.append(label);
   const label2=el("label","", "ملاحظة داخلية (لا تُنشر للطلاب)"),input=el("textarea","n360adm-textarea");input.rows=2;input.maxLength=600;input.value=app.admin_note||"";label2.append(input);
   const save=button("حفظ قرار المراجعة",()=>void reviewApplication(app,sel.value,input.value,save));
   row.append(label2,save);box.append(row);
-  if(app.status==="approved"){
-   const activation=el("div","n360adm-formline"),courseLabel=el("label","","المقرر الذي سيُكلّف به المحاضر"),course=el("select","n360adm-select");
-   const placeholder=el("option","","اختر المقرر");placeholder.value="";course.append(placeholder);
-   for(const item of s.courses){const option=el("option","",(item.code?item.code+" — ":"")+(item.title_ar||item.title_en||"مقرر"));option.value=item.id;if(item.code==="DENT-F06")option.selected=true;course.append(option)}
-   courseLabel.append(course);activation.append(courseLabel,button("تفعيل المحاضر",()=>void activateLecturer(app,course.value,activation.querySelector("button"))));box.append(activation);
-  }
+
   list.append(box)
  }
  host.append(list)
 }
 
-async function activateLecturer(app,courseId,btn){
- if(s.busy||!s.applications.includes(app)||app.status!=="approved")return;
- if(!app.applicant_id||!courseId){msg("اختر مقررًا وتأكد من هوية المتقدم.",true);return}
- const course=s.courses.find(x=>x.id===courseId);if(!course)return;
- if(!confirm("سيتم تحويل "+app.full_name+" إلى محاضر وإسناد "+(course.title_ar||course.code)+" إليه. هل تؤكد؟"))return;
- const epoch=s.epoch;s.busy=true;btn.disabled=true;
- try{
-  const {data:profile,error:pe}=await s.db.from("profiles").select("role").eq("id",app.applicant_id).maybeSingle();
-  if(pe||!profile)throw pe||Error("Profile missing");
-  const {data:role,error:re}=await s.db.from("profiles").update({role:"instructor",updated_at:new Date().toISOString()}).eq("id",app.applicant_id).select("id,role").maybeSingle();
-  if(re||role?.role!=="instructor")throw re||Error("Role not confirmed");
-  const {data:assignment,error:ae}=await s.db.from("nabd_os_faculty_assignments").upsert({course_id:courseId,lecturer_id:app.applicant_id,assigned_by:s.user.id,active:true},{onConflict:"course_id,lecturer_id"}).select("course_id,lecturer_id,active").maybeSingle();
-  if(ae||assignment?.active!==true){await s.db.from("profiles").update({role:profile.role,updated_at:new Date().toISOString()}).eq("id",app.applicant_id);throw ae||Error("Assignment not confirmed")}
-  if(epoch!==s.epoch)return;
-  msg("تم تفعيل "+app.full_name+" وإسناد "+(course.title_ar||course.code)+" بنجاح.");draw();
- }catch(e){if(epoch===s.epoch)msg("لم يكتمل التفعيل؛ لم يتم تأكيد الدور والتكليف. تحقق من صلاحيات قاعدة البيانات.",true)}
- finally{if(epoch===s.epoch){s.busy=false;btn.disabled=false}}
-}
 async function reviewApplication(app,status,adminNote,btn){
  if(s.busy||!s.applications.includes(app))return;
  const epoch=s.epoch;
@@ -140,8 +117,22 @@ async function reviewApplication(app,status,adminNote,btn){
   if(data?.id!==app.id||!data.reviewed_at){
    msg("تعذّر تأكيد القرار لهذه النسخة. احتفظ بملاحظتك وحدّث القائمة لمراجعة آخر قرار قبل الحفظ.",true);return
   }
+  if(status==="approved"){
+   const {data:profile,error:profileError}=await s.db.from("profiles").select("role").eq("id",app.applicant_id).maybeSingle();
+   if(profileError||!profile){
+    await s.db.from("nabd_360_lecturer_applications").update({status:app.status,admin_note:app.admin_note||null,reviewed_at:previous}).eq("id",app.id).eq("reviewed_at",data.reviewed_at);
+    throw profileError||Error("Applicant profile not found");
+   }
+   if(profile.role!=="instructor"){
+    const {data:activated,error:activationError}=await s.db.from("profiles").update({role:"instructor",updated_at:new Date().toISOString()}).eq("id",app.applicant_id).select("id,role").maybeSingle();
+    if(activationError||activated?.role!=="instructor"){
+     await s.db.from("nabd_360_lecturer_applications").update({status:app.status,admin_note:app.admin_note||null,reviewed_at:previous}).eq("id",app.id).eq("reviewed_at",data.reviewed_at);
+     throw activationError||Error("Automatic account activation was not confirmed");
+    }
+   }
+  }
   app.status=data.status;app.admin_note=data.admin_note;app.reviewed_at=data.reviewed_at;
-  msg("حُفظ قرار المراجعة فعليًا دون أي تعيين أو إعلان.");
+  msg(status==="approved"?"تم قبول الطلب وتفعيل حساب المحاضر تلقائيًا. يمكن إسناد المقرر وجدول التدريس لاحقًا.":"حُفظ قرار المراجعة بنجاح.");
   draw()
  }catch(e){if(epoch===s.epoch)msg("لم يتأكد حفظ المراجعة؛ تحقق من صلاحيات الحساب والاتصال.",true)}
  finally{if(epoch===s.epoch){s.busy=false;btn.disabled=false}}
