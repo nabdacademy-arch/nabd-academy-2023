@@ -660,7 +660,6 @@ const langCourses={
  {title:'Pronouns & Present Simple',desc:'الضمائر والمضارع البسيط',items:[['I','أنا','I'],['You','أنت','you'],['He / She','هو / هي','he / she'],['We','نحن','we'],['They','هم','they']]},
  {title:'At a Café',desc:'اطلب الطعام والشراب',items:[['A glass of water, please.','كوب ماء من فضلك','a glass of water please'],['How much is it?','كم السعر؟','how much is it'],['That was delicious.','كان لذيذًا','that was delicious']]}
  ],conversation:[['Hello!','مرحبًا!'],['What is your name?','ما اسمك؟'],['My name is Mohammed.','اسمي محمد.'],['Where are you from?','من أين أنت؟'],['I am from Palestine.','أنا من فلسطين.']]}}
-};
 const langQuiz={ru:[['ما معنى Спасибо؟',['مرحبًا','شكرًا','وداعًا'],1],['كيف تقول أنا؟',['Я','Ты','Мы'],0],['ما معنى Как дела؟',['كم السعر؟','كيف حالك؟','إلى أين؟'],1],['اختر كلمة اثنان',['один','три','два'],2]],en:[['ما معنى Hello؟',['وداعًا','مرحبًا','شكرًا'],1],['كيف تقول أنا؟',['They','We','I'],2],['ما معنى Good morning؟',['مساء الخير','صباح الخير','تصبح على خير'],1],['اختر كلمة اثنان',['one','two','three'],1]]};
 function langSave(){localStorage.setItem('mohLangDone',JSON.stringify(langState.done));}
 function langSpeak(text){if(!('speechSynthesis'in window)){toast('القراءة الصوتية غير مدعومة في هذا المتصفح.',true);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=langState.track==='ru'?'ru-RU':'en-US';u.rate=.82;speechSynthesis.speak(u);}
