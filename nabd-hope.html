@@ -236,24 +236,19 @@
     </div></section>
 
     
-<section class="section donate" id="give">
+<section class="section donate" id="give" aria-labelledby="hope-give-heading">
 <div class="wrap">
-<div class="section-head"><span class="tag" data-hope="donateTag">وسائل الدعم · USDT</span><h2 data-hope="donateTitle">ساعد حلمًا على الاستمرار.</h2><p class="hope-wallet-intro" data-hope="donateLead">هذه بيانات عنوان إيداع USDT على Binance التي قدمتها إدارة المبادرة. نعرضها بدقة مع وسائل تحقق واضحة. يجب التحقق من ملكية المحفظة ومن المتطلبات اللازمة لجمع التبرعات قبل أي تحويل.</p></div>
-<div class="hope-wallet-card">
-<div class="hope-wallet-top"><span class="hope-token">₮</span><div><strong data-hope="walletHead">USDT · عنوان الإيداع</strong><span data-hope="walletSub">شبكة Tron (TRC20) فقط · معلومات مقدمة من إدارة المنحة</span></div></div>
-<div class="hope-wallet-layout">
-<div>
-<span class="hope-network">TRON · TRC20 ONLY</span>
-<p class="hope-wallet-intro" style="margin:15px 0 4px" data-hope="addressLabel">عنوان المحفظة بحسب لقطة Binance:</p>
-<div class="hope-wallet-address" id="hopeWalletAddress">TMcYCsXodV13piF7CgCX3VJgaqLezm1hEZ</div>
-<div class="hope-wallet-actions"><button type="button" id="hopeCopyButton" data-hope="copy">نسخ عنوان المحفظة</button><a href="https://www.binance.com/" target="_blank" rel="noopener noreferrer" data-hope="binance">موقع Binance الرسمي ↗</a></div>
-<div class="hope-wallet-status" id="hopeCopyStatus" aria-live="polite"></div>
-<div class="hope-wallet-warning" data-hope="warning">تنبيه مهم: هذا عنوان إيداع عملة رقمية وليس رابط Binance Pay. استخدم USDT على شبكة TRC20 فقط؛ لا تستخدم ERC20 أو BEP20، ولا ترسل TRX أو أي عملة أخرى. التحويلات قد تكون غير قابلة للاسترجاع. لم نتحقق بصورة مستقلة من ملكية المحفظة أو أهلية جمع التبرعات.</div>
+<div class="section-head">
+<span class="tag" data-t="giveTag">ساهم في إحداث الأثر</span>
+<h2 id="hope-give-heading" data-t="giveTitle">قد يكون دعمك بداية فصل دراسي جديد.</h2>
+<p data-t="giveText">نعمل على تجهيز وسيلة مساهمة معتمدة ومخصصة للمنحة. سنعرض اسم الجهة المستلمة، وشروط المساهمة، والرابط والرمز بعد التحقق منها قبل استقبال الأموال.</p>
 </div>
-<div class="hope-qr-box"><svg id="hopeWalletQR" viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="USDT TRC20 wallet address QR"><rect width="37" height="37" fill="#fff"/></svg><p data-hope="qrLabel">باركود مطابق للعنوان الموجود في لقطة الشاشة المرسلة. راجع العنوان والشبكة قبل الإرسال.</p></div>
+<div class="status-pane" role="status" aria-live="polite">
+<span class="status-flag" data-t="phase">◌ مرحلة التحضير — لا يوجد استقبال تبرعات عبر هذه الصفحة</span>
+<h3 data-t="qrTitle">منطقة رمز التبرع QR</h3>
+<p data-t="qrText">بانتظار رمز الدفع والرابط وبيانات المستلم المؤكدة. لم يتم تفعيل أي تحويل.</p>
+<p class="hope-wallet-warning" data-t="warning">لا تُرسل أموالًا بناءً على صورة أو رقم متداول باسم المنحة. اعتمد فقط بيانات التبرع التي ستُنشر في هذه الصفحة بعد اعتمادها رسميًا.</p>
 </div>
-</div>
-<p class="hope-hint" data-hope="footerPayment">الموقع لا يُجري تحويلات ولا يجمع بيانات بطاقات أو كلمات مرور. قد لا تُسترد تحويلات العملات الرقمية. هذا العنوان ليس إثباتًا لتسجيل جهة خيرية أو ترخيص جمع التبرعات.</p>
 </div>
 </section>
 <section class="section" id="faq"><div class="wrap faq">
@@ -331,27 +326,7 @@
     })();
   </script>
 <div class="hope-bottom-cta"><span data-hope="stickyLabel">منحة نبض الأمل · 100 فرصة</span><a href="#give" data-hope="stickyCta">معلومات الدعم ↗</a></div>
-<script>
-(function(){
-"use strict";
-const address="TMcYCsXodV13piF7CgCX3VJgaqLezm1hEZ";
-const rows="0000000000|0000000000|0000000000|0000000000|01fc99c7f0|0104ce0410|0174f9f5d0|01747e75d0|01747d65d0|01057ce410|01fd5557f0|0000c4e000|012d331a00|0011a684c0|00b6a07260|0040f47850|002f02ae50|010062da20|00a5f0d1f0|01409fc200|007ebc3a30|00fa53a8e0|0156490cb0|007b9bb8b0|013c371fb0|000199b1c0|01fc1d15e0|01052a5170|0174f49f10|01756d7ce0|01749449d0|01047fa220|01fde29fa0|0000000000|0000000000|0000000000|0000000000".split("|");
-const svg=document.getElementById("hopeWalletQR"),namespace="http://www.w3.org/2000/svg";
-rows.forEach((hex,y)=>{const b=BigInt("0x"+hex);for(let x=0;x<37;x++){if((b>>BigInt(36-x))&1n){const r=document.createElementNS(namespace,"rect");r.setAttribute("x",x);r.setAttribute("y",y);r.setAttribute("width","1");r.setAttribute("height","1");r.setAttribute("fill","#092a35");svg.appendChild(r)}}});
-const dict={
-ar:["صورة فوتوغرافية من غزة · Hosny Salah / Pexels · ليست لمستفيد من المنحة","الإنسان أولًا · قصص تستحق فرصة","وراء كل رحلة إلى الجامعة حلم، ووراء كل حلم طالب ينتظر فرصة.","أحيانًا ما ينقص الطالب ليس الطموح، بل وسيلة الوصول.","صورة تعبيرية، ليست لمستفيد من المنحة","حين تستمر المعرفة، يبقى المستقبل ممكنًا.","صورة من غزة، وليست لمستفيدي المنحة","وسائل الدعم · USDT","ساعد حلمًا على الاستمرار.","هذه بيانات عنوان إيداع USDT على Binance التي قدمتها إدارة المبادرة. نعرضها بدقة، لكن يجب التحقق من ملكية المحفظة ومن متطلبات جمع التبرعات قبل التحويل.","USDT · عنوان الإيداع","شبكة Tron (TRC20) فقط · معلومات قدمتها إدارة المنحة","عنوان المحفظة بحسب لقطة Binance:","نسخ عنوان المحفظة","موقع Binance الرسمي ↗","تنبيه: هذا عنوان إيداع، وليس رابط Binance Pay. استخدم USDT وشبكة TRC20 فقط؛ لا ترسل على ERC20 أو BEP20 ولا ترسل TRX. التحويلات قد لا تسترد. لم نتحقق من ملكية المحفظة أو تصاريح جمع التبرعات.","QR مطابق للعنوان في الصورة المرسلة. راجع الشبكة والعنوان.","الموقع لا يجري تحويلات ولا يجمع بيانات البطاقات. هذا العنوان لا يثبت وجود ترخيص لجمع التبرعات.","تم نسخ العنوان؛ تحقق من هوية المستلم والشبكة.","تعذر النسخ؛ انسخ العنوان يدويًا.","منحة نبض الأمل · 100 فرصة","معلومات الدعم ↗"],
-en:["Gaza photo · Hosny Salah / Pexels · Not a scholarship recipient","PEOPLE FIRST · STORIES WORTH CONTINUING","Behind every university journey is a dream worth supporting.","Sometimes students need access, not more ambition.","Illustrative photo · Not a beneficiary","When learning continues, the future remains possible.","Gaza photo · Not a scholarship recipient","SUPPORT INFORMATION · USDT","Help a dream move forward.","This USDT Binance deposit address was supplied by the initiative's administration. Verify wallet ownership and fundraising eligibility before transferring.","USDT · Deposit address","Tron (TRC20) only · Provided by the initiative","Wallet address from the Binance screenshot:","Copy address","Official Binance website ↗","Caution: This is a deposit address, NOT a Binance Pay link. Send only USDT on TRC20, not ERC20/BEP20 or TRX. Transfers may be irreversible. Wallet ownership and fundraising authorizations have not been independently verified.","QR matches the address shown in the supplied image. Check network and recipient.","This website processes no transfers or card data. A wallet address is not evidence of fundraising authorization.","Address copied. Verify network and recipient.","Copy failed. Select and copy the address manually.","NABD Hope · 100 opportunities","Support details ↗"],
-fr:["Photo de Gaza · Hosny Salah / Pexels · Pas de bénéficiaire","L'HUMAIN D'ABORD","Derrière chaque trajet universitaire, un rêve à soutenir.","Parfois, l'étudiant manque de moyens et non d'ambition.","Photo illustrative · Pas de bénéficiaire","Quand on apprend, l'avenir reste possible.","Photo de Gaza · Pas de bénéficiaire","SOUTIEN · USDT","Aidez un rêve à avancer.","Adresse USDT Binance fournie par l'administration. Vérifiez le propriétaire et l'autorisation de collecte avant tout transfert.","USDT · Adresse de dépôt","Tron (TRC20) seulement · Données de l'administration","Adresse figurant sur la capture Binance :","Copier l'adresse","Site officiel Binance ↗","Attention : adresse de dépôt, pas un lien Binance Pay. USDT sur TRC20 uniquement, pas ERC20/BEP20 ni TRX. Les transferts peuvent être irréversibles. Propriété et autorisations non vérifiées.","QR conforme à l'adresse de la capture. Vérifiez le réseau.","Ce site ne traite pas de paiements ni de cartes. L'adresse ne prouve aucune autorisation.","Adresse copiée. Vérifiez le destinataire.","Copie impossible. Copiez manuellement.","NABD Espoir · 100 chances","Détails du soutien ↗"],
-es:["Foto de Gaza · Hosny Salah / Pexels · No representa a beneficiarios","PERSONAS PRIMERO","Detrás de cada camino a la universidad hay un sueño.","A veces falta acceso, no ambición.","Foto ilustrativa · No beneficiarios","Con educación, el futuro sigue siendo posible.","Foto de Gaza · No beneficiarios","APOYO · USDT","Ayuda a que un sueño continúe.","Esta dirección USDT de Binance la facilitó la administración. Verifica la titularidad y los permisos antes de transferir.","USDT · Dirección de depósito","Solo Tron (TRC20) · Información de la iniciativa","Dirección mostrada en la captura Binance:","Copiar dirección","Sitio oficial Binance ↗","Atención: es una dirección de depósito, NO un enlace Binance Pay. Envía solo USDT en TRC20, no ERC20/BEP20 ni TRX. Las transferencias pueden ser irreversibles. Titularidad y permisos no verificados.","El QR coincide con la dirección de la captura. Verifica la red.","Esta web no procesa pagos ni tarjetas. Una dirección no acredita permiso de recaudar donaciones.","Dirección copiada. Verifica el destinatario.","Error al copiar. Copia manualmente.","NABD Esperanza · 100 oportunidades","Información ↗"],
-zh:["加沙照片 · Hosny Salah / Pexels · 非本项目受益人","以人为本 · 让故事继续","每一段求学旅程背后，都有一个值得支持的梦想。","学生有时缺的是机会，而不是志向。","示意照片 · 非受益人","教育继续，未来才有希望。","加沙照片 · 非本项目受益人","支持信息 · USDT","帮助梦想继续前行。","这是管理方提供的 Binance USDT 存款地址。转账前请核实钱包归属和募捐资格。","USDT · 存款地址","仅限 Tron (TRC20) · 管理方提供","Binance 截图中的地址：","复制地址","Binance 官方网站 ↗","注意：这是存款地址，不是 Binance Pay 链接。只能在 TRC20 发送 USDT，不能用 ERC20/BEP20，也不能发 TRX。交易可能无法撤销。钱包归属和募捐授权未独立核实。","二维码与提供的截图地址一致，请核实网络。","本网页不处理付款或卡信息。钱包地址不代表已获得募捐许可。","地址已复制，请核实网络和收款人。","复制失败，请手动复制。","NABD 希望 · 100个机会","支持详情 ↗"],
-ru:["Фото из Газы · Hosny Salah / Pexels · Не получатель помощи","ПРЕЖДЕ ВСЕГО — ЛЮДИ","За каждой дорогой в университет стоит мечта.","Иногда не хватает возможностей, а не стремления.","Иллюстративное фото · Не получатели","Когда учеба продолжается, будущее возможно.","Фото из Газы · Не получатели помощи","ПОДДЕРЖКА · USDT","Помогите мечте продолжиться.","Это адрес USDT Binance, предоставленный администрацией. Проверьте владельца и право на сбор пожертвований.","USDT · Адрес депозита","Только Tron (TRC20) · Данные администрации","Адрес на снимке Binance:","Копировать адрес","Официальный сайт Binance ↗","Внимание: это адрес депозита, НЕ ссылка Binance Pay. Отправляйте только USDT в сети TRC20, не ERC20/BEP20 и не TRX. Переводы могут быть необратимы. Владение и разрешения не проверены.","QR соответствует адресу на снимке. Проверьте сеть.","Сайт не обрабатывает переводы и данные карт. Адрес не подтверждает право собирать пожертвования.","Адрес скопирован. Проверьте сеть и получателя.","Ошибка копирования. Скопируйте вручную.","Надежда NABD · 100 возможностей","Поддержка ↗"]
-};
-const keys=["credit","photoTag","photoHeadline","photoQuoteOne","illustration","photoQuoteTwo","realGaza","donateTag","donateTitle","donateLead","walletHead","walletSub","addressLabel","copy","binance","warning","qrLabel","footerPayment","copied","copyFailed","stickyLabel","stickyCta"];
-function local(){let l=document.documentElement.lang;let d=dict[l]||dict.ar;document.querySelectorAll("[data-hope]").forEach(el=>{let idx=keys.indexOf(el.getAttribute("data-hope"));if(idx>=0)el.textContent=d[idx]||dict.en[idx];});}
-document.getElementById("language").addEventListener("change",local);local();
-document.getElementById("hopeCopyButton").addEventListener("click",async function(){const current=dict[document.documentElement.lang]||dict.ar;const box=document.getElementById("hopeCopyStatus");try{await navigator.clipboard.writeText(address);box.textContent=current[18];}catch(e){box.textContent=current[19];let r=document.createRange();r.selectNodeContents(document.getElementById("hopeWalletAddress"));let sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);}});
-})();
-</script>
+
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/js/nabd-hope-applications.js?v=3"></script>
