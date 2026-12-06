@@ -5,7 +5,7 @@
 (()=>{"use strict";
 const register=window.NABD_ADMIN_REGISTER_MODULE;if(typeof register!=="function")return;
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=String(text);return x};
-const s={panel:null,db:null,user:null,metrics:{},applications:[],view:"overview",busy:false,epoch:0};
+const s={panel:null,db:null,user:null,metrics:{},applications:[],courses:[],view:"overview",busy:false,epoch:0};
 const metrics=[
  ["courses","courses","id","المقررات","academy.html"],
  ["enrolments","enrollments","id","الالتحاقات المسجلة","university-os.html"],
@@ -74,8 +74,8 @@ function renderPilot(host){
  host.append(h,a("https://github.com/nabdacademy-arch/nabd-academy-2023/blob/main/docs/NABD_FINAL_LAUNCH_2026-11-08.md","دليل الإطلاق والاختبارات ↗"))
 }
 function renderFaculty(host){
- host.append(el("h3","", "طلبات المحاضرين — مراجعة فردية دون تكليف تلقائي"));
- const hint=el("p","n360adm-hint","الموافقة على الطلب لا تنشئ حساب محاضر ولا تكليفًا بالمقرر ولا محاضرة منشورة. تحقق من المؤهلات والموافقة ثم استخدم استوديو المحاضر وبرنامج المحاضرات لإكمال الخطوات.");host.append(hint);
+ host.append(el("h3","", "طلبات المحاضرين وتفعيلهم"));
+ const hint=el("p","n360adm-hint","راجع الطلب أولًا. بعد اعتماده أكاديميًا، اختر المقرر واضغط «تفعيل المحاضر» لمنحه دور المحاضر وإسناد المقرر.");host.append(hint);
  host.append(a("lecturers.html","استوديو المحاضرين ↗"),a("admin.html#nabd-one-operations","جدولة المحاضرات المدققة ↗"));
  const list=el("div","n360adm-applications");
  if(!s.applications.length)list.append(el("p","n360adm-empty","لا توجد طلبات محاضرين ظاهرة حتى الآن. لا نفترض وجود متطوعين دون تسجيلهم."));
@@ -92,9 +92,35 @@ function renderFaculty(host){
   label.append(sel);row.append(label);
   const label2=el("label","", "ملاحظة داخلية (لا تُنشر للطلاب)"),input=el("textarea","n360adm-textarea");input.rows=2;input.maxLength=600;input.value=app.admin_note||"";label2.append(input);
   const save=button("حفظ قرار المراجعة",()=>void reviewApplication(app,sel.value,input.value,save));
-  row.append(label2,save);box.append(row);list.append(box)
+  row.append(label2,save);box.append(row);
+  if(app.status==="approved"){
+   const activation=el("div","n360adm-formline"),courseLabel=el("label","","المقرر الذي سيُكلّف به المحاضر"),course=el("select","n360adm-select");
+   const placeholder=el("option","","اختر المقرر");placeholder.value="";course.append(placeholder);
+   for(const item of s.courses){const option=el("option","",(item.code?item.code+" — ":"")+(item.title_ar||item.title_en||"مقرر"));option.value=item.id;if(item.code==="DENT-F06")option.selected=true;course.append(option)}
+   courseLabel.append(course);activation.append(courseLabel,button("تفعيل المحاضر",()=>void activateLecturer(app,course.value,activation.querySelector("button"))));box.append(activation);
+  }
+  list.append(box)
  }
  host.append(list)
+}
+
+async function activateLecturer(app,courseId,btn){
+ if(s.busy||!s.applications.includes(app)||app.status!=="approved")return;
+ if(!app.applicant_id||!courseId){msg("اختر مقررًا وتأكد من هوية المتقدم.",true);return}
+ const course=s.courses.find(x=>x.id===courseId);if(!course)return;
+ if(!confirm("سيتم تحويل "+app.full_name+" إلى محاضر وإسناد "+(course.title_ar||course.code)+" إليه. هل تؤكد؟"))return;
+ const epoch=s.epoch;s.busy=true;btn.disabled=true;
+ try{
+  const {data:profile,error:pe}=await s.db.from("profiles").select("role").eq("id",app.applicant_id).maybeSingle();
+  if(pe||!profile)throw pe||Error("Profile missing");
+  const {data:role,error:re}=await s.db.from("profiles").update({role:"instructor",updated_at:new Date().toISOString()}).eq("id",app.applicant_id).select("id,role").maybeSingle();
+  if(re||role?.role!=="instructor")throw re||Error("Role not confirmed");
+  const {data:assignment,error:ae}=await s.db.from("nabd_os_faculty_assignments").upsert({course_id:courseId,lecturer_id:app.applicant_id,assigned_by:s.user.id,active:true},{onConflict:"course_id,lecturer_id"}).select("course_id,lecturer_id,active").maybeSingle();
+  if(ae||assignment?.active!==true){await s.db.from("profiles").update({role:profile.role,updated_at:new Date().toISOString()}).eq("id",app.applicant_id);throw ae||Error("Assignment not confirmed")}
+  if(epoch!==s.epoch)return;
+  msg("تم تفعيل "+app.full_name+" وإسناد "+(course.title_ar||course.code)+" بنجاح.");draw();
+ }catch(e){if(epoch===s.epoch)msg("لم يكتمل التفعيل؛ لم يتم تأكيد الدور والتكليف. تحقق من صلاحيات قاعدة البيانات.",true)}
+ finally{if(epoch===s.epoch){s.busy=false;btn.disabled=false}}
 }
 async function reviewApplication(app,status,adminNote,btn){
  if(s.busy||!s.applications.includes(app))return;
@@ -145,19 +171,21 @@ async function refresh(){
   const {count,error}=await s.db.from(table).select(col,{count:"exact",head:true});
   if(error)throw error;return Number.isInteger(count)?count:null
  });
- requests.push(s.db.from("nabd_360_lecturer_applications").select("id,full_name,contact_email,expertise,institution,country,offer_topic,weekly_hours,status,admin_note,reviewed_at,created_at").order("created_at",{ascending:false}).limit(70));
+ requests.push(s.db.from("nabd_360_lecturer_applications").select("id,applicant_id,full_name,contact_email,expertise,institution,country,offer_topic,weekly_hours,status,admin_note,reviewed_at,created_at").order("created_at",{ascending:false}).limit(70));
+ requests.push(s.db.from("courses").select("id,code,title_ar,title_en,status").order("code"));
  const outcomes=await Promise.allSettled(requests);
  if(epoch!==s.epoch)return;
  metrics.forEach(([key],i)=>{const v=outcomes[i];s.metrics[key]=v.status==="fulfilled"?v.value:null});
- const apps=outcomes[outcomes.length-1];
+ const apps=outcomes[outcomes.length-2],courses=outcomes[outcomes.length-1];
  s.applications=apps.status==="fulfilled"&&!apps.value.error?apps.value.data||[]:[];
+ s.courses=courses.status==="fulfilled"&&!courses.value.error?(courses.value.data||[]).filter(x=>["published","active"].includes(x.status)):[];
  msg(apps.status==="rejected"||apps.value?.error?"لم يتم التحقق من كل طلبات المحاضرين. راجع الصلاحيات والاتصال.":"تم التحقق من البيانات المتاحة؛ الأعمدة — تعني تعذّر التحقق.",apps.status==="rejected"||!!apps.value?.error);
  draw()
 }
 async function render(panel,{db,user}){
  const epoch=++s.epoch;
  if(s.panel&&s.panel!==panel)s.panel.replaceChildren();
- s.panel=panel;s.db=db;s.user=user;s.metrics={};s.applications=[];s.busy=false;
+ s.panel=panel;s.db=db;s.user=user;s.metrics={};s.applications=[];s.courses=[];s.busy=false;
  panel.replaceChildren(el("p","n360adm-status","التحقق من هوية المدير وصلاحيته الفعلية…"));
  if(!db||!user){panel.replaceChildren(el("p","n360adm-denied","الدخول الإداري مطلوب."));return}
  try{
