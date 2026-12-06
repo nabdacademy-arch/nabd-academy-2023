@@ -684,7 +684,8 @@ $('languageLevel').addEventListener('change',e=>toast('تم اختيار الم�
 $('languageAsk').addEventListener('click',async()=>{const prompt=$('languagePrompt').value.trim();if(!prompt)return toast('اكتب سؤالك أولًا.',true);if(!state.user)return toast('سجّل الدخول أولًا.',true);if(!state.profile?.consent_to_ai){toast('فعّل موافقتك على الذكاء الاصطناعي من صفحة الهوية.',true);navigate('identity');return;}const b=$('languageAsk');buttonBusy(b,true,'المعلم يجهز الإجابة...');try{const track=langCourse().name;const out=await invokeAI('chat',{message:'أنت معلم لغات محترف. ساعدني في تعلم '+track+'، اشرح بالعربية مع أمثلة باللغة الهدف، وصحح الأخطاء بلطف. مستوى المتعلم: '+$('languageLevel').value+'. سؤالي: '+prompt});$('languageAnswer').textContent=out.answer||'لم تصل إجابة.';}catch(e){toast(safe(e.message),true);}finally{buttonBusy(b,false);}});
 $('languageMic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('الإملاء الصوتي غير مدعوم في هذا المتصفح.',true);const rec=new SR();rec.lang=langState.track==='ru'?'ru-RU':'en-US';rec.onresult=e=>$('languagePrompt').value+=' '+e.results[0][0].transcript;rec.onerror=()=>toast('تعذر التعرف على الصوت.',true);rec.start();});
 const oldNavigate=navigate;navigate=function(name){oldNavigate(name);if(name==='language')langRender();};
-\n$('exportData').addEventListener('click',async()=>{
+
+$('exportData').addEventListener('click',async()=>{
   if(!state.user)return;
   try{
     const all={exported_at:new Date().toISOString(),profile:state.profile,
