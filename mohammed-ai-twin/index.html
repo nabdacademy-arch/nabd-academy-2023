@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#07111f"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="description" content="MOHAMMED AI TWIN: private, transparent digital twin and autonomous practice challenge lab.">
 <title>MOHAMMED AI TWIN | التوأم الرقمي</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="./style.css?v=4">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="stylesheet" href="./style.css?v=5">
 <link rel="stylesheet" href="../assets/css/nabd-institutional-nav.css?v=1">
 </head>
 <body>
@@ -22,6 +22,7 @@
       <button class="nav-btn active" data-page="home"><span>◈</span> مركز القيادة</button>
       <button class="nav-btn" data-page="chat"><span>✧</span> تحدث مع توأمك</button>
       <button class="nav-btn" data-page="agent"><span>⚡</span> الوكيل الذكي</button>
+      <button class="nav-btn" data-page="language"><span>🌍</span> معهد اللغات الذكي</button>
       <button class="nav-btn" data-page="identity"><span>◎</span> الهوية والأسلوب</button>
       <button class="nav-btn" data-page="memory"><span>▤</span> الذاكرة الذكية</button>
       <button class="nav-btn" data-page="tasks"><span>◷</span> الوكيل الخلفي</button>
@@ -74,7 +75,20 @@
       <div id="challengeArena" class="panel arena" hidden></div><div id="challengeHistory" class="cards-list"></div>
     </section>
 
-    <section data-view="privacy" class="view"><div class="section-head"><div><span class="section-eyebrow">TRANSPARENT BY DESIGN</span><h1>الخصوصية والتحكم</h1><p>أنت صاحب البيانات، ولك أن تراجعها أو تصدر نسخة أو تحذفها.</p></div></div>
+    <section data-view="language" class="view">
+<div class="section-head"><div><span class="section-eyebrow">MOHAMMED AI · LANGUAGE INSTITUTE</span><h1>معهد اللغات الذكي <em>Russian & English</em></h1><p>تعلم من الصفر، تدرب بالصوت، واختبر تقدمك — معلمك الذكي في مكان واحد.</p></div><span class="version-tag">A0 → B1</span></div>
+<div class="language-hero panel"><div><span class="eyebrow">YOUR PERSONAL LANGUAGE COACH</span><h2>Открой мир. Speak with confidence.</h2><p>مسار روسي متدرج، ومسار إنجليزي داعم، ومحادثة ذكية ونطق واختبارات. الدروس الأساسية تعمل دون اتصال بعد تحميل الصفحة.</p></div><div class="language-mark">Я<span>AI</span></div></div>
+<div class="language-toolbar panel"><label>لغة التعلم<select id="languageTrack"><option value="ru">🇷🇺 الروسية — Russian</option><option value="en">🇬🇧 الإنجليزية — English</option></select></label><label>مستواك<select id="languageLevel"><option value="A0">مبتدئ تمامًا A0</option><option value="A1">مبتدئ A1</option><option value="A2">ما قبل المتوسط A2</option><option value="B1">متوسط B1</option></select></label><div class="language-progress"><span>إنجاز المسار</span><strong id="languageProgress">0%</strong><div><i id="languageProgressBar"></i></div></div></div>
+<div class="language-tabs" role="tablist"><button class="active" data-ltab="lessons">📚 الدروس</button><button data-ltab="alphabet">🔤 الحروف</button><button data-ltab="vocabulary">🧠 المفردات</button><button data-ltab="conversation">💬 المحادثة</button><button data-ltab="quiz">📝 الاختبار</button><button data-ltab="coach">✨ المعلم الذكي</button></div>
+<div id="languageLessons" class="language-grid"></div>
+<div id="languageAlphabet" class="language-panel" hidden></div>
+<div id="languageVocabulary" class="language-panel" hidden></div>
+<div id="languageConversation" class="language-panel" hidden></div>
+<div id="languageQuiz" class="language-panel" hidden></div>
+<div id="languageCoach" class="language-panel" hidden><div class="panel"><h2>اسأل معلمك اللغوي</h2><p>اشرح قاعدة، صحح جملة، تدرب على محادثة، أو اطلب خطة يومية. يستخدم المعلم محرك Mohammed AI بعد موافقتك على استخدام الذكاء الاصطناعي.</p><textarea id="languagePrompt" rows="4" placeholder="Например: Научи меня представляться по-русски..."></textarea><div class="form-actions"><button id="languageAsk" class="btn primary">اسأل المعلم الذكي</button><button id="languageMic" class="btn ghost" type="button">🎙️ إملاء صوتي</button></div><div id="languageAnswer" class="language-answer" aria-live="polite"></div></div></div>
+<p class="note">التقدم يحفظ محليًا على هذا الجهاز. النطق يعتمد على أصوات النظام/المتصفح، وقد تحتاج إلى تثبيت حزمة الصوت الروسية أو الإنجليزية. ميزات المعلم الذكي تتطلب اتصالًا بالإنترنت وموافقة الذكاء الاصطناعي.</p>
+</section>
+\n    <section data-view="privacy" class="view"><div class="section-head"><div><span class="section-eyebrow">TRANSPARENT BY DESIGN</span><h1>الخصوصية والتحكم</h1><p>أنت صاحب البيانات، ولك أن تراجعها أو تصدر نسخة أو تحذفها.</p></div></div>
       <div class="privacy-grid"><article class="panel"><div class="mini-icon">🔐</div><h2>حسابك وحده</h2><p>البيانات في جداول مستقلة، تخضع لصلاحيات المالك في Supabase. شفرة الواجهة قد تكون عامة لكن سجلاتك غير عامة.</p></article><article class="panel"><div class="mini-icon">🤝</div><h2>موافقة صريحة</h2><p>لا تُرسل الذاكرة إلى النموذج إلا بعد إذن منك. والوكيل لا ينتحل شخصيتك أمام الآخرين ولا يرسل رسائل بالنيابة عنك.</p></article><article class="panel"><div class="mini-icon">🧪</div><h2>تجربة نزيهة</h2><p>اختبارات التوأم تجريبية أو مصرّح بها، بدون أدوات تخفٍّ أو تجاوز أنظمة مراقبة.</p></article></div>
       <div class="panel form-panel"><div class="panel-title"><h2>أدوات بياناتك</h2></div><div class="form-actions"><button id="exportData" class="btn ghost">↓ تصدير كل بياناتي JSON</button><button id="clearChat" class="btn ghost">مسح سجل المحادثة</button><button id="deleteEverything" class="btn danger">حذف جميع بيانات التوأم</button></div><p class="note">الحذف يشمل ملف الهوية والذكريات والمحادثات والتحديات والمهام والإشعارات. لا يحذف حساب أكاديمية نبض نفسه.</p></div>
     </section>
@@ -83,6 +97,6 @@
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <footer class="site-footer">MOHAMMED AI TWIN — DIGITAL PERSONA & AUTHORIZED PRACTICE LAB <span>© 2026 · Personal prototype</span></footer>
-<script type="module" src="./app.js?v=4"></script>
+<script type="module" src="./app.js?v=5"></script>
 <script defer data-nabd-institutional-nav src="../assets/js/nabd-institutional-nav.js?v=1"></script>
 </body></html>
