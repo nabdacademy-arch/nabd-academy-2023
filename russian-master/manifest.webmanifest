@@ -1,0 +1,12 @@
+{
+  "name": "MOHAMMED AI – Russian Academy",
+  "short_name": "Russian Academy",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1324",
+  "theme_color": "#101d35",
+  "description": "تعلم الروسية من A1 إلى C1 بالعربية مع دعم العمل دون إنترنت"
+}
