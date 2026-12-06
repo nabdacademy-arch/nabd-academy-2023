@@ -45,3 +45,60 @@
  .nabd-lecturer-page .nw-hero h1{font-size:clamp(1.9rem,9vw,2.5rem)}
  .nabd-lecturer-page .nw-toolbar>*{max-width:100%}
 }
+
+
+/* NABD Executive Administration — institutional visual system, additive only. */
+.nabd-admin-page{--na-ink:#142f3b;--na-muted:#607782;--na-line:#dce7e9;--na-paper:#f4f7f8;--na-teal:#087d80;--na-navy:#102d3a;background:var(--na-paper);color:var(--na-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+.nabd-admin-page #app{width:min(1540px,96%);margin:24px auto 56px;direction:rtl;text-align:right}
+.nabd-admin-page #app>.hero{position:relative;overflow:hidden;margin:0 0 18px;padding:30px 34px;border:1px solid #234c58;border-radius:22px;background:linear-gradient(118deg,#102d3a 0%,#174b58 58%,#087d80 100%);box-shadow:0 12px 30px #173d4a18}
+.nabd-admin-page #app>.hero:after{content:"N";position:absolute;inset-inline-start:28px;top:50%;transform:translateY(-58%);font:900 150px/1 Georgia,serif;color:#ffffff0b;pointer-events:none}
+.nabd-admin-page #app>.hero h1{position:relative;margin:0 0 8px;color:#fff;font-size:clamp(25px,3vw,36px);letter-spacing:-.5px}
+.nabd-admin-page #app>.hero p{position:relative;color:#d3e8e7;margin:0 0 16px;font-size:14px}
+.nabd-admin-page #app>.hero #logout{position:relative;background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff45!important}
+.nabd-admin-page #msg{border-radius:12px}
+.nabd-admin-page #app>.card:not(.panel):not(#councilRelayAdmin){box-shadow:0 3px 14px #173d4a08}
+.nabd-admin-page #app .nabd-admin-module-finder{margin:16px 0 14px;padding:18px 20px;border:1px solid var(--na-line);border-radius:16px;background:#fff;box-shadow:0 3px 14px #173d4a08}
+.nabd-admin-page #app .nabd-admin-module-title strong{font-size:16px;color:var(--na-ink)}
+.nabd-admin-page #app .nabd-admin-module-controls select,.nabd-admin-page #app .nabd-admin-module-controls input{border-color:#cbdadd;background:#fbfdfd;min-height:46px}
+.nabd-admin-page #app .tabs{gap:7px;padding:10px 0 13px;margin:0 0 15px;border-bottom:1px solid var(--na-line);background:transparent}
+.nabd-admin-page #app .tabs>.btn{min-height:39px;padding:9px 13px;border:1px solid #d5e2e4;border-radius:10px;background:#fff;color:#36535e;font-size:12px;font-weight:750;box-shadow:0 1px 2px #173d4a08;transition:background .16s,border-color .16s,transform .16s}
+.nabd-admin-page #app .tabs>.btn:hover{transform:translateY(-1px);border-color:#8bb9b9;background:#f0f8f7}
+.nabd-admin-page #app .tabs>.btn[aria-selected="true"],.nabd-admin-page #app .tabs>.btn.active{background:var(--na-navy);border-color:var(--na-navy);color:#fff}
+.nabd-admin-page #app .panel.card{margin:0 0 20px;padding:clamp(16px,2.2vw,26px);border:1px solid var(--na-line);border-radius:18px;background:#fff;box-shadow:0 5px 20px #173d4a09;min-width:0}
+.nabd-admin-page #app .panel h2{color:var(--na-ink);font-size:clamp(19px,2vw,25px);letter-spacing:-.2px}
+.nabd-admin-page #app .panel h3{color:#244c58}
+.nabd-admin-page #app .panel p{line-height:1.75}
+.nabd-admin-page #app .btn{border-radius:10px;min-height:39px;font-weight:750;box-shadow:none}
+.nabd-admin-page #app .btn:not(.secondary):not(.danger){background:#087d80}
+.nabd-admin-page #app .btn.secondary{background:#edf4f5;color:#244c58;border:1px solid #d8e5e7}
+.nabd-admin-page #app .btn.danger{background:#a94350}
+.nabd-admin-page #app .input,.nabd-admin-page #app input,.nabd-admin-page #app select,.nabd-admin-page #app textarea{border-color:#cfdddf;border-radius:10px}
+.nabd-admin-page #app table{border-collapse:separate;border-spacing:0;min-width:720px}
+.nabd-admin-page #app th{background:#f0f5f6;color:#35535d;font-size:12px;font-weight:800;white-space:nowrap}
+.nabd-admin-page #app td{color:#344f59;font-size:13px}
+.nabd-admin-page #app th:first-child{border-start-start-radius:9px}
+.nabd-admin-page #app th:last-child{border-start-end-radius:9px}
+.nabd-admin-page #app .metric{background:linear-gradient(145deg,#f7fbfb,#edf6f5);border:1px solid #d6e6e5;border-radius:15px;padding:17px}
+.nabd-admin-page #app .metric b{font-size:clamp(23px,2.5vw,30px);color:#087477}
+.nabd-admin-page #app .executive-card,.nabd-admin-page #app .record{border:1px solid var(--na-line);border-radius:14px;background:#fff;box-shadow:0 2px 8px #173d4a07}
+.nabd-admin-page #app .modal{border:1px solid #dce7e9;box-shadow:0 22px 70px #071d2c40}
+.nabd-admin-page #login{direction:rtl;text-align:right}
+.nabd-admin-page #login .card{border:1px solid var(--na-line);border-radius:20px;box-shadow:0 12px 38px #173d4a12;padding:28px}
+.nabd-admin-page #login h1{color:var(--na-ink);font-size:25px}
+.nabd-admin-page #loginForm p{font-size:13px;font-weight:750;color:#45616b}
+.nabd-admin-page #loginForm .btn{min-height:46px}
+.nabd-admin-page>nav[aria-label="Academy workspaces"]{direction:rtl;align-items:center;padding:12px max(3%,calc((100% - 1480px)/2))!important;background:#0d2935!important;border-bottom:1px solid #315560}
+.nabd-admin-page>nav[aria-label="Academy workspaces"] a{font-size:12px;font-weight:750;text-decoration:none;padding:7px 10px;border:1px solid #ffffff24;border-radius:8px}
+.nabd-admin-page>nav[aria-label="Academy workspaces"] a:hover{background:#ffffff12}
+.nabd-admin-page :focus-visible{outline:3px solid #d7aa55!important;outline-offset:3px}
+@media(max-width:700px){
+ .nabd-admin-page #app{width:calc(100% - 22px);margin:12px auto 36px}
+ .nabd-admin-page #app>.hero{padding:22px 19px;border-radius:16px}
+ .nabd-admin-page #app>.hero:after{font-size:100px;inset-inline-start:8px}
+ .nabd-admin-page #app .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:8px 0 12px}
+ .nabd-admin-page #app .tabs>.btn{width:100%;min-width:0;min-height:44px;padding:8px;font-size:11px}
+ .nabd-admin-page #app .panel.card{padding:15px;border-radius:14px}
+ .nabd-admin-page>nav[aria-label="Academy workspaces"]{gap:7px!important;padding:10px 12px!important}
+ .nabd-admin-page>nav[aria-label="Academy workspaces"] a{font-size:11px;padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){.nabd-admin-page *{scroll-behavior:auto!important;transition:none!important}}
