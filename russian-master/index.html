@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d35">
+<meta name="description" content="أكاديمية MOHAMMED AI لتعلم اللغة الروسية من A1 إلى C1 مع محتوى عربي ودعم الدراسة دون إنترنت.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+<title>MOHAMMED AI | Russian Academy</title>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="mark">М</div><div><strong>MOHAMMED AI</strong><span>RUSSIAN ACADEMY</span></div></div>
+  <div class="top-actions"><span id="netState" class="status">جارٍ التحقق…</span><button id="installBtn" class="small-btn" hidden>تثبيت التطبيق</button></div>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy"><span class="eyebrow">تعلم الروسية من الصفر إلى الإتقان</span><h1>من <em>A1</em> إلى <em>C1</em><br>خطوتك نحو الروسية بثقة</h1><p>شرح عربي، نطق روسي، قواعد، محادثة، استماع واختبارات. نزّل الدروس مرة واحدة وتابع التعلم دون اتصال.</p><div class="hero-actions"><button class="primary" id="continueBtn">تابع التعلم</button><button class="secondary" id="downloadBtn">تنزيل محتوى التطبيق</button></div></div>
+  <div class="hero-art"><div class="orbit orbit1"></div><div class="orbit orbit2"></div><div class="big-letter">Я</div><div class="floating f1">Привет!</div><div class="floating f2">Здравствуйте</div><div class="floating f3">Спасибо</div></div>
+</section>
+<section class="stats">
+ <div><b id="progressPercent">0%</b><span>إنجازك الكلي</span></div><div><b id="completedCount">0</b><span>دروس مكتملة</span></div><div><b>5</b><span>مستويات CEFR</span></div><div><b id="savedCount">0</b><span>عناصر محفوظة</span></div>
+</section>
+<section class="section-head"><div><span class="eyebrow">مسار التعلم</span><h2>اختر مستواك</h2></div><span class="muted">A1 → C1</span></section>
+<section id="levels" class="levels"></section>
+<section class="workspace">
+ <div class="section-head"><div><span class="eyebrow">قاعة الدراسة</span><h2 id="workspaceTitle">ابدأ من المستوى A1</h2></div><span class="tag" id="workspaceTag">مبتدئ</span></div>
+ <div class="study-grid">
+  <aside class="lesson-list" id="lessonList"></aside>
+  <article class="lesson-panel" id="lessonPanel">
+   <div class="empty-state"><div class="empty-icon">А</div><h3>اختر درسًا للبدء</h3><p>ستجد الشرح العربي، الأمثلة الروسية، الصوت والاختبار في مكان واحد.</p></div>
+  </article>
+ </div>
+</section>
+<section class="section-head"><div><span class="eyebrow">تدريب يومي</span><h2>مختبر المفردات</h2></div><span class="muted">احفظ وتدرّب</span></section>
+<section class="vocab-card"><div><span class="eyebrow">بطاقة اليوم</span><h3 id="wordRu">Здравствуйте</h3><p id="wordAr">مرحبًا – صيغة رسمية</p><small id="wordTrans">zdravstvuyte</small></div><div class="vocab-actions"><button id="speakWord" class="round">🔊</button><button id="nextWord" class="secondary">كلمة أخرى ←</button><button id="saveWord" class="secondary">☆ حفظ</button></div></section>
+<section class="section-head"><div><span class="eyebrow">مراجعتك</span><h2>بطاقاتك المحفوظة</h2></div></section>
+<section id="savedWords" class="saved-words"><p class="muted">لم تحفظ كلمات بعد. اضغط ☆ حفظ لإضافتها هنا.</p></section>
+</main>
+<footer><strong>MOHAMMED AI</strong><span>Developed by NABD ACADEMY FOR MEDICAL SCIENCE</span><span>محمد خالد العرجا</span><small>نسخة تعليمية أولية – المحتوى المحمّل متاح محليًا على جهازك.</small></footer>
+<script src="app.js"></script>
+</body>
+</html>
