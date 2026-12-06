@@ -376,20 +376,42 @@ function renderRecommendations(pathway){
  }
 }
 async function enroll(course,button){
- if(!state.user||!db)return;
+ if(!state.user||!db||button.disabled)return;
  const owner=state.user;
  const courseLabel=state.language==="ar"?course.title_ar:course.title_en;
  if(!window.confirm(t("تأكيد التسجيل في دورة ","Confirm enrollment in ")+courseLabel+"؟"))return;
  button.disabled=true;button.textContent=t("جارٍ التسجيل…","Enrolling…");
- const {data,error}=await db.rpc("nabd_moodle_self_enroll",{p_course_id:course.id}).catch(()=>({error:true}));
- if(state.user!==owner)return;
- if(error||!Array.isArray(data)||data.length===0){
-   button.disabled=false;button.textContent=t("التسجيل في الدورة","Enroll now");
-   notice("mdl-course-message",t("تعذر تسجيلك في الدورة. تحقق من حالة حساب الطالب وجرب مرة أخرى.","Enrollment could not be completed. Check your student account and try again."),"error");
-   return;
+ let timeoutId=null;
+ try{
+   const result=await Promise.race([
+     db.rpc("nabd_moodle_self_enroll",{p_course_id:course.id}),
+     new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("ENROLLMENT_TIMEOUT")),15000);})
+   ]);
+   if(state.user!==owner)return;
+   const {data,error}=result||{};
+   if(error||!Array.isArray(data)||data.length===0){
+     notice("mdl-course-message",t("تعذر إتمام التسجيل. تحقق من اتصال الإنترنت وحالة حساب الطالب، ثم أعد المحاولة.","Enrollment could not be completed. Check your internet connection and student account, then try again."),"error");
+     return;
+   }
+   const enrolled=data[0];
+   const existing=(state.enrollments||[]).filter(e=>String(e.course_id)!==String(course.id));
+   state.enrollments=[...existing,{course_id:enrolled.course_id||course.id,status:enrolled.enrollment_status||"active",progress:0}];
+   notice("mdl-course-message",t("تم تسجيلك بنجاح في دورة ","Successfully enrolled in ")+courseLabel+".","success");
+   render();
+   refreshAll().catch(()=>{});
+ }catch(error){
+   if(state.user!==owner)return;
+   const timedOut=error?.message==="ENROLLMENT_TIMEOUT";
+   notice("mdl-course-message",timedOut
+     ?t("استغرق الاتصال بخدمة التسجيل وقتًا طويلًا. لم نتلقَّ تأكيدًا؛ حدّث المودل للتحقق من حالة التسجيل قبل إعادة المحاولة.","The enrollment service timed out. No confirmation was received; refresh the Moodle page to verify your enrollment before trying again.")
+     :t("تعذر الاتصال بخدمة التسجيل. تحقق من الإنترنت وحاول مجددًا.","Could not reach the enrollment service. Check your internet connection and try again."),"error");
+ }finally{
+   if(timeoutId!==null)clearTimeout(timeoutId);
+   if(state.user===owner&&button.isConnected){
+     button.disabled=false;
+     button.textContent=t("التسجيل في الدورة","Enroll now");
+   }
  }
- notice("mdl-course-message",t("تم تسجيلك بنجاح في دورة ","Successfully enrolled in ")+courseLabel+".","success");
- await refreshAll();
 }
 function gradeSummary(item){
  const max=Number(item.question_count);
