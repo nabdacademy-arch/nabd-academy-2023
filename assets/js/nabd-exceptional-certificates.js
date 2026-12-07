@@ -199,8 +199,6 @@ window.generateCertificate=async function(d){
  x.save();x.globalAlpha=.045;seal(2040,760,330,true);x.restore();
  // Header identity seal
  seal(245,235,137,true);
- ecText(x,'NABD',245,224,43,'#fff4d8','700');
- ecText(x,'MEDICAL ACADEMY',245,300,16,'#e7d5aa','700');
  // Wordmark and institutional descriptor
  ecText(x,'أكاديمية نبض للعلوم الطبية',1320,145,74,navy,'700','center','rtl');
  ecText(x,'NABD ACADEMY FOR MEDICAL SCIENCES',1320,220,46,navy,'700');
@@ -245,8 +243,6 @@ window.generateCertificate=async function(d){
  ecText(x,'Founder & General Director',535,1512,22,muted,'700');
  // Distinctive official embossed-style institutional seal (not a generic gradient disc)
  seal(1200,1415,108,false);
- ecText(x,'NABD',1200,1387,27,navy,'700');
- ecText(x,'ACADEMY',1200,1448,15,navy,'700');
  // Verification panel and live QR remain at their original coordinates
  const verify=location.origin+location.pathname+'?cert='+encodeURIComponent(d.certificateId)+'#verify';
  const qr=await ecQR(verify);ecRound(x,1830,1350,300,220,'#fff',gold,4);x.drawImage(qr,1850,1368,170,170);
