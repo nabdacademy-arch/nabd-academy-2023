@@ -180,8 +180,11 @@ window.generateCertificate=async function(d){
  ecText(x,'تاريخ الإصدار',1840,1168,26,ink,'700','center','rtl');
  ecText(x,'DATE OF ISSUE',1840,1205,20,muted,'700');
  ecText(x,fmtDate(d.issueDate),1840,1265,33,navy,'700');
- // Footer: no personal signature, signer name, or signature line.
- // Keep only the academy's institutional seal, QR verification, and certificate code.
+ // Authorized director signature: retain Mohammed Khaled Al Arja only.
+ ecLine(x,250,1390,820,1390,navy,3);
+ ecText(x,'محمد خالد العرجا',535,1430,34,navy,'700','center','rtl');
+ ecText(x,'Mohammed Khaled Al Arja',535,1472,27,navy,'700');
+ ecText(x,'Founder & General Director',535,1512,22,muted,'700');
  // Official academy seal
  const sg=x.createRadialGradient(1200,1415,20,1200,1415,112);sg.addColorStop(0,'#f7e8b8');sg.addColorStop(.75,'#d6ad55');sg.addColorStop(1,'#9c6d1e');
  x.beginPath();x.arc(1200,1415,108,0,Math.PI*2);x.fillStyle=sg;x.fill();x.strokeStyle=gold;x.lineWidth=8;x.stroke();
