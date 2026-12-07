@@ -110,6 +110,7 @@ jobs:
             tests/gateway-identity-integrity.test.mjs
             tests/update-password.test.cjs
             tests/nabd-hope-donation-gate.test.mjs
+            tests/nabd-hope-director-rpc-only.test.cjs
             tests/nabd-homepage-freeze.test.cjs
           )
           available=()
