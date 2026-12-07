@@ -44,6 +44,34 @@ async function reserveCode(){
  }catch(e){message('تعذر حجز الكود: '+(e?.message||String(e)),true);}
  finally{button.disabled=false;button.textContent='توليد / حجز الكود فورًا';}
 }
+function collectPreviewRecord(){
+ return {
+  publicName:$('ecName').value.trim(),courseTitle:$('ecCourse').value.trim(),
+  hours:Number($('ecHours').value),startDate:$('ecStart').value,endDate:$('ecEnd').value,
+  issueDate:$('ecDate').value,certificateId:$('ecId').value.trim().toUpperCase()
+ };
+}
+async function previewCertificate(){
+ if(busy)return;
+ const d=collectPreviewRecord();
+ if(!d.publicName||!d.courseTitle||!d.startDate||!d.endDate||!d.issueDate||!Number.isInteger(d.hours)||d.hours<1){
+  message('أكمل الاسم واسم الدورة والساعات وتواريخ التدريب والإصدار أولًا.',true);return;
+ }
+ if(d.startDate>d.endDate){message('تاريخ بداية التدريب يجب ألا يتجاوز تاريخ نهايته.',true);return;}
+ if(typeof window.generateCertificate!=='function'||typeof window.showGenerated!=='function'){
+  message('محرك المعاينة غير متاح. حدّث الصفحة وحاول مجددًا.',true);return;
+ }
+ const button=$('ecPreview');button.disabled=true;button.textContent='جارٍ تجهيز المعاينة…';
+ try{
+  if(!/^NABD-EX-[0-9]{4}-[A-Z0-9]{8}$/.test(d.certificateId)){
+   d.certificateId='NABD-EX-PREVIEW-ONLY';
+  }
+  const canvas=await window.generateCertificate(d);
+  window.showGenerated(canvas,'PREVIEW-'+(d.certificateId||'CERTIFICATE'));
+  message('هذه معاينة فقط؛ لم يتم إصدار الشهادة أو تسجيلها.');
+ }catch(e){message('تعذرت معاينة الشهادة: '+(e?.message||String(e)),true);}
+ finally{button.disabled=false;button.textContent='معاينة الشهادة';}
+}
 async function issue(){
  if(busy)return;
  const db=getDb();
@@ -86,6 +114,7 @@ function init(){
  const form=$('ecForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
  $('ecDate').value=dateNow();fillStudents();
  $('ecReserve').addEventListener('click',reserveCode);
+ $('ecPreview').addEventListener('click',previewCertificate);
  $('ecStudent').addEventListener('change',()=>{const p=(getState().p||[]).find(x=>x.id===$('ecStudent').value);if(p&&p.full_name&&!$('ecName').value)$('ecName').value=p.full_name;});
  form.addEventListener('submit',e=>{e.preventDefault();issue();});
  $('ecRefresh').addEventListener('click',loadRows);
