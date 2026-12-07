@@ -4,10 +4,10 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
-// The institutional homepage is intentionally frozen by project policy.
-// Any homepage change requires an explicit, separate user authorization.
+// Match Git's blob identity so the approved homepage is frozen byte-for-byte.
 const homepage = fs.readFileSync(path.resolve(__dirname, "../index.html"));
-const actual = crypto.createHash("sha256").update(homepage).digest("hex");
+const header = Buffer.from("blob " + homepage.length + "\0");
+const actual = crypto.createHash("sha1").update(Buffer.concat([header, homepage])).digest("hex");
 const approved = "9204325a4f7734f87440e39daaaf7842f0356d5e";
 
 assert.equal(
