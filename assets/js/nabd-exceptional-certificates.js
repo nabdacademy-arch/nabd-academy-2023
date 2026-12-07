@@ -151,55 +151,84 @@ async function ecQR(text){
  const image=new Image();image.src=src;await image.decode();return image;
 }
 window.generateCertificate=async function(d){
- const W=2400,H=1600,navy='#082844',navy2='#123b5b',gold='#bd8b2f',gold2='#e3c57b',ink='#102b45',muted='#526477',paper='#fbfaf6';
+ const W=2400,H=1600,navy='#09243d',navy2='#153d59',gold='#b58a43',gold2='#d9bd80',ink='#172f43',muted='#667787',paper='#fbfaf6';
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- // Paper and restrained institutional frame
+ const line=(x1,y1,x2,y2,color,width=2)=>{x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.strokeStyle=color;x.lineWidth=width;x.stroke();};
+ const ring=(cx,cy,r,color,width=2)=>{x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=color;x.lineWidth=width;x.stroke();};
+ const seal=(cx,cy,r,large=false)=>{
+  x.save();
+  const metal=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+  metal.addColorStop(0,'#f7edcf');metal.addColorStop(.32,'#d7b66e');metal.addColorStop(.58,'#fff4d8');metal.addColorStop(1,'#a9792f');
+  x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fillStyle=navy;x.fill();
+  ring(cx,cy,r-2,metal,large?9:6);ring(cx,cy,r-14,metal,2);ring(cx,cy,r-23,'#e7d5aa',1.5);
+  // Engraved radial ticks and four-point stars
+  for(let i=0;i<48;i++){const q=i*Math.PI/24,ri=r-19,ro=r-(i%4===0?31:25);
+   line(cx+Math.cos(q)*ri,cy+Math.sin(q)*ri,cx+Math.cos(q)*ro,cy+Math.sin(q)*ro,'#d8bd83',i%4===0?2.4:1);}
+  for(let i=0;i<8;i++){const q=i*Math.PI/4,rr=r*.69,px=cx+Math.cos(q)*rr,py=cy+Math.sin(q)*rr;
+   x.save();x.translate(px,py);x.rotate(q);x.fillStyle=metal;x.beginPath();x.moveTo(0,-5);x.lineTo(3,0);x.lineTo(0,5);x.lineTo(-3,0);x.closePath();x.fill();x.restore();}
+  // Central shield and original NABD medical identity mark
+  const sw=r*.76,sh=r*.88,sx=cx-sw/2,sy=cy-sh/2;
+  x.beginPath();x.moveTo(cx,sy);x.quadraticCurveTo(cx+sw*.52,sy+sh*.05,cx+sw*.48,sy+sh*.42);
+  x.quadraticCurveTo(cx+sw*.38,sy+sh*.76,cx,sy+sh);x.quadraticCurveTo(cx-sw*.38,sy+sh*.76,cx-sw*.48,sy+sh*.42);
+  x.quadraticCurveTo(cx-sw*.52,sy+sh*.05,cx,sy);x.closePath();x.fillStyle='#f5edda';x.fill();x.strokeStyle=metal;x.lineWidth=3;x.stroke();
+  // Pulse line + medical cross, drawn as vector geometry (no emoji glyphs)
+  x.beginPath();x.moveTo(cx-sw*.31,cy+2);x.lineTo(cx-sw*.17,cy+2);x.lineTo(cx-sw*.08,cy- sh*.16);
+  x.lineTo(cx+sw*.02,cy+sh*.17);x.lineTo(cx+sw*.12,cy-sh*.04);x.lineTo(cx+sw*.31,cy-sh*.04);
+  x.strokeStyle=navy;x.lineWidth=large?6:4;x.lineCap='round';x.lineJoin='round';x.stroke();
+  x.fillStyle=gold;x.fillRect(cx-3,cy-sh*.37,6,sh*.20);x.fillRect(cx-sh*.10,cy-sh*.29,sh*.20,6);
+  x.restore();
+ };
+ // Warm archival paper with a restrained, finely printed security texture
  x.fillStyle=paper;x.fillRect(0,0,W,H);
- const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#f3f0e7');x.fillStyle=bg;x.fillRect(30,30,W-60,H-60);
- x.fillStyle=navy;x.fillRect(0,0,W,34);x.fillRect(0,H-34,W,34);x.fillRect(0,0,34,H);x.fillRect(W-34,0,34,H);
- x.strokeStyle=gold;x.lineWidth=8;x.strokeRect(58,58,W-116,H-116);x.strokeStyle=gold2;x.lineWidth=2;x.strokeRect(78,78,W-156,H-156);
- // Corner ornaments
- for(const [cx,cy,sx,sy] of [[88,88,1,1],[W-88,88,-1,1],[88,H-88,1,-1],[W-88,H-88,-1,-1]]){
-  x.save();x.translate(cx,cy);x.scale(sx,sy);x.strokeStyle=gold;x.lineWidth=5;x.beginPath();x.moveTo(0,75);x.lineTo(0,0);x.lineTo(75,0);x.moveTo(12,55);x.lineTo(55,12);x.stroke();x.restore();
- }
- // Soft watermark arcs, deliberately subtle
- x.save();x.globalAlpha=.08;x.strokeStyle=navy2;x.lineWidth=3;
- for(let i=0;i<8;i++){x.beginPath();x.arc(2060,340,170+i*28,Math.PI*.25,Math.PI*1.45);x.stroke();}
+ const wash=x.createLinearGradient(0,0,W,H);wash.addColorStop(0,'#fffefa');wash.addColorStop(.52,'#f8f6ef');wash.addColorStop(1,'#f0ede3');
+ x.fillStyle=wash;x.fillRect(32,32,W-64,H-64);
+ x.save();x.globalAlpha=.11;x.strokeStyle='#b9a77e';x.lineWidth=1;
+ for(let yy=105;yy<H-90;yy+=24){x.beginPath();x.moveTo(100,yy);x.lineTo(W-100,yy);x.stroke();}
  x.restore();
- // Header seal
- const g=x.createRadialGradient(245,245,30,245,245,148);g.addColorStop(0,'#fff');g.addColorStop(.78,'#f3e8c9');g.addColorStop(1,'#c99b42');
- x.beginPath();x.arc(245,245,148,0,Math.PI*2);x.fillStyle=g;x.fill();x.strokeStyle=gold;x.lineWidth=10;x.stroke();
- x.beginPath();x.arc(245,245,126,0,Math.PI*2);x.strokeStyle=navy;x.lineWidth=4;x.stroke();
- ecText(x,'NABD',245,185,47,navy,'700');ecText(x,'✚',245,240,60,gold,'700');
- ecText(x,'ACADEMY',245,300,34,navy,'700');ecText(x,'MEDICAL SCIENCES',245,340,19,navy,'700');
- // Brand header
- ecText(x,'أكاديمية نبض للعلوم الطبية',1320,150,76,navy,'700','center','rtl');
- ecText(x,'NABD ACADEMY FOR MEDICAL SCIENCES',1320,225,48,navy,'700');
- ecText(x,'Medical Education for a Brighter Tomorrow',1320,280,28,muted,'400');
- ecLine(x,500,330,2110,330,gold,4);
- ecText(x,'تعلم • ابتكر • أحدث فرقًا',1970,150,31,navy,'700','center','rtl');
- ecText(x,'LEARN • INNOVATE • MAKE A DIFFERENCE',1970,198,19,muted,'700');
- // Main title plaque
- const plaque=x.createLinearGradient(450,370,1950,500);plaque.addColorStop(0,navy);plaque.addColorStop(.5,navy2);plaque.addColorStop(1,navy);
- ecRound(x,420,370,1560,170,32,plaque,gold,8);ecRound(x,440,390,1520,130,24,null,gold2,2);
+ // Formal double frame with tailored corner filigree
+ x.strokeStyle=navy;x.lineWidth=12;x.strokeRect(26,26,W-52,H-52);
+ x.strokeStyle=gold;x.lineWidth=4;x.strokeRect(54,54,W-108,H-108);
+ x.strokeStyle='#d9c79e';x.lineWidth=1.5;x.strokeRect(72,72,W-144,H-144);
+ for(const [cx,cy,sx,sy] of [[90,90,1,1],[W-90,90,-1,1],[90,H-90,1,-1],[W-90,H-90,-1,-1]]){
+  x.save();x.translate(cx,cy);x.scale(sx,sy);x.strokeStyle=gold;x.lineWidth=3;
+  x.beginPath();x.moveTo(0,105);x.bezierCurveTo(0,48,48,0,105,0);x.moveTo(16,76);x.bezierCurveTo(16,44,44,16,76,16);
+  x.moveTo(0,48);x.quadraticCurveTo(24,24,48,0);x.stroke();
+  x.beginPath();x.moveTo(12,12);x.lineTo(24,24);x.lineTo(12,36);x.lineTo(0,24);x.closePath();x.stroke();x.restore();
+ }
+ // Subtle oversized watermark emblem behind the content
+ x.save();x.globalAlpha=.045;seal(2040,760,330,true);x.restore();
+ // Header identity seal
+ seal(245,235,137,true);
+ ecText(x,'NABD',245,224,43,'#fff4d8','700');
+ ecText(x,'MEDICAL ACADEMY',245,300,16,'#e7d5aa','700');
+ // Wordmark and institutional descriptor
+ ecText(x,'أكاديمية نبض للعلوم الطبية',1320,145,74,navy,'700','center','rtl');
+ ecText(x,'NABD ACADEMY FOR MEDICAL SCIENCES',1320,220,46,navy,'700');
+ ecText(x,'MEDICAL EDUCATION • RESEARCH • HUMANITY',1320,273,22,muted,'700');
+ ecText(x,'تعلم • ابتكر • أحدث فرقًا',1980,145,28,navy,'700','center','rtl');
+ ecText(x,'LEARN • INNOVATE • MAKE A DIFFERENCE',1980,190,17,muted,'700');
+ // Fine divider with central lozenge
+ line(470,330,2130,330,gold,3);x.save();x.translate(1300,330);x.rotate(Math.PI/4);x.fillStyle=gold;x.fillRect(-8,-8,16,16);x.restore();
+ // Premium title cartouche
+ const plaque=x.createLinearGradient(420,370,1980,540);plaque.addColorStop(0,'#071f35');plaque.addColorStop(.5,'#173e5a');plaque.addColorStop(1,'#071f35');
+ ecRound(x,420,370,1560,170,18,plaque,gold,7);ecRound(x,440,390,1520,130,12,null,'#d9bd80',1.5);
  ecText(x,'شهادة إتمام دورة',1200,430,62,'#fff','700','center','rtl');
- ecText(x,'COURSE COMPLETION CERTIFICATE',1200,490,39,'#f6e7bf','700');
- // Intro and recipient
+ ecText(x,'COURSE COMPLETION CERTIFICATE',1200,490,39,'#f1dfb7','700');
+ // Recipient and completion statement — original text geometry preserved
  ecText(x,'تشهد أكاديمية نبض للعلوم الطبية بأن',1200,610,34,ink,'700','center','rtl');
  ecText(x,'NABD Academy for Medical Sciences certifies that',1200,660,29,muted,'400');
- const name=String(d.publicName||'').trim();const ns=ecFit(x,name,1700,88,38);
+ const name=String(d.publicName||'').trim(),ns=ecFit(x,name,1700,88,38);
  ecText(x,name,1200,775,ns,navy,'700','center','ltr',1700);
- ecLine(x,360,850,2040,850,gold,3);
+ line(360,850,2040,850,gold,3);
  ecText(x,'قد أتم بنجاح البرنامج التدريبي التالي',1200,910,34,ink,'700','center','rtl');
  ecText(x,'has successfully completed the following training programme',1200,955,27,muted);
- // Course title panel
- const courseBg=x.createLinearGradient(390,1000,2010,1110);courseBg.addColorStop(0,'#f0dfb4');courseBg.addColorStop(.5,'#fff8e7');courseBg.addColorStop(1,'#ead39d');
- ecRound(x,390,990,1620,132,20,courseBg,gold,5);
+ // Course name panel with restrained metallic edging
+ const courseBg=x.createLinearGradient(390,990,2010,1122);courseBg.addColorStop(0,'#eee1c2');courseBg.addColorStop(.5,'#fffdf6');courseBg.addColorStop(1,'#e8d8b4');
+ ecRound(x,390,990,1620,132,14,courseBg,gold,4);ecRound(x,405,1005,1590,102,9,null,'#e3d2a9',1);
  const cs=ecFit(x,String(d.courseTitle||''),1450,55,28);
  ecText(x,String(d.courseTitle||''),1200,1057,cs,navy,'700','center','ltr',1450);
- // Three aligned metadata columns
- const colY=1190,cols=[560,1200,1840];
- ecLine(x,850,1148,850,1340,gold,2);ecLine(x,1550,1148,1550,1340,gold,2);
+ // Three information columns: keep existing positions and text baselines
+ line(850,1148,850,1340,'#c7b58d',2);line(1550,1148,1550,1340,'#c7b58d',2);
  ecText(x,'عدد الساعات التدريبية',560,1168,26,ink,'700','center','rtl');
  ecText(x,'TOTAL TRAINING HOURS',560,1205,20,muted,'700');
  ecText(x,String(d.hours)+' ساعة  |  '+String(d.hours)+' Hours',560,1265,35,navy,'700');
@@ -209,19 +238,18 @@ window.generateCertificate=async function(d){
  ecText(x,'تاريخ الإصدار',1840,1168,26,ink,'700','center','rtl');
  ecText(x,'DATE OF ISSUE',1840,1205,20,muted,'700');
  ecText(x,fmtDate(d.issueDate),1840,1265,33,navy,'700');
- // Authorized director signature: retain Mohammed Khaled Al Arja only.
- ecLine(x,250,1390,820,1390,navy,3);
+ // Authorized director signature: name and placement are intentionally unchanged.
+ line(250,1390,820,1390,navy,3);
  ecText(x,'محمد خالد العرجا',535,1430,34,navy,'700','center','rtl');
  ecText(x,'Mohammed Khaled Al Arja',535,1472,27,navy,'700');
  ecText(x,'Founder & General Director',535,1512,22,muted,'700');
- // Official academy seal
- const sg=x.createRadialGradient(1200,1415,20,1200,1415,112);sg.addColorStop(0,'#f7e8b8');sg.addColorStop(.75,'#d6ad55');sg.addColorStop(1,'#9c6d1e');
- x.beginPath();x.arc(1200,1415,108,0,Math.PI*2);x.fillStyle=sg;x.fill();x.strokeStyle=gold;x.lineWidth=8;x.stroke();
- x.beginPath();x.arc(1200,1415,88,0,Math.PI*2);x.strokeStyle=navy;x.lineWidth=3;x.stroke();
- ecText(x,'NABD',1200,1380,31,navy,'700');ecText(x,'✚',1200,1420,43,navy,'700');ecText(x,'NABD ACADEMY',1200,1460,16,navy,'700');
- // QR is generated from the real verification route, never a decorative placeholder.
+ // Distinctive official embossed-style institutional seal (not a generic gradient disc)
+ seal(1200,1415,108,false);
+ ecText(x,'NABD',1200,1387,27,navy,'700');
+ ecText(x,'ACADEMY',1200,1448,15,navy,'700');
+ // Verification panel and live QR remain at their original coordinates
  const verify=location.origin+location.pathname+'?cert='+encodeURIComponent(d.certificateId)+'#verify';
- const qr=await ecQR(verify);ecRound(x,1830,1350,300,220,'#fff',gold,5);x.drawImage(qr,1850,1368,170,170);
+ const qr=await ecQR(verify);ecRound(x,1830,1350,300,220,'#fff',gold,4);x.drawImage(qr,1850,1368,170,170);
  ecText(x,'رمز التحقق',2060,1395,22,navy,'700','center','rtl');ecText(x,'VERIFY',2060,1435,22,navy,'700');
  ecText(x,String(d.certificateId),1980,1530,23,navy,'700');
  ecText(x,'NABD ACADEMY FOR MEDICAL SCIENCES',1200,1560,19,muted,'700');
