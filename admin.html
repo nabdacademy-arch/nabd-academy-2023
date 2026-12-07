@@ -130,10 +130,10 @@
   <label>تاريخ بداية التدريب<input id="ecStart" class="input" type="date" required></label>
   <label>تاريخ نهاية التدريب<input id="ecEnd" class="input" type="date" required></label>
   <label>تاريخ إصدار الشهادة<input id="ecDate" class="input" type="date" required></label>
-  <label>رقم الشهادة<input id="ecId" class="input" required maxlength="90" placeholder="NABD-EX-2026-0001"></label>
+  <label>رقم الشهادة<div class="actions" style="gap:8px;align-items:center"><input id="ecId" class="input" required maxlength="90" placeholder="اضغط توليد الكود" readonly><button id="ecReserve" type="button" class="btn secondary">توليد الكود وحفظه</button></div><small class="dim">يُحجز الرقم فورًا في قاعدة البيانات ولا يمكن استخدامه لشهادة أخرى.</small></label>
   <label>سبب / ملاحظة الاعتماد الإداري<input id="ecNote" class="input" required minlength="5" maxlength="1200" placeholder="توضيح مختصر لسبب اعتماد الإصدار الاستثنائي"></label>
   <div id="ecMessage" class="status hidden" role="status" aria-live="polite"></div>
-  <div class="actions"><button id="ecIssue" class="btn" type="submit">إصدار الشهادة الاستثنائية وتسجيلها</button><button id="ecReset" class="btn secondary" type="button">مسح الحقول</button></div>
+  <div class="actions"><button id="ecPreview" class="btn secondary" type="button">معاينة الشهادة</button><button id="ecIssue" class="btn" type="submit">إصدار الشهادة وتسجيلها</button><button id="ecReset" class="btn secondary" type="button">مسح الحقول</button></div>
  </form>
  <h3>سجل الشهادات الاستثنائية</h3><div class="scroll"><table><thead><tr><th>رقم الشهادة</th><th>الاسم</th><th>البرنامج</th><th>الساعات</th><th>تاريخ الإصدار</th><th>ربط الطالب</th><th>وقت التسجيل</th></tr></thead><tbody id="ecRows"><tr><td colspan="7">جارٍ تحميل السجل…</td></tr></tbody></table></div>
 </section>
@@ -693,5 +693,5 @@ q('mcRequests').addEventListener('click',e=>{
 <script defer src="assets/js/nabd-hope-admin-metrics.js?v=1"></script>
 <script defer data-nabd-nexus="admin" src="assets/js/nabd-nexus.js?v=2"></script>
 <script defer src="assets/js/nabd-event-registration.js?v=2"></script>
-<script src="assets/js/nabd-exceptional-certificates.js?v=1"></script>
+<script src="assets/js/nabd-exceptional-certificates.js?v=2"></script>
 </body></html>
