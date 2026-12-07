@@ -374,7 +374,7 @@
 </section>
 </main>
 <div id="modalbg" class="modalbg hidden"><div class="modal"><button id="close" class="btn secondary">Close</button><div id="modal"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script>
 const db=supabase.createClient("https://zsmmmljgguycrvyrmakl.supabase.co","sb_publishable_PEDwhSNvOky8CIP79ihA4Q_ozLI2CnM"),S={u:null,p:[],c:[],e:[],cert:[],claims:[],feedback:[],apps:[]},$=x=>document.getElementById(x),esc=x=>String(x??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 window.nabdAdminDb=db;window.nabdAdminState=S;
 function note(t,e=false){$("msg").textContent=t;$("msg").className="status"+(e?" error":"");setTimeout(()=>$("msg").classList.add("hidden"),4000)}function open(h){$("modal").innerHTML=h;$("modalbg").classList.remove("hidden");document.body.style.overflow="hidden"}function close(){$("modalbg").classList.add("hidden");$("modal").innerHTML="";document.body.style.overflow=""}$("close").onclick=close;$("modalbg").addEventListener("click",e=>{if(e.target===$("modalbg"))close()});
@@ -693,5 +693,5 @@ q('mcRequests').addEventListener('click',e=>{
 <script defer src="assets/js/nabd-hope-admin-metrics.js?v=1"></script>
 <script defer data-nabd-nexus="admin" src="assets/js/nabd-nexus.js?v=2"></script>
 <script defer src="assets/js/nabd-event-registration.js?v=2"></script>
-<script src="assets/js/nabd-exceptional-certificates.js?v=4"></script>
+<script src="assets/js/nabd-exceptional-certificates.js?v=5"></script>
 </body></html>
