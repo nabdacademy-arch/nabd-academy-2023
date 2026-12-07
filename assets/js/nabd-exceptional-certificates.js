@@ -153,8 +153,8 @@ window.generateCertificate=async function(d){
  // Main title plaque
  const plaque=x.createLinearGradient(450,370,1950,500);plaque.addColorStop(0,navy);plaque.addColorStop(.5,navy2);plaque.addColorStop(1,navy);
  ecRound(x,420,370,1560,170,32,plaque,gold,8);ecRound(x,440,390,1520,130,24,null,gold2,2);
- ecText(x,'شهادة تدريب استثنائية',1200,430,56,'#fff','700','center','rtl');
- ecText(x,'EXCEPTIONAL TRAINING CERTIFICATE',1200,490,38,'#f6e7bf','700');
+ ecText(x,'شهادة إتمام دورة',1200,430,62,'#fff','700','center','rtl');
+ ecText(x,'COURSE COMPLETION CERTIFICATE',1200,490,39,'#f6e7bf','700');
  // Intro and recipient
  ecText(x,'تشهد أكاديمية نبض للعلوم الطبية بأن',1200,610,34,ink,'700','center','rtl');
  ecText(x,'NABD Academy for Medical Sciences certifies that',1200,660,29,muted,'400');
@@ -180,22 +180,19 @@ window.generateCertificate=async function(d){
  ecText(x,'تاريخ الإصدار',1840,1168,26,ink,'700','center','rtl');
  ecText(x,'DATE OF ISSUE',1840,1205,20,muted,'700');
  ecText(x,fmtDate(d.issueDate),1840,1265,33,navy,'700');
- // Footer signatory, seal, QR and code
- ecLine(x,250,1390,820,1390,navy,3);
- ecText(x,'محمد خالد العرجا',535,1435,32,navy,'700','center','rtl');
- ecText(x,'Mohammed Khaled Al Arja',535,1475,25,navy,'700');
- ecText(x,'Founder & General Director',535,1510,21,muted);
- // Seal in the middle
+ // Footer: no personal signature, signer name, or signature line.
+ // Keep only the academy's institutional seal, QR verification, and certificate code.
+ // Official academy seal
  const sg=x.createRadialGradient(1200,1415,20,1200,1415,112);sg.addColorStop(0,'#f7e8b8');sg.addColorStop(.75,'#d6ad55');sg.addColorStop(1,'#9c6d1e');
  x.beginPath();x.arc(1200,1415,108,0,Math.PI*2);x.fillStyle=sg;x.fill();x.strokeStyle=gold;x.lineWidth=8;x.stroke();
  x.beginPath();x.arc(1200,1415,88,0,Math.PI*2);x.strokeStyle=navy;x.lineWidth=3;x.stroke();
- ecText(x,'NABD',1200,1380,31,navy,'700');ecText(x,'✚',1200,1420,43,navy,'700');ecText(x,'OFFICIAL SEAL',1200,1460,16,navy,'700');
+ ecText(x,'NABD',1200,1380,31,navy,'700');ecText(x,'✚',1200,1420,43,navy,'700');ecText(x,'NABD ACADEMY',1200,1460,16,navy,'700');
  // QR is generated from the real verification route, never a decorative placeholder.
  const verify=location.origin+location.pathname+'?cert='+encodeURIComponent(d.certificateId)+'#verify';
  const qr=await ecQR(verify);ecRound(x,1830,1350,300,220,'#fff',gold,5);x.drawImage(qr,1850,1368,170,170);
  ecText(x,'رمز التحقق',2060,1395,22,navy,'700','center','rtl');ecText(x,'VERIFY',2060,1435,22,navy,'700');
  ecText(x,String(d.certificateId),1980,1530,23,navy,'700');
- ecText(x,'Quality • Excellence • Global Impact',1200,1560,19,muted,'700');
+ ecText(x,'NABD ACADEMY FOR MEDICAL SCIENCES',1200,1560,19,muted,'700');
  return c;
 };
 
