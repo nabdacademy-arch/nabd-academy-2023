@@ -109,6 +109,7 @@ jobs:
             tests/skill-passport-account.test.cjs
             tests/gateway-identity-integrity.test.mjs
             tests/update-password.test.cjs
+            tests/nabd-hope-donation-gate.test.mjs
           )
           available=()
           for file in "${names[@]}"; do
