@@ -243,11 +243,19 @@ window.generateCertificate=async function(d){
  ecText(x,'Founder & General Director',535,1512,22,muted,'700');
  // Distinctive official embossed-style institutional seal (not a generic gradient disc)
  seal(1200,1415,108,false);
- // Verification panel and live QR remain at their original coordinates
+ // Per-certificate QR and machine-readable CODE128 barcode. Both encode this record's unique ID/link.
  const verify=location.origin+location.pathname+'?cert='+encodeURIComponent(d.certificateId)+'#verify';
  const qr=await ecQR(verify);ecRound(x,1830,1350,300,220,'#fff',gold,4);x.drawImage(qr,1850,1368,170,170);
  ecText(x,'رمز التحقق',2060,1395,22,navy,'700','center','rtl');ecText(x,'VERIFY',2060,1435,22,navy,'700');
  ecText(x,String(d.certificateId),1980,1530,23,navy,'700');
+ if(typeof JsBarcode!=='function')throw new Error('محرك الباركود CODE128 غير متاح. حدّث الصفحة وحاول مجددًا.');
+ const barcodeSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ JsBarcode(barcodeSvg,String(d.certificateId),{format:'CODE128',width:1.15,height:34,displayValue:false,margin:0,background:'#fbfaf6',lineColor:'#09243d'});
+ const barcodeMarkup=new XMLSerializer().serializeToString(barcodeSvg);
+ const barcodeUrl=URL.createObjectURL(new Blob([barcodeMarkup],{type:'image/svg+xml;charset=utf-8'}));
+ try{const barcodeImage=new Image();barcodeImage.src=barcodeUrl;await barcodeImage.decode();
+  ecText(x,'CODE 128',535,1517,14,muted,'700');x.drawImage(barcodeImage,275,1525,520,39);
+ }finally{URL.revokeObjectURL(barcodeUrl);}
  ecText(x,'NABD ACADEMY FOR MEDICAL SCIENCES',1200,1560,19,muted,'700');
  return c;
 };
