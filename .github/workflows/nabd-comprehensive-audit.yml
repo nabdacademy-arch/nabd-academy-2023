@@ -113,8 +113,18 @@ jobs:
             tests/nabd-homepage-freeze.test.cjs
           )
           available=()
+          missing=()
           for file in "${names[@]}"; do
-            if [ -f "$file" ]; then available+=("$file"); else echo "::warning::Missing optional regression test $file"; fi
+            if [ -f "$file" ]; then
+              available+=("$file")
+            else
+              missing+=("$file")
+              echo "::error file=$file::Required critical regression test is missing"
+            fi
           done
-          echo "Running ${#available[@]} targeted test files"
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "Refusing to report a complete audit: ${#missing[@]} required test file(s) are missing."
+            exit 1
+          fi
+          echo "Running all ${#names[@]} required critical regression test files"
           node --test "${available[@]}"
