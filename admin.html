@@ -129,7 +129,7 @@
   <label>عدد الساعات<input id="ecHours" class="input" type="number" min="1" max="10000" value="30" required></label>
   <label>تاريخ بداية التدريب<input id="ecStart" class="input" type="date" required></label>
   <label>تاريخ نهاية التدريب<input id="ecEnd" class="input" type="date" required></label>
-  <label>تاريخ إصدار الشهادة<input id="ecDate" class="input" type="date" required></label>
+  <label>تاريخ إصدار الشهادة<input id="ecDate" class="input" type="date" required readonly aria-readonly="true"><small class="dim">يُحدد تلقائيًا بتاريخ الإصدار الفعلي عند إنشاء الشهادة.</small></label>
   <label>رقم الشهادة<div class="actions" style="gap:8px;align-items:center"><input id="ecId" class="input" required maxlength="90" placeholder="اضغط توليد الكود" readonly><button id="ecReserve" type="button" class="btn secondary">توليد الكود وحفظه</button></div><small class="dim">يُحجز الرقم فورًا في قاعدة البيانات ولا يمكن استخدامه لشهادة أخرى.</small></label>
   <label>سبب / ملاحظة الاعتماد الإداري<input id="ecNote" class="input" required minlength="5" maxlength="1200" placeholder="توضيح مختصر لسبب اعتماد الإصدار الاستثنائي"></label>
   <div id="ecMessage" class="status hidden" role="status" aria-live="polite"></div>
