@@ -116,7 +116,27 @@
 <button type="button" class="btn secondary" data-tab="consultations" id="consultationsTab">🩺 الاستشارات الطبية</button>
 <button type="button" class="btn secondary" data-tab="eventRegistrations" id="eventRegistrationTab">روابط تسجيل اللقاءات</button>
 <button type="button" class="btn secondary" data-tab="hopeScholarship" id="hopeScholarshipTab">منحة نبض الأمل</button>
+<button type="button" class="btn secondary" data-tab="exceptionalCertificates" id="exceptionalCertificatesTab">الشهادات الاستثنائية • خاص بالمدير</button>
 </div>
+<section id="exceptionalCertificates" class="panel card hidden" lang="ar" dir="rtl">
+ <div class="module-toolbar"><h2>الشهادات الاستثنائية</h2><button id="ecRefresh" type="button" class="btn secondary">تحديث السجل</button></div>
+ <p class="dim">مسار إداري مستقل لإصدار الشهادات التي تعتمدها إدارة الأكاديمية استثنائيًا. لا يغيّر شروط الشهادات الاعتيادية ولا سجلاتها أو مسارات التقييم.</p>
+ <div class="notice-box">هذا القسم متاح لحساب المدير المحدد فقط. كل إصدار يُسجّل في سجل استثنائي منفصل مع رقم شهادة فريد واسم المصدر الإداري وتاريخ الإصدار.</div>
+ <form id="ecForm" class="newform">
+  <label>ربط بحساب طالب (اختياري)<select id="ecStudent" class="input"><option value="">بدون ربط بحساب طالب (تسجيل مستقل)</option></select></label>
+  <label>الاسم الظاهر على الشهادة<input id="ecName" class="input" required maxlength="180" placeholder="الاسم كما سيظهر على الشهادة"></label>
+  <label>اسم الدورة / البرنامج<input id="ecCourse" class="input" required maxlength="220" placeholder="مثال: التشريح العام"></label>
+  <label>عدد الساعات<input id="ecHours" class="input" type="number" min="1" max="10000" value="30" required></label>
+  <label>تاريخ بداية التدريب<input id="ecStart" class="input" type="date" required></label>
+  <label>تاريخ نهاية التدريب<input id="ecEnd" class="input" type="date" required></label>
+  <label>تاريخ إصدار الشهادة<input id="ecDate" class="input" type="date" required></label>
+  <label>رقم الشهادة<input id="ecId" class="input" required maxlength="90" placeholder="NABD-EX-2026-0001"></label>
+  <label>سبب / ملاحظة الاعتماد الإداري<input id="ecNote" class="input" required minlength="5" maxlength="1200" placeholder="توضيح مختصر لسبب اعتماد الإصدار الاستثنائي"></label>
+  <div id="ecMessage" class="status hidden" role="status" aria-live="polite"></div>
+  <div class="actions"><button id="ecIssue" class="btn" type="submit">إصدار الشهادة الاستثنائية وتسجيلها</button><button id="ecReset" class="btn secondary" type="button">مسح الحقول</button></div>
+ </form>
+ <h3>سجل الشهادات الاستثنائية</h3><div class="scroll"><table><thead><tr><th>رقم الشهادة</th><th>الاسم</th><th>البرنامج</th><th>الساعات</th><th>تاريخ الإصدار</th><th>ربط الطالب</th><th>وقت التسجيل</th></tr></thead><tbody id="ecRows"><tr><td colspan="7">جارٍ تحميل السجل…</td></tr></tbody></table></div>
+</section>
 <section id="eventRegistrations" class="panel card hidden nre-admin" dir="rtl" lang="ar" aria-labelledby="nre-title">
  <header class="nre-head"><div><p class="nre-kicker" lang="en" dir="ltr">NABD ACADEMY · EVENT DESK</p><h2 id="nre-title">روابط تسجيل اللقاءات</h2><p>أنشئ رابطًا مستقلًا لكل لقاء. الرابط يعرض الإعلان والنموذج فقط، وقائمة المسجلين تبقى هنا.</p></div><button type="button" class="nre-btn" id="nre-new">＋ إنشاء رابط جديد</button></header>
  <p id="nre-status" class="nre-message" role="status" hidden></p>
@@ -356,6 +376,7 @@
 <div id="modalbg" class="modalbg hidden"><div class="modal"><button id="close" class="btn secondary">Close</button><div id="modal"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script>
 const db=supabase.createClient("https://zsmmmljgguycrvyrmakl.supabase.co","sb_publishable_PEDwhSNvOky8CIP79ihA4Q_ozLI2CnM"),S={u:null,p:[],c:[],e:[],cert:[],claims:[],feedback:[],apps:[]},$=x=>document.getElementById(x),esc=x=>String(x??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+window.nabdAdminDb=db;window.nabdAdminState=S;
 function note(t,e=false){$("msg").textContent=t;$("msg").className="status"+(e?" error":"");setTimeout(()=>$("msg").classList.add("hidden"),4000)}function open(h){$("modal").innerHTML=h;$("modalbg").classList.remove("hidden");document.body.style.overflow="hidden"}function close(){$("modalbg").classList.add("hidden");$("modal").innerHTML="";document.body.style.overflow=""}$("close").onclick=close;$("modalbg").addEventListener("click",e=>{if(e.target===$("modalbg"))close()});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".panel").forEach(p=>p.classList.add("hidden"));$(b.dataset.tab).classList.remove("hidden")});
 function showRoleRetry(){
@@ -672,4 +693,5 @@ q('mcRequests').addEventListener('click',e=>{
 <script defer src="assets/js/nabd-hope-admin-metrics.js?v=1"></script>
 <script defer data-nabd-nexus="admin" src="assets/js/nabd-nexus.js?v=2"></script>
 <script defer src="assets/js/nabd-event-registration.js?v=2"></script>
+<script src="assets/js/nabd-exceptional-certificates.js?v=1"></script>
 </body></html>
