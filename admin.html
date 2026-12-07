@@ -435,7 +435,27 @@ window.manage=id=>{let en=S.e.filter(x=>x.student_id===id),avail=S.c.filter(c=>!
 window.addE=async id=>{let cid=$("course").value;if(!cid)return;let{error}=await db.from("enrollments").insert({student_id:id,course_id:cid,status:"active"});if(error)return note(error.message,true);close();await load();note("Student enrolled successfully.")};window.removeE=async id=>{if(!confirm("Remove enrollment?"))return;let{error}=await db.from("enrollments").delete().eq("id",id);if(error)return note(error.message,true);close();await load();note("Enrollment removed.")};
 window.claim=async(id,status)=>{let x=S.claims.find(v=>v.id===id);if(status==="approved"){let{data:c}=await db.from("certificates").select("student_id").eq("certificate_id",x.certificate_id).maybeSingle();if(!c)return note("Certificate does not exist.",true);if(c.student_id&&c.student_id!==x.student_id)return note("Certificate already linked to another student.",true);let{error}=await db.from("certificates").update({student_id:x.student_id}).eq("certificate_id",x.certificate_id);if(error)return note(error.message,true)}let{error}=await db.from("certificate_claims").update({status}).eq("id",id);if(error)return note(error.message,true);await load();note("Claim "+status+".")};
 
-window.issueCertificateForm=()=>{const students=S.p.filter(x=>x.role==="student");open(`<h2>Issue Certificate</h2><p><b>Student</b></p><select id="issueStudent" class="input"><option value="">Choose student</option>${students.map(s=>`<option value="${s.id}">${esc(s.full_name||s.email)}</option>`).join("")}</select><p><b>Course</b></p><select id="issueCourse" class="input"><option value="">Choose course</option>${S.c.map(c=>`<option value="${c.id}">${esc(c.title_en||c.title||c.slug||c.id)}</option>`).join("")}</select><p><b>Public name on certificate</b></p><input id="issueName" class="input" placeholder="Student name"><p><b>Hours</b></p><input id="issueHours" class="input" type="number" min="1" value="30"><p><b>Training start date</b></p><input id="issueStart" class="input" type="date"><p><b>Training end date</b></p><input id="issueEnd" class="input" type="date"><p><b>Issue date</b></p><input id="issueDate" class="input" type="date" value="${new Date().toISOString().slice(0,10)}"><p><b>Certificate ID</b></p><input id="issueCertId" class="input" placeholder="Example: NABD-MT-2026-0058"><button class="btn" style="margin-top:14px;width:100%" onclick="createCertificate()">Issue & Generate Certificate</button>`);setTimeout(()=>{const sel=$("issueStudent");if(sel)sel.onchange=()=>{const s=S.p.find(x=>x.id===sel.value);if(s&&$("issueName"))$("issueName").value=s.full_name||""}},0)};
+window.issueCertificateForm=()=>{
+  const students=S.p.filter(x=>x.role==="student");
+  open(`<h2>Issue Certificate</h2>
+  <p><b>Student</b></p><select id="issueStudent" class="input"><option value="">Choose student</option>${students.map(s=>`<option value="${s.id}">${esc(s.full_name||s.email)}</option>`).join("")}</select>
+  <p><b>Course</b></p><select id="issueCourse" class="input"><option value="">Choose course</option>${S.c.map(c=>`<option value="${c.id}">${esc(c.title_en||c.title||c.slug||c.id)}</option>`).join("")}</select>
+  <p><b>Public name on certificate</b></p><input id="issueName" class="input" placeholder="Student name">
+  <p><b>Hours</b></p><input id="issueHours" class="input" type="number" min="1" value="30">
+  <p><b>Training start date</b></p><input id="issueStart" class="input" type="date">
+  <p><b>Training end date</b></p><input id="issueEnd" class="input" type="date">
+  <p><b>Issue date</b></p><input id="issueDate" class="input" type="date" value="${new Date().toISOString().slice(0,10)}">
+  <p><b>Certificate ID</b></p><input id="issueCertId" class="input" placeholder="Example: NABD-MT-2026-0058">
+  <div id="issueStatus" class="status hidden" role="status" aria-live="polite" style="white-space:pre-wrap"></div>
+  <button id="issueSubmit" type="button" class="btn" style="margin-top:14px;width:100%" onclick="createCertificate()">Issue &amp; Generate Certificate</button>`);
+  setTimeout(()=>{
+    const sel=$("issueStudent");
+    if(sel)sel.onchange=()=>{
+      const student=S.p.find(x=>x.id===sel.value);
+      if(student&&$("issueName"))$("issueName").value=student.full_name||"";
+    };
+  },0);
+};
 
 function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src})}
 function fitText(ctx,text,maxWidth,startSize,minSize=20){let size=startSize;do{ctx.font=`700 ${size}px Arial`;if(ctx.measureText(text).width<=maxWidth)return size;size-=2}while(size>=minSize);return minSize}
@@ -478,7 +498,82 @@ async function generateCertificate(d){
   return c
 }
 function showGenerated(canvas,id){const url=canvas.toDataURL("image/png");open(`<h2>Certificate Generated</h2><p><b>${esc(id)}</b></p><img class="cert-preview" src="${url}" alt="Generated certificate"><div class="actions" style="margin-top:12px"><button id="downloadCert" class="btn">Download PNG</button><button id="doneCert" class="btn secondary" type="button">Done</button></div>`);setTimeout(()=>{$("downloadCert").onclick=()=>{const a=document.createElement("a");a.href=url;a.download=id+".png";a.click()};$("doneCert").onclick=close},0)}
-window.createCertificate=async()=>{const studentId=$("issueStudent").value,courseId=$("issueCourse").value,publicName=$("issueName").value.trim(),hours=parseInt($("issueHours").value,10),startDate=$("issueStart").value,endDate=$("issueEnd").value,issueDate=$("issueDate").value,certificateId=$("issueCertId").value.trim().toUpperCase();if(!studentId||!courseId||!publicName||!hours||!startDate||!endDate||!issueDate||!certificateId)return note("Complete all certificate fields.",true);if(!/^NABD-[A-Z0-9-]+$/.test(certificateId))return note("Certificate ID must start with NABD-.",true);if(startDate>endDate)return note("Training start date must be before end date.",true);const cr=S.c.find(x=>String(x.id)===String(courseId)),courseTitle=cr?.title_en||cr?.title||cr?.slug||"Course";const{data:existing,error:checkError}=await db.from("certificates").select("certificate_id").eq("certificate_id",certificateId).maybeSingle();if(checkError)return note(checkError.message,true);if(existing)return note("This Certificate ID already exists.",true);let canvas;try{canvas=await generateCertificate({publicName,courseTitle,hours,startDate,endDate,issueDate,certificateId})}catch(e){return note("Could not generate certificate. Check certificate-template.png.",true)}const{error}=await db.from("certificates").insert({certificate_id:certificateId,student_id:studentId,course_id:courseId,course_title:courseTitle,hours,issue_date:issueDate,status:"valid",public_name:publicName});if(error)return note(error.message,true);await load();note("Certificate issued and linked to the student successfully.");showGenerated(canvas,certificateId)};
+window.createCertificate=async()=>{
+  const feedback=(message,isError=false)=>{
+    const el=$("issueStatus");
+    if(!el)return;
+    el.textContent=message;
+    el.className="status"+(isError?" error":"");
+    el.classList.remove("hidden");
+  };
+  if(window.__nabdIssuingCertificate)return;
+  const studentId=$("issueStudent")?.value||"";
+  const courseId=$("issueCourse")?.value||"";
+  const publicName=$("issueName")?.value.trim()||"";
+  const hours=parseInt($("issueHours")?.value,10);
+  const startDate=$("issueStart")?.value||"";
+  const endDate=$("issueEnd")?.value||"";
+  const issueDate=$("issueDate")?.value||"";
+  const certificateId=($("issueCertId")?.value||"").trim().toUpperCase();
+
+  if(!studentId||!courseId||!publicName||!Number.isFinite(hours)||hours<1||!startDate||!endDate||!issueDate||!certificateId)
+    return feedback("يرجى استكمال جميع الحقول والتأكد من إدخال عدد ساعات صحيح.",true);
+  if(!/^NABD-[A-Z0-9-]+$/.test(certificateId))
+    return feedback("يجب أن يبدأ رقم الشهادة بـ NABD-.",true);
+  if(startDate>endDate)
+    return feedback("تاريخ بداية التدريب يجب أن يسبق تاريخ نهايته.",true);
+
+  const button=$("issueSubmit");
+  window.__nabdIssuingCertificate=true;
+  if(button){button.disabled=true;button.textContent="Processing…";}
+  try{
+    const cr=S.c.find(x=>String(x.id)===String(courseId));
+    const courseTitle=cr?.title_en||cr?.title||cr?.slug||"Course";
+    const {data:existing,error:checkError}=await db.from("certificates")
+      .select("certificate_id").eq("certificate_id",certificateId).maybeSingle();
+    if(checkError){
+      feedback("تعذر التحقق من رقم الشهادة: "+(checkError.message||"خطأ غير معروف"),true);
+      return;
+    }
+    if(existing){
+      feedback("رقم الشهادة مستخدم مسبقًا. اختر رقمًا مختلفًا.",true);
+      return;
+    }
+
+    let canvas;
+    try{
+      canvas=await generateCertificate({publicName,courseTitle,hours,startDate,endDate,issueDate,certificateId});
+    }catch(e){
+      feedback("تعذر إنشاء معاينة الشهادة. تحقق من تحميل قالب الشهادة ورمز QR. "+(e?.message||""),true);
+      return;
+    }
+
+    const {error:insertError}=await db.from("certificates").insert({
+      certificate_id:certificateId,student_id:studentId,course_id:courseId,
+      course_title:courseTitle,hours,issue_date:issueDate,status:"valid",public_name:publicName
+    });
+    if(insertError){
+      const raw=String(insertError.message||insertError.details||"تعذر حفظ الشهادة.");
+      if(raw.includes("CERTIFICATE_WATCH_ASSESSMENT_AND_REVIEW_REQUIRED")){
+        feedback("رفض النظام حفظ الشهادة لأن متطلبات المقرر والمراجعة الإدارية المطلوبة غير مكتملة في السجلات. لم تُنشأ شهادة ولم يُحفظ سجل جديد. لا بد من استكمال المسار المعتمد أو تفعيل مسار الإصدار الاستثنائي الإداري الموثّق أولًا.",true);
+      }else{
+        feedback("تعذر حفظ الشهادة في قاعدة البيانات: "+raw,true);
+      }
+      return;
+    }
+
+    try{await load();}catch(refreshError){
+      feedback("تم حفظ سجل الشهادة، لكن تعذر تحديث القائمة تلقائيًا: "+(refreshError?.message||""),true);
+    }
+    showGenerated(canvas,certificateId);
+    note("Certificate issued and saved successfully.");
+  }catch(error){
+    feedback("حدث خطأ أثناء تنفيذ الإصدار: "+(error?.message||String(error)),true);
+  }finally{
+    window.__nabdIssuingCertificate=false;
+    if(button){button.disabled=false;button.textContent="Issue & Generate Certificate";}
+  }
+};
 (async()=>{let{data}=await db.auth.getSession();if(data.session)admin(data.session.user)})();</script>
 <script src="admin-extensions.js?v=3"></script>
 <script src="assets/js/nabd-fixed-certificate-admin.js?v=2"></script>
