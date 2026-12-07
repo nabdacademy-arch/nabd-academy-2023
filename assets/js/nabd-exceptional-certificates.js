@@ -48,7 +48,7 @@ function collectPreviewRecord(){
  return {
   publicName:$('ecName').value.trim(),courseTitle:$('ecCourse').value.trim(),
   hours:Number($('ecHours').value),startDate:$('ecStart').value,endDate:$('ecEnd').value,
-  issueDate:$('ecDate').value,certificateId:$('ecId').value.trim().toUpperCase()
+  issueDate:dateNow(),certificateId:$('ecId').value.trim().toUpperCase()
  };
 }
 async function previewCertificate(){
@@ -82,7 +82,7 @@ async function issue(){
   hours:Number($('ecHours').value),
   training_start_date:$('ecStart').value,
   training_end_date:$('ecEnd').value,
-  issue_date:$('ecDate').value,
+  issue_date:dateNow(),
   certificate_id:$('ecId').value.trim().toUpperCase(),
   administrative_note:$('ecNote').value.trim()
  };
@@ -244,7 +244,8 @@ window.generateCertificate=async function(d){
  // Distinctive official embossed-style institutional seal (not a generic gradient disc)
  seal(1200,1415,108,false);
  // Per-certificate QR and machine-readable CODE128 barcode. Both encode this record's unique ID/link.
- const verify=location.origin+location.pathname+'?cert='+encodeURIComponent(d.certificateId)+'#verify';
+ const verifyUrl=new URL('verify-certificate.html',location.href);verifyUrl.searchParams.set('certificate',String(d.certificateId));
+ const verify=verifyUrl.href+'#verify';
  const qr=await ecQR(verify);ecRound(x,1830,1350,300,220,'#fff',gold,4);x.drawImage(qr,1850,1368,170,170);
  ecText(x,'رمز التحقق',2060,1395,22,navy,'700','center','rtl');ecText(x,'VERIFY',2060,1435,22,navy,'700');
  ecText(x,String(d.certificateId),1980,1530,23,navy,'700');
