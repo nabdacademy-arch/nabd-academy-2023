@@ -10,28 +10,28 @@ const source = fs.readFileSync(
 
 test('NABD Hope result rendering inserts server-derived text only as text nodes', () => {
   const match = source.match(
-    /function renderResult\\(\\)\\s*\\{([\\s\\S]*?)\\n\\}\\nfunction showResult/
+    /function renderResult\(\)\s*\{([\s\S]*?)\n\}\nfunction showResult/
   );
   assert.ok(match, 'result renderer must remain available for review');
 
   const renderer = match[1];
-  assert.match(renderer, /box\\.replaceChildren\\(\\)/,
+  assert.match(renderer, /box\.replaceChildren\(\)/,
     'old result nodes must be cleared without parsing markup');
   for (const node of ['icon', 'label', 'title', 'detail']) {
-    assert.match(renderer, new RegExp(node + '\\\\.textContent\\s*='),
+    assert.match(renderer, new RegExp(node + '\\.textContent\\s*='),
       node + ' must be assigned through textContent');
   }
-  assert.doesNotMatch(renderer, /\\b(?:innerHTML|outerHTML|insertAdjacentHTML)\\b/,
+  assert.doesNotMatch(renderer, /\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/,
     'result rendering must not use HTML-parsing DOM sinks');
 });
 
 test('NABD Hope result error messages remain selected from the local allowlist', () => {
   const match = source.match(
-    /function errorText\\(code\\)\\s*\\{([^}]+)\\}/
+    /function errorText\(code\)\s*\{([^}]+)\}/
   );
   assert.ok(match, 'error message resolver must remain available');
-  assert.match(match[1], /errors\\[code\\]\\s*\\|\\|\\s*errors\\.SERVICE_UNAVAILABLE/,
+  assert.match(match[1], /errors\[code\]\s*\|\|\s*errors\.SERVICE_UNAVAILABLE/,
     'unknown server error codes must fall back to a fixed local message');
-  assert.doesNotMatch(match[1], /return\\s+code|return\\s+String\\(code\\)/,
+  assert.doesNotMatch(match[1], /return\s+code|return\s+String\(code\)/,
     'raw server error codes must never become user-facing markup or text');
 });
