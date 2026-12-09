@@ -1,21 +1,51 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 
-const source = fs.readFileSync(
-  path.join(__dirname, '..', 'supabase/functions/nabd-hope-register/index.ts'),
-  'utf8'
-);
+const helperPromise = import('../supabase/functions/_shared/read-limited-body.mjs');
+const encoder = new TextEncoder();
 
-test('NABD Hope request limit is enforced using UTF-8 bytes, not JavaScript characters', () => {
-  const arabicPayload = 'ا'.repeat(6001);
-  assert.ok(arabicPayload.length < 12000);
-  assert.ok(Buffer.byteLength(arabicPayload, 'utf8') > 12000);
-  assert.match(source, /new TextEncoder\(\)\.encode\(raw\)\.byteLength>12000/);
+function streamFrom(chunks, onCancel = () => {}) {
+  let index = 0;
+  return new ReadableStream({
+    pull(controller) {
+      if (index < chunks.length) controller.enqueue(chunks[index++]);
+      else controller.close();
+    },
+    cancel(reason) { onCancel(reason); }
+  });
+}
+
+test('bounded reader accepts multilingual UTF-8 payloads within the byte limit', async () => {
+  const { readLimitedText } = await helperPromise;
+  const payload = 'ا'.repeat(4000);
+  const bytes = encoder.encode(payload);
+  assert.equal(bytes.byteLength, 8000);
+  assert.equal(await readLimitedText(streamFrom([bytes]), String(bytes.byteLength), 12000), payload);
 });
 
-test('NABD Hope rejects an oversized declared body before reading it', () => {
-  assert.match(source, /Number\(req\.headers\.get\("Content-Length"\)\|\|0\)/);
-  assert.match(source, /Number\.isFinite\(declared\)&&declared>12000/);
+test('declared oversized bodies are rejected before acquiring the stream reader', async () => {
+  const { readLimitedText } = await helperPromise;
+  let touched = false;
+  const body = { getReader() { touched = true; throw new Error('must not read'); } };
+  await assert.rejects(readLimitedText(body, '12001', 12000), RangeError);
+  assert.equal(touched, false);
+});
+
+test('streamed bodies without Content-Length are capped and cancelled on overflow', async () => {
+  const { readLimitedText } = await helperPromise;
+  let cancelled = false;
+  const body = streamFrom([new Uint8Array(8000), new Uint8Array(8000)], () => { cancelled = true; });
+  await assert.rejects(readLimitedText(body, null, 12000), RangeError);
+  assert.equal(cancelled, true);
+});
+
+test('a dishonest smaller Content-Length cannot bypass the streamed byte limit', async () => {
+  const { readLimitedText } = await helperPromise;
+  const body = streamFrom([new Uint8Array(7000), new Uint8Array(6000)]);
+  await assert.rejects(readLimitedText(body, '100', 12000), RangeError);
+});
+
+test('invalid UTF-8 is rejected rather than silently replaced', async () => {
+  const { readLimitedText } = await helperPromise;
+  await assert.rejects(readLimitedText(streamFrom([new Uint8Array([0xff])]), null, 12000), TypeError);
 });
