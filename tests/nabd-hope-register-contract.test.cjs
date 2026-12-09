@@ -10,7 +10,7 @@ const source = fs.readFileSync(
 
 test('NABD Hope registration endpoint rejects oversized or malformed requests before database access', () => {
   assert.match(source, /if\(req\.method!==\"POST\"\)return json\(\{error:\"METHOD_NOT_ALLOWED\"\},405\)/);
-  assert.match(source, /raw\.length>12000/);
+  assert.match(source, /(?:raw\.length>12000|readLimitedText\(req\.body,req\.headers\.get\("Content-Length"\),12000\))/);
   assert.match(source, /!\[\"submit\",\"lookup\"\]\.includes\(b\?\.action\)/);
   assert.match(source, /uuid\.test\(b\?\.code\|\|\"\"\)/);
   assert.match(source, /!\/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+\$\//);
