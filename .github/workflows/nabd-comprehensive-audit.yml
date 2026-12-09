@@ -6,6 +6,7 @@ on:
       - 'assets/**'
       - 'learning/**'
       - 'atlas/**'
+      - 'supabase/functions/**'
       - 'tests/**'
       - '*.html'
   push:
@@ -15,6 +16,7 @@ on:
       - 'assets/**'
       - 'learning/**'
       - 'atlas/**'
+      - 'supabase/functions/**'
       - 'tests/**'
       - '*.html'
   workflow_dispatch:
