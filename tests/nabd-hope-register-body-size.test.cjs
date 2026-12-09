@@ -31,6 +31,19 @@ test('declared oversized bodies are rejected before acquiring the stream reader'
   assert.equal(touched, false);
 });
 
+test('malformed Content-Length is rejected before reading the stream', async () => {
+  const { readLimitedText } = await helperPromise;
+  let touched = false;
+  const body = { getReader() { touched = true; throw new Error('must not read'); } };
+  await assert.rejects(readLimitedText(body, '12bytes', 12000), TypeError);
+  assert.equal(touched, false);
+});
+
+test('an absent request body becomes an empty string for the caller to validate', async () => {
+  const { readLimitedText } = await helperPromise;
+  assert.equal(await readLimitedText(null, null, 12000), '');
+});
+
 test('streamed bodies without Content-Length are capped and cancelled on overflow', async () => {
   const { readLimitedText } = await helperPromise;
   let cancelled = false;
