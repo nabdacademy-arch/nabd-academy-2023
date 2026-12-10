@@ -62,3 +62,17 @@ test('invalid UTF-8 is rejected rather than silently replaced', async () => {
   const { readLimitedText } = await helperPromise;
   await assert.rejects(readLimitedText(streamFrom([new Uint8Array([0xff])]), null, 12000), TypeError);
 });
+
+test('registration endpoint uses the bounded byte reader before JSON parsing', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const handler = fs.readFileSync(
+    path.join(__dirname, '..', 'supabase/functions/nabd-hope-register/index.ts'),
+    'utf8'
+  );
+
+  assert.match(handler, /import\s*\{\s*readLimitedText\s*\}\s*from\s*["']\.\.\/\_shared\/read-limited-body\.mjs["']/);
+  assert.match(handler, /readLimitedText\(req\.body,\s*req\.headers\.get\(["']Content-Length["']\),\s*12000\)/);
+  assert.doesNotMatch(handler, /req\.text\s*\(/);
+  assert.doesNotMatch(handler, /raw\.length\s*>\s*12000/);
+});
