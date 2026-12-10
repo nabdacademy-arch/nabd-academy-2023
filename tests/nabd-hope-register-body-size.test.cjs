@@ -75,4 +75,9 @@ test('registration endpoint uses the bounded byte reader before JSON parsing', (
   assert.match(handler, /readLimitedText\(req\.body,\s*req\.headers\.get\(["']Content-Length["']\),\s*12000\)/);
   assert.doesNotMatch(handler, /req\.text\s*\(/);
   assert.doesNotMatch(handler, /raw\.length\s*>\s*12000/);
+
+  const readerCall = handler.indexOf('readLimitedText(req.body');
+  const jsonParse = handler.indexOf('JSON.parse(');
+  assert.ok(readerCall >= 0, 'bounded reader call must exist');
+  assert.ok(jsonParse > readerCall, 'JSON parsing must occur only after bounded body reading');
 });
