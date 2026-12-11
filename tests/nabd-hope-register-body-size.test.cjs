@@ -62,3 +62,15 @@ test('invalid UTF-8 is rejected rather than silently replaced', async () => {
   const { readLimitedText } = await helperPromise;
   await assert.rejects(readLimitedText(streamFrom([new Uint8Array([0xff])]), null, 12000), TypeError);
 });
+
+test('exactly 12,000 streamed bytes are accepted', async () => {
+  const { readLimitedText } = await helperPromise;
+  const bytes = new Uint8Array(12000).fill(0x61);
+  assert.equal(await readLimitedText(streamFrom([bytes]), '12000', 12000), 'a'.repeat(12000));
+});
+
+test('12,001 streamed bytes are rejected even when the declared length is absent', async () => {
+  const { readLimitedText } = await helperPromise;
+  const bytes = new Uint8Array(12001).fill(0x61);
+  await assert.rejects(readLimitedText(streamFrom([bytes]), null, 12000), RangeError);
+});
