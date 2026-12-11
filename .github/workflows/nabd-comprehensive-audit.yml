@@ -108,6 +108,7 @@ jobs:
             tests/nabd-exam-proctor.test.mjs
             tests/student-reset-request.test.cjs
             tests/student-recovery-url.test.cjs
+            tests/nabd-hope-verification-policy.test.cjs
             tests/skill-passport-account.test.cjs
             tests/gateway-identity-integrity.test.mjs
             tests/update-password.test.cjs
