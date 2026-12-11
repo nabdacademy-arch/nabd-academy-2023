@@ -21,7 +21,7 @@ test('NABD Hope registration enforces the streaming byte limit before JSON parsi
     'the request must be bounded and decoded before JSON parsing'
   );
   assert.match(source, /!\[\"submit\",\"lookup\"\]\.includes\(b\?\.action\)/);
-  assert.match(source, /uuid\.test\(b\?\.code\|\|\"\\\"\)/);
+  assert.match(source, /uuid\.test\(b\?\.code\|\|""\)/);
   assert.match(source, /!\/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+\$\//);
 });
 
