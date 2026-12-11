@@ -74,3 +74,35 @@ test('12,001 streamed bytes are rejected even when the declared length is absent
   const bytes = new Uint8Array(12001).fill(0x61);
   await assert.rejects(readLimitedText(streamFrom([bytes]), null, 12000), RangeError);
 });
+
+test('reader lock is released when a stream yields a non-byte chunk', async () => {
+  const { readLimitedText } = await helperPromise;
+  let released = false;
+  const body = {
+    getReader() {
+      return {
+        async read() { return { done: false, value: 'not bytes' }; },
+        async cancel() {},
+        releaseLock() { released = true; }
+      };
+    }
+  };
+  await assert.rejects(readLimitedText(body, null, 12000), TypeError);
+  assert.equal(released, true);
+});
+
+test('reader lock is released when the stream itself errors', async () => {
+  const { readLimitedText } = await helperPromise;
+  let released = false;
+  const body = {
+    getReader() {
+      return {
+        async read() { throw new Error('simulated stream failure'); },
+        async cancel() {},
+        releaseLock() { released = true; }
+      };
+    }
+  };
+  await assert.rejects(readLimitedText(body, null, 12000), /simulated stream failure/);
+  assert.equal(released, true);
+});
