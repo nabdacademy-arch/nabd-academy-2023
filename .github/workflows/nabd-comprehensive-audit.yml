@@ -6,6 +6,7 @@ on:
       - 'assets/**'
       - 'learning/**'
       - 'atlas/**'
+      - 'supabase/functions/**'
       - 'tests/**'
       - '*.html'
   push:
@@ -15,6 +16,7 @@ on:
       - 'assets/**'
       - 'learning/**'
       - 'atlas/**'
+      - 'supabase/functions/**'
       - 'tests/**'
       - '*.html'
   workflow_dispatch:
@@ -110,6 +112,7 @@ jobs:
             tests/gateway-identity-integrity.test.mjs
             tests/update-password.test.cjs
             tests/nabd-hope-donation-gate.test.mjs
+            tests/nabd-hope-register-body-size.test.cjs
             tests/nabd-homepage-freeze.test.cjs
           )
           available=()
