@@ -14,7 +14,7 @@ const fs=require("node:fs");
    await page.locator("#nabdNeoHome").waitFor({state:"visible"});
    const before=await page.evaluate(()=>{
     const root=document.querySelector("#nabdNeoHome");
-    const cards=[...root.querySelectorAll("#neo-programs .neo-campus-tile")];
+    const cards=[...root.querySelectorAll("#neo-programs .neo-campus-icons .neo-campus-tile")];
     const quickCards=[...root.querySelectorAll(".neo-quick-grid .neo-quick-card")];
     const details=root.querySelector(".neo-staff-services");
     const shortcuts=root.querySelector(".neo-student-shortcuts");
