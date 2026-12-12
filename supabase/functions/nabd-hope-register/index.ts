@@ -16,7 +16,7 @@ Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405);
  let b:any;try{const raw=await readLimitedText(req.body,req.headers.get("Content-Length"),12000);b=JSON.parse(raw)}catch{return json({error:"INVALID_INPUT"},400)}
- if(!["submit","lookup"].includes(b?.action)||!uuid.test(b?.code||"")||!str(b?.email,5,254)||!str(b?.captcha,1,2048))return json({error:"INVALID_INPUT"},400);
+ if(!["submit","lookup"].includes(b?.action)||typeof b?.code!=="string"||!uuid.test(b?.code||"")||!str(b?.email,5,254)||!str(b?.captcha,1,2048))return json({error:"INVALID_INPUT"},400);
  const email=b.email.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"INVALID_INPUT"},400);
  if(b.action==="submit"&&(!str(b.name,3,150)||!str(b.phone,7,16)||!/^\+?[0-9]{7,15}$/.test(b.phone)||!str(b.institution,2,160)||!str(b.field,2,120)||!["north_gaza","gaza","middle","khan_younis","rafah"].includes(b.governorate)||!["prospective","year1","year2","year3","year4","year5plus","other"].includes(b.stage)||!Array.isArray(b.support)||b.support.length<1||b.support.length>5||new Set(b.support).size!==b.support.length||b.support.some((x:any)=>!["tuition","transport","device","internet","supplies"].includes(x))||b.consent!==true))return json({error:"INVALID_INPUT"},400);
  let secret=env("SUPABASE_SERVICE_ROLE_KEY");if(!secret)try{secret=JSON.parse(env("SUPABASE_SECRET_KEYS")||"{}").default||""}catch{}

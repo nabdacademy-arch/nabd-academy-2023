@@ -7,6 +7,8 @@ on:
       - 'learning/**'
       - 'atlas/**'
       - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+      - 'scripts/nabd_guarded_recovery.py'
       - 'tests/**'
       - '*.html'
   push:
@@ -17,6 +19,8 @@ on:
       - 'learning/**'
       - 'atlas/**'
       - 'supabase/functions/**'
+      - 'supabase/migrations/**'
+      - 'scripts/nabd_guarded_recovery.py'
       - 'tests/**'
       - '*.html'
   workflow_dispatch:
@@ -113,6 +117,7 @@ jobs:
             tests/update-password.test.cjs
             tests/nabd-hope-donation-gate.test.mjs
             tests/nabd-hope-register-body-size.test.cjs
+            tests/nabd-hope-register-contract.test.cjs
             tests/nabd-homepage-freeze.test.cjs
           )
           available=()
@@ -131,3 +136,5 @@ jobs:
           fi
           echo "Running all ${#names[@]} required critical regression test files"
           node --test "${available[@]}"
+      - name: Run guarded recovery policy tests without production credentials
+        run: python3 scripts/nabd_guarded_recovery.py test
