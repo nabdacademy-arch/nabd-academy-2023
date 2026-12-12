@@ -27,7 +27,10 @@ for(const specialty of ["medicine","dentistry","nursing","physiotherapy","psycho
   assert.ok(compact.includes('href="health-campus/'+specialty+'.html"'),"Missing specialty: "+specialty);
 }
 assert.equal((compact.match(/class="neo-proof"/g)||[]).length,6,"Six institutional proof points");
-assert.match(compact,/assets\/images\/nabd-medical-globe-concept\.svg/);
+// The authorized editorial design uses its own inline globe/pulse artwork.
+assert.match(compact,/<div class="ed-art" aria-hidden="true"><svg viewBox="0 0 360 240"/);
+assert.match(compact,/id="editorial-search-form" role="search"/);
+assert.match(compact,/id="editorial-results" aria-live="polite" hidden/);
 assert.match(compact,/assets\/images\/nabd-campus-concept\.svg/);
 assert.match(compact,/data-scholarship-home/);
 assert.match(compact,/data-research-home/);
