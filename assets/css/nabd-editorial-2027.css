@@ -108,7 +108,7 @@
 #nabdNeoHome .neo-directory-box{background:#fff;color:#231b25;border:1px solid #d8d1d7;border-radius:0}
 #nabdNeoHome .neo-directory-box :is(summary,small,h3,a){color:#231b25}
 #nabdNeoHome .neo-directory-box a:hover{color:#006c61}
-#nabdNeoHome .atlas-context{order:5;padding:0 0 35px;background:#fbfaf6}
+#nabdNeoHome .atlas-context{padding:0 0 14px;background:#fbfaf6}
 #nabdNeoHome .atlas-context details{border-top:1px solid #d8d1d7;border-bottom:1px solid #d8d1d7}
 #nabdNeoHome .atlas-context summary{display:flex;align-items:center;justify-content:space-between;padding:12px 0;list-style:none;cursor:pointer;font-weight:700;color:#552244}
 #nabdNeoHome .atlas-context summary::-webkit-details-marker{display:none}
@@ -124,3 +124,10 @@
 @media(max-width:1050px){#nabdNeoHome .neo-shell,#nabdNeoHome .neo-news-pair,#nabdNeoHome .neo-home-more{width:calc(100% - 44px)}#nabdNeoHome .neo-proof-inner{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){#nabdNeoHome .neo-shell,#nabdNeoHome .neo-news-pair,#nabdNeoHome .neo-home-more{width:calc(100% - 28px)}#nabdNeoHome .neo-headbar{min-height:62px;gap:5px}#nabdNeoHome .neo-brand strong{font-size:.8rem}#nabdNeoHome .neo-brand small{font-size:.55rem}#nabdNeoHome .neo-pulse-logo{width:38px;flex-basis:38px;height:40px}#nabdNeoHome .neo-actions{gap:4px}#nabdNeoHome .neo-actions .neo-signin{display:none}#nabdNeoHome .neo-hero{padding:18px 0 20px}#nabdNeoHome .atlas-edition{font-size:.56rem;letter-spacing:.025em;gap:5px}#nabdNeoHome .atlas-masthead{gap:7px;padding:14px 0 10px}#nabdNeoHome .atlas-wordmark{font-size:clamp(65px,19.4vw,135px)}#nabdNeoHome .atlas-masthead svg{width:clamp(43px,13vw,75px)}#nabdNeoHome .global-academy-name{font-size:clamp(1.5rem,6vw,2.5rem);margin-top:13px}#nabdNeoHome .global-academy-name small{font-size:.86rem}#nabdNeoHome .neo-cortex-shortcut-line{float:none;margin:10px 0 0}#nabdNeoHome .atlas-mission-row{display:block;margin-top:16px;padding-top:14px}#nabdNeoHome .neo-hero h1.global-mission{font-size:1.35rem}#nabdNeoHome .neo-hero-lead{font-size:.87rem;line-height:1.65}#nabdNeoHome .atlas-action-column{margin-top:16px}#nabdNeoHome .atlas-action-column .neo-hero-buttons>.neo-btn{font-size:.75rem;padding:8px}#nabdNeoHome .neo-trust{gap:8px;font-size:.67rem}#nabdNeoHome .global-access{padding:22px 0}#nabdNeoHome .global-access>.neo-shell{display:block}#nabdNeoHome .global-access-heading h2{margin:4px 0 15px;font-size:1.65rem}#nabdNeoHome .global-access-grid>a{font-size:.9rem;min-height:49px;gap:9px}#nabdNeoHome .neo-proof-inner{grid-template-columns:repeat(2,minmax(0,1fr))}#nabdNeoHome .neo-proof{padding:10px 5px}#nabdNeoHome .neo-campus-feature{padding:28px 0 15px}#nabdNeoHome .neo-campus-icons{grid-template-columns:1fr}#nabdNeoHome .neo-campus-tile{min-height:62px}#nabdNeoHome .neo-campus-tile strong{font-size:1rem}#nabdNeoHome .neo-quick-grid{grid-template-columns:1fr}#nabdNeoHome .neo-news-pair{grid-template-columns:1fr;gap:14px}#nabdNeoHome .neo-home-more>summary{font-size:.88rem;padding:13px}#nabdNeoHome .atlas-context-inner{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#nabdNeoHome *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#nabdNeoHome .atlas-context summary{font-size:.8rem;padding:8px 0}
+#nabdNeoHome .neo-focus{background:#e7f0eb;color:#231b25}
+#nabdNeoHome .neo-focus :is(h2,h3,p){color:#231b25}
+#nabdNeoHome .neo-focus .neo-overline{color:#006c61}
+#nabdNeoHome .neo-focus .neo-feature{border-radius:0;box-shadow:none}
+#nabdNeoHome .neo-focus .neo-feature a{color:#006c61}
