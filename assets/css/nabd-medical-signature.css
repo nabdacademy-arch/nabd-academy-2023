@@ -16,9 +16,9 @@
 #nabdNeoHome .neo-lang-menu:not([hidden]){background:#053746;color:#fff;border:1px solid #75949e}
 @media(min-width:1241px){#nabdNeoHome .neo-headbar{display:grid;grid-template-columns:1fr auto;gap:0 16px;padding-block:11px 0}#nabdNeoHome .neo-brand{grid-column:1;grid-row:1}#nabdNeoHome .neo-actions{grid-column:2;grid-row:1}#nabdNeoHome .neo-nav{grid-column:1/-1;grid-row:2;min-height:44px;border-top:1px solid #e1e7eb;margin:8px 0 0;justify-content:space-between;gap:10px}#nabdNeoHome .neo-nav a{white-space:normal;text-align:center;line-height:1.35;padding:9px 0}}
 @media(max-width:1240px){#nabdNeoHome .neo-nav.neo-open{background:white;border:1px solid #dbe4e8}#nabdNeoHome .neo-nav.neo-open a{color:#162636}}
-#nabdNeoHome .nabd-medical-hero{background:linear-gradient(115deg,#0c596a,#063343 53%,#0b5263)!important;color:white;padding:0 0 38px!important;overflow:hidden;position:relative;isolation:isolate;border-bottom:0}
-#nabdNeoHome .nabd-medical-hero:before{background:radial-gradient(ellipse at 70% 30%,#2994a03b,transparent 62%);opacity:1;mask-image:none}
-#nabdNeoHome .nabd-medical-hero:after{display:none}
+#nabdNeoHome #neo-welcome{background:linear-gradient(115deg,#0c596a,#063343 53%,#0b5263)!important;color:white;padding:0 0 38px!important;overflow:hidden;position:relative;isolation:isolate;border-bottom:0}
+#nabdNeoHome #neo-welcome:before{background:radial-gradient(ellipse at 70% 30%,#2994a03b,transparent 62%);opacity:1;mask-image:none}
+#nabdNeoHome #neo-welcome:after{display:none}
 #nabdNeoHome .nabd-medical-hero-grid{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,.75fr);align-items:stretch;position:relative;min-height:360px;max-width:1800px;margin:auto}
 #nabdNeoHome .nabd-medical-copy{direction:rtl;text-align:center;align-self:center;padding:34px 12px 29px;min-width:0;z-index:2}
 #nabdNeoHome[dir=ltr] .nabd-medical-copy{direction:ltr}
