@@ -118,6 +118,7 @@ jobs:
             tests/nabd-hope-donation-gate.test.mjs
             tests/nabd-hope-register-body-size.test.cjs
             tests/nabd-hope-register-contract.test.cjs
+            learning/tests/tutor-prompt-isolation.test.mjs
             tests/nabd-homepage-freeze.test.cjs
           )
           available=()
