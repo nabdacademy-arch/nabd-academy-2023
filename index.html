@@ -1349,6 +1349,172 @@
 <script defer src="assets/js/nabd-global-home.js?v=2"></script>
 <link rel="stylesheet" href="assets/css/nabd-welcome.css?v=1">
 <script defer src="assets/js/nabd-certificate-legacy.js?v=2"></script>
+<style id="nabd-global-editorial-2026">
+/* NABD GLOBAL | Homepage-only design. Preserve DOM, routes, locale keys and live feeds. */
+#nabdNeoHome{--global-ink:#10283b;--global-navy:#091d31;--global-gold:#e4c58b;--global-paper:#f6f4ef;--neo-gold:#e4c58b;--neo-teal:#91c9c3;background:var(--global-paper);color:var(--global-ink);direction:inherit}
+#nabdNeoHome .neo-shell,#nabdNeoHome .neo-news-pair,#nabdNeoHome .neo-home-more{width:min(1320px,calc(100% - 80px))}
+#nabdNeoHome .neo-header{background:#091d31;border-bottom:1px solid #bda16a70;box-shadow:0 4px 20px #091d3114}
+#nabdNeoHome .neo-meta{background:#061523;color:#d1dbe2;font-size:.72rem}
+#nabdNeoHome .neo-meta .neo-shell{min-height:30px}
+#nabdNeoHome .neo-headbar{min-height:76px;gap:20px}
+#nabdNeoHome .neo-brand strong{font-size:1rem;line-height:1.45}
+#nabdNeoHome .neo-brand small{color:#d0bc91;letter-spacing:.08em}
+#nabdNeoHome .neo-pulse-logo{color:#e4c58b}
+#nabdNeoHome .neo-home-search,#nabdNeoHome .neo-language,#nabdNeoHome .neo-menu{background:#142b40;color:#f9f4e8;border:1px solid #ffffff38;border-radius:7px}
+#nabdNeoHome .neo-actions .neo-signin{background:#e4c58b;color:#091d31;border:1px solid #e4c58b;border-radius:7px;box-shadow:none}
+#nabdNeoHome .neo-nav a{font-size:.85rem;color:#e6edf1;font-weight:650}
+#nabdNeoHome .neo-nav a:hover{color:#e4c58b}
+#nabdNeoHome .neo-lang-menu:not([hidden]){background:#10283b;border-color:#bda16a80}
+@media(min-width:1241px){
+#nabdNeoHome .neo-headbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;padding-block:16px 0}
+#nabdNeoHome .neo-brand{grid-row:1;grid-column:1}
+#nabdNeoHome .neo-actions{grid-row:1;grid-column:2}
+#nabdNeoHome .neo-nav{grid-row:2;grid-column:1/-1;width:100%;margin:12px 0 0;min-height:49px;border-top:1px solid #ffffff20;justify-content:space-between;gap:12px}
+#nabdNeoHome .neo-nav a{white-space:normal;text-align:center;line-height:1.45;padding-block:10px}
+}
+#nabdNeoHome .neo-hero{background:radial-gradient(ellipse at 78% 28%,#193e52 0%,transparent 60%),#091d31;padding:clamp(48px,6vw,96px) 0;color:#fff}
+#nabdNeoHome .neo-hero:before{background:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);background-size:64px 64px;opacity:.75;mask-image:linear-gradient(90deg,transparent,#000,transparent)}
+#nabdNeoHome .neo-hero-grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);grid-template-rows:auto auto;align-items:center;gap:16px clamp(30px,5vw,86px)}
+#nabdNeoHome .neo-hero-grid>div:first-child{grid-column:1;grid-row:1/3;min-width:0}
+#nabdNeoHome .neo-hero .neo-kicker{border:0;border-radius:0;background:none;padding:0 0 0 0;color:#e4c58b;font-size:.78rem;letter-spacing:.12em;line-height:1.7}
+#nabdNeoHome .neo-cortex-shortcut-line{margin:14px 0 0}
+#nabdNeoHome .neo-hero h1{font-size:clamp(2.8rem,5.1vw,5.5rem);font-weight:750;line-height:1.17;letter-spacing:-.045em;text-shadow:none;margin:18px 0 0}
+#nabdNeoHome[dir=rtl] .neo-hero h1{letter-spacing:0}
+#nabdNeoHome[lang=en] .neo-hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:500}
+#nabdNeoHome .neo-hero h1 strong{color:#e4c58b;font-weight:inherit}
+#nabdNeoHome .neo-hero-lead{font-size:clamp(1rem,1.4vw,1.18rem);line-height:1.9;color:#d1dee6;max-width:62ch;margin:24px 0 0}
+#nabdNeoHome .nw-home-meta{color:#c9d2da;font-size:.85rem;margin:23px 0 9px}
+#nabdNeoHome .neo-hero-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;gap:10px;margin:0}
+#nabdNeoHome .neo-hero-buttons>.neo-btn{border-radius:7px;min-height:52px;padding:12px 13px;font-size:.88rem;line-height:1.45;white-space:normal;text-align:center;box-shadow:none;font-weight:750;width:100%;max-width:none}
+#nabdNeoHome .neo-hero-buttons>.nw-home-start{background:#e4c58b;color:#091d31;border:1px solid #e4c58b}
+#nabdNeoHome .neo-hero-buttons>.neo-btn--portals,#nabdNeoHome .neo-hero-buttons>.neo-btn--gold,#nabdNeoHome .neo-hero-buttons>.neo-btn--clear{background:#ffffff08;color:#f3f5f7;border:1px solid #9aafbd70}
+#nabdNeoHome .neo-hero-buttons>.neo-btn:hover{background:#f3dfb4;color:#091d31;border-color:#e4c58b}
+#nabdNeoHome .neo-hero .neo-trust{display:flex;margin:24px 0 0;gap:10px 16px;color:#d5dfe5;font-size:.77rem}
+#nabdNeoHome .neo-trust span:before{background:#e4c58b}
+#nabdNeoHome .neo-hero-illustration{grid-column:2;grid-row:1;position:relative;inset:auto;display:grid;place-items:center;min-height:260px;opacity:1;isolation:isolate;align-self:center;pointer-events:none}
+#nabdNeoHome .neo-hero-illustration:before{content:"";position:absolute;width:85%;aspect-ratio:1;border:1px solid #e4c58b28;border-radius:50%;background:radial-gradient(circle,#3a647533,transparent 65%);z-index:-1}
+#nabdNeoHome .neo-hero-illustration img{width:100%;max-height:420px;height:auto;filter:saturate(.82);mask-image:radial-gradient(ellipse 75% 75% at center,#000 50%,transparent 100%)}
+#nabdNeoHome .neo-portrait{grid-column:2;grid-row:2;display:grid;grid-template-columns:76px minmax(0,1fr);gap:15px;align-items:center;min-height:0;width:100%;max-width:420px;padding:12px;margin:0 auto;background:#142e42;border:1px solid #e4c58b55;border-radius:9px;box-shadow:none;text-align:start}
+#nabdNeoHome .neo-portrait img{width:76px;height:90px;border-radius:4px;object-fit:cover;object-position:center 20%}
+#nabdNeoHome .neo-portrait .neo-founder-plate{background:transparent!important;padding:0!important;min-width:0;text-align:start}
+#nabdNeoHome .neo-founder-plate small{font-size:.66rem!important;letter-spacing:.09em;color:#e4c58b}
+#nabdNeoHome .neo-founder-plate strong{font-size:1.03rem!important;line-height:1.45}
+#nabdNeoHome .neo-founder-plate p{font-size:.75rem!important;line-height:1.55;color:#d4dfe6}
+#nabdNeoHome .neo-proof-strip{background:#fffdf9;border-block:1px solid #dcd6ca;color:#10283b}
+#nabdNeoHome .neo-proof-inner{grid-template-columns:repeat(6,minmax(0,1fr))}
+#nabdNeoHome .neo-proof{padding:24px 12px;gap:9px;border-color:#ded8cd}
+#nabdNeoHome .neo-proof b{color:#10283b;font-size:.94rem}
+#nabdNeoHome .neo-proof small{color:#4b6271;font-size:.76rem}
+#nabdNeoHome .neo-proof-icon{background:#f5ecda;color:#80602a;border:0;border-radius:7px}
+#nabdNeoHome .neo-campus-feature{background:#f6f4ef;padding:60px 0 20px}
+#nabdNeoHome .neo-campus-frame{background:#091d31;border:1px solid #bda16a88;border-radius:12px;box-shadow:0 16px 48px #10283b14;grid-template-columns:minmax(0,1fr) minmax(180px,27%)}
+#nabdNeoHome .neo-campus-frame:before{opacity:.13}
+#nabdNeoHome .neo-campus-content{padding:clamp(24px,3vw,42px);text-align:start}
+#nabdNeoHome .neo-campus-kicker{color:#e4c58b;font-size:.75rem}
+#nabdNeoHome .neo-campus-content h2{font-size:clamp(1.7rem,3vw,2.75rem);margin:8px 0;line-height:1.4}
+#nabdNeoHome .neo-campus-sub{color:#d5dfe5;margin-bottom:24px;font-size:.92rem}
+#nabdNeoHome .neo-campus-icons{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#nabdNeoHome .neo-campus-tile{background:#142f43;border:1px solid #bda16a55;box-shadow:none;border-radius:7px;min-height:130px;padding:12px 6px}
+#nabdNeoHome .neo-campus-tile svg{width:49px;height:51px;filter:none}
+#nabdNeoHome .neo-campus-tile strong{font-size:.94rem}
+#nabdNeoHome .neo-campus-tile small{font-size:.73rem;color:#d0dde5}
+#nabdNeoHome .neo-campus-tile:after{display:none}
+#nabdNeoHome .neo-campus-tile:hover{border-color:#e4c58b;background:#1d4053}
+#nabdNeoHome .neo-campus-cta{background:#e4c58b;color:#091d31;box-shadow:none;border:0;border-radius:7px;margin-top:24px}
+#nabdNeoHome .neo-campus-art:after{background:linear-gradient(0deg,#091d31ed,transparent 65%)}
+#nabdNeoHome .neo-quick-section{background:#f6f4ef;padding:12px 0 46px}
+#nabdNeoHome .neo-quick-grid{gap:12px}
+#nabdNeoHome .neo-quick-card{background:#fffdf9;border:1px solid #d8d4ca;border-radius:9px;box-shadow:none;color:#10283b;min-height:90px;justify-content:flex-start;padding:16px;gap:12px}
+#nabdNeoHome .neo-quick-card svg{stroke:#80602a}
+#nabdNeoHome .neo-quick-card strong{font-size:.95rem}
+#nabdNeoHome .neo-quick-card small{color:#4b6271;font-size:.75rem}
+#nabdNeoHome .neo-quick-card:hover{border-color:#9b793e}
+#nabdNeoHome .neo-quick-section .neo-student-shortcuts,#nabdNeoHome .neo-quick-section .neo-staff-services{background:#fffdf9;color:#10283b;border:1px solid #d8d4ca;border-radius:8px}
+#nabdNeoHome .neo-quick-section .neo-student-shortcuts a,#nabdNeoHome .neo-quick-section .neo-staff-services a,#nabdNeoHome .neo-quick-section .neo-staff-services strong{color:#21545a}
+#nabdNeoHome .neo-quick-section .neo-staff-services summary span{color:#4b6271}
+#nabdNeoHome .neo-news-pair{gap:18px;margin-bottom:40px;align-items:stretch}
+#nabdNeoHome .neo-news-pair>#nabd-scholarships-news,#nabdNeoHome .neo-news-pair>#nabd-research-news{background:#fffdf9;border:1px solid #d8d4ca;border-top:3px solid #bda16a;border-radius:8px;color:#10283b;padding:24px!important}
+#nabdNeoHome .neo-news-pair .sch-section-title{color:#10283b;font-size:clamp(1.3rem,2vw,1.85rem)}
+#nabdNeoHome .neo-news-pair .sch-home-intro{color:#4b6271;font-size:.88rem;line-height:1.7}
+#nabdNeoHome .neo-news-pair .sch-eyebrow{color:#80602a;letter-spacing:.08em}
+#nabdNeoHome .neo-news-pair .sch-home-head .sch-btn{color:#21545a!important;font-size:.83rem}
+#nabdNeoHome .neo-news-pair .sch-grid .sch-card{background:#f6f4ef!important;border:1px solid #e0dacf!important;border-radius:7px!important;box-shadow:none!important}
+#nabdNeoHome .neo-news-pair .sch-card .sch-btn{background:#e4c58b!important;color:#10283b!important}
+#nabdNeoHome .neo-news-pair .sch-btn--muted{background:#10283b;color:#fff}
+#nabdNeoHome .neo-news-pair .sch-grid{color:#10283b}
+#nabdNeoHome .neo-news-controls{color:#10283b}
+#nabdNeoHome .neo-news-controls>button{background:#10283b;border-color:#10283b}
+#nabdNeoHome .neo-news-dots>span{background:#9b9b91}
+#nabdNeoHome .neo-news-dots>span.is-active{background:#10283b;box-shadow:none}
+#nabdNeoHome .neo-home-more{background:#fffdf9;border:1px solid #d8d4ca;border-radius:9px;margin-bottom:44px}
+#nabdNeoHome .neo-home-more>summary{color:#10283b;font-size:1rem;padding:19px 24px}
+#nabdNeoHome .neo-home-more .neo-section--white{background:#f6f4ef;color:#10283b}
+#nabdNeoHome .neo-home-more .neo-about-inner{background:#fffdf9;border-color:#d8d4ca;color:#10283b;border-radius:10px}
+#nabdNeoHome .neo-home-more .neo-about-inner :is(h2,p,a){color:#10283b}
+#nabdNeoHome .neo-home-more .neo-about-inner .neo-overline{color:#80602a}
+#nabdNeoHome .neo-focus{background:#091d31}
+#nabdNeoHome .neo-feature{border-radius:9px}
+#nabdNeoHome .neo-councils-card{border-radius:10px}
+#nabdNeoHome .neo-directory-section{background:#f6f4ef;padding:0 0 50px}
+#nabdNeoHome .neo-directory-box{background:#fffdf9;color:#10283b;border:1px solid #d8d4ca;border-radius:9px}
+#nabdNeoHome .neo-directory-box summary,#nabdNeoHome .neo-directory-box summary small,#nabdNeoHome .neo-directory-box h3,#nabdNeoHome .neo-directory-box a{color:#10283b}
+#nabdNeoHome .neo-directory-box a:hover{color:#21545a}
+#nabdNeoHome .neo-footer{background:#091d31;border-color:#bda16a70;padding:42px 0 22px}
+#nabdNeoHome :focus-visible{outline:3px solid #b68535;outline-offset:3px}
+#nabdNeoHome .neo-hero :focus-visible,#nabdNeoHome .neo-header :focus-visible{outline-color:#f5dba7}
+@media(max-width:1050px){
+#nabdNeoHome .neo-shell,#nabdNeoHome .neo-news-pair,#nabdNeoHome .neo-home-more{width:calc(100% - 48px)}
+#nabdNeoHome .neo-proof-inner{grid-template-columns:repeat(3,minmax(0,1fr))}
+#nabdNeoHome .neo-proof:nth-child(-n+3){border-bottom:1px solid #ded8cd}
+#nabdNeoHome .neo-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#nabdNeoHome .neo-hero h1{font-size:clamp(2.5rem,5vw,4rem)}
+}
+@media(max-width:700px){
+#nabdNeoHome .neo-shell,#nabdNeoHome .neo-news-pair,#nabdNeoHome .neo-home-more{width:calc(100% - 32px)}
+#nabdNeoHome .neo-headbar{min-height:66px;gap:6px}
+#nabdNeoHome .neo-brand{max-width:none;min-width:0;flex:1 1 auto}
+#nabdNeoHome .neo-brand strong{font-size:.82rem}
+#nabdNeoHome .neo-brand small{font-size:.58rem}
+#nabdNeoHome .neo-actions{gap:5px}
+#nabdNeoHome .neo-actions .neo-signin{display:none}
+#nabdNeoHome .neo-language,#nabdNeoHome .neo-menu{min-height:44px}
+#nabdNeoHome .neo-hero{padding:40px 0 30px}
+#nabdNeoHome .neo-hero-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:22px}
+#nabdNeoHome .neo-hero-grid>div:first-child{grid-column:1;grid-row:1}
+#nabdNeoHome .neo-hero .neo-kicker{font-size:.68rem}
+#nabdNeoHome .neo-hero h1{font-size:clamp(2.3rem,8vw,3.4rem);margin-top:15px}
+#nabdNeoHome .neo-hero-lead{font-size:.98rem;margin-top:16px;line-height:1.85}
+#nabdNeoHome .neo-hero-buttons>.neo-btn{font-size:.83rem;min-height:48px;padding:8px 6px}
+#nabdNeoHome .neo-hero .neo-trust{font-size:.72rem;margin-top:18px}
+#nabdNeoHome .neo-hero-illustration{grid-column:1;grid-row:2;display:grid;min-height:0;max-height:190px;overflow:hidden}
+#nabdNeoHome .neo-hero-illustration:before{width:60%}
+#nabdNeoHome .neo-hero-illustration img{max-height:190px;object-fit:contain}
+#nabdNeoHome .neo-portrait{grid-column:1;grid-row:3;grid-template-columns:62px minmax(0,1fr);max-width:none;padding:10px}
+#nabdNeoHome .neo-portrait img{width:62px;height:73px}
+#nabdNeoHome .neo-proof-inner{grid-template-columns:repeat(2,minmax(0,1fr))}
+#nabdNeoHome .neo-proof{padding:15px 6px;gap:7px;border-bottom:1px solid #ded8cd}
+#nabdNeoHome .neo-proof:nth-child(3){border-inline-end:1px solid #ded8cd}
+#nabdNeoHome .neo-proof:nth-child(even){border-inline-end:0}
+#nabdNeoHome .neo-proof:nth-last-child(-n+2){border-bottom:0}
+#nabdNeoHome .neo-proof b{font-size:.8rem}
+#nabdNeoHome .neo-proof small{font-size:.7rem}
+#nabdNeoHome .neo-campus-feature{padding:32px 0 12px}
+#nabdNeoHome .neo-campus-frame{grid-template-columns:minmax(0,1fr)}
+#nabdNeoHome .neo-campus-content{padding:21px 14px;text-align:center}
+#nabdNeoHome .neo-campus-icons{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#nabdNeoHome .neo-campus-tile{min-height:108px}
+#nabdNeoHome .neo-campus-tile strong{font-size:.88rem}
+#nabdNeoHome .neo-campus-art{display:block;height:130px;min-height:130px}
+#nabdNeoHome .neo-quick-section{padding-bottom:28px}
+#nabdNeoHome .neo-quick-card{min-height:88px;gap:8px;padding:10px}
+#nabdNeoHome .neo-quick-card strong{font-size:.8rem}
+#nabdNeoHome .neo-quick-card small{font-size:.66rem}
+#nabdNeoHome .neo-news-pair{grid-template-columns:minmax(0,1fr);margin-bottom:24px}
+#nabdNeoHome .neo-news-pair>#nabd-scholarships-news,#nabdNeoHome .neo-news-pair>#nabd-research-news{padding:17px!important}
+}
+@media(max-width:360px){#nabdNeoHome .neo-hero-buttons{grid-template-columns:minmax(0,1fr)}#nabdNeoHome .neo-brand strong{font-size:.75rem}#nabdNeoHome .neo-quick-card{padding:8px;gap:5px}}
+@media(prefers-reduced-motion:reduce){#nabdNeoHome *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head>
 <body class="nfs-home">
 
