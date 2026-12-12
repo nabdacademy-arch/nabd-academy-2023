@@ -37,9 +37,17 @@ def pages_policy(samples,builds,sha,now):
     same=[b for b in builds if b.get("commit")==sha]
     # Retry only a previously successful revision; at most two failed builds.
     return any(b.get("status")=="built" for b in same) and sum(b.get("status")=="errored" for b in same)<2
+def valid_monitor_id(value):
+    # Match the safe opaque identifier format used by the provisioning workflow.
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]+", value) is not None
+
+def is_active_owned_monitor(item):
+    return (isinstance(item, dict) and item.get("owned") is True
+            and item.get("name")=="NABD-CORTEX-MONITOR"
+            and item.get("status")=="active" and item.get("runtime")=="python")
+
 def monitor_policy(item,first,second):
-    return (item.get("owned") is True and item.get("name")=="NABD-CORTEX-MONITOR"
-        and item.get("status")=="active" and item.get("runtime")=="python"
+    return (is_active_owned_monitor(item)
         and all(d.get("state")=="offline" and d.get("installing") is False
                 and d.get("startup",{}).get("entryFile")=="nabd_monitor.py"
                 and any("NABD_CORTEX_MONITOR_V1_READY" in s for s in d.get("logs",[]) if isinstance(s,str))
@@ -57,6 +65,13 @@ def tests():
     item={"owned":True,"name":"NABD-CORTEX-MONITOR","status":"active","runtime":"python"}
     d={"state":"offline","installing":False,"startup":{"entryFile":"nabd_monitor.py"},"logs":["NABD_CORTEX_MONITOR_V1_READY"]}
     assert monitor_policy(item,d,d)
+    for ident in ("dep_abc-123", "abc-123", "12345", "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"):
+        assert valid_monitor_id(ident)
+    for ident in ("", ".", "..", "../abc", "a/b", "a%2Fb", "a?b", "a#b", "a\n", 123, None):
+        assert not valid_monitor_id(ident)
+    assert not is_active_owned_monitor(None)
+    assert not is_active_owned_monitor(dict(item, name="other"))
+    assert not is_active_owned_monitor(dict(item, runtime="node"))
     for state in ("running","unknown","starting","installing","stopping"):
         assert not monitor_policy(item,d,dict(d,state=state))
     assert not monitor_policy(dict(item,owned=False),d,d)
@@ -93,15 +108,15 @@ def pages():
 def monitor():
     token=os.environ.get("BH_API_KEY")
     if not token: raise SystemExit("Host secret missing; independent checks unaffected")
-    rows=api(BH,"/deployments?name=NABD-CORTEX-MONITOR",token).get("deployments")
+    rows=api(BH,"/deployments",token).get("deployments")
     if not isinstance(rows,list): raise SystemExit("Unexpected host response")
     matches=[r for r in rows if isinstance(r,dict) and r.get("name")=="NABD-CORTEX-MONITOR" and r.get("owned") is True]
     if len(matches)!=1: raise SystemExit("No unique owned monitor; no mutation")
     item=matches[0]; ident=item.get("id","")
-    if not re.fullmatch(r"dep_[A-Za-z0-9_-]+",ident): raise SystemExit("Invalid monitor id")
+    if not valid_monitor_id(ident): raise SystemExit("Invalid monitor id")
     path="/deployments/"+ident
     current=api(BH,path,token)
-    if current.get("status")!="active": raise SystemExit("Monitor not active; no renewal or start")
+    if not is_active_owned_monitor(current): raise SystemExit("Monitor identity, ownership, runtime or status not verified; no mutation")
     first=api(BH,path+"/diagnose",token)
     if first.get("state")=="running":
         print("Monitor running; no change"); return

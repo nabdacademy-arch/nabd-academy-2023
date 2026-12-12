@@ -22,6 +22,8 @@ test('NABD Hope registration enforces the streaming byte limit before JSON parsi
   );
   assert.match(source, /!\[\"submit\",\"lookup\"\]\.includes\(b\?\.action\)/);
   assert.ok(source.includes('uuid.test(b?.code||"")'), "the registration code must be validated as a UUID");
+  assert.ok(source.includes('typeof b?.code!=="string"||!uuid.test(b?.code||"")'),
+    "reject arrays and objects before UUID validation can coerce them");
   assert.match(source, /!\/\^\[\^\\s@\]\+@\[\^\\s@\]\+\\\.\[\^\\s@\]\+\$\//);
 });
 
