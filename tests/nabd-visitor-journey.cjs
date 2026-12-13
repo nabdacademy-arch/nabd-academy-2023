@@ -20,6 +20,8 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await page.waitForFunction(()=>document.querySelector(".uni-hero-photo img")?.naturalWidth>0);
    assert.ok((await page.locator(".uni-hero-photo img").evaluate(img=>new URL(img.currentSrc).pathname)).endsWith("nabd-future-campus.png"),"Locally hosted future campus illustration");
    assert.match(await page.locator(".uni-hero-photo figcaption").innerText(),/not an existing campus/);
+   const heroGeometry=await page.evaluate(()=>{const image=document.querySelector(".uni-hero-photo img").getBoundingClientRect(),intro=document.querySelector(".ed-main").getBoundingClientRect();return {fullWidth:image.width>=innerWidth-3,photoFirst:image.bottom<=intro.top+2};});
+   assert.ok(heroGeometry.fullWidth&&heroGeometry.photoFirst,"University opening uses a full-width photo above the introduction");
    await snap("home");
    assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Secondary services are collapsed by default");
    assert.equal(await page.locator(".ed-main .neo-hero-buttons a").count(),2,"Two primary hero actions");
