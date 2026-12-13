@@ -6,7 +6,7 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:["--no-sandbox"]});
  try {
-  for(const width of [320,390,1440]){
+  for(const width of [320,390,720,980,1440]){
    const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
    page.setDefaultTimeout(10000);
    // Use the real public content and deliberately simulate unavailable external APIs.
@@ -45,8 +45,8 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    });
    assert.equal(discovery.emblems,2,"Both cards have editorial emblems");
    assert.equal(discovery.feeds,2,"Live research and scholarships feeds remain available");
-   if(width>560){
-    assert.ok(Math.abs(discovery.cards[0].y-discovery.cards[1].y)<2&&Math.abs(discovery.cards[0].h-discovery.cards[1].h)<2,"Desktop cards align at top and bottom");
+   if(width>780){
+    assert.ok(Math.abs(discovery.cards[0].y-discovery.cards[1].y)<2,"Desktop panels align at the top without forcing equal heights");
     assert.ok(Math.abs(discovery.covers[0].h-discovery.covers[1].h)<2,"Equal photo heights");
     assert.ok(Math.abs(discovery.buttons[0].y-discovery.buttons[1].y)<3,"Aligned primary links");
    }else{
@@ -112,6 +112,41 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await page.goto(new URL("login-portals.html",base).href); await lang("ar");
    await page.locator('.nw-services a[href="verify-certificate.html"]').click();
    await page.locator("#verifyForm").waitFor();
+   // Load unequal, realistic feeds through the actual public renderers. The
+   // empty-state checks alone cannot catch a collapsed first carousel track.
+   await page.route("**/assets/js/supabase-client.js?*",route=>route.fulfill({
+    contentType:"application/javascript",
+    body:`window.nabdSupabase={from(table){
+      const row=id=>({id,title:id===1?"فرصة دراسية لطلبة العلوم الصحية في العام الأكاديمي المقبل":
+        "An editorial example with a longer headline for small-screen layout verification",description:"تعريف بالفرصة والمواعيد وشروط التقديم. ".repeat(8),
+        abstract:"Summary for the layout fixture. ".repeat(20),author_name:"Sample researcher",pdf_path:"fixture.pdf",
+        application_url:"https://example.org/application",published_at:"2026-11-17"});
+      const q={select:()=>q,eq:()=>q,order:()=>q,limit:async()=>({
+        data:table==="nabd_research_papers"?[row(2)]:[row(1),row(2),row(3)],error:null})};return q;
+    }};`
+   }));
+   await page.goto(base);
+   const grants=page.locator("[data-scholarship-home] .sch-card");
+   await grants.nth(2).waitFor();
+   assert.equal(await page.locator("[data-research-home] .sch-card").count(),1);
+   const published=await page.evaluate(()=>Array.from(document.querySelectorAll(".neo-news-pair>section"),section=>{
+    const track=section.querySelector(".sch-grid");
+    const cards=[...track.querySelectorAll(".sch-card")].map(el=>el.getBoundingClientRect());
+    const footer=section.querySelector(".sch-btn--muted").getBoundingClientRect();
+    const box=track.getBoundingClientRect();
+    return {trackWidth:track.clientWidth,trackHeight:track.clientHeight,
+      slideWidths:cards.map(r=>r.width),slideHeights:cards.map(r=>r.height),footerGap:footer.top-box.bottom};
+   }));
+   for(const panel of published){
+    assert.ok(panel.slideWidths.every(w=>Math.abs(w-panel.trackWidth)<=2),"Every published slide fills one track: "+JSON.stringify(panel));
+    assert.ok(panel.trackHeight<400&&Math.max(...panel.slideHeights)<400&&panel.footerGap<100,
+      "Published cards and their footer must not leave excessive space: "+JSON.stringify(panel));
+   }
+   const next=page.locator("#nabd-scholarships-news .neo-news-controls button").last();
+   await next.click();
+   await page.waitForFunction(()=>{const t=document.querySelector("[data-scholarship-home]"),card=t.querySelectorAll(".sch-card")[1];return Math.abs(card.getBoundingClientRect().left-t.getBoundingClientRect().left)<3});
+   assert.equal(await grants.nth(1).locator("a").getAttribute("href"),"https://example.org/application");
+   await within("Published discovery feeds");
    await page.close(); console.log("PASS guest, quiz, language, mobile geometry, teaching and verification routes at "+width+"px");
   }
  } finally {await browser.close()}
