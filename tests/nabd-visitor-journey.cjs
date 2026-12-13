@@ -45,8 +45,14 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await page.locator(".uni-discovery-heading").scrollIntoViewIfNeeded();
    await snap("research-scholarships");
    await page.evaluate(()=>window.scrollTo(0,0));
-   const heroGeometry=await page.evaluate(()=>{const image=document.querySelector(".uni-hero-photo img").getBoundingClientRect(),intro=document.querySelector(".ed-main").getBoundingClientRect();return {fullWidth:image.width>=innerWidth-3,photoFirst:image.bottom<=intro.top+2};});
-   assert.ok(heroGeometry.fullWidth&&heroGeometry.photoFirst,"University opening uses a full-width photo above the introduction");
+   const heroGeometry=await page.evaluate(()=>{
+    const hero=document.querySelector("#neo-welcome");
+    const box=selector=>{const r=hero.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right};};
+    return {image:box(".uni-hero-photo img"),title:box("#neo-h1"),action:box(".ed-secondary"),height:innerHeight};
+   });
+   assert.ok(heroGeometry.title.top>=0&&heroGeometry.action.bottom<=heroGeometry.height,"Mission and pathways action fit in the first viewport");
+   if(width<=900) assert.ok(heroGeometry.image.top>=heroGeometry.action.bottom,"Small screens start with the message and action, then the photograph");
+   else assert.ok(heroGeometry.image.right<heroGeometry.title.left||heroGeometry.image.left>heroGeometry.title.right,"Desktop aligns the campus photograph alongside the mission");
    await snap("home");
    assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Secondary services are collapsed by default");
    assert.equal(await page.locator(".ed-main .neo-hero-buttons a").count(),2,"Two primary hero actions");
