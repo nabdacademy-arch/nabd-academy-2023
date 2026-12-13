@@ -34,3 +34,21 @@
  .ni-hub.nabd-portal-edition .nw-welcome{grid-template-columns:minmax(0,1fr)}.ni-hub.nabd-portal-edition .nw-welcome h1{font-size:clamp(1.9rem,8vw,3rem)}.ni-hub.nabd-portal-edition .ne-portal-figure{min-height:clamp(124px,34vw,195px);height:auto;aspect-ratio:auto}.ni-hub .ni-hub-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ni-hub-cards a>div{padding:7px 8px}.ni-hub-cards strong{font-size:.91rem}.ni-hub-cards small{font-size:.72rem}.ni-hub-cards img{height:75px}
  .ni-student .ni-student-photo{width:62%;opacity:.16}.ni-student-quick{gap:5px}.ni-student-quick a{padding-inline:9px;font-size:.86rem}
 }
+/* The existing student sign-in introduction follows the same identity. It is
+   not useful once an authenticated dashboard is visible. */
+.ni-student:has(.dashboard-shell.active) .nabd-gate--student{display:none}
+.ni-student .nabd-gate--student{--ng:#e7c584;--ng-rgb:231,197,132;--ng-light:#f5e5c5;background:linear-gradient(140deg,#21465e,#10283a 72%);border-top:0;border-bottom:3px solid var(--ni-gold)}
+.ni-student .nabd-gate--student .ng-inner{padding-block:clamp(19px,3vw,38px)}
+.ni-student .nabd-gate--student .ng-copy h2{font-size:clamp(1.75rem,4vw,3.05rem);letter-spacing:normal}
+.ni-student .nabd-gate--student .ng-art{position:relative;display:flex;align-items:end;min-height:clamp(94px,15vw,155px);margin-top:14px;padding:8px;background:#173246 url('../images/portal-learning-1080.webp') center 46%/cover no-repeat;border-radius:4px;border-bottom:2px solid var(--ni-gold)}
+.ni-student .nabd-gate--student .ng-art img{display:none}
+.ni-student .nabd-gate--student .ng-art span{background:#10283ae8;padding:3px 7px;color:white;border-radius:2px}
+.ni-student .nabd-gate--student .ng-access{border-radius:4px;background:#142f43;box-shadow:0 8px 24px #10283a33}
+.ni-student .nabd-gate--student .ng-access-link{border-radius:4px}
+.ni-student .ni-student-photo{opacity:.47}
+@media(max-width:670px){
+ .ni-student .nabd-gate--student .ng-art{min-height:89px;background-image:url('../images/portal-learning-540.webp')}
+ .ni-student .ni-student-photo{opacity:.23}
+ .ni-public .sch-hero-actions{gap:5px}
+ .ni-public .sch-hero-actions .sch-btn{font-size:.8rem;padding-inline:8px}
+}

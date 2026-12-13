@@ -36,8 +36,9 @@ test("home and research news use updated assets and keep real DB-backed publicat
  assert.match(js,/\.createSignedUrl\(item\.pdf_path, 600\)/);
  assert.match(home,/data-research-home/);
  assert.match(news,/data-research-list/);
+ assert.match(home,/assets\/js\/research-center\.js\?v=4/);
+ assert.match(news,/assets\/js\/research-center\.js\?v=5/);
  for(const source of [home,news]){
-  assert.match(source,/assets\/js\/research-center\.js\?v=4/);
   assert.match(source,/assets\/css\/research-center\.css\?v=4/);
  }
  assert.doesNotThrow(()=>new Function(js));
