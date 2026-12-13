@@ -27,11 +27,10 @@ for(const specialty of ["medicine","dentistry","nursing","physiotherapy","psycho
   assert.ok(compact.includes('href="health-campus/'+specialty+'.html"'),"Missing specialty: "+specialty);
 }
 assert.equal((compact.match(/class="neo-proof"/g)||[]).length,6,"Six institutional proof points");
-// The authorized institutional design uses a local responsive medical-learning photograph.
+// The approved future campus illustration must be locally hosted and clearly identified as conceptual.
 assert.match(compact,/<figure class="uni-hero-photo">/);
-assert.match(compact,/srcset="assets\/images\/portal-learning-540\.webp"/);
-assert.match(compact,/src="assets\/images\/portal-learning-1080\.webp"/);
-assert.match(compact,/Illustrative medical learning photograph/);
+assert.match(compact,/src="assets\/images\/nabd-future-campus\.png"/);
+assert.match(compact,/AI-generated concept of a possible future NABD campus — not an existing campus\./);
 assert.match(compact,/id="editorial-search-form" role="search"/);
 assert.match(compact,/id="editorial-results" aria-live="polite" hidden/);
 assert.match(compact,/assets\/images\/nabd-campus-concept\.svg/);
