@@ -1758,6 +1758,59 @@ html:has(#nabdNeoHome),body:has(#nabdNeoHome){background:#fff}
 }
 @media(max-width:560px){#nabdNeoHome .neo-news-pair{grid-template-columns:minmax(0,1fr)!important;gap:20px!important}#nabdNeoHome .neo-news-pair .sch-home-head{min-height:0!important}#nabdNeoHome .neo-news-pair .sch-section-title,#nabdNeoHome .neo-news-pair .sch-home-intro{min-height:0!important}#nabdNeoHome .neo-news-pair .sch-section-title{font-size:1.22rem!important}#nabdNeoHome .neo-news-pair .sch-home-intro{font-size:.92rem!important}}
 </style>
+<style id="nabd-institutional-front-2027">
+/* The public homepage opens on the academy's purpose, not a full-screen photograph. */
+#nabdNeoHome #neo-welcome{background:#faf8f4!important}
+#nabdNeoHome .ed-spread{
+  display:grid!important;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  align-items:center!important;gap:clamp(24px,4vw,64px)!important;
+  width:min(1320px,calc(100% - 80px))!important;margin-inline:auto!important;
+  padding:clamp(28px,5vh,58px) 0!important;background:transparent!important;
+}
+#nabdNeoHome .ed-main{
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:18px!important;width:100%!important;
+  padding:0!important;margin:0!important;border:0!important;background:transparent!important;
+}
+#nabdNeoHome .ed-main #neo-h1{font-size:clamp(2.35rem,4vw,4.2rem)!important;line-height:1.24!important;color:#10283a!important}
+#nabdNeoHome .ed-main #neo-h1 span{color:inherit!important}
+#nabdNeoHome .ed-main .ed-intro{max-width:45ch!important;line-height:1.8!important}
+#nabdNeoHome .ed-main .ed-kicker{display:block!important;color:#742438!important}
+#nabdNeoHome .ed-main .neo-hero-buttons{margin:4px 0 0!important;gap:10px!important;align-self:stretch}
+#nabdNeoHome .ed-main .neo-hero-buttons :is(.nw-home-start,.ed-secondary){min-height:46px!important;padding-inline:16px!important}
+#nabdNeoHome .ed-main .neo-hero-buttons .ed-secondary{
+  background:#742438!important;border:1px solid #742438!important;color:#fff!important;
+}
+#nabdNeoHome .ed-main .neo-hero-buttons .nw-home-start{
+  background:transparent!important;border:1px solid #742438!important;color:#742438!important;
+}
+#nabdNeoHome .ed-main .neo-hero-buttons a:focus-visible{outline:3px solid #10283a;outline-offset:3px}
+#nabdNeoHome .ed-aside,#nabdNeoHome .uni-hero-photo{min-height:0!important;aspect-ratio:auto!important}
+#nabdNeoHome .ed-aside{background:transparent!important}
+#nabdNeoHome .uni-hero-photo img{height:auto!important;aspect-ratio:1672/941!important;object-fit:contain!important}
+#nabdNeoHome .uni-hero-photo figcaption{background:#10283a!important;line-height:1.55;text-wrap:balance}
+#nabdNeoHome .ed-search{width:min(1320px,calc(100% - 80px))!important;margin:0 auto 20px!important}
+#nabdNeoHome .neo-header .neo-signin{background:#742438!important}
+@media(min-width:1241px){
+  #nabdNeoHome #neoNav{justify-content:flex-start!important;gap:clamp(24px,3.5vw,58px)!important}
+  #nabdNeoHome #neoNav :is([href="#neo-initiatives"],[href="#neo-councils"],[href="impact-lab/"],[href="login-portals.html"]){display:none!important}
+}
+body.nfs-home #nabd-chat-root .nb-chat-launch{
+  width:46px!important;min-width:46px!important;height:46px!important;min-height:46px!important;
+  padding:0!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;
+}
+body.nfs-home #nabd-chat-root .nb-chat-launch :is(.nb-chat-launch-text,.nb-chat-statusdot){display:none!important}
+@media(max-width:900px){
+  #nabdNeoHome .ed-spread{grid-template-columns:1fr!important;gap:20px!important;width:calc(100% - 36px)!important;padding:24px 0!important}
+  #nabdNeoHome .ed-main{gap:10px!important}
+  #nabdNeoHome .ed-main #neo-h1{font-size:clamp(1.9rem,6.6vw,3.2rem)!important}
+  #nabdNeoHome .ed-main .ed-intro{font-size:.95rem!important;line-height:1.65!important}
+  #nabdNeoHome .ed-search{width:calc(100% - 36px)!important}
+}
+@media(max-width:460px){
+  #nabdNeoHome .ed-main .neo-hero-buttons :is(.nw-home-start,.ed-secondary){font-size:.84rem!important;justify-content:center!important;flex:1 1 auto!important;width:auto!important;padding-inline:10px!important}
+}
+</style>
 </head>
 <body class="nfs-home">
 
@@ -1773,11 +1826,13 @@ html:has(#nabdNeoHome),body:has(#nabdNeoHome){background:#fff}
       </a>
       <nav class="neo-nav" id="neoNav" aria-label="Primary navigation">
         <a href="#neo-programs" data-neo-ar="المسارات والتخصصات" data-neo-en="Academic pathways">المسارات والتخصصات</a>
-        <a href="#neo-initiatives" data-neo-ar="المبادرات" data-neo-en="Initiatives">المبادرات</a>
-        <a href="#neo-councils" data-neo-ar="مجالس نبض" data-neo-en="NABD Councils">مجالس نبض</a> <a href="impact-lab/" data-neo-ar="✦ مختبر الأثر العالمي" data-neo-en="✦ World Impact Lab">✦ مختبر الأثر العالمي</a>
+        <a href="#nabd-research-news" data-neo-ar="الأبحاث والنشر" data-neo-en="Research &amp; publications">الأبحاث والنشر</a>
+        <a href="#nabd-scholarships-news" data-neo-ar="أخبار المنح" data-neo-en="Scholarship News">أخبار المنح</a>
         <a href="#neo-about" data-neo-ar="عن الأكاديمية" data-neo-en="About us">عن الأكاديمية</a>
-        <a href="#nabd-scholarships-news" data-neo-ar="أخبار المنح" data-neo-en="Scholarship News">أخبار المنح</a><a href="#nabd-research-news" data-neo-ar="الأبحاث والنشر" data-neo-en="Research &amp; publications">الأبحاث والنشر</a>
         <a href="#neo-directory" data-neo-ar="المنصات والخدمات" data-neo-en="Explore all">المنصات والخدمات</a>
+        <a href="#neo-initiatives" data-neo-ar="المبادرات" data-neo-en="Initiatives">المبادرات</a>
+        <a href="#neo-councils" data-neo-ar="مجالس نبض" data-neo-en="NABD Councils">مجالس نبض</a>
+        <a href="impact-lab/" data-neo-ar="✦ مختبر الأثر العالمي" data-neo-en="✦ World Impact Lab">✦ مختبر الأثر العالمي</a>
         <a href="login-portals.html" data-neo-ar="بوابات نبض" data-neo-en="Login portals ↗">بوابات نبض</a>
       </nav>
       <div class="neo-actions"><a class="neo-home-search" href="academy.html#academic-pathfinder" aria-label="البحث في خدمات الأكاديمية / Search academic services"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
@@ -1800,7 +1855,7 @@ html:has(#nabdNeoHome),body:has(#nabdNeoHome){background:#fff}
           </div>
           <span id="neoLangLoading" class="neo-lang-loading" aria-live="polite" hidden></span>
         </div>
-        <a class="neo-signin" href="login-portals.html" data-neo-ar="بوابات نبض" data-neo-en="Login portals ↗">بوابات نبض</a>
+        <a class="neo-signin" href="portal.html" data-neo-ar="بوابة الطالب" data-neo-en="Student Portal">بوابة الطالب</a>
         <button id="neoMenu" class="neo-menu" type="button" aria-label="افتح القائمة / Open menu" aria-controls="neoNav" aria-expanded="false">☰</button>
       </div>
     </div>
@@ -1809,7 +1864,7 @@ html:has(#nabdNeoHome),body:has(#nabdNeoHome){background:#fff}
   <main id="neo-main">
     <section class="neo-hero" id="neo-welcome" aria-labelledby="neo-h1"><div class="editorial-shell">
 <div class="ed-issue"><i aria-hidden="true"></i><span data-neo-ar="من غزة، فلسطين • تعليم طبي رقمي مفتوح" data-neo-en="From Gaza, Palestine • Open digital medical education">من غزة، فلسطين • تعليم طبي رقمي مفتوح</span><b dir="ltr">NABD / EST. 2023</b></div>
-<div class="ed-spread"><div class="ed-main"><div class="ed-name"><span data-neo-ar="أكاديمية نبض للعلوم الطبية" data-neo-en="NABD Academy for Medical Sciences">أكاديمية نبض للعلوم الطبية</span></div><div class="ed-kicker" data-neo-ar="✦ NABD ACADEMY · من غزة إلى العالم" data-neo-en="✦ NABD ACADEMY · FROM GAZA TO THE WORLD">✦ NABD ACADEMY · من غزة إلى العالم</div><h1 id="neo-h1"><span data-neo-ar="المعرفة الطبية" data-neo-en="Medical knowledge,">المعرفة الطبية</span> <span data-neo-ar="متاحة للجميع." data-neo-en="open to everyone.">متاحة للجميع.</span></h1><p class="ed-intro" data-neo-ar="أكاديمية نبض للعلوم الطبية مبادرة تعليمية مستقلة تسعى إلى إتاحة المعرفة الطبية والتعلّم الرقمي والبحث العلمي للطلاب، عبر تجربة أكاديمية واضحة، متاحة، وتركّز على الإنسان." data-neo-en="NABD Academy for Medical Sciences is an independent educational initiative expanding access to medical knowledge, digital learning and research literacy through an accessible, human-centred academic experience.">أكاديمية نبض للعلوم الطبية مبادرة تعليمية مستقلة تسعى إلى إتاحة المعرفة الطبية والتعلّم الرقمي والبحث العلمي للطلاب، عبر تجربة أكاديمية واضحة، متاحة، وتركّز على الإنسان.</p><div class="neo-hero-buttons"><a class="ed-primary nw-home-start" href="learning/#lesson/medical-words" data-neo-ar="ابدأ درسًا مجانًا" data-neo-en="Start a free lesson">ابدأ درسًا مجانًا</a><a class="ed-secondary" href="#neo-programs" data-neo-ar="استكشف برامج الأكاديمية ←" data-neo-en="Explore our programs →">استكشف برامج الأكاديمية ←</a></div></div>
+<div class="ed-spread"><div class="ed-main"><div class="ed-name"><span data-neo-ar="أكاديمية نبض للعلوم الطبية" data-neo-en="NABD Academy for Medical Sciences">أكاديمية نبض للعلوم الطبية</span></div><div class="ed-kicker" data-neo-ar="✦ NABD ACADEMY · من غزة إلى العالم" data-neo-en="✦ NABD ACADEMY · FROM GAZA TO THE WORLD">✦ NABD ACADEMY · من غزة إلى العالم</div><h1 id="neo-h1"><span data-neo-ar="المعرفة الطبية" data-neo-en="Medical knowledge,">المعرفة الطبية</span> <span data-neo-ar="متاحة للجميع." data-neo-en="open to everyone.">متاحة للجميع.</span></h1><p class="ed-intro" data-neo-ar="أكاديمية نبض للعلوم الطبية مبادرة تعليمية مستقلة تسعى إلى إتاحة المعرفة الطبية والتعلّم الرقمي والبحث العلمي للطلاب، عبر تجربة أكاديمية واضحة، متاحة، وتركّز على الإنسان." data-neo-en="NABD Academy for Medical Sciences is an independent educational initiative expanding access to medical knowledge, digital learning and research literacy through an accessible, human-centred academic experience.">أكاديمية نبض للعلوم الطبية مبادرة تعليمية مستقلة تسعى إلى إتاحة المعرفة الطبية والتعلّم الرقمي والبحث العلمي للطلاب، عبر تجربة أكاديمية واضحة، متاحة، وتركّز على الإنسان.</p><div class="neo-hero-buttons"><a class="ed-secondary" href="#neo-programs" data-neo-ar="استكشف برامج الأكاديمية ←" data-neo-en="Explore our programs →">استكشف برامج الأكاديمية ←</a><a class="ed-primary nw-home-start" href="learning/#lesson/medical-words" data-neo-ar="ابدأ درسًا مجانًا" data-neo-en="Start a free lesson">ابدأ درسًا مجانًا</a></div></div>
 <aside class="ed-aside"><figure class="uni-hero-photo"><img src="assets/images/nabd-future-campus.png" width="1672" height="941" alt="" fetchpriority="high" decoding="async"><figcaption><span lang="ar" dir="rtl">تصوّر لحرم نبض المستقبلي</span><span lang="en" dir="ltr">Future NABD campus concept</span></figcaption></figure></aside></div>
 <form class="ed-search" id="editorial-search-form" role="search"><label for="editorial-query"><span data-neo-ar="المنصات والخدمات" data-neo-en="Explore all">المنصات والخدمات</span></label><div class="ed-search-line"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input type="search" id="editorial-query" autocomplete="off" aria-describedby="ed-hint"><button type="submit"><span id="ed-search-button">البحث</span></button></div><p id="ed-hint"><span id="ed-search-description">ابحث عن التخصصات أو الخدمات أو المنصات.</span></p><div id="editorial-results" aria-live="polite" hidden></div></form>
 </div></section>
