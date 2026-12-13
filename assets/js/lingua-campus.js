@@ -13,7 +13,8 @@ const ar=["مرحبًا","شكرًا","من فضلك","صباح الخير","أ�
 const en=["Hello","Thank you","Please","Good morning","I am a student","Where is the library?","I have an appointment","I need help","How are you?","See you tomorrow","Research","Health"];
 const modules=[["البدايات والتحية","Greetings and essentials",[0,1,2,3,8,9]],["الجامعة والحياة اليومية","Campus and everyday life",[4,5,6,7]],["المدخل العلمي والصحي","Science and health starter",[10,11]]];
 let storageOK=true;const key="nabd-lingua-local-v1";let state={};try{state=JSON.parse(localStorage.getItem(key)||"{}")||{};if(typeof state!=="object"||Array.isArray(state))state={};}catch(e){storageOK=false;}
-let code="en",unit=0,mode="study",pos=0,correct=0,answered=false,finished=false,chosen=-1,queue=[];
+const requested=new URLSearchParams(location.search).get("course");
+let code=courses.some(c=>c[0]===requested)?requested:"en",unit=0,mode="study",pos=0,correct=0,answered=false,finished=false,chosen=-1,queue=[];
 const isEn=()=>document.documentElement.lang==="en";const t=(a,b)=>isEn()?b:a;
 const course=()=>courses.find(c=>c[0]===code)||courses[0];
 function record(){const old=state[code];if(!old||typeof old!=="object"||!old.done||typeof old.done!=="object"||Array.isArray(old.done))state[code]={done:{}};return state[code];}
@@ -38,5 +39,12 @@ else if(finished){stage.append(node("h3",t("نتيجة التدريب","Practice
 else {const i=queue[pos];stage.append(node("p",(pos+1)+" / "+queue.length,"lingua-counter"),node("h3",t("اختر المعنى الصحيح","Choose the correct meaning")));const phrase=node("p",course()[4][i],"lingua-phrase");phrase.lang=course()[3];phrase.dir="auto";stage.append(phrase);const opts=[i,(i+3)%ar.length,(i+7)%ar.length].sort((a,b)=>((a+pos*5)%13)-((b+pos*5)%13));opts.forEach(j=>{const b=button(meaning(j),()=>{if(answered)return;answered=true;chosen=j;if(j===i)correct++;render();},"lingua-option");b.disabled=answered;if(answered&&j===i)b.classList.add("right");if(answered&&chosen===j&&j!==i)b.classList.add("wrong");stage.append(b);});if(answered){const feedback=node("p",chosen===i?t("إجابة صحيحة","Correct"):t("الإجابة الصحيحة: ","Correct answer: ")+meaning(i));feedback.setAttribute("role","status");stage.append(feedback,button(t("متابعة","Continue"),()=>{if(pos+1===queue.length){finished=true;const d=record().done;d[unit]=Math.max(Number(d[unit])||0,correct);save();}else{pos++;answered=false;chosen=-1;}render();}));}}
 panel.append(stage);status=node("p",storageOK?t("التقدم محفوظ محليًا في هذا المتصفح فقط.","Progress is stored only in this browser."):t("الحفظ غير متاح؛ ستبقى النتائج لهذه الجلسة فقط.","Storage unavailable; results last for this session only."),"lingua-status");status.setAttribute("role","status");panel.append(status,button(t("تصدير سجل التدريب","Export practice record"),exportProgress));root.append(panel);
 }
+document.querySelectorAll("a[data-lingua-start]").forEach(link=>link.addEventListener("click",event=>{
+ if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
+ const next=link.dataset.linguaStart;if(!courses.some(c=>c[0]===next))return;
+ event.preventDefault();code=next;unit=0;restart("study");
+ try{history.replaceState(null,"",link.href);}catch{}
+ root.focus({preventScroll:true});root.scrollIntoView({block:"start"});
+}));
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});render();
 })();
