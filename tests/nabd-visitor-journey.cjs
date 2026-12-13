@@ -19,7 +19,15 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await within("Home");
    await page.waitForFunction(()=>document.querySelector(".uni-hero-photo img")?.naturalWidth>0);
    assert.ok((await page.locator(".uni-hero-photo img").evaluate(img=>new URL(img.currentSrc).pathname)).endsWith("nabd-future-campus.png"),"Locally hosted future campus illustration");
-   assert.match(await page.locator(".uni-hero-photo figcaption").innerText(),/not an existing campus/);
+   assert.match(await page.locator(".uni-hero-photo figcaption").innerText(),/Future NABD campus concept/);
+   assert.equal(await page.locator("#neo-h1").innerText(),"المعرفة الطبية متاحة للجميع.");
+   assert.ok(await page.locator("#neo-h1 span").evaluateAll(els=>els.every(el=>getComputedStyle(el).color===getComputedStyle(els[0]).color)),"Uniform headline color");
+   for(const image of await page.locator(".uni-specialty-photo,.uni-discovery-photo").all()){
+    await image.scrollIntoViewIfNeeded();
+    await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await image.elementHandle());
+   }
+   await within("Photographic academic sections");
+   await page.evaluate(()=>window.scrollTo(0,0));
    const heroGeometry=await page.evaluate(()=>{const image=document.querySelector(".uni-hero-photo img").getBoundingClientRect(),intro=document.querySelector(".ed-main").getBoundingClientRect();return {fullWidth:image.width>=innerWidth-3,photoFirst:image.bottom<=intro.top+2};});
    assert.ok(heroGeometry.fullWidth&&heroGeometry.photoFirst,"University opening uses a full-width photo above the introduction");
    await snap("home");
