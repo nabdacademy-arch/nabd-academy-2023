@@ -54,7 +54,7 @@ const base=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8123/";
    await lab.getByRole("button",{name:"Send",exact:true}).click();
    await lab.getByText("Scenario complete.",{exact:false}).waitFor();
    await lab.getByRole("button",{name:"Next scenario"}).click();
-   assert.equal(await lab.getByRole("combobox",{name:"Scenario"}).inputValue(),"1");
+   assert.match(await lab.locator(".dialogue-current").innerText(),/^402/);
    assert.equal(await lab.locator(".dialogue-learner").count(),0);
    if(width!==320){
     await lab.getByRole("button",{name:"Use microphone"}).click();
@@ -66,10 +66,32 @@ const base=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8123/";
    }
    for(const language of ["en","fr","es","de","tr","ru"]){
     await lab.getByRole("combobox",{name:"Language"}).selectOption(language);
-    await lab.getByRole("combobox",{name:"Scenario"}).selectOption("2");
     assert.equal(await lab.locator(".dialogue-partner p").getAttribute("lang"),language);
-    assert.match(await lab.locator(".dialogue-task").innerText(),/textbook/);
    }
+   await page.locator("#langSwitch").click();
+   await lab.locator(".dialogue-directory summary").click();
+   const directory=lab.locator(".dialogue-directory");
+   assert.equal(await directory.locator(".dialogue-results button").count(),8);
+   await directory.getByRole("button",{name:"الصفحة التالية"}).click();
+   assert.equal(await directory.locator(".dialogue-results button span").first().innerText(),"٩");
+   const search=directory.getByRole("searchbox",{name:"ابحث بالاسم أو الرقم"});
+   await search.fill("١٠٠٠");
+   assert.equal(await directory.locator(".dialogue-results button").count(),1);
+   await directory.getByRole("combobox",{name:"الموضوع"}).selectOption("home");
+   assert.equal(await directory.locator(".dialogue-results button").count(),0);
+   await directory.getByRole("combobox",{name:"الموضوع"}).selectOption("services");
+   await directory.locator(".dialogue-results button").first().click();
+   assert.match(await lab.locator(".dialogue-current").innerText(),/^١٠٠٠/);
+   const lastURL=new URL(page.url());
+   assert.equal(lastURL.searchParams.get("scenario"),"services-10-change");
+   assert.equal(lastURL.searchParams.get("chatLang"),"ru");
+   await page.reload();
+   assert.equal(await lab.getByRole("combobox",{name:"اللغة"}).inputValue(),"ru");
+   assert.equal(await lab.getByRole("button",{name:"الموقف التالي",exact:true}).isEnabled(),false);
+   assert.match(await lab.locator(".dialogue-partner p").first().innerText(),/стойки/);
+   await lab.getByRole("textbox",{name:"ردّك"}).fill("Я спрошу о потерянных вещах.");
+   await lab.getByRole("button",{name:"إرسال",exact:true}).click();
+   assert.match(await lab.locator(".dialogue-model p").first().innerText(),/потерянных вещах/);
    assert.ok(await lab.evaluate(x=>x.scrollWidth<=x.clientWidth+1));
    assert.ok(await page.evaluate(()=>!Object.values(localStorage).some(x=>x.includes("emporter"))));
    assert.deepEqual(errors,[]);

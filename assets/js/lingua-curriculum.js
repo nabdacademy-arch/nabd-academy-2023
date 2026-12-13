@@ -60,9 +60,13 @@ function fill(text,chunk){
  const out=text.replace("%s",()=>chunk);
  return out[0].toUpperCase()+out.slice(1);
 }
+const framesBySkill=new Map(skills.map(skill=>[skill[0],skill[5]]));
+function exampleRows(skillId,action){
+ return [0,1,2,3].map(row=>framesBySkill.get(skillId).map((language,col)=>fill(language[row],action[col])));
+}
 for(const [i,[chapter,chapterAr,chapterEn,actions]] of situations.entries()){
  for(const [actionIndex,action] of actions.entries()){
-  for(const [skillIndex,[skillId,skillAr,skillEn,goalAr,goalEn,frames]] of skills.entries()){
+  for(const [skillIndex,[skillId,skillAr,skillEn,goalAr,goalEn]] of skills.entries()){
    const serial=lessons.length+1, id=chapter+"-"+String(actionIndex+1).padStart(2,"0")+"-"+skillId;
    const meta={chapter,serial,skillId,actions:action,chapterAr,chapterEn};
    let lesson;
@@ -71,13 +75,13 @@ for(const [i,[chapter,chapterAr,chapterEn,actions]] of situations.entries()){
     lesson=[...retained,{...meta,starter:true}];
    }else{
     lesson=[id,skillAr+" · "+action[0],skillEn+" · "+action[1],goalAr,goalEn,null,meta];
-    Object.defineProperty(lesson,5,{get:()=>[0,1,2,3].map(row=>frames.map((language,col)=>fill(language[row],action[col])))});
+    Object.defineProperty(lesson,5,{get:()=>exampleRows(skillId,action)});
    }
    lessons.push(lesson);chapters[i].units.push(lesson);
   }
  }
 }
 const index=new Map(lessons.map((l,i)=>[l[0],i]));
-const result={locales:base.locales,lessons,chapters,index};
+const result={locales:base.locales,lessons,chapters,index,exampleRows};
 if(common)module.exports=result;else root.NABDLinguaCurriculum=Object.freeze(result);
 })(typeof window!=="undefined"?window:globalThis);
