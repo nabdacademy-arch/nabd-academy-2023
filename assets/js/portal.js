@@ -87,6 +87,7 @@ function hideAllAuthViews() {
 
 function showAuth() {
   window.NABDClassroom?.clear();
+  clearStudyDesk();
   showLoader(false);
 
   $("#authSection")
@@ -555,7 +556,11 @@ async function saveExistingAcademicPath(event) {
   } finally { button.disabled = false; }
 }
 if (typeof MutationObserver !== "undefined") new MutationObserver(() => {
-  if (state.user && $("#dashboardSection")?.classList.contains("active")) renderAcademicPath(state.academicPath);
+  if (state.user && $("#dashboardSection")?.classList.contains("active")) {
+    renderAcademicPath(state.academicPath);
+    renderStudyDesk();
+    applyCourseFilters();
+  }
 }).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
 /* =========================================================
@@ -659,6 +664,88 @@ function renderMetrics() {
    RENDER COURSES
    ========================================================= */
 
+// The study desk uses already-scoped enrollment records; it never requests
+// extra student data or changes progress, approval, exams, or credentials.
+function studyStatus(enrollment) {
+  const status = String(enrollment.status || enrollment.enrollment_status || "").trim().toLowerCase();
+  if (["completed","complete"].includes(status)) return "complete";
+  if (!["active","approved","enrolled"].includes(status)) return "other";
+  const progress = enrollmentProgress(enrollment);
+  return progress >= 100 ? "complete" : progress > 0 ? "progress" : "ready";
+}
+function clearStudyDesk() {
+  const link = $("#studentContinueLink"), text = $("#studentContinueText");
+  if (!link || !text) return;
+  text.textContent = "";
+  link.setAttribute("href","#student-course-section");
+  link.textContent = academicText("عرض مساقاتي","View my courses");
+  $("#studentContinueProgress").hidden = true;
+  $("#studentCourseFilters").hidden = true;
+  $("#studentCourseQuery").value = "";
+  $("#studentCourseState").value = "all";
+  $("#studentCourseCount").textContent = "";
+}
+function renderStudyDesk() {
+  const link = $("#studentContinueLink"), text = $("#studentContinueText"), bar = $("#studentContinueProgress");
+  if (!link || !text || !bar) return;
+  const eligible = state.enrollments.filter(row => {
+    const course = findCourseForEnrollment(row);
+    return course?.status === "active" && ["progress","ready"].includes(studyStatus(row));
+  });
+  // Rows are already newest-enrollment first. Prefer a started course without
+  // claiming to know which lesson or course was last opened.
+  const match = eligible.find(row => studyStatus(row) === "progress") || eligible[0];
+  if (!match) {
+    const pathNeeded = !state.academicPath;
+    const review = !!state.enrollments.length && state.enrollments.every(row => studyStatus(row)==="complete");
+    const showCatalogue = !review && !state.enrollments.length && !!state.academicPath;
+    link.href = pathNeeded ? "#academicSetup" : showCatalogue ? "#academicCatalog" : "#student-course-section";
+    link.textContent = pathNeeded ? academicText("إعداد المسار الدراسي","Set up your study path")
+      : showCatalogue ? academicText("تصفّح مساقات تخصصك","Explore specialty courses") : academicText("عرض مساقاتي","View my courses");
+    text.textContent = pathNeeded ? academicText("أكمل إعداد مسارك أولًا لعرض المساقات المتاحة لك.","Set up your study path to see your available courses.")
+      : review ? academicText("أكملت مساقاتك المسجلة. تقدر ترجع لمراجعتها بأي وقت.","You’ve completed your enrolled courses. You can revisit them at any time.")
+      : showCatalogue ? academicText("ستظهر مساقاتك هنا عند اعتماد تسجيلك.","Your courses will appear once enrollment is approved.")
+      : academicText("لا يوجد مساق نشط للاستئناف الآن. راجع حالة تسجيلك أدناه.","There’s no active course to resume. Check your enrollment status below.");
+    text.removeAttribute("dir");
+    bar.hidden = true;
+    return;
+  }
+  const course = findCourseForEnrollment(match);
+  const progress = enrollmentProgress(match);
+  text.textContent = academicText(course.title_ar || course.title_en || course.title || "مساق أكاديمية نبض",
+    course.title_en || course.title || course.title_ar || "NABD Academy course");
+  text.dir = "auto";
+  link.href = "course.html?id=" + encodeURIComponent(course.slug || course.id || match.course_id);
+  link.textContent = progress > 0 ? academicText("تابع المساق","Continue course") : academicText("ابدأ المساق","Start course");
+  $("#studentContinueValue").value = progress;
+  $("#studentContinueProgressLabel").textContent = academicText("التقدم المسجّل: ","Recorded progress: ") + displayProgress(progress) + "%";
+  bar.hidden = false;
+}
+function courseSearchKey(s) {
+  return String(s || "").normalize("NFKC").toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").trim();
+}
+function applyCourseFilters() {
+  const group = $("#studentCourseFilters"), container = $("#studentCourses");
+  if (!group || !container) return;
+  const cards = container.querySelectorAll("[data-study-state]");
+  group.hidden = cards.length === 0;
+  if (!cards.length) return;
+  const words = courseSearchKey($("#studentCourseQuery").value).split(/\s+/).filter(Boolean);
+  const wanted = $("#studentCourseState").value;
+  let shown = 0;
+  cards.forEach(card => {
+    const visible = (wanted === "all" || card.dataset.studyState === wanted) && words.every(word => card.dataset.studySearch.includes(word));
+    // Keep the original classroom node mounted. Close only hidden panels.
+    if (!visible) { const lessons = card.querySelector(".nsc-classroom"); if (lessons?.open) lessons.open = false; }
+    card.hidden = !visible;
+    if (visible) shown++;
+  });
+  $("#studentCourseCount").textContent = shown
+    ? academicText(`${shown} من ${cards.length} مساق`,`${shown} of ${cards.length} courses`)
+    : academicText("ما في مساقات مطابقة. جرّب بحثًا أو حالة مختلفة.","No matching courses. Try another search or status.");
+}
+
 function renderCourses() {
   const container =
     $("#studentCourses");
@@ -669,6 +756,7 @@ function renderCourses() {
 
   if (!state.academicPath) {
     container.textContent = academicText("أكمل بيانات مسارك لعرض المساقات.", "Set up your study path to see your courses.");
+    applyCourseFilters();
     return;
   }
 
@@ -682,6 +770,7 @@ function renderCourses() {
       </div>
     `;
 
+    applyCourseFilters();
     return;
   }
 
@@ -723,11 +812,10 @@ function renderCourses() {
 
 
         return `
-          <article class="student-course-card">
-
-            <h3>
-              ${escapeHTML(title)}
-            </h3>
+          <article class="student-course-card" data-study-state="${studyStatus(enrollment)}" data-study-search="${escapeHTML(courseSearchKey([title,course?.title_ar,course?.title_en,course?.slug].filter(Boolean).join(" ")))}">
+            <h3 dir="auto">${course?.title_ar && course.title_ar !== title
+              ? `<span class="nw-ar" lang="ar">${escapeHTML(course.title_ar)}</span><span class="nw-en" lang="en">${escapeHTML(title)}</span>`
+              : escapeHTML(title)}</h3>
 
             <p>
               ${escapeHTML(description)}
@@ -771,6 +859,7 @@ function renderCourses() {
   const owner = state.user;
   const request = dashboardRequest;
   window.NABDClassroom?.mount(container,state.enrollments,owner,()=>state.user === owner && dashboardRequest === request && !state.recoveryMode,window.nabdSupabase,state.courses);
+  applyCourseFilters();
 }
 
 
@@ -1198,6 +1287,7 @@ async function loadDashboard(user) {
 
   if (state.user?.id !== user.id) {
     resetClaimForm();
+    clearStudyDesk();
     $("#dashboardSection")?.classList.remove("active");
   }
   state.user = user;
@@ -1238,6 +1328,7 @@ async function loadDashboard(user) {
     renderStudentHeader();
     renderMetrics();
     renderCourses();
+    renderStudyDesk();
     renderClaims();
     renderCertificates();
 
@@ -2054,6 +2145,8 @@ document.addEventListener(
 
     $("#academicSetupForm")?.addEventListener("submit", saveExistingAcademicPath);
     $("#academicSetupRetry")?.addEventListener("click", () => state.user && loadDashboard(state.user));
+    $("#studentCourseQuery")?.addEventListener("input",applyCourseFilters);
+    $("#studentCourseState")?.addEventListener("change",applyCourseFilters);
 
     $("#signUpForm")
       ?.addEventListener(
