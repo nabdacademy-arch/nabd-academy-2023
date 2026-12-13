@@ -1819,6 +1819,7 @@ body.nfs-home #nabd-chat-root .nb-chat-launch :is(.nb-chat-launch-text,.nb-chat-
   #nabdNeoHome .ed-main .neo-hero-buttons :is(.nw-home-start,.ed-secondary){font-size:.84rem!important;justify-content:center!important;flex:1 1 auto!important;width:auto!important;padding-inline:10px!important}
 }
 </style>
+<link rel="stylesheet" href="assets/css/nabd-home-portal-menu.css?v=1">
 </head>
 <body class="nfs-home">
 
@@ -1841,7 +1842,7 @@ body.nfs-home #nabd-chat-root .nb-chat-launch :is(.nb-chat-launch-text,.nb-chat-
         <a href="#neo-initiatives" data-neo-ar="المبادرات" data-neo-en="Initiatives">المبادرات</a>
         <a href="#neo-councils" data-neo-ar="مجالس نبض" data-neo-en="NABD Councils">مجالس نبض</a>
         <a href="impact-lab/" data-neo-ar="✦ مختبر الأثر العالمي" data-neo-en="✦ World Impact Lab">✦ مختبر الأثر العالمي</a>
-        <a href="login-portals.html" data-neo-ar="بوابات نبض" data-neo-en="Login portals ↗">بوابات نبض</a>
+        <a href="login-portals.html" data-neo-ar="مركز بوابات نبض" data-neo-en="NABD Portal Hub">مركز بوابات نبض</a>
       </nav>
       <div class="neo-actions"><a class="neo-home-search" href="academy.html#academic-pathfinder" aria-label="البحث في خدمات الأكاديمية / Search academic services"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></a>
         <div class="neo-locale">
@@ -1863,6 +1864,19 @@ body.nfs-home #nabd-chat-root .nb-chat-launch :is(.nb-chat-launch-text,.nb-chat-
           </div>
           <span id="neoLangLoading" class="neo-lang-loading" aria-live="polite" hidden></span>
         </div>
+        <details class="nph-disclosure" id="neoPortals">
+          <summary class="nph-trigger" aria-controls="neoPortalPanel"><span data-neo-ar="بوابات نبض" data-neo-en="NABD Portals">بوابات نبض</span></summary>
+          <div class="nph-panel" id="neoPortalPanel">
+            <p class="nph-panel-title"><span data-neo-ar="مداخل الخدمات الأكاديمية" data-neo-en="Academic services">مداخل الخدمات الأكاديمية</span></p>
+            <ul class="nph-links">
+              <li><a href="portal.html"><img src="assets/images/portal-learning-540.webp" width="50" height="47" loading="lazy" decoding="async" alt=""><span><strong data-neo-ar="بوابة الطالب" data-neo-en="Student Portal">بوابة الطالب</strong><small data-neo-ar="المساقات والامتحانات" data-neo-en="Courses and exams">المساقات والامتحانات</small></span></a></li>
+              <li><a href="research-news.html"><img src="assets/images/nabd-interior-research.webp" width="50" height="47" loading="lazy" decoding="async" alt=""><span><strong data-neo-ar="الأبحاث والنشر" data-neo-en="Research &amp; publications">الأبحاث والنشر</strong><small data-neo-ar="الأوراق العلمية المنشورة" data-neo-en="Published research">الأوراق العلمية المنشورة</small></span></a></li>
+              <li><a href="scholarships.html"><img src="assets/images/nabd-interior-grants.webp" width="50" height="47" loading="lazy" decoding="async" alt=""><span><strong data-neo-ar="المنح والفرص" data-neo-en="Scholarships &amp; opportunities">المنح والفرص</strong><small data-neo-ar="فرص دراسية دولية" data-neo-en="International study opportunities">فرص دراسية دولية</small></span></a></li>
+              <li><a href="verify-certificate.html"><span class="nph-cert-icon" aria-hidden="true"><svg viewBox="0 0 32 32" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="26" height="19" rx="2"/><path d="M8 10h16m-16 5h9m-9 4h5m7 4v5l2-1.5 2 1.5v-5"/><circle cx="22" cy="20" r="3"/></svg></span><span><strong data-neo-ar="التحقق من الشهادات" data-neo-en="Verify a certificate">التحقق من الشهادات</strong><small data-neo-ar="سجل التحقق الرسمي" data-neo-en="Official verification service">سجل التحقق الرسمي</small></span></a></li>
+            </ul>
+            <a class="nph-all" href="login-portals.html"><span data-neo-ar="عرض مركز بوابات نبض" data-neo-en="Open the NABD Portal Hub">عرض مركز بوابات نبض</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
         <a class="neo-signin" href="portal.html" data-neo-ar="بوابة الطالب" data-neo-en="Student Portal">بوابة الطالب</a>
         <button id="neoMenu" class="neo-menu" type="button" aria-label="افتح القائمة / Open menu" aria-controls="neoNav" aria-expanded="false">☰</button>
       </div>
@@ -3126,7 +3140,7 @@ body.nfs-home #nabd-chat-root .nb-chat-launch :is(.nb-chat-launch-text,.nb-chat-
 </script>
 </div>
 
-<script src="assets/js/nabd-neo-locale-data.js?v=5"></script>
+<script src="assets/js/nabd-neo-locale-data.js?v=6"></script>
 <script id="nabd-neo-home-script">
 (function(){
 "use strict";
@@ -3134,6 +3148,7 @@ const root=document.getElementById("nabdNeoHome");
 const switcher=document.getElementById("neoLang"),label=document.getElementById("neoLangLabel");
 const menu=document.getElementById("neoLangMenu"),loadNotice=document.getElementById("neoLangLoading");
 const nav=document.getElementById("neoNav"),toggle=document.getElementById("neoMenu");
+const portals=document.getElementById("neoPortals"),portalTrigger=portals?.querySelector("summary");
 const service=window.NABD_HOME_LOCALES;
 if(!root||!switcher||!menu||!nav||!toggle||!service)return;
 const supported=new Set(service.locales.map(l=>l.code));
@@ -3201,7 +3216,7 @@ try{
 applyLanguage(saved);
 switcher.addEventListener("click",()=>{
  const opening=menu.hidden;
- if(opening)closeNav();
+ if(opening){closeNav();if(portals)portals.open=false;}
  menu.hidden=!opening;switcher.setAttribute("aria-expanded",String(opening));
  if(opening)menu.querySelector('[data-home-lang="'+active+'"]')?.focus();
 });
@@ -3209,14 +3224,20 @@ for(const option of optionButtons)option.addEventListener("click",()=>{
  const choice=option.dataset.homeLang;closeLang();switcher.focus();applyLanguage(choice);
 });
 toggle.addEventListener("click",()=>{
- closeLang();const opening=nav.classList.toggle("neo-open");
+ closeLang();if(portals)portals.open=false;const opening=nav.classList.toggle("neo-open");
  toggle.setAttribute("aria-expanded",String(opening));toggle.textContent=opening?"✕":"☰";
 });
 nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeNav));
+portals?.addEventListener("toggle",()=>{if(portals.open){closeNav();closeLang();}});
+portals?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{portals.open=false;}));
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){closeLang();closeNav();}
+ if(e.key==="Escape"){
+  if(portals?.open){portals.open=false;portalTrigger?.focus();}
+  closeLang();closeNav();
+ }
 });
 document.addEventListener("click",e=>{
+ if(portals?.open&&!portals.contains(e.target))portals.open=false;
  if(!nav.contains(e.target)&&!toggle.contains(e.target))closeNav();
  if(!menu.contains(e.target)&&!switcher.contains(e.target))closeLang();
 });
