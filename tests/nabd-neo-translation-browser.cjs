@@ -20,13 +20,16 @@ async function main(){
     assert.equal(await page.locator("#nabdNeoHome").getAttribute("dir"),lang==="ur"?"rtl":"ltr");
     const heroIndex=await page.evaluate(()=>window.NABD_HOME_LOCALES.sources.indexOf("Medical knowledge,"));
     assert.ok(heroIndex>=0,"Hero title must exist in canonical locale source");
-    assert.equal(await page.locator("#neo-h1 span").innerText(),original.translations[heroIndex],
+    assert.equal(await page.locator('#neo-h1 [data-neo-en="Medical knowledge,"]').innerText(),original.translations[heroIndex],
      "Actual hero title did not translate correctly: "+lang);
+    const secondIndex=await page.evaluate(()=>window.NABD_HOME_LOCALES.sources.indexOf("open to everyone."));
+    assert.ok(secondIndex>=0);
+    assert.equal(await page.locator('#neo-h1 [data-neo-en="open to everyone."]').innerText(),original.translations[secondIndex],"Second hero line did not translate: "+lang);
     assert.equal(await page.locator("#neoLangLoading").isVisible(),false);
     await page.locator("#neoLang").click();
    }
    await page.locator('[data-home-lang="ar"]').click();
-   assert.equal(await page.locator("#neo-h1 span").innerText(),"معرفة طبية تُفتح");
+   assert.equal(await page.locator('#neo-h1 [data-neo-en="Medical knowledge,"]').innerText(),"معرفة طبية تُفتح");
    const check=await page.evaluate(()=>{
     const header=document.querySelector(".neo-header");
     const nav=document.querySelector("#neoNav");
