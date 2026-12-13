@@ -115,12 +115,20 @@
     if(!listings || publishedCache === null) return;
     const normalizeSearch = value => String(value ?? "").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
     const search=normalizeSearch((document.getElementById("sch-search")?.value || ""));
-    const filtered=publishedCache.filter(x=>search.split(" ").every(word=>normalizeSearch((x.title||"")+" "+(x.description||"")).includes(word)));
+    const degree = { undergrad:/بكالوريوس|ليسانس|\bbachelor(?:'s)?\b|\bundergraduate\b/u,
+      masters:/ماجستير|\bmaster(?:'s)?\b/u, doctorate:/دكتوراه|\bph\.?d\.?\b|\bdoctoral\b/u }[document.getElementById("sch-degree")?.value];
+    // These are textual matches, not verified award categories or eligibility.
+    const funding = { full:/تمويل (?:كامل|بالكامل)|ممول(?:ة)? بالكامل|\bfully funded\b|\bfull funding\b/u,
+      partial:/تمويل جز[ئيي]|ممول(?:ة)? جز[ئيي]|\bpartially funded\b|\bpartial funding\b/u }[document.getElementById("sch-funding")?.value];
+    const filtered=publishedCache.filter(x=>{
+      const text=normalizeSearch((x.title||"")+" "+(x.description||""));
+      return search.split(" ").every(word=>text.includes(word)) && (!degree || degree.test(text)) && (!funding || funding.test(text));
+    });
     listings.replaceChildren();
     if (!filtered.length) {
       const empty=document.createElement("div");
       empty.className="sch-alert";
-      empty.textContent=search ? "لا توجد نتائج مطابقة." : "لم تنشر فرص بعد. راجع هذه الصفحة قريبًا.";
+      empty.textContent=(search || degree || funding) ? "لا توجد نتائج مطابقة." : "لم تنشر فرص بعد. راجع هذه الصفحة قريبًا.";
       listings.append(empty);
     } else filtered.forEach(x=>listings.append(card(x,false)));
     const count=document.getElementById("sch-results-count");
@@ -128,6 +136,7 @@
   }
   if (home || listings) {
     document.getElementById("sch-search")?.addEventListener("input",renderPublicList);
+    for(const id of ["sch-degree","sch-funding"]) document.getElementById(id)?.addEventListener("change",renderPublicList);
     if (listings) window.addEventListener("online", () => { if (!document.hidden) fetchPublished(); });
     fetchPublished();
     // Live database notifications refresh newly published scholarships without a reload.

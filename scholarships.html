@@ -8,8 +8,9 @@
   <title>أخبار المنح الخارجية والدولية | أكاديمية نبض للعلوم الطبية</title>
   <link rel="stylesheet" href="assets/css/scholarship-center.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-campus-interiors.css?v=1">
 </head>
-<body class="sch-center">
+<body class="sch-center ni-public ni-grants">
   <div class="sch-container">
     <header class="sch-header">
       <a href="index.html" class="sch-brand">أكاديمية نبض للعلوم الطبية <span>NABD ACADEMY FOR MEDICAL SCIENCES</span></a>
@@ -21,18 +22,19 @@
       </nav>
     </header>
     <main>
-      <div class="sch-hero">
-        <span class="sch-eyebrow">NABD · GLOBAL SCHOLARSHIPS</span>
-        <h1>أخبار المنح الخارجية والدولية</h1>
-        <p>بوابتك لاستكشاف الفرص الدراسية الدولية التي ينشرها فريق المنح في أكاديمية نبض للعلوم الطبية. اطّلع على التفاصيل وتابع رابط التقديم لدى الجهة المانحة مباشرة.</p>
-        <div class="sch-hero-actions"><a class="sch-btn sch-btn--gold" href="#opportunities">تصفح الفرص المتاحة</a><a class="sch-btn sch-btn--muted" href="motivation-studio.html">✦ اكتب رسالة الدافع الخاصة بك</a><a class="sch-btn sch-btn--muted" href="index.html">العودة إلى الأكاديمية</a></div>
-      </div>
-      <section id="opportunities" aria-labelledby="sch-opportunities-heading">
+<nav class="ni-crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span aria-hidden="true">‹</span><a href="login-portals.html">بوابات نبض</a><span aria-hidden="true">‹</span><strong>المنح والفرص</strong></nav>
+      <div class="sch-hero"><div class="ni-public-copy">
+        <span class="sch-eyebrow">03 / GLOBAL OPPORTUNITIES</span>
+        <h1>المنح والفرص الدولية</h1>
+        <p>استكشف الفرص الدراسية الدولية، وتحقّق من الشروط والمواعيد لدى الجهة المانحة مباشرة.</p>
+        <div class="sch-hero-actions"><a class="sch-btn sch-btn--gold" href="#opportunities">تصفح الفرص المتاحة</a><a class="sch-btn sch-btn--muted" href="motivation-studio.html">استوديو رسائل الدافع</a><a class="sch-btn sch-btn--muted" href="index.html">الرئيسية</a></div>
+      </div><figure class="ni-public-art"><img src="assets/images/nabd-interior-grants.webp" width="1050" height="700" alt="" fetchpriority="high" decoding="async"><figcaption>صورة توضيحية</figcaption></figure></div>
+<section id="opportunities" aria-labelledby="sch-opportunities-heading">
         <h2 id="sch-opportunities-heading" class="sch-section-title">أحدث المنح المنشورة</h2>
         <p class="sch-subtitle">Scholarship News · International Opportunities</p>
-        <label class="sch-field" for="sch-search"><span>ابحث باسم المنحة أو كلمة من تفاصيلها</span>
+        <div class="ni-filters"><label class="sch-field" for="sch-search"><span>ابحث باسم المنحة أو كلمة من تفاصيلها</span>
           <input class="sch-search" id="sch-search" type="search" placeholder="مثال: طب، هندسة، بكالوريوس، روسيا…" autocomplete="off">
-        </label>
+        </label><label for="sch-degree">المرحلة الواردة في الوصف<select id="sch-degree"><option value="">كل المراحل</option><option value="undergrad">بكالوريوس</option><option value="masters">ماجستير</option><option value="doctorate">دكتوراه</option></select></label><label for="sch-funding">التمويل الوارد في الوصف<select id="sch-funding"><option value="">كل أنواع التمويل</option><option value="full">كامل</option><option value="partial">جزئي</option></select></label></div>
         <p id="sch-results-count" aria-live="polite"></p>
         <p id="sch-public-status" class="sch-alert" role="status" hidden></p>
         <div class="sch-grid" data-scholarship-list aria-live="polite"><div class="sch-alert">جارٍ تحميل فرص المنح…</div></div>
@@ -43,11 +45,11 @@
       </aside>
     </main>
   </div>
-  <footer class="sch-footer">© أكاديمية نبض للعلوم الطبية · أخبار المنح الخارجية والدولية · <a href="index.html" style="color:#ddf5ef">الرئيسية</a></footer>
+  <footer class="sch-footer">© أكاديمية نبض للعلوم الطبية · أخبار المنح الخارجية والدولية · <a href="index.html" >الرئيسية</a></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js?v=12"></script>
   <script src="assets/js/supabase-client.js?v=12"></script>
-  <script src="assets/js/scholarship-center.js?v=1"></script>
+  <script src="assets/js/scholarship-center.js?v=2"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 </body>
 </html>

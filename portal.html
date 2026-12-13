@@ -987,8 +987,9 @@ body.portal-body{
 <link rel="stylesheet" href="assets/css/nabd-workspaces-organized.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 <link rel="stylesheet" href="assets/css/student-academic-path.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-campus-interiors.css?v=1">
 </head>
-<body class="portal-body nabd-student-workspace">
+<body class="portal-body nabd-student-workspace ni-student">
 <!-- =====================================================
        HEADER
        ===================================================== -->
@@ -1214,6 +1215,7 @@ body.portal-body{
 <section class="dashboard-shell" id="dashboardSection">
 <!-- DASHBOARD HERO -->
 <div class="dashboard-hero">
+<figure class="ni-student-photo"><picture><source media="(max-width: 650px)" srcset="assets/images/portal-learning-540.webp"><img src="assets/images/portal-learning-1080.webp" width="1080" height="720" alt="" loading="lazy" decoding="async"></picture></figure>
 <div>
 <span class="eyebrow" style="color:#56e7dc;">
             Student Dashboard
@@ -1246,6 +1248,7 @@ body.portal-body{
 </details>
 </div>
 </div>
+<nav class="ni-student-quick" aria-label="Student shortcuts / اختصارات الطالب"><a href="#studentCourses"><span lang="ar" dir="rtl">مساقاتي</span><span lang="en" dir="ltr">My courses</span></a><a href="student-exams.html"><span lang="ar" dir="rtl">امتحاناتي</span><span lang="en" dir="ltr">My exams</span></a><a href="#studentCertificates"><span lang="ar" dir="rtl">شهاداتي</span><span lang="en" dir="ltr">My certificates</span></a></nav>
 <section class="dashboard-section" id="academicCatalog" hidden aria-labelledby="academicCatalogHeading">
 <div class="dashboard-section-head"><h2 id="academicCatalogHeading" data-academic-en="Courses in my specialty" data-academic-ar="المساقات المتاحة لتخصصي">Courses in my specialty</h2></div>
 <div class="academic-catalog" id="academicCatalogCourses"></div>
