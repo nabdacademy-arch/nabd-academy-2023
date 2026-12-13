@@ -29,7 +29,9 @@ async function main(){
     await page.locator("#neoLang").click();
    }
    await page.locator('[data-home-lang="ar"]').click();
-   assert.equal(await page.locator('#neo-h1 [data-neo-en="Medical knowledge,"]').innerText(),"معرفة طبية تُفتح");
+   assert.equal(await page.locator('#neo-h1 [data-neo-en="Medical knowledge,"]').innerText(),"المعرفة الطبية");
+   assert.equal(await page.locator('#neo-h1 [data-neo-en="open to everyone."]').innerText(),"متاحة للجميع.");
+   assert.equal(await page.locator("#neo-h1").innerText(),"المعرفة الطبية متاحة للجميع.");
    const check=await page.evaluate(()=>{
     const header=document.querySelector(".neo-header");
     const nav=document.querySelector("#neoNav");

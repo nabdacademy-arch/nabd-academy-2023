@@ -30,7 +30,10 @@ assert.equal((compact.match(/class="neo-proof"/g)||[]).length,6,"Six institution
 // The approved future campus illustration must be locally hosted and clearly identified as conceptual.
 assert.match(compact,/<figure class="uni-hero-photo">/);
 assert.match(compact,/src="assets\/images\/nabd-future-campus\.png"/);
-assert.match(compact,/AI-generated concept of a possible future NABD campus — not an existing campus\./);
+assert.match(compact,/Future NABD campus concept/);
+assert.match(compact,/تصوّر لحرم نبض المستقبلي/);
+assert.equal((compact.match(/class="uni-specialty-photo"/g)||[]).length,6,"Six specialty photographs");
+assert.equal((compact.match(/class="uni-discovery-photo"/g)||[]).length,2,"Two discovery photographs");
 assert.match(compact,/id="editorial-search-form" role="search"/);
 assert.match(compact,/id="editorial-results" aria-live="polite" hidden/);
 assert.match(compact,/assets\/images\/nabd-campus-concept\.svg/);
