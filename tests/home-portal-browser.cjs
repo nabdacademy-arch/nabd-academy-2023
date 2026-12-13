@@ -3,7 +3,7 @@ const fs=require("node:fs");
 
 (async()=>{
  fs.mkdirSync("gateway-browser-results",{recursive:true});
- const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+ const browser=await chromium.launch({executablePath:process.env.NABD_CHROMIUM_PATH||undefined,headless:true,args:["--no-sandbox"]});
  const cases=[["small",320,760],["mobile",390,844],["tablet",820,950],["desktop-site",980,800],["narrow-desktop",1190,850],["desktop",1440,900]];
  let failures=[];
  for(const [name,width,height] of cases){
@@ -29,6 +29,23 @@ const fs=require("node:fs");
      contained:root.getBoundingClientRect().width<=innerWidth+2
     };
    });
+   const firstScreen=await page.evaluate(()=>{
+    const hero=document.querySelector("#neo-welcome");
+    const title=hero.querySelector("h1").getBoundingClientRect();
+    const action=hero.querySelector(".neo-hero-buttons a");
+    const photo=hero.querySelector(".uni-hero-photo img");
+    const box=photo.getBoundingClientRect();
+    return {titleTop:title.top,actionBottom:action.getBoundingClientRect().bottom,
+      height:innerHeight,href:action.getAttribute("href"),imageTop:box.top,
+      caption:hero.querySelector("figcaption").innerText,
+      studentHref:document.querySelector(".neo-header .neo-signin").getAttribute("href"),
+      founder:document.querySelector("#neo-about img").getAttribute("src")};
+   });
+   if(firstScreen.titleTop<0||firstScreen.actionBottom>firstScreen.height||firstScreen.href!=="#neo-programs"||
+      !firstScreen.caption.includes("تصوّر لحرم نبض المستقبلي")||
+      firstScreen.studentHref!=="portal.html"||!firstScreen.founder.endsWith("/founder.jpg")||
+      (width<=900&&firstScreen.actionBottom>firstScreen.imageTop))
+    throw Error("Institutional first screen lost its visible purpose or primary action: "+JSON.stringify(firstScreen));
    const expected=["health-campus/medicine.html","health-campus/dentistry.html","health-campus/nursing.html","health-campus/physiotherapy.html","health-campus/psychology.html","health-campus/veterinary.html"];
    const expectedQuick=["nabd-hope.html","research-news.html","academy-full.html#courses","atlas/hospital-3d.html"];
    if(JSON.stringify(before.quickRoutes)!==JSON.stringify(expectedQuick))throw Error("Unexpected quick services: "+before.quickRoutes);

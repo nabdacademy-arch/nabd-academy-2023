@@ -22,15 +22,38 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    assert.match(await page.locator(".uni-hero-photo figcaption").innerText(),/Future NABD campus concept/);
    assert.equal(await page.locator("#neo-h1").innerText(),"المعرفة الطبية متاحة للجميع.");
    assert.ok(await page.locator("#neo-h1 span").evaluateAll(els=>els.every(el=>getComputedStyle(el).color===getComputedStyle(els[0]).color)),"Uniform headline color");
+   await page.evaluate(()=>document.fonts.ready.then(()=>true));
+   const heroGeometry=await page.evaluate(()=>{
+    const hero=document.querySelector("#neo-welcome");
+    const box=selector=>{const r=hero.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right};};
+    return {image:box(".uni-hero-photo img"),title:box("#neo-h1"),action:box(".ed-secondary"),height:innerHeight};
+   });
+   assert.ok(heroGeometry.title.top>=0&&heroGeometry.action.bottom<=heroGeometry.height,"Mission and pathways action fit in the first viewport at "+width+"px: "+JSON.stringify(heroGeometry));
+   if(width<=900) assert.ok(heroGeometry.image.top>=heroGeometry.action.bottom,"Small screens start with the message and action, then the photograph");
+   else assert.ok(heroGeometry.image.right<heroGeometry.title.left||heroGeometry.image.left>heroGeometry.title.right,"Desktop aligns the campus photograph alongside the mission");
+   await snap("home");
    for(const image of await page.locator(".uni-specialty-photo,.uni-discovery-photo").all()){
     await image.scrollIntoViewIfNeeded();
     await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await image.elementHandle());
    }
    await within("Photographic academic sections");
-   await page.evaluate(()=>window.scrollTo(0,0));
-   const heroGeometry=await page.evaluate(()=>{const image=document.querySelector(".uni-hero-photo img").getBoundingClientRect(),intro=document.querySelector(".ed-main").getBoundingClientRect();return {fullWidth:image.width>=innerWidth-3,photoFirst:image.bottom<=intro.top+2};});
-   assert.ok(heroGeometry.fullWidth&&heroGeometry.photoFirst,"University opening uses a full-width photo above the introduction");
-   await snap("home");
+   const discovery=await page.evaluate(()=>{
+    const root=document.querySelector(".neo-news-pair");
+    const cards=[...root.querySelectorAll(":scope > section")];
+    const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom};};
+    return {cards:cards.map(box),covers:cards.map(c=>box(c.querySelector(".uni-discovery-cover"))),buttons:cards.map(c=>box(c.querySelector(".sch-home-head > a"))),emblems:root.querySelectorAll(".uni-discovery-emblem").length,feeds:root.querySelectorAll("[data-research-home],[data-scholarship-home]").length};
+   });
+   assert.equal(discovery.emblems,2,"Both cards have editorial emblems");
+   assert.equal(discovery.feeds,2,"Live research and scholarships feeds remain available");
+   if(width>560){
+    assert.ok(Math.abs(discovery.cards[0].y-discovery.cards[1].y)<2&&Math.abs(discovery.cards[0].h-discovery.cards[1].h)<2,"Desktop cards align at top and bottom");
+    assert.ok(Math.abs(discovery.covers[0].h-discovery.covers[1].h)<2,"Equal photo heights");
+    assert.ok(Math.abs(discovery.buttons[0].y-discovery.buttons[1].y)<3,"Aligned primary links");
+   }else{
+    assert.ok(discovery.cards[1].y>=discovery.cards[0].bottom,"Narrow screens stack both editorial cards");
+   }
+   await page.locator(".uni-discovery-heading").scrollIntoViewIfNeeded();
+   await snap("research-scholarships");
    assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Secondary services are collapsed by default");
    assert.equal(await page.locator(".ed-main .neo-hero-buttons a").count(),2,"Two primary hero actions");
    assert.equal(await page.locator(".nabd-medical-dashboard .nabd-leadership").count(),0,"Founder portrait is not in the primary academic directory");
