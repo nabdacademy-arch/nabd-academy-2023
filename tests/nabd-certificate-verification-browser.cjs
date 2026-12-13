@@ -43,8 +43,9 @@ async function main(){
     assert.ok(route.request().url().endsWith(id+".jpg"),"only the verified code may request public artwork");
     return route.fulfill({contentType:"image/jpeg",body:jpg});
    });
-   const homeShortcut=page.locator('#nabdNeoHome a[href="verify-certificate.html"]');
-   assert.equal(await homeShortcut.count(),1,"one certificate shortcut in the public homepage");
+   const homeShortcut=page.locator('#nabdNeoHome .neo-certificate-cta[href="verify-certificate.html"]');
+   assert.equal(await page.locator('#neoPortalPanel a[href="verify-certificate.html"]').count(),1,"portal menu keeps a single link to the same verifier");
+   assert.equal(await homeShortcut.count(),1,"one primary certificate shortcut outside the portal menu");
    assert.match(await homeShortcut.innerText(),/التحقق وتنزيل الشهادة PDF/);
    assert.equal(await page.locator("#cv-pdf,#downloadCertificatePdf,#verifyForm").count(),0);
    await homeShortcut.click();
