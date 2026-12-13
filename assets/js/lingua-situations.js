@@ -1,0 +1,247 @@
+/* Original multilingual action phrases. Chapter title, then ten aligned action concepts. */
+(function(root){
+"use strict";
+const situations=[
+["intro","التعارف","Introductions",[
+["التعريف بنفسي","introduce myself","me présenter","presentarme","mich vorstellen","kendimi tanıtmak","представиться"],
+["ذكر اسمي","give my name","donner mon nom","dar mi nombre","meinen Namen nennen","adımı söylemek","назвать своё имя"],
+["السؤال عن اسم شخص","ask someone’s name","demander le nom de quelqu’un","preguntar cómo se llama alguien","nach dem Namen fragen","birinin adını sormak","спросить, как кого-то зовут"],
+["شرح سبب وجودي هنا","explain why I’m here","expliquer pourquoi je suis ici","explicar por qué estoy aquí","erklären, warum ich hier bin","neden burada olduğumu açıklamak","объяснить, почему я здесь"],
+["قول من أين أتيت","say where I’m from","dire d’où je viens","decir de dónde soy","sagen, woher ich komme","nereli olduğumu söylemek","сказать, откуда я"],
+["التحدّث عن هواياتي","talk about my hobbies","parler de mes loisirs","hablar de mis aficiones","über meine Hobbys sprechen","hobilerim hakkında konuşmak","рассказать о своих увлечениях"],
+["السؤال عن مكان السكن","ask where someone lives","demander où habite quelqu’un","preguntar dónde vive alguien","fragen, wo jemand wohnt","birinin nerede oturduğunu sormak","спросить, где кто-то живёт"],
+["التعريف بصديق","introduce a friend","présenter un ami","presentar a un amigo","einen Freund vorstellen","bir arkadaşımı tanıtmak","представить друга"],
+["معرفة طريقة كتابة الاسم","ask how to spell a name","demander comment un nom s’écrit","preguntar cómo se escribe un nombre","fragen, wie man einen Namen schreibt","bir ismin nasıl yazıldığını sormak","спросить, как пишется имя"],
+["إنهاء التعارف بأدب","say goodbye politely","dire au revoir poliment","despedirme con educación","mich höflich verabschieden","nazikçe vedalaşmak","вежливо попрощаться"]
+]],
+["social","الأصدقاء والعائلة","Friends & family",[
+["الاتصال بعائلتي","call my family","appeler ma famille","llamar a mi familia","meine Familie anrufen","ailemi aramak","позвонить семье"],
+["دعوة صديق إلى البيت","invite a friend over","inviter un ami chez moi","invitar a un amigo a casa","einen Freund zu mir einladen","bir arkadaşımı eve davet etmek","пригласить друга к себе"],
+["زيارة قريب","visit a relative","rendre visite à un proche","visitar a un familiar","einen Verwandten besuchen","bir akrabamı ziyaret etmek","навестить родственника"],
+["إرسال تحية","send my regards","transmettre mes salutations","mandar saludos","Grüße ausrichten","selam göndermek","передать привет"],
+["الاعتذار عن التأخير","apologize for being late","m’excuser de mon retard","disculparme por el retraso","mich für die Verspätung entschuldigen","geciktiğim için özür dilemek","извиниться за опоздание"],
+["شكر شخص على مساعدته","thank someone for their help","remercier quelqu’un pour son aide","dar las gracias a alguien por su ayuda","mich für die Hilfe bedanken","birine yardımı için teşekkür etmek","поблагодарить за помощь"],
+["اقتراح لقاء جماعي","suggest a group get-together","proposer une rencontre en groupe","proponer una reunión en grupo","ein Treffen in der Gruppe vorschlagen","grupça buluşmayı önermek","предложить встретиться всем вместе"],
+["إحضار هدية صغيرة","bring a small gift","apporter un petit cadeau","llevar un pequeño regalo","ein kleines Geschenk mitbringen","küçük bir hediye getirmek","принести небольшой подарок"],
+["مشاركة صورة مع صديق","share a photo with a friend","partager une photo avec un ami","compartir una foto con un amigo","ein Foto mit einem Freund teilen","bir arkadaşımla fotoğraf paylaşmak","поделиться фотографией с другом"],
+["تهنئة شخص بعيد ميلاده","wish someone a happy birthday","souhaiter un bon anniversaire à quelqu’un","felicitar a alguien por su cumpleaños","jemandem zum Geburtstag gratulieren","birinin doğum gününü kutlamak","поздравить кого-то с днём рождения"]
+]],
+["home","البيت والروتين","Home & routines",[
+["إعداد الفطور","make breakfast","préparer le petit-déjeuner","preparar el desayuno","Frühstück machen","kahvaltı hazırlamak","приготовить завтрак"],
+["فتح النافذة","open the window","ouvrir la fenêtre","abrir la ventana","das Fenster öffnen","pencereyi açmak","открыть окно"],
+["إغلاق الباب","close the door","fermer la porte","cerrar la puerta","die Tür schließen","kapıyı kapatmak","закрыть дверь"],
+["غسل الملابس","do the laundry","faire la lessive","lavar la ropa","Wäsche waschen","çamaşır yıkamak","постирать бельё"],
+["ترتيب الغرفة","tidy the room","ranger la chambre","ordenar la habitación","das Zimmer aufräumen","odayı toplamak","прибраться в комнате"],
+["سقي النباتات","water the plants","arroser les plantes","regar las plantas","die Pflanzen gießen","bitkileri sulamak","полить растения"],
+["إخراج القمامة","take out the rubbish","sortir les poubelles","sacar la basura","den Müll rausbringen","çöpü çıkarmak","вынести мусор"],
+["البحث عن المفاتيح","look for the keys","chercher les clés","buscar las llaves","die Schlüssel suchen","anahtarları aramak","поискать ключи"],
+["إطفاء الضوء","turn off the light","éteindre la lumière","apagar la luz","das Licht ausschalten","ışığı kapatmak","выключить свет"],
+["إعداد وجبة بسيطة","prepare a simple meal","préparer un repas simple","preparar una comida sencilla","ein einfaches Essen zubereiten","basit bir yemek hazırlamak","приготовить простое блюдо"]
+]],
+["appointments","المواعيد والخطط","Appointments & plans",[
+["تحديد موعد للقاء","arrange a meeting time","fixer l’heure d’un rendez-vous","fijar la hora de un encuentro","eine Uhrzeit für ein Treffen vereinbaren","buluşma saati belirlemek","договориться о времени встречи"],
+["تأجيل الموعد","postpone the appointment","reporter le rendez-vous","posponer la cita","den Termin verschieben","randevuyu ertelemek","перенести встречу"],
+["تأكيد الساعة","confirm the time","confirmer l’heure","confirmar la hora","die Uhrzeit bestätigen","saati teyit etmek","подтвердить время"],
+["اقتراح يوم آخر","suggest another day","proposer un autre jour","proponer otro día","einen anderen Tag vorschlagen","başka bir gün önermek","предложить другой день"],
+["إلغاء الحجز","cancel the booking","annuler la réservation","cancelar la reserva","die Buchung stornieren","rezervasyonu iptal etmek","отменить бронирование"],
+["الاجتماع قبل الظهر","meet before noon","se retrouver avant midi","reunirme antes del mediodía","mich vor Mittag treffen","öğleden önce buluşmak","встретиться до полудня"],
+["الاجتماع بعد العمل","meet after work","se retrouver après le travail","reunirme después del trabajo","mich nach der Arbeit treffen","işten sonra buluşmak","встретиться после работы"],
+["إرسال تذكير","send a reminder","envoyer un rappel","enviar un recordatorio","eine Erinnerung schicken","hatırlatma göndermek","отправить напоминание"],
+["ترتيب نشاط نهاية الأسبوع","plan a weekend activity","prévoir une activité pour le week-end","organizar una actividad para el fin de semana","eine Aktivität fürs Wochenende planen","hafta sonu için bir etkinlik planlamak","запланировать занятие на выходные"],
+["طلب وقت للتفكير","ask for time to think","demander du temps pour réfléchir","pedir tiempo para pensar","um Bedenkzeit bitten","düşünmek için zaman istemek","попросить время подумать"]
+]],
+["city","المدينة والاتجاهات","City & directions",[
+["العثور على وسط المدينة","find the city centre","trouver le centre-ville","encontrar el centro de la ciudad","das Stadtzentrum finden","şehir merkezini bulmak","найти центр города"],
+["الوصول إلى المكتبة","get to the library","aller à la bibliothèque","llegar a la biblioteca","zur Bibliothek kommen","kütüphaneye gitmek","добраться до библиотеки"],
+["البحث عن أقرب مدخل","look for the nearest entrance","chercher l’entrée la plus proche","buscar la entrada más cercana","den nächsten Eingang suchen","en yakın girişi aramak","найти ближайший вход"],
+["عبور الشارع","cross the street","traverser la rue","cruzar la calle","die Straße überqueren","karşıya geçmek","перейти улицу"],
+["الذهاب سيرًا","go on foot","y aller à pied","ir a pie","zu Fuß hingehen","yürüyerek gitmek","пойти пешком"],
+["استخدام الخريطة","use the map","utiliser le plan","usar el mapa","die Karte benutzen","haritayı kullanmak","воспользоваться картой"],
+["العودة إلى نقطة البداية","return to the starting point","revenir au point de départ","volver al punto de partida","zum Ausgangspunkt zurückgehen","başlangıç noktasına dönmek","вернуться к исходной точке"],
+["العثور على دورة مياه","find a restroom","trouver des toilettes","encontrar un baño","eine Toilette finden","tuvalet bulmak","найти туалет"],
+["السؤال عن الطريق إلى المتحف","ask the way to the museum","demander le chemin du musée","preguntar cómo llegar al museo","nach dem Weg zum Museum fragen","müzenin yolunu sormak","спросить дорогу к музею"],
+["تحديد موقع موقف سيارات","locate a car park","repérer un parking","localizar un aparcamiento","einen Parkplatz finden","otopark bulmak","найти парковку"]
+]],
+["transit","المواصلات العامة","Public transport",[
+["شراء تذكرة","buy a ticket","acheter un billet","comprar un billete","eine Fahrkarte kaufen","bilet almak","купить билет"],
+["ركوب الحافلة","take the bus","prendre le bus","tomar el autobús","mit dem Bus fahren","otobüse binmek","поехать на автобусе"],
+["معرفة رقم الخط","find out the route number","connaître le numéro de la ligne","averiguar el número de la línea","die Liniennummer herausfinden","hat numarasını öğrenmek","узнать номер маршрута"],
+["تبديل القطار","change trains","changer de train","cambiar de tren","in einen anderen Zug umsteigen","tren değiştirmek","пересесть на другой поезд"],
+["النزول في المحطة التالية","get off at the next stop","descendre au prochain arrêt","bajar en la próxima parada","an der nächsten Haltestelle aussteigen","bir sonraki durakta inmek","выйти на следующей остановке"],
+["شحن بطاقة المواصلات","top up my travel card","recharger ma carte de transport","recargar mi tarjeta de transporte","meine Fahrkarte aufladen","ulaşım kartıma para yüklemek","пополнить транспортную карту"],
+["التحقق من الجدول","check the timetable","consulter les horaires","consultar el horario","den Fahrplan prüfen","sefer saatlerine bakmak","посмотреть расписание"],
+["حمل الدراجة في القطار","take my bike on the train","emporter mon vélo dans le train","llevar mi bicicleta en el tren","mein Fahrrad im Zug mitnehmen","bisikletimi trene almak","взять велосипед в поезд"],
+["حجز مقعد بجانب النافذة","book a window seat","réserver une place côté fenêtre","reservar un asiento de ventanilla","einen Fensterplatz reservieren","cam kenarı bir koltuk ayırtmak","забронировать место у окна"],
+["السؤال عن آخر حافلة","ask about the last bus","me renseigner sur le dernier bus","preguntar por el último autobús","nach dem letzten Bus fragen","son otobüsü sormak","узнать о последнем автобусе"]
+]],
+["travel","السفر والمطار","Travel & airports",[
+["تسجيل الوصول للرحلة","check in for my flight","m’enregistrer pour mon vol","facturar para mi vuelo","für meinen Flug einchecken","uçuşum için check-in yapmak","зарегистрироваться на рейс"],
+["العثور على بوابة الصعود","find the boarding gate","trouver la porte d’embarquement","encontrar la puerta de embarque","das Abfluggate finden","biniş kapısını bulmak","найти выход на посадку"],
+["وزن حقيبتي","weigh my suitcase","peser ma valise","pesar mi maleta","meinen Koffer wiegen","valizimi tartmak","взвесить чемодан"],
+["تغيير مقعدي","change my seat","changer de siège","cambiar de asiento","meinen Sitzplatz wechseln","koltuğumu değiştirmek","поменять место"],
+["التحقق من حالة الرحلة","check my flight status","vérifier le statut de mon vol","consultar el estado de mi vuelo","den Flugstatus prüfen","uçuş durumunu kontrol etmek","проверить статус рейса"],
+["العثور على صالة الوصول","find the arrivals hall","trouver le hall des arrivées","encontrar la sala de llegadas","die Ankunftshalle finden","gelen yolcu salonunu bulmak","найти зал прилёта"],
+["استلام أمتعتي","collect my luggage","récupérer mes bagages","recoger mi equipaje","mein Gepäck abholen","bagajımı almak","забрать багаж"],
+["الإبلاغ عن حقيبة مفقودة","report a missing bag","signaler un bagage manquant","avisar de que falta una maleta","ein fehlendes Gepäckstück melden","kayıp bagajı bildirmek","сообщить о пропаже багажа"],
+["شراء بطاقة اتصال محلية","buy a local SIM card","acheter une carte SIM locale","comprar una tarjeta SIM local","eine lokale SIM-Karte kaufen","yerel SIM kart almak","купить местную SIM-карту"],
+["معرفة رسوم الأمتعة","find out the baggage fee","me renseigner sur les frais de bagage","averiguar la tarifa de equipaje","die Gepäckgebühr erfragen","bagaj ücretini öğrenmek","узнать стоимость провоза багажа"]
+]],
+["stay","الفندق والإقامة","Staying overnight",[
+["حجز غرفة","book a room","réserver une chambre","reservar una habitación","ein Zimmer buchen","oda ayırtmak","забронировать номер"],
+["تسجيل الدخول في الفندق","check in at the hotel","m’enregistrer à l’hôtel","registrarme en el hotel","im Hotel einchecken","otele giriş yapmak","заселиться в гостиницу"],
+["طلب غرفة هادئة","ask for a quiet room","demander une chambre calme","pedir una habitación tranquila","um ein ruhiges Zimmer bitten","sessiz bir oda istemek","попросить тихий номер"],
+["الحصول على مفتاح إضافي","get an extra key","obtenir une clé supplémentaire","conseguir una llave adicional","einen zusätzlichen Schlüssel bekommen","yedek anahtar almak","получить дополнительный ключ"],
+["معرفة موعد الإفطار","find out when breakfast is served","demander à quelle heure est le petit-déjeuner","averiguar a qué hora sirven el desayuno","nach der Frühstückszeit fragen","kahvaltı saatini öğrenmek","узнать, во сколько завтрак"],
+["إبقاء حقيبتي في الاستقبال","leave my bag at reception","laisser mon sac à la réception","dejar mi bolso en recepción","meine Tasche an der Rezeption lassen","çantamı resepsiyonda bırakmak","оставить сумку на стойке регистрации"],
+["طلب منشفة إضافية","ask for another towel","demander une serviette de plus","pedir otra toalla","um ein zusätzliches Handtuch bitten","bir havlu daha istemek","попросить ещё одно полотенце"],
+["تمديد إقامتي","extend my stay","prolonger mon séjour","prolongar mi estancia","meinen Aufenthalt verlängern","konaklamamı uzatmak","продлить проживание"],
+["المغادرة في وقت متأخر","check out late","quitter la chambre plus tard","dejar la habitación más tarde","später auschecken","otelden geç çıkış yapmak","выехать из номера позже"],
+["مراجعة فاتورة الفندق","check the hotel bill","vérifier la facture de l’hôtel","revisar la factura del hotel","die Hotelrechnung prüfen","otel faturasını kontrol etmek","проверить счёт гостиницы"]
+]],
+["coffee","المقهى","At a café",[
+["طلب فنجان قهوة","order a coffee","commander un café","pedir un café","einen Kaffee bestellen","bir kahve sipariş etmek","заказать кофе"],
+["طلب الشاي بدون سكر","ask for tea without sugar","demander un thé sans sucre","pedir un té sin azúcar","Tee ohne Zucker bestellen","şekersiz çay istemek","попросить чай без сахара"],
+["رؤية القائمة","look at the menu","voir le menu","ver el menú","die Speisekarte ansehen","menüye bakmak","посмотреть меню"],
+["الجلوس في الخارج","sit outside","m’asseoir dehors","sentarme fuera","draußen sitzen","dışarıda oturmak","сесть на улице"],
+["طلب كوب ماء","ask for a glass of water","demander un verre d’eau","pedir un vaso de agua","um ein Glas Wasser bitten","bir bardak su istemek","попросить стакан воды"],
+["اختيار حلوى","choose a dessert","choisir un dessert","elegir un postre","einen Nachtisch aussuchen","tatlı seçmek","выбрать десерт"],
+["أخذ الطلب معي","take my order to go","emporter ma commande","llevarme mi pedido","meine Bestellung mitnehmen","siparişimi paket yaptırmak","взять заказ с собой"],
+["الاستفسار عن الحجم","ask about the size","demander la taille","preguntar por el tamaño","nach der Größe fragen","boyutunu sormak","спросить о размере"],
+["دفع الحساب","pay the bill","payer l’addition","pagar la cuenta","die Rechnung bezahlen","hesabı ödemek","оплатить счёт"],
+["العثور على طاولة لشخصين","find a table for two","trouver une table pour deux","encontrar una mesa para dos","einen Tisch für zwei finden","iki kişilik masa bulmak","найти столик на двоих"]
+]],
+["dining","المطعم","Eating out",[
+["حجز طاولة للعشاء","book a table for dinner","réserver une table pour le dîner","reservar una mesa para cenar","einen Tisch fürs Abendessen reservieren","akşam yemeği için masa ayırtmak","забронировать столик на ужин"],
+["طلب الطبق اليومي","order the dish of the day","commander le plat du jour","pedir el plato del día","das Tagesgericht bestellen","günün yemeğini sipariş etmek","заказать блюдо дня"],
+["معرفة مكونات الطبق","find out what’s in the dish","me renseigner sur les ingrédients","preguntar qué lleva el plato","nach den Zutaten fragen","yemeğin içindekileri öğrenmek","узнать состав блюда"],
+["طلب خيار نباتي","ask for a vegetarian option","demander un plat végétarien","pedir una opción vegetariana","nach einem vegetarischen Gericht fragen","vejetaryen bir seçenek istemek","попросить вегетарианское блюдо"],
+["مشاركة طبق مع صديق","share a dish with a friend","partager un plat avec un ami","compartir un plato con un amigo","ein Gericht mit einem Freund teilen","bir arkadaşımla yemek paylaşmak","разделить блюдо с другом"],
+["طلب حصة أصغر","ask for a smaller portion","demander une portion plus petite","pedir una ración más pequeña","um eine kleinere Portion bitten","daha küçük bir porsiyon istemek","попросить порцию поменьше"],
+["تغيير طلبي","change my order","modifier ma commande","cambiar mi pedido","meine Bestellung ändern","siparişimi değiştirmek","изменить заказ"],
+["طلب توصية من النادل","ask the server for a recommendation","demander une recommandation au serveur","pedir una recomendación al camarero","den Kellner um eine Empfehlung bitten","garsondan öneri istemek","попросить официанта что-нибудь посоветовать"],
+["دفع الحساب على حدة","pay separately","payer séparément","pagar por separado","getrennt bezahlen","ayrı ayrı ödemek","заплатить отдельно"],
+["تغليف ما تبقّى من الطعام","get the leftovers packed up","faire emballer le reste","pedir que me pongan las sobras para llevar","die Reste einpacken lassen","artan yemeği paket yaptırmak","попросить упаковать остатки"]
+]],
+["groceries","السوق والبقالة","Groceries & markets",[
+["شراء الخبز","buy bread","acheter du pain","comprar pan","Brot kaufen","ekmek almak","купить хлеб"],
+["اختيار فاكهة طازجة","choose fresh fruit","choisir des fruits frais","elegir fruta fresca","frisches Obst aussuchen","taze meyve seçmek","выбрать свежие фрукты"],
+["شراء نصف كيلو من التفاح","buy half a kilo of apples","acheter un demi-kilo de pommes","comprar medio kilo de manzanas","ein halbes Kilo Äpfel kaufen","yarım kilo elma almak","купить полкило яблок"],
+["معرفة سعر الكيلو","ask how much a kilo costs","demander le prix au kilo","preguntar cuánto cuesta el kilo","nach dem Kilopreis fragen","kilo fiyatını sormak","узнать цену за килограмм"],
+["البحث عن الحليب","look for milk","chercher du lait","buscar leche","Milch suchen","süt aramak","найти молоко"],
+["مقارنة الأسعار","compare prices","comparer les prix","comparar los precios","Preise vergleichen","fiyatları karşılaştırmak","сравнить цены"],
+["قراءة ملصق المنتج","read the label","lire l’étiquette","leer la etiqueta","das Etikett lesen","etiketi okumak","прочитать этикетку"],
+["معرفة تاريخ الصلاحية","check the expiry date","vérifier la date de péremption","comprobar la fecha de caducidad","das Haltbarkeitsdatum prüfen","son kullanma tarihine bakmak","проверить срок годности"],
+["طلب كيس","ask for a bag","demander un sac","pedir una bolsa","um eine Tüte bitten","poşet istemek","попросить пакет"],
+["الوقوف في الطابور الصحيح","join the right queue","me mettre dans la bonne file","ponerme en la fila correcta","mich in die richtige Schlange stellen","doğru sıraya girmek","встать в нужную очередь"]
+]],
+["clothes","الملابس والمقاسات","Clothes & sizes",[
+["تجربة هذا المعطف","try on this coat","essayer ce manteau","probarme este abrigo","diesen Mantel anprobieren","bu paltoyu denemek","примерить это пальто"],
+["طلب مقاس أصغر","ask for a smaller size","demander une taille plus petite","pedir una talla más pequeña","nach einer kleineren Größe fragen","daha küçük beden istemek","попросить размер поменьше"],
+["رؤية لون آخر","see another colour","voir une autre couleur","ver otro color","eine andere Farbe sehen","başka bir renk görmek","посмотреть другой цвет"],
+["العثور على غرفة القياس","find the fitting room","trouver la cabine d’essayage","encontrar el probador","die Umkleidekabine finden","deneme kabinini bulmak","найти примерочную"],
+["اختيار حذاء مريح","choose comfortable shoes","choisir des chaussures confortables","elegir zapatos cómodos","bequeme Schuhe aussuchen","rahat ayakkabı seçmek","выбрать удобную обувь"],
+["معرفة نوع القماش","find out what the fabric is","me renseigner sur la matière","preguntar de qué tela es","nach dem Material fragen","kumaş türünü öğrenmek","узнать, из какой это ткани"],
+["مقارنة مقاسين","compare two sizes","comparer deux tailles","comparar dos tallas","zwei Größen vergleichen","iki bedeni karşılaştırmak","сравнить два размера"],
+["استبدال قطعة ملابس","exchange an item of clothing","échanger un vêtement","cambiar una prenda","ein Kleidungsstück umtauschen","bir giysiyi değiştirmek","обменять одежду"],
+["إرجاع القميص","return the shirt","rendre la chemise","devolver la camisa","das Hemd zurückgeben","gömleği iade etmek","вернуть рубашку"],
+["شراء سترة للمطر","buy a rain jacket","acheter une veste de pluie","comprar una chaqueta impermeable","eine Regenjacke kaufen","yağmurluk almak","купить дождевик"]
+]],
+["pay","الدفع والإيصالات","Payments & receipts",[
+["الدفع نقدًا","pay in cash","payer en espèces","pagar en efectivo","bar bezahlen","nakit ödemek","заплатить наличными"],
+["الدفع بالبطاقة","pay by card","payer par carte","pagar con tarjeta","mit Karte bezahlen","kartla ödemek","заплатить картой"],
+["الحصول على إيصال","get a receipt","obtenir un reçu","obtener un recibo","einen Beleg bekommen","fiş almak","получить чек"],
+["معرفة المبلغ الإجمالي","check the total","vérifier le montant total","comprobar el total","den Gesamtbetrag prüfen","toplam tutarı kontrol etmek","проверить общую сумму"],
+["طلب فكة","ask for change","demander de la monnaie","pedir cambio","um Wechselgeld bitten","bozuk para istemek","попросить разменять деньги"],
+["العثور على صرّاف آلي","find a cash machine","trouver un distributeur de billets","encontrar un cajero automático","einen Geldautomaten finden","bir ATM bulmak","найти банкомат"],
+["تقسيم المبلغ","split the amount","partager le montant","dividir el importe","den Betrag aufteilen","tutarı bölüşmek","разделить сумму"],
+["معرفة إن كان السعر يشمل الضريبة","ask if tax is included","demander si la taxe est comprise","preguntar si el impuesto está incluido","fragen, ob die Steuer enthalten ist","verginin dahil olup olmadığını sormak","узнать, включён ли налог"],
+["التحقق من الخصم","check the discount","vérifier la réduction","comprobar el descuento","den Rabatt überprüfen","indirimi kontrol etmek","проверить скидку"],
+["طلب نسخة من الفاتورة","request a copy of the invoice","demander une copie de la facture","pedir una copia de la factura","um eine Kopie der Rechnung bitten","faturanın bir kopyasını istemek","попросить копию счёта"]
+]],
+["campus","الحياة الجامعية","University life",[
+["العثور على قاعة المحاضرة","find the lecture room","trouver la salle de cours","encontrar el aula","den Hörsaal finden","dersliği bulmak","найти аудиторию"],
+["استعارة كتاب","borrow a book","emprunter un livre","tomar prestado un libro","ein Buch ausleihen","kitap ödünç almak","взять книгу на время"],
+["تجديد إعارة الكتاب","renew my book loan","prolonger le prêt de mon livre","renovar el préstamo del libro","die Ausleihe des Buches verlängern","kitabın ödünç süresini uzatmak","продлить срок выдачи книги"],
+["طباعة جدول الدروس","print my class schedule","imprimer mon emploi du temps","imprimir mi horario de clases","meinen Stundenplan ausdrucken","ders programımı yazdırmak","распечатать расписание занятий"],
+["السؤال عن مكتب التسجيل","ask about the registrar’s office","demander où est le service de la scolarité","preguntar por la oficina de registro","nach dem Studierendensekretariat fragen","öğrenci işlerini sormak","узнать, где учебная часть"],
+["البحث عن مكان هادئ للدراسة","look for a quiet place to study","chercher un endroit calme pour étudier","buscar un lugar tranquilo para estudiar","einen ruhigen Lernplatz suchen","ders çalışmak için sessiz bir yer aramak","поискать тихое место для учёбы"],
+["حجز غرفة للمذاكرة","book a study room","réserver une salle de travail","reservar una sala de estudio","einen Lernraum buchen","çalışma odası ayırtmak","забронировать комнату для занятий"],
+["الانضمام إلى نادٍ طلابي","join a student club","rejoindre un club étudiant","unirme a un club estudiantil","einer studentischen Gruppe beitreten","öğrenci kulübüne katılmak","вступить в студенческий клуб"],
+["الوصول إلى مختبر الحاسوب","get to the computer lab","aller à la salle informatique","llegar al aula de informática","zum Computerraum kommen","bilgisayar laboratuvarına gitmek","добраться до компьютерного класса"],
+["الحصول على بطاقة طالب","get a student card","obtenir une carte étudiante","obtener un carné de estudiante","einen Studierendenausweis bekommen","öğrenci kartı almak","получить студенческий билет"]
+]],
+["class","داخل الصف","In class",[
+["طرح سؤال","ask a question","poser une question","hacer una pregunta","eine Frage stellen","soru sormak","задать вопрос"],
+["طلب إعادة الشرح","ask for the explanation again","demander de répéter l’explication","pedir que repitan la explicación","um eine weitere Erklärung bitten","açıklamanın tekrarlanmasını istemek","попросить объяснить ещё раз"],
+["تدوين الملاحظات","take notes","prendre des notes","tomar apuntes","Notizen machen","not almak","делать записи"],
+["معرفة موعد التسليم","find out the submission deadline","me renseigner sur la date limite","averiguar el plazo de entrega","die Abgabefrist herausfinden","teslim tarihini öğrenmek","узнать срок сдачи"],
+["إرسال الواجب","submit my assignment","rendre mon devoir","entregar mi tarea","meine Aufgabe abgeben","ödevimi teslim etmek","сдать задание"],
+["العمل مع زميل","work with a classmate","travailler avec un camarade","trabajar con un compañero de clase","mit einem Mitschüler arbeiten","bir sınıf arkadaşımla çalışmak","поработать с однокурсником"],
+["قراءة التعليمات","read the instructions","lire les consignes","leer las instrucciones","die Anweisungen lesen","yönergeleri okumak","прочитать инструкции"],
+["اقتراح فكرة للمشروع","suggest a project idea","proposer une idée de projet","proponer una idea para el proyecto","eine Projektidee vorschlagen","proje fikri önermek","предложить идею для проекта"],
+["الاستفسار عن معنى كلمة","ask what a word means","demander ce qu’un mot veut dire","preguntar qué significa una palabra","nach der Bedeutung eines Wortes fragen","bir kelimenin anlamını sormak","спросить, что значит слово"],
+["التحدث أمام الصف","speak in front of the class","parler devant la classe","hablar delante de la clase","vor der Klasse sprechen","sınıfın önünde konuşmak","выступить перед группой"]
+]],
+["work","التواصل في العمل","Communication at work",[
+["التعريف بنفسي للفريق","introduce myself to the team","me présenter à l’équipe","presentarme al equipo","mich dem Team vorstellen","kendimi ekibe tanıtmak","представиться команде"],
+["السؤال عن ساعات العمل","ask about working hours","me renseigner sur les horaires de travail","preguntar por el horario laboral","nach den Arbeitszeiten fragen","çalışma saatlerini sormak","узнать о рабочих часах"],
+["مراجعة جدول العمل","check my work schedule","vérifier mon planning de travail","revisar mi horario de trabajo","meinen Dienstplan prüfen","çalışma programımı kontrol etmek","проверить свой рабочий график"],
+["طلب استراحة قصيرة","ask for a short break","demander une courte pause","pedir un descanso breve","um eine kurze Pause bitten","kısa bir mola istemek","попросить небольшой перерыв"],
+["إرسال تحديث قصير","send a brief update","envoyer un bref point d’avancement","enviar una breve actualización","einen kurzen Zwischenstand schicken","kısa bir durum güncellemesi göndermek","отправить короткое сообщение о ходе работы"],
+["توضيح المطلوب","clarify what needs to be done","clarifier ce qu’il faut faire","aclarar qué hay que hacer","klären, was zu tun ist","ne yapılacağını netleştirmek","уточнить, что нужно сделать"],
+["طلب ملاحظات على عملي","ask for feedback on my work","demander un avis sur mon travail","pedir comentarios sobre mi trabajo","um Rückmeldung zu meiner Arbeit bitten","işim hakkında geri bildirim istemek","попросить отзыв о своей работе"],
+["تقديم مساعدة لزميل","offer help to a colleague","proposer mon aide à un collègue","ofrecer ayuda a un compañero","einem Kollegen Hilfe anbieten","bir iş arkadaşıma yardım teklif etmek","предложить помощь коллеге"],
+["تسليم مهمة في الموعد","hand in a task on time","rendre un travail à temps","entregar una tarea a tiempo","eine Aufgabe rechtzeitig abgeben","bir görevi zamanında teslim etmek","сдать задание вовремя"],
+["شكر الفريق","thank the team","remercier l’équipe","dar las gracias al equipo","dem Team danken","ekibe teşekkür etmek","поблагодарить команду"]
+]],
+["phone","الهاتف والإنترنت","Phone & internet",[
+["ترك رسالة صوتية","leave a voicemail","laisser un message vocal","dejar un mensaje de voz","eine Sprachnachricht hinterlassen","sesli mesaj bırakmak","оставить голосовое сообщение"],
+["إعادة الاتصال لاحقًا","call back later","rappeler plus tard","devolver la llamada más tarde","später zurückrufen","daha sonra geri aramak","перезвонить позже"],
+["طلب رقم الهاتف","ask for the phone number","demander le numéro de téléphone","pedir el número de teléfono","nach der Telefonnummer fragen","telefon numarasını istemek","попросить номер телефона"],
+["الاتصال بشبكة الواي فاي","connect to Wi-Fi","me connecter au Wi-Fi","conectarme a la red wifi","mich mit dem WLAN verbinden","kablosuz ağa bağlanmak","подключиться к Wi-Fi"],
+["طلب كلمة مرور الشبكة","ask for the Wi-Fi password","demander le mot de passe du Wi-Fi","pedir la contraseña del wifi","nach dem WLAN-Passwort fragen","kablosuz ağ şifresini istemek","попросить пароль от Wi-Fi"],
+["شحن هاتفي","charge my phone","recharger mon téléphone","cargar el móvil","mein Handy aufladen","telefonumu şarj etmek","зарядить телефон"],
+["إرفاق ملف","attach a file","joindre un fichier","adjuntar un archivo","eine Datei anhängen","dosya eklemek","прикрепить файл"],
+["تنزيل نسخة","download a copy","télécharger une copie","descargar una copia","eine Kopie herunterladen","bir kopya indirmek","скачать копию"],
+["الانضمام إلى مكالمة فيديو","join a video call","rejoindre un appel vidéo","unirme a una videollamada","an einem Videoanruf teilnehmen","görüntülü aramaya katılmak","присоединиться к видеозвонку"],
+["إرسال الرابط لشخص","send someone the link","envoyer le lien à quelqu’un","enviar el enlace a alguien","jemandem den Link schicken","bağlantıyı birine göndermek","отправить кому-то ссылку"]
+]],
+["leisure","الهوايات ووقت الفراغ","Hobbies & free time",[
+["الذهاب إلى السينما","go to the cinema","aller au cinéma","ir al cine","ins Kino gehen","sinemaya gitmek","сходить в кино"],
+["زيارة معرض","visit an exhibition","visiter une exposition","visitar una exposición","eine Ausstellung besuchen","sergiyi ziyaret etmek","посетить выставку"],
+["شراء تذكرة حفلة","buy a concert ticket","acheter une place de concert","comprar una entrada para un concierto","eine Konzertkarte kaufen","konser bileti almak","купить билет на концерт"],
+["لعب كرة القدم","play football","jouer au football","jugar al fútbol","Fußball spielen","futbol oynamak","поиграть в футбол"],
+["الاستماع للموسيقى","listen to music","écouter de la musique","escuchar música","Musik hören","müzik dinlemek","послушать музыку"],
+["الانضمام إلى مجموعة قراءة","join a reading group","rejoindre un groupe de lecture","unirme a un grupo de lectura","einer Lesegruppe beitreten","okuma grubuna katılmak","присоединиться к читательской группе"],
+["استئجار دراجة","rent a bicycle","louer un vélo","alquilar una bicicleta","ein Fahrrad mieten","bisiklet kiralamak","взять велосипед напрокат"],
+["التقاط بعض الصور","take a few photos","prendre quelques photos","hacer unas fotos","ein paar Fotos machen","birkaç fotoğraf çekmek","сделать несколько фотографий"],
+["تعلّم العزف على الغيتار","learn to play the guitar","apprendre à jouer de la guitare","aprender a tocar la guitarra","Gitarre spielen lernen","gitar çalmayı öğrenmek","научиться играть на гитаре"],
+["زيارة السوق يوم العطلة","visit the market on my day off","aller au marché pendant mon jour de repos","ir al mercado en mi día libre","an meinem freien Tag auf den Markt gehen","izin günümde pazara gitmek","сходить на рынок в выходной"]
+]],
+["outdoors","الطقس والنزهات","Weather & outdoors",[
+["التحقق من توقعات الطقس","check the weather forecast","consulter la météo","consultar el pronóstico del tiempo","den Wetterbericht prüfen","hava durumuna bakmak","посмотреть прогноз погоды"],
+["أخذ مظلتي معي","take my umbrella","prendre mon parapluie","llevar mi paraguas","meinen Regenschirm mitnehmen","şemsiyemi yanıma almak","взять зонт"],
+["ارتداء ملابس دافئة","dress warmly","m’habiller chaudement","abrigarme bien","mich warm anziehen","kalın giyinmek","тепло одеться"],
+["التنزّه في الحديقة","go for a walk in the park","me promener dans le parc","dar un paseo por el parque","im Park spazieren gehen","parkta yürüyüş yapmak","погулять в парке"],
+["الجلوس في الظل","sit in the shade","m’asseoir à l’ombre","sentarme a la sombra","im Schatten sitzen","gölgede oturmak","сесть в тени"],
+["العثور على ممر سهل","find an easy trail","trouver un sentier facile","encontrar un sendero fácil","einen leichten Wanderweg finden","kolay bir yürüyüş yolu bulmak","найти лёгкую тропу"],
+["إحضار ماء إضافي","bring extra water","apporter plus d’eau","llevar agua de sobra","zusätzliches Wasser mitbringen","fazladan su getirmek","взять больше воды"],
+["إقامة نزهة مع أصدقاء","have a picnic with friends","faire un pique-nique avec des amis","hacer un pícnic con amigos","mit Freunden picknicken","arkadaşlarımla piknik yapmak","устроить пикник с друзьями"],
+["تغيير الخطة بسبب المطر","change the plan because of the rain","changer le programme à cause de la pluie","cambiar el plan por la lluvia","den Plan wegen des Regens ändern","yağmur yüzünden planı değiştirmek","изменить планы из-за дождя"],
+["معرفة وقت غروب الشمس","find out when the sun sets","me renseigner sur l’heure du coucher du soleil","averiguar a qué hora se pone el sol","die Uhrzeit des Sonnenuntergangs herausfinden","güneşin ne zaman battığını öğrenmek","узнать время заката"]
+]],
+["services","الخدمات اليومية","Everyday services",[
+["العثور على مكتب البريد","find the post office","trouver le bureau de poste","encontrar la oficina de correos","die Post finden","postaneyi bulmak","найти почту"],
+["إرسال طرد","send a parcel","envoyer un colis","enviar un paquete","ein Paket verschicken","paket göndermek","отправить посылку"],
+["شراء طابع","buy a stamp","acheter un timbre","comprar un sello","eine Briefmarke kaufen","pul almak","купить марку"],
+["طباعة مستند","print a document","imprimer un document","imprimir un documento","ein Dokument ausdrucken","belge yazdırmak","распечатать документ"],
+["نسخ صفحة","copy a page","photocopier une page","fotocopiar una página","eine Seite kopieren","bir sayfanın fotokopisini çekmek","сделать копию страницы"],
+["إصلاح دراجتي","get my bicycle fixed","faire réparer mon vélo","hacer reparar mi bicicleta","mein Fahrrad reparieren lassen","bisikletimi tamir ettirmek","отдать велосипед в ремонт"],
+["الاستفسار عن ساعات الدوام","ask about opening hours","demander les heures d’ouverture","preguntar por el horario de apertura","nach den Öffnungszeiten fragen","açılış saatlerini sormak","узнать часы работы"],
+["ملء استمارة بسيطة","fill in a simple form","remplir un formulaire simple","rellenar un formulario sencillo","ein einfaches Formular ausfüllen","basit bir form doldurmak","заполнить простую анкету"],
+["استلام طلب","pick up an order","récupérer une commande","recoger un pedido","eine Bestellung abholen","siparişi teslim almak","забрать заказ"],
+["الاستفسار عن مفقوداتي","ask about my lost property","me renseigner sur mes objets perdus","preguntar por mis objetos perdidos","nach meinen verlorenen Sachen fragen","kaybettiğim eşyaları sormak","спросить о потерянных вещах"]
+]]
+];
+if(typeof module==="object"&&module.exports)module.exports=situations;else root.NABDLinguaSituations=situations;
+})(typeof window!=="undefined"?window:globalThis);

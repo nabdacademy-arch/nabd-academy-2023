@@ -26,6 +26,9 @@ on:
       - 'assets/css/nabd-campus-interiors.css'
       - 'assets/js/lingua-campus.js'
       - 'assets/js/lingua-general-data.js'
+      - 'assets/js/lingua-curriculum.js'
+      - 'assets/js/lingua-situations.js'
+      - 'tests/nabd-lingua-curriculum.test.cjs'
       - 'tests/nabd-lingua-general.test.cjs'
       - 'tests/nabd-language-department.browser.cjs'
       - 'nabd-moodle.html'
@@ -65,6 +68,9 @@ on:
       - 'assets/css/nabd-campus-interiors.css'
       - 'assets/js/lingua-campus.js'
       - 'assets/js/lingua-general-data.js'
+      - 'assets/js/lingua-curriculum.js'
+      - 'assets/js/lingua-situations.js'
+      - 'tests/nabd-lingua-curriculum.test.cjs'
       - 'tests/nabd-lingua-general.test.cjs'
       - 'tests/nabd-language-department.browser.cjs'
       - 'nabd-moodle.html'
@@ -98,7 +104,7 @@ jobs:
           sleep 2
           node tests/gateway-browser-smoke.cjs
           node tests/home-portal-browser.cjs
-          node --test tests/nabd-lingua-general.test.cjs
+          node --test tests/nabd-lingua-general.test.cjs tests/nabd-lingua-curriculum.test.cjs
           node tests/nabd-language-department.browser.cjs
           NABD_SCREENSHOTS=gateway-browser-results node tests/nabd-visitor-journey.cjs
           node --test tests/nabd-certificate-verification.test.mjs
