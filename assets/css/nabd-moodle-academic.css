@@ -1,0 +1,116 @@
+/* NABD Moodle: academic masthead, study index, and warm editorial surfaces. */
+.mdl-body.mdl-academic{--md-navy:#10283c;--md-ink:#172f42;--md-muted:#445c6b;--md-line:#ddd9cf;--md-cloud:#f7f3e9;--md-green:#1d5365;--mdl-gold:#d5ad6b;--mdl-wine:#78354b;background:var(--md-cloud);color:var(--md-ink);font:500 15px/1.7 system-ui,Tahoma,Arial,sans-serif}
+.mdl-academic .mdl-header{min-height:0;gap:13px;padding:12px max(18px,calc((100% - 1380px)/2));border-bottom:3px solid var(--mdl-gold);background:#10283c;box-shadow:none}
+.mdl-academic .mdl-brand{gap:10px;min-width:0}
+.mdl-academic .mdl-brand-mark{width:50px;height:44px;flex:none;box-shadow:none;border:1px solid #efcf95;border-radius:2px;background:#18354b;color:#f6e3bd;font:800 12px/1 Georgia,serif;letter-spacing:.09em}
+.mdl-academic .mdl-brand-copy strong{font-size:1.05rem}
+.mdl-academic .mdl-brand-copy small{color:#e6d6b6;font:650 .68rem/1.3 system-ui,sans-serif;letter-spacing:.025em}
+.mdl-academic .mdl-toplinks{gap:6px 14px}
+.mdl-academic .mdl-toplinks a{color:#eff0ec;display:inline-flex;align-items:center;min-height:40px}
+.mdl-academic .mdl-lang{background:#233d50;border-color:#81929c;color:white;border-radius:3px;min-height:40px}
+.mdl-academic .mdl-layout{width:min(1440px,100%);grid-template-columns:206px minmax(0,1fr);min-height:70vh}
+.mdl-academic .mdl-layout:has(#mdl-app[hidden]){display:block}
+.mdl-academic .mdl-layout:has(#mdl-app[hidden]) .mdl-sidebar{display:none}
+.mdl-academic .mdl-sidebar{background:#fffdf8;color:var(--md-ink);border-inline-end:1px solid var(--md-line);padding:20px 12px;gap:11px}
+.mdl-academic .mdl-sidebar-label{color:var(--mdl-wine);padding:0 8px;direction:ltr;text-align:end}
+html[dir=ltr] .mdl-academic .mdl-sidebar-label{text-align:start}
+.mdl-academic .mdl-sidebar-title{padding:0 8px;font-size:1rem}
+.mdl-academic .mdl-side-nav{gap:3px;margin-top:4px}
+.mdl-academic .mdl-side-item{min-width:0;min-height:42px;border-radius:3px;color:var(--md-ink);padding:7px 8px;font-size:.82rem;line-height:1.4}
+.mdl-academic .mdl-side-item span:first-child{color:#22536a;width:21px;flex:none}
+.mdl-academic .mdl-side-item:hover,.mdl-academic .mdl-side-item:focus-visible,.mdl-academic .mdl-side-item[aria-current=location]{background:#eaf0f1;color:#11394e}
+.mdl-academic .mdl-side-item[aria-current=location]{border-inline-start:2px solid var(--mdl-wine);padding-inline-start:6px}
+.mdl-academic .mdl-sidebar-bottom{margin-top:9px;color:var(--md-muted);border-color:var(--md-line);padding:9px 8px;font-size:.73rem}
+.mdl-academic .mdl-main{min-width:0;padding:14px clamp(14px,3vw,37px) 28px}
+.mdl-academic .mdl-auth-panel,.mdl-academic .mdl-main>.academic-setup{border:1px solid var(--md-line);border-top:3px solid var(--mdl-gold);border-radius:4px;background:#fffdfa;box-shadow:0 7px 22px #10283c0e}
+.mdl-academic #mdl-login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.96fr);width:min(1020px,100%);max-width:none;gap:0;margin:24px auto;padding:0;overflow:hidden}
+.mdl-academic .mdl-login-copy{padding:clamp(18px,4vw,45px);min-width:0}
+.mdl-academic .mdl-panel-kicker{color:var(--mdl-wine);font-size:.72rem;text-align:start}
+html[dir=rtl] .mdl-academic .mdl-panel-kicker{text-align:right}
+.mdl-academic #mdl-login h1{color:var(--md-ink);font-size:clamp(1.65rem,4vw,2.5rem);margin:5px 0 9px;line-height:1.25}
+.mdl-academic #mdl-login p{color:var(--md-muted);font-size:.91rem}
+.mdl-academic .mdl-login-form label{color:#24475a}
+.mdl-academic .mdl-login-form :is(input,button){min-height:45px;border-radius:4px}
+.mdl-academic .mdl-login-form input{background:white;color:var(--md-ink);border-color:#b8c5c8}
+.mdl-academic .mdl-login-art{position:relative;margin:0;min-width:0;min-height:290px;background:#10283c}
+.mdl-academic .mdl-login-art picture,.mdl-academic .mdl-login-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:44% 46%}
+.mdl-academic .mdl-login-art figcaption{position:absolute;inset-inline:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;background:#10283cec;color:white;font-size:.74rem}
+.mdl-academic .mdl-login-art figcaption strong{font-size:.94rem}
+.mdl-academic .mdl-welcome{padding:16px 19px;background:linear-gradient(125deg,#10283c,#21465b);border-radius:4px;border-bottom:3px solid var(--mdl-gold);box-shadow:none}
+.mdl-academic .mdl-welcome:after{font-family:Georgia,serif;opacity:.7}
+.mdl-academic .mdl-overline{color:#ebca8c;font-size:.67rem;text-align:start}
+html[dir=rtl] .mdl-academic .mdl-overline{text-align:right}
+.mdl-academic .mdl-profile-row{margin-top:7px}
+.mdl-academic .mdl-profile-copy{min-width:0}
+.mdl-academic .mdl-profile-copy h1{font-size:clamp(1.4rem,3.2vw,2.35rem);overflow-wrap:anywhere}
+.mdl-academic .mdl-greeting{font-size:.85rem;color:#f1e4c7}
+.mdl-academic .mdl-email{color:#e4e9ec;overflow-wrap:anywhere;font-size:.83rem;text-align:match-parent}
+.mdl-academic .mdl-welcome-note{margin:6px 0 0;font-size:.83rem;color:#eff1ec}
+.mdl-academic .mdl-profile-actions{gap:6px}
+.mdl-academic .mdl-avatar{width:44px;height:44px;border:1px solid #d5ad6b;border-radius:4px;background:#21475c;color:#f1dfbb;font-size:1.28rem}
+.mdl-academic .mdl-logout{border-radius:4px;min-height:40px}
+.mdl-academic .mdl-academic-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:11px 0}
+.mdl-academic .mdl-academic-jumps a{display:grid;padding:9px;gap:0 6px;align-content:start;grid-template-columns:auto minmax(0,1fr);background:#fff;border:1px solid var(--md-line);border-top:2px solid var(--mdl-gold);border-radius:3px;color:#193d52;text-decoration:none}
+.mdl-academic .mdl-academic-jumps a:hover{background:#fff9ee;text-decoration:underline}
+.mdl-academic .mdl-academic-jumps span{grid-row:1/3;color:var(--mdl-wine);font:800 .68rem/2.3 Arial,sans-serif}
+.mdl-academic .mdl-academic-jumps strong{font-size:.85rem}
+.mdl-academic .mdl-academic-jumps small{color:var(--md-muted);font-size:.71rem;line-height:1.34;overflow-wrap:anywhere}
+.mdl-academic .mdl-metrics{gap:7px;margin:0 0 14px}
+.mdl-academic .mdl-metric{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 8px;padding:7px 10px;border-radius:4px;box-shadow:none}
+.mdl-academic .mdl-metric-icon{grid-row:1/3;width:28px;height:28px;border-radius:3px;background:#edeadf;color:#69452e}
+.mdl-academic .mdl-metric strong{font-size:1.34rem;margin:0}
+.mdl-academic .mdl-metric span:last-child{line-height:1.35;font-size:.72rem;color:var(--md-muted)}
+.mdl-academic .mdl-section{margin:14px 0 20px;padding:clamp(11px,2vw,22px);background:#fffdf8;border:1px solid var(--md-line);border-radius:4px}
+.mdl-academic .mdl-section-head{margin-bottom:13px;padding-inline-start:10px;border-inline-start:3px solid var(--mdl-gold)}
+.mdl-academic .mdl-section-no{color:var(--mdl-wine)}
+.mdl-academic .mdl-section-head h2{margin:3px 0;font-size:clamp(1.35rem,2.5vw,1.82rem)}
+.mdl-academic .mdl-count-pill,.mdl-academic .mdl-refresh{border:1px solid #cbd6d7;border-radius:4px;background:#eff3f2;color:#234e62;padding:6px 10px}
+.mdl-academic :is(.mdl-primary,.mdl-outline,.nw-moodle-guest){border-radius:4px}
+.mdl-academic .mdl-primary{background:#225469;color:#fff;border-color:#225469}
+.mdl-academic .mdl-primary:hover{background:#193f53}
+.mdl-academic .mdl-course-filters:not([hidden]){display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px 10px;background:#ecefeb;border:1px solid #d9dfdc;padding:8px;margin:0 0 12px;border-radius:4px}
+.mdl-academic .mdl-course-filters label{display:grid;gap:4px;min-width:0;font-size:.79rem;font-weight:730}
+.mdl-academic .mdl-course-filters :is(input,select){width:100%;min-height:43px;padding:6px 8px;border:1px solid #b3c5ca;border-radius:3px;background:#fff;color:var(--md-ink);font:inherit}
+.mdl-academic #mdl-course-filter-count{grid-column:1/-1;font-size:.77rem;margin:0;color:#465e6a}
+.mdl-academic :is(.mdl-course,.mdl-exam-card,.mdl-empty,.mdl-study-pick,.mdl-lecture-course,.mdl-grade-table-wrap){border-radius:4px;box-shadow:none}
+.mdl-academic .mdl-course-grid{gap:9px}
+.mdl-academic .mdl-course-banner{min-height:62px;padding:10px 13px;background:#19374d!important;color:#f8e5bf;border-bottom:2px solid var(--mdl-gold)}
+.mdl-academic .mdl-course[data-course="general-anatomy"] .mdl-course-banner{background:#215363!important}
+.mdl-academic .mdl-course[data-course="physiology"] .mdl-course-banner{background:#335347!important}
+.mdl-academic .mdl-course[data-course="pathology"] .mdl-course-banner{background:#5d3448!important}
+.mdl-academic .mdl-course-icon{font-size:1.4rem}
+.mdl-academic .mdl-course-main{padding:11px;gap:6px}
+.mdl-academic .mdl-course h3,.mdl-academic .mdl-course-desc{overflow-wrap:anywhere}
+.mdl-academic .mdl-grade-table th{background:#edece3;color:#344d5b}
+.mdl-academic .mdl-footer{background:#10283c;border-top:2px solid var(--mdl-gold);padding:15px 12px;color:#e8e6df}
+.mdl-academic .mdl-footer strong{color:#efce95}
+.mdl-academic .mdl-academic-tools{border:1px solid var(--md-line);border-radius:4px;background:#fff;margin-top:13px;color:#294a5e}
+.mdl-academic .mdl-academic-tools summary{padding:8px 12px;cursor:pointer;min-height:44px;font-weight:750}
+.mdl-academic #mdl-nexus-mount .nx-workspace{margin:0}
+.mdl-academic :focus-visible{outline:3px solid #ad741e;outline-offset:2px}
+@media(max-width:850px){
+ .mdl-academic .mdl-layout{display:block}
+ .mdl-academic .mdl-sidebar{display:none}
+ .mdl-academic .mdl-main{padding:12px}
+ .mdl-academic .mdl-academic-jumps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mdl-academic .mdl-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .mdl-academic .mdl-header{padding:8px 12px;gap:5px}
+ .mdl-academic .mdl-toplinks{width:100%;justify-content:space-between;gap:2px 7px}
+ .mdl-academic .mdl-toplinks a,.mdl-academic .mdl-lang{font-size:.76rem}
+ .mdl-academic #mdl-login{margin:7px auto 0;grid-template-columns:minmax(0,1fr)}
+ .mdl-academic .mdl-login-copy{padding:14px}
+ .mdl-academic .mdl-login-art{min-height:120px}
+ .mdl-academic .mdl-login-art figcaption{font-size:.65rem}
+ .mdl-academic .mdl-login-art figcaption strong{font-size:.77rem}
+ .mdl-academic .mdl-welcome{padding:12px}
+ .mdl-academic .mdl-profile-copy h1{font-size:1.33rem}
+ .mdl-academic .mdl-profile-actions{min-width:0;flex:none}
+ .mdl-academic .mdl-logout{padding:4px 6px}
+}
+@media(max-width:365px){.mdl-academic .mdl-course-filters:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+.mdl-academic .mdl-mobile-news{display:none}
+@media(max-width:850px){
+ .mdl-academic #mdl-app:has(#mdl-event-news:not([hidden])) .mdl-mobile-news{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:#75374d;font-weight:730;font-size:.82rem;margin-block-end:5px}
+}

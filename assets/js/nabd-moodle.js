@@ -75,12 +75,14 @@ function applyLanguage(l){
  window.NABDMoodleNews?.language(state.language);
 }
 function showLogin(message=""){$("mdl-path-setup").hidden=true;
+ resetCourseFilters();
  window.NABDMoodleNews?.stop();
  clearLectureArea();renderRecommendations(null);
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=false;
  notice("mdl-login-message",message,message?"error":"");
 }
 function showDenied(){$("mdl-path-setup").hidden=true;
+ resetCourseFilters();
  window.NABDMoodleNews?.stop();
  clearLectureArea();renderRecommendations(null);
  $("mdl-app").hidden=true;$("mdl-denied").hidden=false;$("mdl-login").hidden=true;
@@ -105,6 +107,7 @@ async function authenticate(){
    state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();renderRecommendations(null);
    $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
    $("mdl-path-setup").hidden=false;
+   resetCourseFilters();
    $("mdl-path-message").textContent=path===null
      ?t("ثبّت التخصص والسنة الدراسية من بوابة الطالب أولًا.","Choose your specialty and academic year in Student Portal first.")
      :t("تعذر التحقق من المسار الدراسي. أعد المحاولة.","Could not verify your study path. Try again.");
@@ -149,7 +152,7 @@ async function signOut(){
  $("mdl-path-setup").hidden=true;
  state.user=null;state.profile=null;state.academicPath=null;state.courses=null;state.enrollments=null;state.exams=null;state.grades=null;
  state.loading=false;$("mdl-refresh").disabled=false;clearLectureArea();renderRecommendations(null);
- courseRenderSignature=null;$("mdl-courses").replaceChildren();
+ courseRenderSignature=null;$("mdl-courses").replaceChildren();resetCourseFilters();
  $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
  $("mdl-exit").hidden=false;retry.hidden=true;
  notice("mdl-load-message","");notice("mdl-course-message","");
@@ -299,26 +302,68 @@ function courseStatus(enrollment){
  if(enrollment.status==="active"||enrollment.status==="enrolled")return t("مسجّل بالدورة","Enrolled");
  return t("حالة التسجيل: ","Enrollment: ")+String(enrollment.status||"—");
 }
+function resetCourseFilters(){
+ const input=$("mdl-course-query"), scope=$("mdl-course-scope"), tools=$("mdl-course-filters"), count=$("mdl-course-filter-count");
+ if(input)input.value="";
+ if(scope)scope.value="all";
+ if(tools)tools.hidden=true;
+ if(count)count.textContent="";
+}
+function courseKey(value){
+ return String(value??"").normalize("NFKC").toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,"")
+   .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").trim();
+}
+function filterCourses(){
+ const box=$("mdl-courses"), input=$("mdl-course-query"), scope=$("mdl-course-scope"), count=$("mdl-course-filter-count"), tools=$("mdl-course-filters");
+ if(!box||!input||!scope||!count||!tools)return;
+ const cards=[...(box.querySelectorAll?.("[data-mdl-search]")||[])];
+ tools.hidden=cards.length===0;
+ const terms=courseKey(input.value).split(/\s+/).filter(Boolean);
+ let hits=0;
+ for(const card of cards){
+   const allowed=scope.value==="all"||scope.value===card.dataset.mdlEnrollment;
+   const match=allowed&&terms.every(word=>card.dataset.mdlSearch.includes(word));
+   // Search alters only presentation and never recreates enrollment/course widgets.
+   card.hidden=!match;
+   if(match)hits++;
+ }
+ count.textContent=cards.length?(hits?t(hits+" من "+cards.length+" مساق",hits+" of "+cards.length+" courses"):
+   t("لا توجد مساقات مطابقة. غيّر البحث أو حالة التسجيل.","No matching courses. Change the search or enrollment filter.")):"";
+}
+$("mdl-course-query")?.addEventListener("input",filterCourses);
+$("mdl-course-scope")?.addEventListener("change",filterCourses);
+
+function markWorkspaceLocation(){
+ const hash=window.location?.hash;
+ document.querySelectorAll(".mdl-sidebar a[href^='#']").forEach(link=>{
+   if(link.hash===(hash||"#mdl-overview"))link.setAttribute("aria-current","location");
+   else link.removeAttribute("aria-current");
+ });
+}
+window.addEventListener?.("hashchange",markWorkspaceLocation);
+if(document.querySelector(".mdl-sidebar"))markWorkspaceLocation();
 let courseRenderSignature=null;
 // Hours on legacy cards are catalog values, not a completed workload audit.
 const pendingStudyHourAudit=new Set(["general-anatomy","medical-terminology","physiology","pathology"]);
 function renderCourses(pathway){
  const signature=JSON.stringify([state.user.id,state.language,state.courses,state.enrollments?.map(e=>[e.course_id,e.status]),pathway?.firstSuggested]);
- if(signature===courseRenderSignature)return;
+ if(signature===courseRenderSignature){filterCourses();return;}
  courseRenderSignature=signature;window.NABDArabicSeries?.clear();
  const box=$("mdl-courses");box.replaceChildren();
  if(state.courses===null||state.enrollments===null){
-   box.append(node("p","mdl-empty",t("تعذر التحقق من الدورات أو تسجيلاتك. جرّب التحديث.","Unable to verify courses or your enrollments.")));return;
+   box.append(node("p","mdl-empty",t("تعذر التحقق من الدورات أو تسجيلاتك. جرّب التحديث.","Unable to verify courses or your enrollments.")));filterCourses();return;
  }
  if(state.courses.length===0){
    const empty=t("لا توجد مساقات تسجيل مفتوحة لتخصصك حاليًا.","No courses are open for enrollment in your specialty yet.");
    const picks=pathway?.recommendations.length?t(" يمكنك البدء بالمختارات المفتوحة أدناه."," Explore the open picks below."):"";
-   box.append(node("p","mdl-empty",empty+picks));return;
+   box.append(node("p","mdl-empty",empty+picks));filterCourses();return;
  }
  const byCourse=new Map(state.enrollments.map(e=>[e.course_id,e]));
  for(const course of pathway?.ordered||state.courses){
    const enrol=byCourse.get(course.id);
    const card=node("article","mdl-course");card.dataset.course=course.slug||"";
+   card.dataset.mdlSearch=courseKey([course.title_ar,course.title_en,course.code,course.slug].filter(Boolean).join(" "));
+   card.dataset.mdlEnrollment=enrol?"enrolled":"available";
    const banner=node("div","mdl-course-banner");
    banner.append(node("span","",course.code||"NABD COURSE"),
      node("strong","mdl-course-icon",symbols[course.slug]||"✦"));card.append(banner);
@@ -360,6 +405,7 @@ function renderCourses(pathway){
    window.NABDArabicSeries?.mount(content,{course,enrollment:enrol,lang:state.language,player:$("mdl-ar-player"),isCurrent:()=>state.user===current&&!$("mdl-app").hidden});
    card.append(content);box.append(card);
  }
+ filterCourses();
 }
 function renderRecommendations(pathway){
  const section=$("mdl-recommendations-section"),box=$("mdl-recommendations");
