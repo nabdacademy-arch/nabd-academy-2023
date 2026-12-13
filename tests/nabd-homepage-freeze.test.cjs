@@ -8,8 +8,8 @@ const path = require("node:path");
 const homepage = fs.readFileSync(path.resolve(__dirname, "../index.html"));
 const header = Buffer.from("blob " + homepage.length + "\0");
 const actual = crypto.createHash("sha1").update(Buffer.concat([header, homepage])).digest("hex");
-// Owner-authorized university-style homepage redesign, 2026-12-13. Continue freezing the new approved HTML snapshot.
-const approved = "3c2a623bb1e92e6664944cbcc045e938d0b34a3a";
+// Owner-authorized university-style homepage simplification, 2026-12-13. Continue freezing the new approved HTML snapshot.
+const approved = "88032bfb97635ce38b0eee4112d83d82df19394e";
 
 assert.equal(
   actual,
