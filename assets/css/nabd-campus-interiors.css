@@ -52,3 +52,8 @@
  .ni-public .sch-hero-actions{gap:5px}
  .ni-public .sch-hero-actions .sch-btn{font-size:.8rem;padding-inline:8px}
 }
+@media(min-width:700px){
+ .ni-student .dashboard-hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ .ni-student .dashboard-hero .dashboard-actions{width:100%;max-width:100%}
+}
+.ni-student .dashboard-hero .academic-label:not([hidden]){color:#173447!important;background:#e9f0f3!important}

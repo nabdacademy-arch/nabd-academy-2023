@@ -181,6 +181,27 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    assert.equal(await page.locator("[data-scholarship-list] article").count(),0);
    assert.match(await page.locator("[data-scholarship-list]").innerText(),/لا توجد نتائج/);
    await snap("interior-scholarships");
+   await page.unroute("**/assets/js/supabase-client.js?*");
+   await page.route("**/assets/js/supabase-client.js?*",route=>route.fulfill({
+    contentType:"application/javascript",
+    body:`const result=data=>({data,error:null}); const student={id:"visual-fixture",email:"fixture@example.invalid"};
+    const found=location.search.includes("student=fixture")?student:null;
+    window.nabdSupabase={auth:{getSession:async()=>result({session:found?{user:found}:null}),getUser:async()=>result({user:found}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+      from(table){const data=table==="profiles"?{id:student.id,role:"student",full_name:"Fixture Student"}:table==="nabd_student_academic_paths"?{major_code:"medicine",academic_year:2}:[];
+        const q={select:()=>q,eq:()=>q,order:()=>q,limit:()=>q,in:()=>q,maybeSingle:async()=>result(data),single:async()=>result(data),then:resolve=>Promise.resolve(result(data)).then(resolve)};return q;},
+      rpc:async()=>result([])};`
+   }));
+   await page.goto(new URL("portal.html",base).href);
+   await page.locator("#signInForm").waitFor();
+   assert.equal(await page.locator("#dashboardSection").isVisible(),false);
+   await page.goto(new URL("portal.html?student=fixture",base).href);
+   await page.locator("#dashboardSection.active").waitFor();
+   assert.equal(await page.locator(".nabd-gate--student").isVisible(),false);
+   assert.match(await page.locator("#studentName").innerText(),/Fixture Student/);
+   const h1=await page.locator(".dashboard-hero h1").boundingBox();
+   assert.ok(h1.width>=180 && h1.height<155, "Welcome heading must not collapse into a tall column: "+JSON.stringify(h1));
+   await page.waitForFunction(()=>document.querySelector(".ni-student-photo img")?.naturalWidth>0);
+   await within("Authenticated student workspace"); await snap("interior-student");
    await page.close(); console.log("PASS responsive homepage and published discovery feeds at "+width+"px");
   }
  } finally {await browser.close()}
