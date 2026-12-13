@@ -11,7 +11,8 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
   <script defer src="assets/js/config.js"></script>
   <script defer src="assets/js/supabase-client.js"></script>
-  <script defer src="assets/js/councils.js?v=5"></script>
+  <script defer src="assets/js/councils.js?v=6"></script>
+  <link rel="stylesheet" href="assets/css/nabd-council-workstations.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 </head>
@@ -85,6 +86,17 @@
       </div>
       <p id="workspace-message" class="notice" role="status" aria-live="polite"></p>
       <section id="overview-view" class="view">
+        <section class="ncw-desk" aria-labelledby="ncw-heading">
+          <span class="ncw-kicker">NABD / COUNCIL WORK</span>
+          <h2 id="ncw-heading" data-ar="تابع أعمال مجلسك" data-en="Council work at a glance">تابع أعمال مجلسك</h2>
+          <p data-ar="افتح نوع السجل المطلوب دون تجاوز نطاق المجالس المتاحة لحسابك." data-en="Open the right record type within the councils available to your account.">افتح نوع السجل المطلوب دون تجاوز نطاق المجالس المتاحة لحسابك.</p>
+          <div class="ncw-actions">
+            <button type="button" data-council-record-kind="meeting"><span aria-hidden="true">▤</span><strong data-ar="محاضر الاجتماعات" data-en="Meeting minutes">محاضر الاجتماعات</strong></button>
+            <button type="button" data-council-record-kind="decision"><span aria-hidden="true">◇</span><strong data-ar="القرارات" data-en="Decisions">القرارات</strong></button>
+            <button type="button" data-council-record-kind="task"><span aria-hidden="true">☷</span><strong data-ar="المهام" data-en="Tasks">المهام</strong></button>
+            <button type="button" data-tab="compose"><span aria-hidden="true">＋</span><strong data-ar="توثيق عمل جديد" data-en="Create a record">توثيق عمل جديد</strong></button>
+          </div>
+        </section>
         <div class="stats-grid">
           <article class="stat stat-trust"><span class="stat-icon" aria-hidden="true">♛</span><span data-ar="المجالس المؤسسية" data-en="Institutional councils">المجالس المؤسسية</span><strong>08</strong><small>NABD / GOVERNANCE</small></article>
           <article class="stat stat-members"><span class="stat-icon" aria-hidden="true">♧</span><span id="stat-memberships-label" data-ar="العضويات النشطة" data-en="Active appointments">العضويات النشطة</span><strong id="stat-memberships">—</strong><small>ACTIVE MEMBERSHIPS</small></article>
@@ -97,8 +109,9 @@
         <div id="recent-list" class="record-list"></div></div>
       </section>
       <section id="records-view" class="view" hidden>
-        <div class="section-heading"><div><span class="eyebrow">INSTITUTIONAL RECORDS</span><h2 data-ar="سجل الأعمال" data-en="Work register">سجل الأعمال</h2></div></div>
+        <div class="section-heading"><div><span class="eyebrow">INSTITUTIONAL RECORDS</span><h2 id="ncw-register-heading" tabindex="-1" data-ar="سجل الأعمال" data-en="Work register">سجل الأعمال</h2></div></div>
         <div class="filter-bar"><label for="filter-council" data-ar="المجلس" data-en="Council">المجلس</label><select id="filter-council"></select><label for="filter-kind" data-ar="النوع" data-en="Type">النوع</label><select id="filter-kind"></select><label class="sr-only" for="record-search" data-ar="بحث" data-en="Search">بحث</label><input id="record-search" type="search" placeholder="بحث في السجلات / Search"></div>
+        <p id="ncw-record-count" class="ncw-record-count" role="status"></p>
         <div id="records-list" class="record-list"></div>
       </section>
       <section id="compose-view" class="view" hidden>

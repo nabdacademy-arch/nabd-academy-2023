@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/css/quality-exams.css?v=3">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-quality-desk.css?v=1">
 </head>
 <body class="ql-site" data-quality-director>
 <header class="ql-top"><a class="ql-logo" href="index.html"><span class="ql-logo-mark">N</span><span>أكاديمية نبض للعلوم الطبية<small>EXAMINATIONS & QUALITY ASSURANCE</small></span></a><nav aria-label="التنقل"><a href="index.html">الرئيسية</a><a href="student-exams.html">امتحانات الطلاب</a><a href="nabd-moodle.html">مودل نبض</a><a href="portal.html">الحساب</a></nav></header>
@@ -17,6 +18,19 @@
 <form id="ql-login-form" class="ql-form"><div class="ql-two"><label>البريد الإلكتروني<input id="ql-email" required type="email" autocomplete="username" placeholder="director@example.com"></label><label>كلمة المرور<input id="ql-password" required type="password" autocomplete="current-password" placeholder="••••••••••••"></label></div><button class="ql-button" type="submit" id="ql-login-btn">دخول لوحة الامتحانات</button></form><p class="ql-status" id="ql-login-status" hidden role="status"></p><button class="ql-button ql-button-outline" id="ql-logout-retry" type="button" hidden>إعادة محاولة تسجيل الخروج</button></section>
 <div id="ql-workspace" hidden>
 <div class="ql-quickbar"><div><span class="ql-tag ql-tag-green">صلاحية المدير مؤكدة</span><span id="ql-director-email" class="ql-small"></span></div><button class="ql-button ql-button-outline" type="button" id="ql-logout">تسجيل الخروج</button></div>
+<section class="quality-desk" id="quality-desk" aria-labelledby="quality-desk-title">
+ <p class="quality-desk-kicker" lang="en" dir="ltr">NABD / ASSESSMENT WORKSPACE</p>
+ <h2 id="quality-desk-title">مساحة إدارة الامتحانات والجودة</h2>
+ <p>اختر خطوة العمل. تنتقل الاختصارات إلى أدواتها الحالية دون بدء أي إجراء.</p>
+ <nav class="quality-desk-actions" aria-label="خطوات إدارة الامتحانات">
+  <a href="#ql-manage"><strong>المسودات والنشر والتصحيح</strong><small>راجع حالة الامتحانات وافتح الإجابات من سجلها.</small></a>
+  <a href="#ql-smart-exam"><strong>إعداد امتحان من مساق</strong><small>ابدأ من مساق أو احفظ التوليد للمراجعة.</small></a>
+  <a href="#ql-builder"><strong>تحضير من ملف محاضرة</strong><small>انتقل لاختيار PDF وإعداد الأسئلة.</small></a>
+  <a href="#ql-paper-import"><strong>استيراد امتحان جاهز</strong><small>حوّل ورقة أسئلة إلى نموذج قابل للمراجعة.</small></a>
+  <a href="#ql-preview"><strong>مراجعة الأسئلة والإجابات</strong><small>راجع مفاتيح الإجابات قبل حفظ المسودة.</small></a>
+  <a href="#ql-proctor-panel"><strong>مراقبة الامتحانات</strong><small>افتح سجل المراقبة للامتحان المختار.</small></a>
+ </nav>
+</section>
 <div class="ql-stats" aria-label="ملخص الامتحانات"><div><span>المسودات</span><strong id="ql-draft-count">—</strong></div><div><span>الامتحانات النشطة</span><strong id="ql-active-count">—</strong></div><div><span>بانتظار التصحيح</span><strong id="ql-pending-count">—</strong></div></div>
 
 <section class="ql-panel" id="ql-grading-bot" aria-label="بوت التصحيح الذكي">
@@ -101,9 +115,11 @@
 <div id="ql-exam-list" class="ql-list"><p class="ql-empty">جارٍ تحميل الامتحانات…</p></div><p id="ql-list-status" class="ql-status" role="status" hidden></p>
 </section>
 <section class="ql-panel" id="ql-grading" hidden><div class="ql-panel-header"><div><span class="ql-kicker">HUMAN EVALUATION</span><h2 id="ql-grading-title">إجابات الطلاب والتصحيح البشري</h2></div><button class="ql-button ql-button-outline" id="ql-close-grading" type="button">إغلاق</button></div><div id="ql-submissions"></div><p class="ql-status" id="ql-grade-status" hidden role="status"></p></section>
+<details id="quality-desk-extras"><summary>أدوات المراجعة الإضافية</summary><div id="quality-desk-tools"></div></details>
 </div>
 </main><footer class="ql-footer">NABD ACADEMY · EXAMINATIONS & QUALITY ASSURANCE <span>المدير العام يراجع ويعتمد، والتصحيح الآلي أولي مع إتاحة المراجعة البشرية.</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js?v=12"></script><script src="assets/js/supabase-client.js?v=12"></script><script src="assets/js/quality-director.js?v=17"></script><script src="assets/js/quality-proctor-director.js?v=2" defer></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer data-nabd-nexus="quality" src="assets/js/nabd-nexus.js?v=2"></script>
+<script defer src="assets/js/nabd-quality-desk.js?v=1"></script>
 </body></html>

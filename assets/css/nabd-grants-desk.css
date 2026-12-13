@@ -1,0 +1,61 @@
+/* Staff scholarship workbench. Styling is confined to this page. */
+body.nabd-grants-desk {
+  --g-navy:#122a3b; --g-ink:#1d3441; --g-muted:#4b5e67;
+  --g-red:#713148; --g-deep:#4e2539; --g-gold:#dbb66f; --g-cream:#f6f2e9; --g-border:#ded7ca;
+  margin:0; color:var(--g-ink); color-scheme:light; background:var(--g-cream);
+  font-family:system-ui,Tahoma,Arial,sans-serif;
+}
+.nabd-grants-desk .sch-container{width:min(1160px,calc(100% - 32px))}
+.nabd-grants-desk .sch-container>header{border-top:3px solid var(--g-gold);border-bottom:1px solid var(--g-border);padding:13px 1px;margin-top:13px}
+.nabd-grants-desk .sch-brand{color:var(--g-navy)}
+.nabd-grants-desk .sch-brand span,.nabd-grants-desk .sch-header-links a{color:var(--g-red)}
+.nabd-grants-desk .grants-desk-intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);max-width:none;padding:0;margin:14px 0 18px;border-radius:4px;overflow:hidden;border-top:3px solid var(--g-gold);background:var(--g-deep);color:white}
+.nabd-grants-desk .grants-desk-intro>div{padding:clamp(20px,4vw,44px);align-self:center}
+.nabd-grants-desk .grants-desk-intro h1{font-size:clamp(1.6rem,3.5vw,2.65rem);margin:5px 0 7px}
+.nabd-grants-desk .grants-desk-intro p{color:#f3e9eb;margin:0;font-size:.92rem}
+.nabd-grants-desk .grants-desk-intro figure{margin:0;position:relative;min-height:160px}
+.nabd-grants-desk .grants-desk-intro img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.nabd-grants-desk .grants-desk-intro figcaption{position:absolute;bottom:7px;left:7px;background:#122a3be8;color:white;padding:1px 7px;font-size:.7rem}
+.nabd-grants-desk :is(.sch-panel,.sch-manage-item){background:white;border:1px solid var(--g-border);border-radius:4px;box-shadow:0 3px 10px #122a3b0a}
+.nabd-grants-desk .sch-panel{margin:0 0 14px;padding:clamp(15px,2.5vw,26px);min-width:0}
+.nabd-grants-desk .sch-panel h2{margin:0 0 6px;font-size:1.36rem}
+.nabd-grants-desk :is(.sch-subtitle,.sch-field small,.sch-manage-item small){color:var(--g-muted)}
+.nabd-grants-desk :is(.sch-field label,.grants-desk-filters label){color:var(--g-navy);font-weight:750}
+.nabd-grants-desk :is(.sch-field input,.sch-field textarea,.grants-desk-filters input,.grants-desk-filters select){background:#fbfcfd;border:1px solid #aab9bd;border-radius:3px;color:var(--g-navy);padding:8px 10px;min-height:42px;min-width:0;max-width:100%;font:inherit}
+.nabd-grants-desk .sch-btn{border-radius:4px;min-height:44px;padding:7px 14px}
+.nabd-grants-desk .sch-btn--gold{background:var(--g-red);border-color:var(--g-red);color:#fff}
+.nabd-grants-desk .sch-btn--gold:hover{background:#59263b}
+.nabd-grants-desk .sch-btn--muted{background:#f5edf0;border-color:#d5bdc6;color:var(--g-red)}
+.nabd-grants-desk .sch-btn--muted:hover{background:#ead9e0}
+.nabd-grants-desk .grants-desk-mast{background:var(--g-navy);color:#fff;border-top:3px solid var(--g-gold)}
+.nabd-grants-desk .grants-desk-mast .sch-header{border:0;padding:0;gap:8px}
+.nabd-grants-desk .grants-desk-mast :is(h2,.sch-subtitle){color:white}
+.nabd-grants-desk .grants-desk-mast .sch-subtitle{margin:9px 0 0;color:#e1eaf0}
+.nabd-grants-desk #sch-current-email{color:#d9e7ed;overflow-wrap:anywhere}
+.nabd-grants-desk .grants-desk-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.nabd-grants-desk .grants-desk-nav a{display:inline-flex;align-items:center;min-height:42px;padding:4px 12px;background:#f4e9ed;border:1px solid #dfc0cd;border-radius:3px;color:var(--g-red);text-decoration:none;font-weight:750;font-size:.87rem}
+.nabd-grants-desk .grants-desk-nav a:hover{text-decoration:underline}
+.nabd-grants-desk .grants-desk-work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.nabd-grants-desk :is(.grants-editor,.grants-records,#sch-publish-form){scroll-margin-top:30px}
+.nabd-grants-desk .grants-desk-filters:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:6px 9px;padding:9px;background:#f6f2ed;border:1px solid var(--g-border);border-radius:3px;margin-bottom:10px}
+.nabd-grants-desk .grants-desk-filters label{display:grid;gap:4px;min-width:0;font-size:.79rem}
+.nabd-grants-desk #grants-record-summary{grid-column:1/-1;margin:0;font-size:.78rem;color:var(--g-muted)}
+.nabd-grants-desk .sch-manage-item{padding:10px 11px;gap:7px;border-inline-start:3px solid var(--g-gold)}
+.nabd-grants-desk .sch-manage-actions button{min-height:38px;border-radius:3px;background:#f3e8ed;border-color:#d3b6c1;color:var(--g-red)}
+.nabd-grants-desk .sch-alert{background:#eef2f4;color:var(--g-navy);border-color:#cedbe2;border-radius:4px}
+.nabd-grants-desk .sch-alert.success{background:#e9f4ed;color:#245c40;border-color:#bfd7c7}
+.nabd-grants-desk .sch-alert.error{background:#fae9eb;color:#812937;border-color:#e9c3cb}
+.nabd-grants-desk .sch-footer{color:var(--g-muted);border-color:var(--g-border)}
+.nabd-grants-desk :is(a,button,input,select,textarea):focus-visible{outline:3px solid #9b661c;outline-offset:2px}
+@media(max-width:760px){
+ .nabd-grants-desk .sch-container{width:calc(100% - 24px)}
+ .nabd-grants-desk .grants-desk-intro,.nabd-grants-desk .grants-desk-work{grid-template-columns:minmax(0,1fr);gap:0}
+ .nabd-grants-desk .grants-desk-intro figure{min-height:110px}
+ .nabd-grants-desk .grants-desk-intro>div{padding:14px}
+}
+@media(max-width:370px){.nabd-grants-desk .grants-desk-filters:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+.nabd-grants-desk:has(#sch-dashboard:not([hidden])) .grants-desk-intro{display:none}
+.nabd-grants-desk #sch-dashboard{margin-top:13px}
+.nabd-grants-desk .grants-tools{padding:0}
+.nabd-grants-desk .grants-tools>summary{min-height:44px;padding:8px 13px;cursor:pointer;font-weight:750}
+.nabd-grants-desk .grants-tools .nx-workspace{margin:0}

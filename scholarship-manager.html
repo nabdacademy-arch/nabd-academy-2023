@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="assets/css/scholarship-center.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-grants-desk.css?v=1">
 </head>
-<body class="sch-center" data-scholarship-manager>
+<body class="sch-center nabd-grants-desk" data-scholarship-manager>
  <div class="sch-container">
    <header class="sch-header">
      <a href="index.html" class="sch-brand">أكاديمية نبض للعلوم الطبية <span>INTERNATIONAL SCHOLARSHIPS · STAFF PORTAL</span></a>
@@ -20,11 +21,14 @@
      </nav>
    </header>
    <main>
-     <div class="sch-hero">
+     <section class="sch-hero grants-desk-intro" aria-labelledby="grants-desk-title">
+      <div>
        <span class="sch-eyebrow">NABD ACADEMY · SECURE STAFF ACCESS</span>
-       <h1>بوابة المنح الخارجية والدولية</h1>
+       <h1 id="grants-desk-title">بوابة المنح الخارجية والدولية</h1>
        <p>مساحة عمل مخصصة للموظف المخوّل بإدارة ونشر فرص المنح لطلاب أكاديمية نبض للعلوم الطبية.</p>
-     </div>
+      </div>
+      <figure><img src="assets/images/nabd-interior-grants.webp" alt="" width="1050" height="700" decoding="async"><figcaption>صورة توضيحية</figcaption></figure>
+     </section>
      <section class="sch-panel" id="sch-login-panel" aria-labelledby="sch-login-heading">
        <h2 id="sch-login-heading">تسجيل دخول مدير المنح</h2>
        <p class="sch-subtitle">هذه البوابة مخصصة للحسابات التي اعتمدتها إدارة الأكاديمية فقط. تسجيل الدخول لا يمنح صلاحية النشر تلقائيًا.</p>
@@ -46,12 +50,20 @@
        <p id="sch-new-password-status" class="sch-alert" role="status" hidden></p>
      </section>
      <section id="sch-dashboard" hidden aria-labelledby="sch-dashboard-heading">
-       <div class="sch-panel">
-         <div class="sch-header" style="border:0;padding:0 0 14px">
-           <div><span class="sch-eyebrow">SCHOLARSHIP PUBLISHER</span><h2 id="sch-dashboard-heading" style="margin:5px 0 0">أهلًا وسهلًا بك، مدير المنح الخارجية والدولية</h2><small id="sch-current-email" style="color:#b4d7d4"></small></div>
+       <div class="sch-panel grants-desk-mast">
+         <div class="sch-header">
+           <div><span class="sch-eyebrow" lang="en">SCHOLARSHIP PUBLISHER</span><h2 id="sch-dashboard-heading">مساحة إدارة المنح</h2><small id="sch-current-email" dir="auto"></small></div>
            <button type="button" id="sch-logout" class="sch-btn sch-btn--muted">تسجيل الخروج</button>
          </div>
          <p class="sch-subtitle">يمكنك نشر فرصة جديدة لتظهر في قسم «أخبار المنح» بالصفحة الرئيسية. يمكنك أيضًا تعديل المنشورات وأرشفتها وإعادة نشرها.</p>
+       </div>
+       <nav class="grants-desk-nav" aria-label="أقسام عمل مدير المنح">
+         <a href="#grants-editor">إعداد إعلان</a><a href="#grants-records">سجل الفرص</a><a href="scholarships.html">العرض العام ↗</a>
+       </nav>
+       <div class="grants-desk-work">
+       <section class="sch-panel grants-editor" id="grants-editor" aria-labelledby="grants-editor-title">
+         <h2 id="grants-editor-title">إعداد إعلان منحة</h2>
+         <p class="sch-subtitle">أدرج الشروط والموعد والرابط الرسمي. المسودة غير المنشورة تُحفظ على هذا الجهاز لهذا الحساب فقط.</p>
          <form id="sch-publish-form" class="sch-form">
            <input type="hidden" id="sch-edit-id">
            <div class="sch-field"><label for="sch-title">1. اسم المنحة *</label><input type="text" id="sch-title" minlength="3" maxlength="180" required placeholder="مثال: منحة جامعة دولية 2027"></div>
@@ -61,12 +73,20 @@
          </form>
          <p class="sch-alert" id="sch-draft-status" role="status" aria-live="polite" hidden></p>
          <p class="sch-alert" id="sch-publish-status" role="status" aria-live="polite" hidden></p>
-       </div>
-       <section class="sch-panel" aria-labelledby="sch-own-heading">
-         <h2 id="sch-own-heading">إدارة فرص المنح المنشورة</h2>
-         <p class="sch-subtitle">ستجد هنا إعلاناتك السابقة مع إمكانية تعديلها أو إخفائها مؤقتًا.</p>
-         <div class="sch-list" id="sch-managed-posts" aria-live="polite"></div>
        </section>
+       <section class="sch-panel grants-records" id="grants-records" aria-labelledby="sch-own-heading">
+         <h2 id="sch-own-heading">سجل فرص المنح</h2>
+         <p class="sch-subtitle">ستجد هنا إعلاناتك السابقة مع إمكانية تعديلها أو إخفائها مؤقتًا.</p>
+         <div class="grants-desk-filters" hidden>
+          <label for="grants-record-search">البحث بالعنوان<input id="grants-record-search" type="search" autocomplete="off" placeholder="مثال: جامعة، طب، منحة"></label>
+          <label for="grants-record-state">حالة الإعلان<select id="grants-record-state"><option value="">جميع الحالات</option><option value="published">المنشورة</option><option value="archived">المؤرشفة</option></select></label>
+          <p id="grants-record-summary" role="status" aria-live="polite"></p>
+         </div>
+         <div class="sch-list" id="sch-managed-posts" aria-live="polite"></div>
+         <p id="grants-record-empty" class="sch-alert" hidden>لا توجد فرص تطابق البحث أو الحالة المختارة.</p>
+       </section>
+       </div>
+       <details class="sch-panel grants-tools"><summary>أدوات المراجعة والنشر</summary><div id="grants-desk-tools"></div></details>
      </section>
    </main>
  </div>
@@ -76,5 +96,6 @@
   <script src="assets/js/scholarship-center.js?v=3"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer data-nabd-nexus="scholarship" src="assets/js/nabd-nexus.js?v=2"></script>
+<script defer src="assets/js/nabd-grants-desk.js?v=1"></script>
 </body>
 </html>

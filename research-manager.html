@@ -8,16 +8,20 @@
 <link rel="stylesheet" href="assets/css/research-center.css?v=3">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-research-desk.css?v=1">
 </head>
-<body class="sch-center nabd-research" data-research-manager>
+<body class="sch-center nabd-research research-desk" data-research-manager>
 <div class="sch-container">
 <header class="sch-header">
   <a class="sch-brand" href="index.html">أكاديمية نبض للعلوم الطبية <span>INTERNAL RESEARCH · PUBLISHER PORTAL</span></a>
   <nav class="sch-header-links"><a href="index.html">الرئيسية</a><a href="research-news.html">أخبار الأبحاث</a><a href="nabd-global-research.html">شبكة البحوث</a></nav>
 </header>
-<main>
-<div class="sch-hero"><span class="sch-eyebrow">NABD · RESEARCH OFFICE</span><h1>بوابة الباحث الداخلي</h1>
-<p>نظام خاص بالباحثين المعتمدين لنشر أوراقهم العلمية على موقع أكاديمية نبض. لا تظهر المسودات أو الحسابات غير المخوّلة للعامة.</p></div>
+<main id="research-desk-main">
+<div class="sch-hero research-desk-hero">
+ <div><span class="sch-eyebrow" lang="en" dir="ltr">NABD / RESEARCH OFFICE</span><h1>بوابة الباحث الداخلي</h1>
+ <p>جهّز ورقتك العلمية وانشرها، أو تابع أبحاثك المنشورة والمؤرشفة. مساحة عمل للباحثين المصرّح لهم.</p></div>
+ <figure><img src="assets/images/nabd-interior-research.webp" width="1050" height="700" alt="" decoding="async"><figcaption>صورة توضيحية</figcaption></figure>
+</div>
 <section class="sch-panel" id="res-login-panel" aria-labelledby="res-login-heading">
 <h2 id="res-login-heading">تسجيل دخول الباحث المصرّح له</h2>
 <p class="sch-subtitle">تحتاج إلى حساب معتمد من إدارة الأكاديمية. إدخال بريد وكلمة مرور صحيحين وحده لا يمنح صلاحية النشر.</p>
@@ -33,9 +37,18 @@
 <p id="res-new-password-status" class="sch-alert" role="status" hidden></p>
 </section>
 <div id="res-dashboard" hidden>
- <section class="sch-panel">
-   <div class="res-toolbar"><div><span class="sch-eyebrow">AUTHORIZED RESEARCH PUBLISHER</span><h2>لوحة نشر الأبحاث العلمية</h2><small id="res-current-email"></small></div><button type="button" id="res-logout" class="sch-btn sch-btn--muted">تسجيل الخروج</button></div>
-   <p class="sch-subtitle">عند النشر ستظهر الورقة تلقائيًا في قسم «أخبار البحوث» بالصفحة الرئيسية، وفي صفحة الأبحاث العامة. لا تنشر بيانات أو أبحاثًا دون إذن مؤلفيها.</p>
+ <section class="sch-panel research-desk-overview" aria-labelledby="research-desk-heading">
+   <div class="res-toolbar"><div><span class="sch-eyebrow" lang="en" dir="ltr">RESEARCHER WORKSPACE</span><h2 id="research-desk-heading">مساحة النشر العلمي</h2><small id="res-current-email" dir="ltr"></small></div><button type="button" id="res-logout" class="sch-btn sch-btn--muted">تسجيل الخروج</button></div>
+   <nav class="research-desk-actions" aria-label="اختصارات عمل الباحث">
+    <a href="#research-desk-compose"><strong>إعداد ورقة جديدة</strong><small>عنوان، ملخص، ونسخة PDF</small></a>
+    <a href="#research-desk-records"><strong>أبحاثي وسجل النشر</strong><small>بحث وتعديل وأرشفة</small></a>
+    <a href="research-news.html"><strong>واجهة الأبحاث العامة</strong><small>تصفّح الأوراق الظاهرة للزوار</small></a>
+   </nav>
+ </section>
+ <section class="sch-panel" id="research-desk-compose" aria-labelledby="research-desk-compose-title">
+   <p class="research-desk-kicker" lang="en" dir="ltr">01 / PREPARE &amp; PUBLISH</p>
+   <h2 id="research-desk-compose-title">إعداد ورقة للنشر</h2>
+   <p class="sch-subtitle">لا تُحفظ المدخلات كمسودة. عند النشر تظهر الورقة في صفحة الأبحاث العامة وقسم أخبار البحوث في الرئيسية.</p>
    <form id="res-publish-form" class="sch-form">
      <input id="res-edit-id" type="hidden">
      <div class="sch-field"><label for="res-title">1. عنوان البحث *</label><input id="res-title" required minlength="3" maxlength="240" placeholder="اكتب العنوان العلمي الكامل للبحث"></div>
@@ -53,10 +66,21 @@
         <progress id="res-upload-progress" max="100" value="0"></progress>
         <span id="res-upload-progress-text">جارٍ رفع الملف…</span>
       </div></div>
+     <details class="research-desk-checklist"><summary>مراجعة قبل النشر</summary><ul><li>طابق العنوان والملخص وأسماء المؤلفين مع نسخة PDF.</li><li>تأكد من موافقة المؤلفين على النشر ومن عدم وجود بيانات خاصة.</li><li>راجع النسخة النهائية للملف قبل الضغط على زر النشر.</li></ul></details>
      <div class="sch-form-actions"><button id="res-submit" type="submit" class="sch-btn sch-btn--gold">نشر البحث الآن</button><button id="res-cancel-edit" type="button" class="sch-btn sch-btn--muted" hidden>إلغاء التعديل</button><a class="sch-btn sch-btn--muted" href="research-news.html" target="_blank" rel="noopener noreferrer">عرض الأبحاث المنشورة</a></div>
    </form><p id="res-publish-status" class="sch-alert" role="status" aria-live="polite" hidden></p>
  </section>
- <section class="sch-panel"><h2>إدارة أبحاثي المنشورة</h2><p class="sch-subtitle">عدّل بيانات البحث أو ملف PDF، أو أرشفه، أو أعد نشره.</p><div id="res-managed-posts" class="sch-list" aria-live="polite"></div></section>
+ <section class="sch-panel" id="research-desk-records" aria-labelledby="research-desk-records-title">
+   <p class="research-desk-kicker" lang="en" dir="ltr">02 / PUBLICATION RECORDS</p>
+   <h2 id="research-desk-records-title">أبحاثي وسجل النشر</h2><p class="sch-subtitle">عدّل بيانات البحث أو ملف PDF، أو أرشفه، أو أعد نشره.</p>
+   <div class="research-desk-filter" id="research-desk-filter" hidden>
+    <label for="research-desk-query">ابحث بعنوان ورقة ضمن السجل المعروض</label>
+    <input class="sch-search" id="research-desk-query" type="search" maxlength="160" autocomplete="off" aria-controls="res-managed-posts">
+    <p id="research-desk-results" role="status"></p>
+   </div>
+   <div id="res-managed-posts" class="sch-list" aria-live="polite"></div>
+ </section>
+ <details class="research-desk-checklist research-desk-extras"><summary>أدوات الباحث والمراجعة</summary><div id="research-desk-tools"></div></details>
 </div>
 </main></div>
 <footer class="sch-footer">بوابة داخلية لأكاديمية نبض للعلوم الطبية · وصول محدود للباحثين المعتمدين</footer>
@@ -68,4 +92,5 @@
 <script src="assets/js/research-center.js?v=3"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 <script defer data-nabd-nexus="research" src="assets/js/nabd-nexus.js?v=2"></script>
+<script defer src="assets/js/nabd-research-desk.js?v=1"></script>
 </body></html>

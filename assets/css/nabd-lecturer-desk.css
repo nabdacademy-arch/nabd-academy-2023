@@ -1,0 +1,42 @@
+/* Faculty desk styling applies only to the authenticated teaching studio. */
+.nabd-lecturer-page:has(#studio-workspace:not([hidden])){background:#f6f2e9;color:#183144;color-scheme:light}
+.nabd-lecturer-page:has(#studio-workspace:not([hidden])) :is(.nabd-gate,#main>.nw-hero){display:none}
+.nabd-lecturer-page #studio-workspace{display:flex;flex-direction:column;gap:12px;min-width:0}
+.nabd-lecturer-page #studio-workspace[hidden]{display:none!important}
+.nabd-lecturer-page #studio-workspace :is(#studio-editor,#os-lecturer-suite,#studio-records-section){scroll-margin-top:24px}
+.nabd-lecturer-page .lecturer-profile{order:-2;display:flex;justify-content:space-between;align-items:end;margin:0;padding:20px;border-bottom:3px solid #d5ae6d;border-radius:4px;background:linear-gradient(115deg,#10283a 38%,#21465d 92%);color:#fff}
+.nabd-lecturer-page .lecturer-profile h2{margin:3px 0;color:white;font-size:clamp(1.3rem,3vw,2rem)}
+.nabd-lecturer-page .lecturer-kicker{margin:0;color:#efcf95;font-size:.72rem;font-weight:780;letter-spacing:.11em;text-align:right}
+.nabd-lecturer-page .lecturer-purpose{color:#eff4f6;margin:3px 0;font-size:.86rem}
+.nabd-lecturer-page .lecturer-profile>div:last-child{display:flex;flex-wrap:wrap;gap:6px}
+.nabd-lecturer-page .lecturer-compose{align-self:start;min-height:44px;border-radius:4px;background:#1d4f67;color:white}
+.nabd-lecturer-page .lecturer-compose[hidden]{display:none!important}
+.nabd-lecturer-page .nabd-faculty-shortcuts{position:relative;order:-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border:1px solid #ddd8cc;border-radius:4px;background:#fcfaf5;color:#19394d;gap:8px;padding:12px}
+.nabd-lecturer-page .nabd-faculty-shortcuts>strong{grid-column:1/-1;margin:0;color:#753a4c}
+.nabd-lecturer-page .nabd-faculty-shortcuts a{display:grid;gap:3px;padding:10px;border:1px solid #dbe1dd;border-inline-start:3px solid #c5a365;border-radius:3px;background:#fff;color:#183b50;text-decoration:none;overflow-wrap:anywhere}
+.nabd-lecturer-page .nabd-faculty-shortcuts a:hover{text-decoration:underline}
+.nabd-lecturer-page .nabd-faculty-shortcuts a small{color:#465d68}
+.nabd-lecturer-page #studio-workspace .nw-card:not(.os){margin:0;border:1px solid #dedacf;border-radius:4px;background:#fff;color:#183144;box-shadow:0 3px 12px #12283a0a}
+.nabd-lecturer-page #studio-workspace .nw-card:not(.os) :is(h2,h3,strong,label){color:#183c51}
+.nabd-lecturer-page #studio-workspace .nw-card:not(.os) :is(p,small,.nw-eyebrow){color:#405c67}
+.nabd-lecturer-page #studio-workspace .nw-card:not(.os) :is(input:not([type=checkbox]),select,textarea){box-sizing:border-box;max-width:100%;background:#fcfdfb;color:#16394b;border:1px solid #adbec6;border-radius:4px}
+.nabd-lecturer-page #studio-workspace .nw-card:not(.os) a:not(.nw-btn){color:#164c63;text-decoration:underline}
+.nabd-lecturer-page #studio-workspace .nw-record{background:#f8faf9;border-color:#dae4e3;border-radius:4px}
+.nabd-lecturer-page #studio-workspace .nw-record .nw-badge{color:#163c4e;background:#e4eee9}
+.nabd-lecturer-page .lecturer-record-filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;padding:10px;background:#eef2f2;border:1px solid #dae4e2;border-radius:4px}
+.nabd-lecturer-page .lecturer-record-filters label{min-width:0;font-size:.82rem;font-weight:720}
+.nabd-lecturer-page .lecturer-record-filters .nw-search{display:block;width:100%;min-height:44px;margin-block-start:3px}
+.nabd-lecturer-page .lecturer-record-filters p{grid-column:1/-1;margin:0;font-size:.81rem}
+.nabd-lecturer-page .lecturer-extra-tools{border:1px solid #dcd7cc;border-radius:4px;background:#fff;color:#183c51}
+.nabd-lecturer-page .lecturer-extra-tools>summary{min-height:44px;cursor:pointer;padding:9px 13px;font-weight:760}
+.nabd-lecturer-page #lecturer-nexus-mount .nx-workspace{margin:0}
+.nabd-lecturer-page:has(#studio-workspace:not([hidden])) #studio-status{background:#edf2f4;color:#294a58;border-radius:4px;border-color:#d8e3e8}
+.nabd-lecturer-page #studio-workspace :focus-visible{outline:3px solid #ab7317;outline-offset:2px}
+@media(max-width:620px){
+ .nabd-lecturer-page .lecturer-profile{flex-wrap:wrap;padding:14px}
+ .nabd-lecturer-page #studio-workspace{gap:8px}
+ .nabd-lecturer-page .lecturer-record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nabd-lecturer-page .lecturer-record-filters label:first-child{grid-column:1/-1}
+ .nabd-lecturer-page .nabd-faculty-shortcuts{padding:8px}
+ .nabd-lecturer-page .nabd-faculty-shortcuts a{padding:7px}
+}

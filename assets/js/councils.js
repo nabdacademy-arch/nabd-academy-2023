@@ -173,6 +173,7 @@
     const kind=$("#filter-kind").value||"all";
     const list=state.records.filter(r=>(code==="all"||r.council_code===code)&&(kind==="all"||r.kind===kind)&&(!search||(r.title+" "+r.body+" "+codeName(r.council_code)).toLowerCase().includes(search)));
     const el=$("#records-list");el.innerHTML=recordsHtml(list);wireStatusButtons(el);
+    $("#ncw-record-count").textContent=T(`السجلات المطابقة: ${list.length}`,`Matching records: ${list.length}`);
   }
   function renderMembers(){
     const el=$("#members-list");
@@ -367,6 +368,14 @@
     $("#signout").addEventListener("click",signOut);
     $("#refresh").addEventListener("click",verifyAccess);
     $$("[data-tab]").forEach(btn=>btn.addEventListener("click",()=>setTab(btn.dataset.tab)));
+    $$("[data-council-record-kind]").forEach(btn=>btn.addEventListener("click",()=>{
+      const kind=btn.dataset.councilRecordKind;
+      if(!state.user||!kinds.some(x=>x.value===kind))return;
+      $("#filter-kind").value=kind;
+      $("#record-search").value="";
+      setTab("records");
+      $("#ncw-register-heading").focus();
+    }));
     $("#filter-council").addEventListener("change",()=>{state.councilFilter=$("#filter-council").value;renderRecords();});
     $("#filter-kind").addEventListener("change",renderRecords);
     $("#record-search").addEventListener("input",renderRecords);

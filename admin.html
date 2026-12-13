@@ -84,9 +84,21 @@
 <link rel="stylesheet" href="assets/css/nabd-workspaces-organized.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 <link rel="stylesheet" href="assets/css/nabd-event-registration.css?v=2">
+<link rel="stylesheet" href="assets/css/nabd-admin-desk.css?v=1">
 </head>
 <body class="nabd-admin-page"><nav aria-label="Academy workspaces" style="display:flex;flex-wrap:wrap;gap:16px;padding:14px 4%;background:#071d2c;color:#64e3d3"><a href="academy.html" style="color:inherit">مسارات نبض ←</a><a href="lecturers.html" style="color:inherit">إدارة المحاضرين والتكليفات ←</a><a href="portal/" style="color:inherit">المجلس التنفيذي ←</a> <a href="university-os.html" style="color:inherit">◈ UNIVERSITY OS V22 ←</a></nav><section id="login" class="wrap"><div class="card" style="max-width:450px;margin:60px auto"><h1>Director Login</h1><form id="loginForm"><p>Email</p><input id="email" class="input" type="email" required><p>Password</p><input id="password" class="input" type="password" required><button class="btn" style="margin-top:15px;width:100%">Sign in</button></form><div id="loginMsg" class="status hidden"></div></div></section>
-<main id="app" class="wrap hidden"><div class="hero"><h1>Control Center</h1><p>Signed in as <b id="adminName"></b> · ADMIN</p><button id="logout" class="btn secondary">Sign out</button></div><div id="msg" class="status hidden"></div>
+<main id="app" class="wrap hidden"><div class="hero nad-hero">
+ <header class="nad-heading" dir="rtl" lang="ar"><div><span class="nad-kicker" lang="en" dir="ltr">NABD / ACADEMY ADMINISTRATION</span><h1>مركز الإدارة</h1><p>حساب الإدارة: <b id="adminName" dir="auto"></b></p></div><button id="logout" class="btn secondary" type="button">تسجيل الخروج</button></header>
+ <section class="nad-desk" id="nabdAdminDesk" aria-labelledby="nabdAdminDeskTitle" dir="rtl" lang="ar">
+  <div class="nad-desk-heading"><div><p class="nad-kicker" lang="en" dir="ltr">REVIEW QUEUES</p><h2 id="nabdAdminDeskTitle">أولويات المراجعة</h2></div><span>الأعداد من السجلات المحمّلة. الإجراءات تبقى داخل أقسامها الأصلية.</span></div>
+  <div class="nad-queues">
+   <button type="button" class="nad-queue" data-admin-desk="claims" aria-controls="claims"><span>ربط الشهادات</span><strong data-admin-count="claims" aria-live="polite">جارٍ التحميل…</strong><small>افتح طلبات الربط</small></button>
+   <button type="button" class="nad-queue" data-admin-desk="applications" aria-controls="applications"><span>الترشحات التنفيذية</span><strong data-admin-count="applications" aria-live="polite">جارٍ التحميل…</strong><small>افتح الطلبات الجديدة</small></button>
+   <button type="button" class="nad-queue" data-admin-desk="feedback" aria-controls="feedback"><span>الملاحظات والشكاوى</span><strong data-admin-count="feedback" aria-live="polite">جارٍ التحميل…</strong><small>افتح سجل الملاحظات</small></button>
+  </div>
+  <p class="nad-note" id="nabdAdminDeskNotice" role="status" hidden></p>
+ </section>
+ </div><div id="msg" class="status hidden"></div>
 <details id="councilRelayAdmin" class="card" lang="ar" dir="rtl" style="margin-block:1rem">
  <summary style="cursor:pointer;font-weight:750;padding:.45rem 0">تشغيل وإيقاف مختبر تكامل المجالس <span lang="en">· Council Relay</span></summary>
  <p class="dim">تشغيل تلقائي للمحاكاة فقط، دون نشر أو تعديل سجلات. يتوقف عند إغلاق اللوحة أو انتظار قرار بشري.</p>
@@ -374,7 +386,7 @@
 </section>
 </main>
 <div id="modalbg" class="modalbg hidden"><div class="modal"><button id="close" class="btn secondary">Close</button><div id="modal"></div></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script><script src="assets/js/nabd-admin-desk.js?v=1"></script><script>
 const db=supabase.createClient("https://zsmmmljgguycrvyrmakl.supabase.co","sb_publishable_PEDwhSNvOky8CIP79ihA4Q_ozLI2CnM"),S={u:null,p:[],c:[],e:[],cert:[],claims:[],feedback:[],apps:[]},$=x=>document.getElementById(x),esc=x=>String(x??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 window.nabdAdminDb=db;window.nabdAdminState=S;
 function note(t,e=false){$("msg").textContent=t;$("msg").className="status"+(e?" error":"");setTimeout(()=>$("msg").classList.add("hidden"),4000)}function open(h){$("modal").innerHTML=h;$("modalbg").classList.remove("hidden");document.body.style.overflow="hidden"}function close(){$("modalbg").classList.add("hidden");$("modal").innerHTML="";document.body.style.overflow=""}$("close").onclick=close;$("modalbg").addEventListener("click",e=>{if(e.target===$("modalbg"))close()});
@@ -413,7 +425,14 @@ async function admin(u){
   await load();
 }
 $("loginForm").onsubmit=async e=>{e.preventDefault();let{data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMsg").textContent=error.message;$("loginMsg").className="status error";return}admin(data.user)};$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
-async function load(){let [p,c,e,cert,claims,feedback,apps]=await Promise.all([db.from("profiles").select("*"),db.from("courses").select("*"),db.from("enrollments").select("*"),db.from("certificates").select("*"),db.from("certificate_claims").select("*"),db.from("feedback").select("*").order("created_at",{ascending:false}),db.from("executive_applications").select("*").order("created_at",{ascending:false})]);S.p=p.data||[];S.c=c.data||[];S.e=e.data||[];S.cert=cert.data||[];S.claims=claims.data||[];S.feedback=feedback.data||[];S.apps=apps.data||[];if(apps.error)note("Could not load executive applications: "+apps.error.message,true);render()}
+async function load(){let [p,c,e,cert,claims,feedback,apps]=await Promise.all([db.from("profiles").select("*"),db.from("courses").select("*"),db.from("enrollments").select("*"),db.from("certificates").select("*"),db.from("certificate_claims").select("*"),db.from("feedback").select("*").order("created_at",{ascending:false}),db.from("executive_applications").select("*").order("created_at",{ascending:false})]);S.p=p.data||[];S.c=c.data||[];S.e=e.data||[];S.cert=cert.data||[];S.claims=claims.data||[];S.feedback=feedback.data||[];S.apps=apps.data||[];if(apps.error)note("Could not load executive applications: "+apps.error.message,true);
+ const queueCount=(result,matches)=>!result.error&&Array.isArray(result.data)?result.data.filter(matches).length:null;
+ window.NABDAdminDesk?.update({
+  claims:queueCount(claims,x=>x.status==="pending"),
+  applications:queueCount(apps,x=>x.status==="new"),
+  feedback:queueCount(feedback,x=>!x.status||x.status==="new")
+ });
+ render()}
 function name(id){let x=S.p.find(v=>v.id===id);return x?.full_name||x?.email||id}function course(id){let x=S.c.find(v=>String(v.id)===String(id));return x?.title_en||x?.title||x?.slug||id}
 function render(){$("studentsBody").innerHTML=S.p.map(x=>`<tr><td>${esc(x.full_name||"—")}</td><td>${esc(x.email||"—")}</td><td>${esc(x.role||"student")}</td><td><button class="btn" onclick="manage('${x.id}')">Manage courses</button></td></tr>`).join("");
 $("enrollBody").innerHTML=S.e.map(x=>`<tr><td>${esc(name(x.student_id))}</td><td>${esc(course(x.course_id))}</td><td>${esc(x.status||"active")}</td><td><button class="btn danger" onclick="removeE('${x.id}')">Remove</button></td></tr>`).join("");

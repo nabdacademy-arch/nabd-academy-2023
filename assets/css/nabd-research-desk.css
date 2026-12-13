@@ -1,0 +1,51 @@
+/* Scoped internal research desk; the public listing keeps its existing styling. */
+.research-desk{--rd-ink:#143142;--rd-teal:#155553;--rd-gold:#d5ae6d;--rd-cream:#f6f2e9;--rd-line:#dcd8cb;--rd-muted:#455e68;margin:0;background:var(--rd-cream);color:var(--rd-ink);font-family:system-ui,Tahoma,sans-serif;color-scheme:light}
+.research-desk .sch-header{border-block:3px solid #10283a;border-block-end:1px solid var(--rd-line);background:#fff;padding:13px}
+.research-desk :is(.sch-brand,.sch-header-links a){color:var(--rd-ink)}
+.research-desk :is(.sch-brand span,.sch-eyebrow,.research-desk-kicker){color:var(--rd-teal)}
+.research-desk .research-desk-hero{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);max-width:none;min-height:180px;margin:12px 0;padding:0;background:#103b3e;border-block-end:3px solid var(--rd-gold);border-radius:4px;overflow:hidden;color:#fff}
+.research-desk-hero>div{align-self:center;padding:clamp(15px,3.8vw,37px)}
+.research-desk .research-desk-hero :is(.sch-eyebrow,p){color:#f4e5c6}
+.research-desk .research-desk-hero h1{font-size:clamp(1.55rem,4vw,2.65rem);margin:4px 0 7px;line-height:1.25}
+.research-desk .research-desk-hero p{margin:0;font-size:.95rem}
+.research-desk-hero figure{position:relative;min-width:0;margin:0}
+.research-desk-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.research-desk-hero figcaption{position:absolute;bottom:6px;left:6px;padding:2px 7px;background:#10283ae8;color:#fff;font-size:.69rem}
+.research-desk:has(#res-dashboard:not([hidden])) .research-desk-hero{display:none}
+.research-desk :is(.sch-panel,.research-desk-extras){background:#fff;border:1px solid var(--rd-line);box-shadow:0 3px 16px #10283a0d;border-radius:5px;padding:clamp(13px,3vw,25px);margin:12px 0}
+.research-desk :is(.sch-subtitle,.res-toolbar small,.sch-field small,.res-drop-hint,#res-pdf-details){color:var(--rd-muted)}
+.research-desk :is(.sch-field label,.sch-panel h2,.res-pdf-label){color:var(--rd-ink)}
+.research-desk .sch-panel h2{margin-block:3px 6px}
+.research-desk .res-toolbar{margin-bottom:9px;align-items:center}
+.research-desk .res-toolbar small{display:inline-block;overflow-wrap:anywhere}
+.research-desk .research-desk-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.research-desk-actions a{display:grid;align-content:center;min-height:64px;padding:7px 11px;background:#f3f8f5;color:var(--rd-ink);border:1px solid #d5e1db;border-block-start:2px solid var(--rd-gold);border-radius:3px;text-decoration:none}
+.research-desk-actions a:hover{text-decoration:underline}
+.research-desk-actions small{color:var(--rd-muted);line-height:1.35}
+.research-desk :is(input:not([type=hidden]),textarea){border:1px solid #bdcdc9;border-radius:4px;background:#fff;color:var(--rd-ink)}
+.research-desk .sch-btn{color:#fff;background:var(--rd-teal);border:1px solid var(--rd-teal);border-radius:4px;padding:7px 13px;min-height:44px}
+.research-desk .sch-btn--muted{color:var(--rd-ink);border-color:#bed0ca;background:#f0f6f2}
+.research-desk .res-dropzone{background:#e7f1eb;border-color:#62978e;border-radius:5px}
+.research-desk .res-pick-label{background:var(--rd-teal);border-radius:4px;color:white}
+.research-desk .res-pdf-label{margin-bottom:5px}
+.research-desk #res-upload-progress-text{color:var(--rd-teal)}
+.research-desk :is(.sch-alert,.sch-alert.success){background:#edf5f0;color:#124a45;border-color:#b8d4c7}
+.research-desk :is(.sch-alert.error,#res-pdf-details[data-invalid="true"]){background:#fbece6;color:#81273c;border-color:#e2bcbc}
+.research-desk .research-desk-kicker{margin:0;text-align:right;font:760 .72rem/1.55 system-ui,sans-serif;letter-spacing:.08em}
+.research-desk-filter{display:grid;gap:4px;margin-bottom:9px;color:var(--rd-muted);font-size:.87rem}
+.research-desk-filter p{margin:0}
+.research-desk .sch-manage-item{border-color:var(--rd-line);background:#fbfaf5;border-radius:4px}
+.research-desk .sch-manage-item small,.research-desk .sch-footer{color:var(--rd-muted)}
+.research-desk .sch-manage-actions button{min-height:44px;border-radius:4px;background:var(--rd-teal);color:#fff}
+.research-desk .research-desk-checklist{padding:8px 12px;background:#f4f7f3;border:1px solid var(--rd-line);border-radius:4px}
+.research-desk .research-desk-checklist summary{min-height:35px;cursor:pointer;font-weight:720}
+.research-desk .research-desk-checklist ul{margin-block:3px 0;padding-inline-start:21px}
+.research-desk :is(#research-desk-compose,#research-desk-records){scroll-margin-top:20px}
+.research-desk :is(a,button,input,textarea,summary):focus-visible{outline:2px solid #a27523;outline-offset:3px}
+@media(max-width:630px){
+ .research-desk .research-desk-hero{grid-template-columns:minmax(0,1fr)}
+ .research-desk-hero figure{min-height:100px}
+ .research-desk .research-desk-actions{grid-template-columns:minmax(0,1fr)}
+ .research-desk-actions a{min-height:46px}
+ .research-desk .res-toolbar{gap:8px}
+}

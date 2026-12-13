@@ -1,0 +1,30 @@
+/* The authenticated director summary is visually distinct from login and existing forms. */
+.nabd-admin-page #app > .nad-hero{padding:clamp(16px,3.5vw,32px);background:linear-gradient(144deg,#142f45,#102538 70%);border-color:#27455b;border-bottom:3px solid #d4ad69;border-radius:6px}
+.nabd-admin-page #app > .nad-hero::after{display:none}
+.nabd-admin-page .nad-heading{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.nabd-admin-page .nad-heading h1{line-height:1.23;margin:3px 0!important}
+.nabd-admin-page #app > .nad-hero .nad-heading p{margin:0;color:#d7e1e7;font-size:.84rem;overflow-wrap:anywhere}
+.nabd-admin-page .nad-heading #logout{flex:none}
+.nabd-admin-page .nad-kicker{display:block;letter-spacing:.13em;font-size:.65rem;font-weight:800;color:#efd59e}
+.nabd-admin-page .nad-desk{border:1px solid #ddd6c6;border-top:3px solid #d4ad69;border-radius:4px;background:#fbf7ee;color:#172f42;padding:clamp(12px,2vw,18px)}
+.nabd-admin-page .nad-desk-heading{display:flex;justify-content:space-between;align-items:end;gap:6px 15px;margin-bottom:10px;flex-wrap:wrap}
+.nabd-admin-page .nad-desk-heading h2{margin:2px 0 0;color:#172f42;font-size:1.22rem}
+.nabd-admin-page .nad-desk-heading > span{font-size:.76rem;color:#4e6474}
+.nabd-admin-page #app > .nad-hero .nad-desk .nad-kicker{margin:0;color:#75485a;font-size:.64rem}
+.nabd-admin-page .nad-queues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nabd-admin-page .nad-queue{display:grid;align-content:start;gap:4px;min-width:0;padding:10px;text-align:start;border:1px solid #d8dcd9;border-inline-start:3px solid #286674;border-radius:4px;background:white;color:#183c52;cursor:pointer;font:inherit}
+.nabd-admin-page .nad-queue:nth-child(2){border-inline-start-color:#775068}
+.nabd-admin-page .nad-queue:nth-child(3){border-inline-start-color:#977333}
+.nabd-admin-page .nad-queue:hover{background:#f0f5f6;color:#123345}
+.nabd-admin-page .nad-queue > span{font-size:.88rem;font-weight:750}
+.nabd-admin-page .nad-queue > strong{font-size:.78rem;color:#314c5d}
+.nabd-admin-page .nad-queue > small{font-size:.73rem;color:#455a65}
+.nabd-admin-page #app > .nad-hero .nad-note{margin:9px 0 0;color:#723a30;font-size:.8rem}
+.nabd-admin-page #app :is(#claims,#feedback,#applications) h2{scroll-margin-top:18px}
+@media(max-width:610px){
+ .nabd-admin-page .nad-queues{grid-template-columns:minmax(0,1fr);gap:5px}
+ .nabd-admin-page .nad-queue{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:2px 5px;min-height:44px;padding:6px 8px}
+ .nabd-admin-page .nad-queue > span{font-size:.8rem}
+ .nabd-admin-page .nad-queue > strong{font-size:.71rem;text-align:end}
+ .nabd-admin-page .nad-queue > small{grid-column:1/-1;font-size:.68rem}
+}
