@@ -118,6 +118,7 @@
       const normalizeSearch = value => String(value ?? "").normalize("NFKC").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
     const search=normalizeSearch(($("res-search")?.value || ""));
       const filtered = papers.filter(p => search.split(" ").every(word=>normalizeSearch((p.title||"")+" "+(p.abstract||"")+" "+(p.author_name||"")).includes(word)));
+      if ($("res-order")?.value === "old") filtered.reverse();
       listing.replaceChildren();
       if (!filtered.length) {
         const p = document.createElement("p");
@@ -158,6 +159,7 @@
   }
   if (home || listing) {
     $("res-search")?.addEventListener("input", showPublic);
+    $("res-order")?.addEventListener("change", showPublic);
     fetchPublic();
     if (client && typeof client.channel === "function") {
       client.channel("nabd-research-news-v1").on("postgres_changes", {

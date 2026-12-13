@@ -89,7 +89,8 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
     await page.goto(new URL("login-portals.html",base).href); await lang("ar"); await within("Portal AR");
     const image=page.locator(".ne-portal-figure img");
     await page.waitForFunction(()=>document.querySelector(".ne-portal-figure img")?.naturalWidth>0);
-    assert.ok((await image.evaluate(img=>new URL(img.currentSrc).pathname)).endsWith(width<=700?"portal-learning-540.webp":"portal-learning-1080.webp"),"Responsive photo source");
+    assert.ok((await image.evaluate(img=>new URL(img.currentSrc).pathname)).endsWith(width<=700?"nabd-interior-campus-540.webp":"nabd-interior-campus.webp"),"Responsive photo source");
+    assert.deepEqual(await page.locator(".ni-hub-cards a").evaluateAll(links=>links.map(link=>link.getAttribute("href"))),["portal.html","research-news.html","scholarships.html","verify-certificate.html"]);
     const staffImage=page.locator(".ne-staff-image img");
     await staffImage.scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>document.querySelector(".ne-staff-image img")?.naturalWidth>0);
@@ -120,11 +121,11 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
     contentType:"application/javascript",
     body:`window.nabdSupabase={from(table){
       const row=id=>({id,title:id===1?"فرصة دراسية لطلبة العلوم الصحية في العام الأكاديمي المقبل":
-        "An editorial example with a longer headline for small-screen layout verification",description:"تعريف بالفرصة والمواعيد وشروط التقديم. ".repeat(8),
+        "An editorial example with a longer headline for small-screen layout verification",description:(id===1?"منحة دكتوراه بتمويل كامل. ":"منحة ماجستير بتمويل جزئي. ")+"تعريف بالفرصة والمواعيد وشروط التقديم. ".repeat(8),
         abstract:"Summary for the layout fixture. ".repeat(20),author_name:"Sample researcher",pdf_path:"fixture.pdf",
-        application_url:"https://example.org/application",published_at:"2026-11-17"});
+        application_url:"https://example.org/application",published_at:"2026-11-"+(19-id)});
       const q={select:()=>q,eq:()=>q,order:()=>q,limit:async()=>({
-        data:table==="nabd_research_papers"?[row(2)]:[row(1),row(2),row(3)],error:null})};return q;
+        data:table==="nabd_research_papers"?(location.pathname.endsWith("research-news.html")?[row(1),row(2)]:[row(2)]):[row(1),row(2),row(3)],error:null})};return q;
     }};`
    }));
    await page.goto(base);
@@ -149,6 +150,37 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    await page.waitForFunction(()=>{const t=document.querySelector("[data-scholarship-home]"),card=t.querySelectorAll(".sch-card")[1];return Math.abs(card.getBoundingClientRect().left-t.getBoundingClientRect().left)<3});
    assert.equal(await grants.nth(1).locator("a").getAttribute("href"),"https://example.org/application");
    await within("Published discovery feeds");
+   const artwork=async()=> {
+    await page.waitForFunction(()=>document.querySelector(".ni-public-art img")?.naturalWidth>0);
+    const shape=await page.evaluate(()=>{
+      const hero=document.querySelector(".sch-hero").getBoundingClientRect();
+      const image=document.querySelector(".ni-public-art").getBoundingClientRect();
+      const copy=document.querySelector(".ni-public-copy").getBoundingClientRect();
+      return {hero:hero.height,image:image.height,below:image.top>=copy.bottom-2};
+    });
+    assert.ok(shape.hero<550&&shape.image>=100,"Compact hero with loaded artwork");
+    assert.equal(shape.below,width<=760,"Artwork stacks below copy only on narrow screens");
+   };
+   await page.goto(new URL("research-news.html",base).href);
+   await page.locator("[data-research-list] article").nth(1).waitFor();
+   await artwork(); await within("Public research");
+   await page.selectOption("#res-order","old");
+   assert.match(await page.locator("[data-research-list] h3").first().innerText(),/editorial/);
+   await page.fill("#res-search","فرصة");
+   assert.equal(await page.locator("[data-research-list] article").count(),1);
+   assert.equal(await page.locator("[data-research-list] .res-read-btn").count(),1);
+   await snap("interior-research");
+   await page.goto(new URL("scholarships.html",base).href);
+   await page.locator("[data-scholarship-list] article").nth(2).waitFor();
+   await artwork(); await within("Public scholarships");
+   await page.selectOption("#sch-degree","doctorate");
+   await page.selectOption("#sch-funding","full");
+   assert.equal(await page.locator("[data-scholarship-list] article").count(),1);
+   assert.equal(await page.locator("[data-scholarship-list] article a").getAttribute("href"),"https://example.org/application");
+   await page.selectOption("#sch-funding","partial");
+   assert.equal(await page.locator("[data-scholarship-list] article").count(),0);
+   assert.match(await page.locator("[data-scholarship-list]").innerText(),/لا توجد نتائج/);
+   await snap("interior-scholarships");
    await page.close(); console.log("PASS responsive homepage and published discovery feeds at "+width+"px");
   }
  } finally {await browser.close()}
