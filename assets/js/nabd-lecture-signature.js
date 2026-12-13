@@ -16,7 +16,13 @@ function art(course,item,lang){const title=(item.title+" "+item.reference).toLow
 }
 function pageRows(rows,page){const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE)),index=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));return {rows:rows.slice(index*PAGE_SIZE,(index+1)*PAGE_SIZE),page:index,pages};}
 function entries(courses,paths){return courses.flatMap(course=>["ar","en"].flatMap(lang=>{const path=paths[course.slug]?.[lang];return (path?.items||[]).map((item,index)=>({key:JSON.stringify([String(course.id),lang,index]),course,lang,path,item,index}));}));}
-function filter(rows,{query="",course="",language="",mode="all"}={}){const q=String(query).trim().toLowerCase().normalize("NFKC");return rows.filter(r=>(!course||String(r.course.id)===course)&&(!language||r.lang===language)&&(mode!=="primary"||r.item.primary===true)&&(mode!=="recorded"||r.item.kind==="video"&&r.item.metadataVerified===true)&&(!q||[r.item.title,r.item.reference,r.item.teacher||r.path.teacher,r.course.title_ar,r.course.title_en].join(" ").toLowerCase().normalize("NFKC").includes(q)));}
+function searchKey(value){return String(value??"").normalize("NFKC").toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").trim();}
+function filter(rows,{query="",course="",language="",mode="all"}={}){
+ const words=searchKey(query).split(/\s+/).filter(Boolean);
+ return rows.filter(r=>(!course||String(r.course.id)===course)&&(!language||r.lang===language)&&
+   (mode!=="primary"||r.item.primary===true)&&(mode!=="recorded"||r.item.kind==="video"&&r.item.metadataVerified===true)&&
+   (!words.length||words.every(word=>searchKey([r.item.title,r.item.reference,r.item.teacher||r.path.teacher,r.course.title_ar,r.course.title_en].join(" ")).includes(word))));
+}
 function mount(host,original,courses,valid,lang){clear();if(!host||!original||!valid())return;
  const ar=lang==="ar",t=(a,e)=>ar?a:e,rows=entries(courses,root.NABDStudyPaths||{}),saved=new Set(),opened=new Set(),recent=[];let mode="all",page=0;
  const n=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x;};
@@ -24,22 +30,38 @@ function mount(host,original,courses,valid,lang){clear();if(!host||!original||!v
  const link=(txt,url,cls="nls-btn")=>{const a=n("a",cls,txt);a.href=url;return a;};
  const titleOf=r=>r.item.module==="embryology"?t("علم الأجنة · ضمن التشريح","Embryology · within anatomy"):(ar?r.course.title_ar||r.course.title_en:r.course.title_en||r.course.title_ar);
  const shell=n("section","nls-shell");shell.dir=ar?"rtl":"ltr";shell.setAttribute("aria-label",t("محاضرات نبض","NABD Lectures"));
- const hero=n("header","nls-banner"),brand=n("div","nls-banner-title");brand.append(n("small","","NABD ACADEMY · LECTURE STUDIO"),n("h2","",t("محاضرات نبض","NABD Lectures")),n("strong","",t("NABD Lectures","محاضرات نبض")),n("p","",t("منصة المحاضرات الطبية المتكاملة","Integrated medical lecture platform")));hero.append(brand,n("div","nls-ecg",""));shell.append(hero);
- const layout=n("div","nls-layout"),side=n("aside","nls-side"),main=n("div","nls-main");layout.append(side,main);shell.append(layout);
+ const hero=n("header","nls-banner"),brand=n("div","nls-banner-title");
+ brand.append(n("small","","NABD / LECTURE INDEX"),n("h2","",t("فهرس المحاضرات","Lecture index")),
+   n("p","",t("اعثر على مورد المساق حسب العنوان أو اللغة. ستجد مواد المحاضر المنشورة في قسم مستقل.","Find course resources by title or language. Published lecturer materials have their own section.")));
+ hero.append(brand);shell.append(hero);
+ const layout=n("div","nls-layout"),side=n("div","nls-side"),main=n("div","nls-main");
+ const extras=n("details","nls-extra"),extraTitle=n("summary","",t("موارد إضافية ونشاط هذه الجلسة","Extra resources and session activity"));
+ extras.append(extraTitle,side);layout.append(main,extras);shell.append(layout);
  const sideBox=(title)=>{const s=n("section","nls-panel");s.append(n("h3","",title));side.append(s);return s;};
- const progressBox=sideBox(t("تقدّمك في المحاضرات","Lecture progress")),progress=n("progress","");progress.max=Math.max(1,rows.length);progress.value=0;progress.setAttribute("aria-label",t("المصادر المفتوحة هذه الجلسة","Sources opened this session"));const progressText=n("p","");progressBox.append(progress,progressText,n("small","",t("فتح المصدر لا يعني إكمال المحاضرة.","Opening a source is not lecture completion.")));
+ const progressBox=sideBox(t("المصادر المفتوحة في هذه الجلسة","Sources opened in this session")),progress=n("progress","");progress.max=Math.max(1,rows.length);progress.value=0;progress.setAttribute("aria-label",t("المصادر المفتوحة هذه الجلسة","Sources opened this session"));const progressText=n("p","");progressBox.append(progress,progressText,n("small","",t("فتح المصدر لا يعني إكمال المحاضرة.","Opening a source is not lecture completion.")));
  const schedule=sideBox(t("الجدول القادم","Upcoming schedule"));schedule.append(n("p","",t("المواعيد المنشورة والمؤكدة في الحرم.","Confirmed published sessions in campus.")),link(t("عرض كامل الجدول ↗","View schedule ↗"),"nabd-campus.html#sessions"));
  const savedBox=sideBox(t("محاضراتي المحفوظة","Saved lectures")),savedList=n("div","nls-mini");savedBox.append(savedList,n("small","",t("الحفظ لهذه الجلسة فقط.","Saved for this session only.")));
  const activityBox=sideBox(t("النشاط الأخير","Recent activity")),recentList=n("div","nls-mini");activityBox.append(recentList);
- const featured=n("div","nls-feature"),toolbar=n("div","nls-tabs"),filters=n("div","nls-filters"),grid=n("div","nls-grid"),message=n("p","nls-status");message.setAttribute("role","status");main.append(featured,toolbar,filters,message,grid);
- const tabButtons=[];for(const [id,a,e] of [["all","الكل","All"],["primary","المصادر الأساسية","Primary sources"],["course","محاضرات المساق","Course lectures"],["recorded","المسجلة","Recorded"],["saved","المحفوظة","Saved"]]){const b=button(t(a,e),()=>{mode=id;page=0;draw()},"nls-tab");b.setAttribute("aria-pressed",String(id==="all"));tabButtons.push([id,b]);toolbar.append(b);}
- toolbar.append(link(t("المحاضرات الدولية ↗","International ↗"),"nabd-campus.html#sessions","nls-tab"),link(t("القادمة ↗","Upcoming ↗"),"nabd-campus.html#sessions","nls-tab"));
+ const toolbar=n("div","nls-tabs"),filters=n("div","nls-filters"),grid=n("div","nls-grid"),message=n("p","nls-status");
+ message.setAttribute("role","status");grid.tabIndex=-1;grid.setAttribute("aria-label",t("نتائج فهرس المحاضرات","Lecture index results"));
+ const sourceNote=n("p","nls-source-note",t("هذه مصادر خارجية مقترحة، وليست تسجيلات نبض.","Suggested external sources, not NABD recordings."));
+ main.append(filters,toolbar,sourceNote,message,grid);
+ const tabButtons=[];for(const [id,a,e] of [["all","الكل","All"],["primary","المصادر الأساسية","Primary sources"],["recorded","فيديوهات موثقة","Documented videos"],["saved","المحفوظة","Saved"]]){
+  const b=button(t(a,e),()=>{mode=id;page=0;draw()},"nls-tab");b.setAttribute("aria-pressed",String(id==="all"));tabButtons.push([id,b]);toolbar.append(b);
+ }
  const search=n("input","");search.type="search";search.placeholder=t("ابحث في المحاضرات…","Search lectures…");search.setAttribute("aria-label",search.placeholder);search.maxLength=150;
  const select=(label,options)=>{const s=n("select","");s.setAttribute("aria-label",label);for(const [v,l] of options){const o=n("option","",l);o.value=v;s.append(o);}return s;};
  const courseSelect=select(t("الدورة","Course"),[["",t("جميع دوراتي","All my courses")],...courses.map(c=>[String(c.id),ar?c.title_ar||c.title_en:c.title_en||c.title_ar])]);
  const language=select(t("لغة المحاضرة","Lecture language"),[["",t("كل اللغات","All languages")],["ar","العربية"],["en","English"]]);
  filters.append(search,courseSelect,language);for(const x of [search,courseSelect,language])x.addEventListener(x===search?"input":"change",()=>{page=0;draw()});
- function image(r,cls){const file=art(r.course,r.item,r.lang),wrap=n("div",cls+" nls-cover");wrap.dataset.theme=r.course.slug||"general";const caption=n("div","nls-cover-caption");caption.append(n("small","","NABD / "+String(r.index+1).padStart(2,"0")),n("strong","",r.item.title));if(file){const img=n("img","");img.src="atlas/media-hd/"+file;img.alt=t("صورة مرجعية تعليمية","Educational reference illustration");img.loading="lazy";img.decoding="async";img.width=600;img.height=360;img.addEventListener("error",()=>{img.remove();wrap.classList.add("nls-art-fallback")});const attribution=link(credits[file],"https://commons.wikimedia.org/wiki/File:"+sources[file],"nls-credit");attribution.target="_blank";attribution.rel="noopener noreferrer";wrap.append(img,attribution);wrap.classList.add("nls-reference-cover");}else{wrap.classList.add("nls-typographic");wrap.append(n("span","nls-cover-symbol",({"medical-terminology":"Aa","general-anatomy":"✚","physiology":"∿","biochemistry":"⬡","pathology":"◈"})[r.course.slug]||"✦"));}wrap.append(caption);return wrap;}
+ function image(r,file){
+  const wrap=n("figure","nls-reference");
+  const img=n("img","");img.src="atlas/media-hd/"+file;img.alt=t("صورة مرجعية تعليمية","Educational reference illustration");
+  img.loading="lazy";img.decoding="async";img.width=600;img.height=360;
+  img.addEventListener("error",()=>wrap.remove());
+  const caption=n("figcaption",""),attribution=link(credits[file],"https://commons.wikimedia.org/wiki/File:"+sources[file],"nls-credit");
+  attribution.target="_blank";attribution.rel="noopener noreferrer";caption.append(attribution);wrap.append(img,caption);return wrap;
+ }
  function open(r){
   if(!valid())return;
   const target=[...original.querySelectorAll(".nsc-lesson[data-nsc-course]")].find(x=>x.dataset.nscCourse===String(r.course.id)&&x.dataset.nscLanguage===r.lang&&x.dataset.nscIndex===String(r.index));
@@ -50,12 +72,52 @@ function mount(host,original,courses,valid,lang){clear();if(!host||!original||!v
   if(trigger.dispatchEvent(request))return;
   opened.add(r.key);recent.splice(0,recent.length,...[r.key,...recent.filter(k=>k!==r.key)].slice(0,5));drawSide();
  }
- function save(r){if(saved.has(r.key))saved.delete(r.key);else saved.add(r.key);draw();}
+ function save(r){
+  if(saved.has(r.key))saved.delete(r.key);else saved.add(r.key);draw();
+  const again=[...grid.querySelectorAll("[data-nls-save]")].find(el=>el.dataset.nlsSave===r.key);
+  (again||tabButtons.find(([id])=>id===mode)?.[1])?.focus({preventScroll:true});
+ }
  function meta(r){return r.item.embedAllowed===false?t("عرض من المصدر","Watch at source"):r.item.kind==="video"&&r.item.metadataVerified===true?t("فيديو موثق","Documented video"):r.item.kind==="series"?t("قائمة تشغيل","Playlist"):r.item.kind==="directory"?t("فهرس المصدر","Source directory"):t("رابط تعليمي","Learning link");}
- function details(r,large=false){const box=n("div","nls-copy");box.append(n("small","nls-status-tag",(r.item.primary?t("المصدر الأساسي · ","Primary source · "):"")+meta(r)),n(large?"h3":"h4","",r.item.title),n("span","nls-course",titleOf(r)),n("p","nls-teacher","◉ "+(r.item.teacher||r.path.teacher)),n("p","nls-meta",(r.lang==="ar"?"العربية":"English")+" · "+(r.item.durationSeconds?root.NABDClassroom.durationLabel(r.item.durationSeconds):t("المدة غير موثقة","Duration unverified"))));const actions=n("div","nls-actions");actions.append(button(r.item.embedAllowed===false?t("خيارات المصدر","Source options"):t("▶ مشاهدة","▶ Watch"),()=>open(r),"nls-btn nls-primary"),button(saved.has(r.key)?t("✓ محفوظ","✓ Saved"):t("☆ حفظ","☆ Save"),()=>save(r)),link(t("المصدر ↗","Source ↗"),r.item.source));actions.lastChild.target="_blank";actions.lastChild.rel="noopener noreferrer";box.append(actions);return box;}
+ function details(r){
+  const copy=n("div","nls-copy"),heading=n("div","nls-title-line");
+  heading.append(n("h3","",r.item.title),n("span","nls-status-tag",meta(r)));
+  if(r.item.primary)heading.append(n("span","nls-primary-tag",t("مصدر أساسي","Primary source")));
+  const parts=[titleOf(r),r.item.teacher||r.path.teacher,r.lang==="ar"?"العربية":"English",r.item.durationSeconds?root.NABDClassroom.durationLabel(r.item.durationSeconds):t("المدة غير موثقة","Duration unverified")];
+  copy.append(heading,n("p","nls-meta",parts.filter(Boolean).join(" · ")));
+  const actions=n("div","nls-actions"),watch=button(r.item.embedAllowed===false?t("خيارات المصدر","Source options"):t("▶ مشاهدة","▶ Watch"),()=>open(r),"nls-btn nls-primary");
+  const pin=button(saved.has(r.key)?t("✓ محفوظ","✓ Saved"):t("☆ حفظ","☆ Save"),()=>save(r));pin.dataset.nlsSave=r.key;pin.setAttribute("aria-pressed",String(saved.has(r.key)));
+  const source=link(t("المصدر ↗","Source ↗"),r.item.source);source.target="_blank";source.rel="noopener noreferrer";
+  actions.append(watch,pin,source);copy.append(actions);return copy;
+ }
  function drawSide(){progress.value=opened.size;progressText.textContent=opened.size+" / "+rows.length+" "+t("مصدر مفتوح هذه الجلسة","sources opened this session");for(const [list,keys,empty] of [[savedList,[...saved],t("لا توجد محاضرات محفوظة.","No saved lectures.")],[recentList,recent,t("لا يوجد نشاط بعد.","No activity yet.")]]){list.replaceChildren();if(!keys.length)list.append(n("p","",empty));for(const key of keys.slice(0,3)){const r=rows.find(x=>x.key===key);if(r)list.append(button(r.item.title,()=>open(r),"nls-mini-button"));}}}
- function draw(){if(!valid())return;for(const [id,b] of tabButtons)b.setAttribute("aria-pressed",String(mode===id));const visible=filter(rows,{query:search.value,course:courseSelect.value,language:language.value,mode}).filter(r=>mode!=="saved"||saved.has(r.key));featured.replaceChildren();grid.replaceChildren();const first=visible[0];featured.hidden=!first||page!==0;if(first&&page===0){const visual=image(first,"nls-feature-art");featured.append(visual,details(first,true));}message.textContent=visible.length+" "+t("مصدر تعليمي مطابق · مصادر خارجية مقترحة، وليست تسجيلات نبض","matching study sources · suggested external materials, not NABD recordings");const listing=pageRows(visible,page);page=listing.page;pager.replaceChildren();if(listing.pages>1){const prev=button(t("السابق","Previous"),()=>{page--;draw()});prev.disabled=page===0;const next=button(t("التالي","Next"),()=>{page++;draw()});next.disabled=page===listing.pages-1;pager.append(prev,n("span","",t("صفحة ","Page ")+(page+1)+" / "+listing.pages),next);}for(const r of listing.rows){const card=n("article","nls-card");card.append(image(r,"nls-art"),details(r));grid.append(card);}if(!visible.length)grid.append(n("p","",t("لا توجد مصادر مطابقة.","No matching sources.")));drawSide();}
- const pager=n("nav","nls-pagination");pager.setAttribute("aria-label",t("صفحات المحاضرات","Lecture pages"));main.append(pager);const resources=n("section","nls-resources");resources.append(n("h3","",t("موارد المحاضرة","Lecture resources")),button(t("مواد المحاضر المنشورة","Published course materials"),()=>{materials.open=true;materials.scrollIntoView({block:"start"})}),link(t("نماذج ثلاثية الأبعاد","3D models"),"atlas/"),link(t("الحالات السريرية","Clinical cases"),"atlas/clinical-hub.html"),link(t("الاختبارات","Quizzes"),"#mdl-exams-section"),link(t("البصمة المعرفية","Medical DNA"),"learning/nexus-lab.html#medical-dna"));main.append(resources);host.append(shell);const materials=n("details","nls-materials");materials.append(n("summary","",t("مواد المحاضر المنشورة · افتح عند الحاجة","Published course materials · open when needed")));original.before(materials);materials.append(original);if(rows.length)original.classList.add("nls-original-catalog");selectCourse=id=>{if(!valid()||!courses.some(c=>String(c.id)===String(id)))return false;courseSelect.value=String(id);mode="course";page=0;draw();host.scrollIntoView({block:"start"});return true;};draw();cleanup=()=>{shell.remove();original.classList.remove("nls-original-catalog");materials.before(original);materials.remove();saved.clear();opened.clear();recent.length=0;};}
+ function draw(){
+  if(!valid())return;
+  for(const [id,b] of tabButtons)b.setAttribute("aria-pressed",String(mode===id));
+  const visible=filter(rows,{query:search.value,course:courseSelect.value,language:language.value,mode}).filter(r=>mode!=="saved"||saved.has(r.key));
+  message.textContent=visible.length+" "+t("مورد تعليمي","study resources");
+  const listing=pageRows(visible,page);page=listing.page;grid.replaceChildren();pager.replaceChildren();
+  for(const [i,r] of listing.rows.entries()){
+   const card=n("article","nls-card"),number=n("span","nls-index",String(page*PAGE_SIZE+i+1).padStart(2,"0"));number.setAttribute("aria-hidden","true");
+   card.append(number,details(r));const file=art(r.course,r.item,r.lang);if(file)card.append(image(r,file));grid.append(card);
+  }
+  if(!visible.length)grid.append(n("p","nls-empty",t("لا توجد مصادر مطابقة. جرّب تغيير الفلاتر.","No matching sources. Try changing the filters.")));
+  const go=delta=>{page+=delta;draw();grid.focus({preventScroll:true});grid.scrollIntoView({block:"start"});};
+  if(listing.pages>1){
+   const prev=button(t("السابق","Previous"),()=>go(-1)), next=button(t("التالي","Next"),()=>go(1));prev.disabled=page===0;next.disabled=page===listing.pages-1;
+   pager.append(prev,n("span","",t("صفحة ","Page ")+(page+1)+" / "+listing.pages),next);
+  }
+  drawSide();
+ }
+ const pager=n("nav","nls-pagination");pager.setAttribute("aria-label",t("صفحات المحاضرات","Lecture pages"));main.append(pager);
+ const materials=n("details","nls-materials");materials.append(n("summary","",t("مواد المحاضر المنشورة","Published course materials")));original.before(materials);materials.append(original);
+ const resources=n("section","nls-resources");
+ resources.append(n("h3","",t("روابط الدراسة","Study links")),button(t("مواد المحاضر المنشورة","Published course materials"),()=>{materials.open=true;materials.scrollIntoView({block:"start"})}),link(t("نماذج ثلاثية الأبعاد","3D models"),"atlas/"),link(t("الحالات السريرية","Clinical cases"),"atlas/clinical-hub.html"),link(t("الاختبارات","Quizzes"),"#mdl-exams-section"),link(t("البصمة المعرفية","Medical DNA"),"learning/nexus-lab.html#medical-dna"));
+ extras.append(resources);host.append(shell);
+ if(rows.length)original.classList.add("nls-original-catalog");
+ selectCourse=id=>{if(!valid()||!courses.some(c=>String(c.id)===String(id)))return false;courseSelect.value=String(id);mode="all";page=0;draw();host.scrollIntoView({block:"start"});return true;};
+ draw();
+ cleanup=()=>{shell.remove();original.classList.remove("nls-original-catalog");materials.before(original);materials.remove();saved.clear();opened.clear();recent.length=0;};
+}
 function clear(){cleanup();cleanup=()=>{};selectCourse=()=>false;}
 const api={entries,filter,art,pageRows,mount,clear,focusCourse:id=>selectCourse(id)};if(typeof module==="object"&&module.exports)module.exports=api;else root.NABDLectureSignature=Object.freeze(api);
 })(typeof window!=="undefined"?window:globalThis);
