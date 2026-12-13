@@ -21,3 +21,39 @@ test("all studio languages have complete scripted scenarios and bilingual object
   }
  }
 });
+
+const catalog=require("../assets/js/lingua-dialogue-catalog.js");
+test("1,000 distinct two-turn conversations in each language; 50 scenarios in each of 20 topics",()=>{
+ assert.equal(catalog.scenes.length,1000);
+ assert.equal(catalog.lookup.size,1000);
+ for(const ch of catalog.chapters){
+  const items=catalog.find("",ch.id,"en");
+  assert.equal(items.length,50);
+  for(const skill of ["intent","can","timing","help","change"])assert.equal(items.filter(s=>s.skillId===skill).length,10);
+ }
+ for(const [code] of catalog.locales){
+  const signatures=new Set();
+  for(const [i,item] of catalog.scenes.entries()){
+   assert.equal(item.serial,i+1);
+   const lines=catalog.dialogue(item,code);
+   assert.equal(lines.length,3);
+   for(const turn of lines.slice(0,2)){
+    assert.equal(turn.length,2);
+    assert.ok(turn.every(v=>typeof v==="string"&&!!v.trim()&&!v.includes("%s")));
+   }
+   assert.ok(lines[2].length>5);
+   signatures.add(JSON.stringify(lines));
+  }
+  assert.equal(signatures.size,1000,code);
+  for(const [i,original] of scenes.entries()){
+   assert.deepEqual(catalog.dialogue(catalog.scenes[catalog.lookup.get(original.id)],code),scripts[code][i]);
+  }
+ }
+});
+test("directory matches bilingual titles, target-language terms and Arabic digits",()=>{
+ for(const digits of ["1000","١٠٠٠","۱۰۰۰"])assert.deepEqual(catalog.find(digits,"services","en").map(s=>s.id),["services-10-change"]);
+ assert.equal(catalog.find("١٠٠٠","home","en").length,0);
+ assert.ok(catalog.find("مفقوداتي","services","en").length>=5);
+ assert.ok(catalog.find("OBJETOS PERDIDOS","services","es").length>=5);
+ assert.equal(catalog.find("   ","","en").length,1000);
+});

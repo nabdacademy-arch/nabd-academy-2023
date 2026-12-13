@@ -1,15 +1,22 @@
 /* Scripted practice; no account, transcript storage, or academy audio uploads. */
 (function(){
 "use strict";
-const host=document.getElementById("lingua-dialogue-app"), data=window.NABDLinguaDialogues;
-const locales=window.NABDLinguaCurriculum?.locales;
-if(!host||!data||!locales)return;
-const {scenes,scripts}=data;
-const preferred=()=>new URLSearchParams(location.search).get("course");
-let code=Object.hasOwn(scripts,preferred())?preferred():"en", scene=0, replies=[], draft="", modelOpen=false, recognition=null, timer=null, statusCode="";
+const host=document.getElementById("lingua-dialogue-app"), data=window.NABDLinguaDialogueCatalog;
+if(!host||!data)return;
+const {scenes,locales,lookup,chapters,dialogue,find}=data;
+const urlParams=()=>new URLSearchParams(location.search);
+const preferred=()=>urlParams().get("course");
+const known=value=>locales.some(l=>l[0]===value);
+const requested=urlParams().get("chatLang");
+let code=known(requested)?requested:known(preferred())?preferred():"en";
+let scene=lookup.get(urlParams().get("scenario"))??lookup.get("cafe");
+let replies=[], draft="", modelOpen=false, recognition=null, timer=null, statusCode="";
+let catalogOpen=false, term="", chapter="", page=0;
+const perPage=8;
 let input, hint, mic, send, status, log, closing;
 const t=(ar,en)=>document.documentElement.lang==="en"?en:ar;
-const current=()=>scenes[scene], script=()=>scripts[code][scene], locale=()=>locales.find(l=>l[0]===code)[3];
+const current=()=>scenes[scene], script=()=>dialogue(current(),code), locale=()=>locales.find(l=>l[0]===code)[3];
+const number=value=>new Intl.NumberFormat(t("ar-u-nu-arab","en"),{useGrouping:false}).format(value);
 const messages={
  listening:["عم بسمعك… تكلّم الآن.","Listening… speak now."],
  captured:["راجع النص وعدّله إذا لزم، ثم اضغط إرسال.","Check or edit the transcript, then press Send."],
@@ -93,21 +100,72 @@ function bubble(kind,value){
  if(kind!=="learner")n.append(btn(t("استمع","Listen"),()=>speak(value),"dialogue-btn dialogue-audio"));
  return n;
 }
+function rememberRoute(){
+ try{
+  const url=new URL(location.href);url.searchParams.set("scenario",current().id);url.searchParams.set("chatLang",code);
+  history.replaceState(null,"",url);
+ }catch{}
+}
 function reset(nextCode=code,nextScene=scene){
- stopListening();stopAudio();code=nextCode;scene=nextScene;replies=[];modelOpen=false;draft="";statusCode="";render();
+ stopListening();stopAudio();code=nextCode;scene=nextScene;replies=[];modelOpen=false;draft="";statusCode="";
+ live.textContent="";rememberRoute();render();
+}
+function openScene(index){
+ if(index!==scene)reset(code,index);
+ const title=host.querySelector(".dialogue-current");
+ title?.focus({preventScroll:true});title?.scrollIntoView({block:"nearest"});
 }
 function selectField(label,entries,value,change){
  const box=el("label",label), select=el("select");
  for(const [key,name] of entries){const option=el("option",name);option.value=key;select.append(option);}
- select.value=value;select.addEventListener("change",()=>{change(select.value);host.querySelectorAll("select")[label===t("اللغة","Language")?0:1]?.focus();});
+ select.value=value;select.addEventListener("change",()=>change(select.value));
  box.append(select);return box;
+}
+function directory(){
+ const panel=el("details",undefined,"dialogue-directory");panel.open=catalogOpen;
+ panel.addEventListener("toggle",()=>{if(panel.isConnected)catalogOpen=panel.open;});
+ panel.append(el("summary",t("دليل المواقف · ","Scenario directory · ")+number(scenes.length)));
+ const filters=el("div",undefined,"dialogue-controls");
+ const label=el("label",t("ابحث بالاسم أو الرقم","Search by name or number")), box=el("input");
+ box.type="search";box.value=term;box.maxLength=100;label.append(box);
+ filters.append(label,selectField(t("الموضوع","Topic"),[["",t("كل المواضيع","All topics")],...chapters.map(c=>[c.id,t(c.ar,c.en)])],chapter,value=>{chapter=value;page=0;draw();}));
+ const count=el("p",undefined,"dialogue-result-count");count.setAttribute("role","status");
+ const rows=el("div",undefined,"dialogue-results"), nav=el("div",undefined,"dialogue-page-nav");
+ panel.append(filters,count,rows,nav);
+ function draw(focus){
+  const results=find(term,chapter,code);
+  const last=Math.max(0,Math.ceil(results.length/perPage)-1);page=Math.min(page,last);
+  rows.replaceChildren();nav.replaceChildren();
+  count.textContent=results.length?t("عدد النتائج: ","Results: ")+number(results.length):t("لا نتائج. جرّب كلمة أخرى أو أزل تصفية الموضوع.","No results. Try another search or clear the topic.");
+  for(const item of results.slice(page*perPage,(page+1)*perPage)){
+   const action=btn(t(...item.label),()=>openScene(lookup.get(item.id)));
+   action.prepend(el("span",number(item.serial),"dialogue-number"));
+   if(item.id===current().id)action.setAttribute("aria-current","true");
+   rows.append(action);
+  }
+  if(last>0){
+   const prev=btn(t("الصفحة السابقة","Previous page"),()=>{page--;draw("prev");});
+   const next=btn(t("الصفحة التالية","Next page"),()=>{page++;draw("next");});
+   prev.disabled=page===0;next.disabled=page===last;
+   nav.append(prev,el("span",number(page+1)+" / "+number(last+1)),next);
+   if(focus)(focus==="prev"&&!prev.disabled||next.disabled?prev:next).focus();
+  }
+ }
+ box.addEventListener("input",()=>{term=box.value;page=0;draw();});
+ draw();
+ return panel;
 }
 function render(){
  const turns=script(), max=turns.length-1, done=replies.length===max;
  const controls=el("div",undefined,"dialogue-controls");
- controls.append(selectField(t("اللغة","Language"),locales.map(([key,name])=>[key,name]),code,next=>reset(next,scene)),
-  selectField(t("الموقف","Scenario"),scenes.map((s,i)=>[String(i),t(...s.label)]),String(scene),next=>reset(code,Number(next))));
- controls.append(btn(t("ابدأ من جديد","Restart"),()=>{reset();input?.focus();}));
+ controls.append(selectField(t("اللغة","Language"),locales.map(([key,name])=>[key,name]),code,next=>{
+  page=0;reset(next,scene);host.querySelector("select")?.focus();
+ }),btn(t("ابدأ من جديد","Restart"),()=>{reset();input?.focus();}));
+ const title=el("h3",number(current().serial)+" · "+t(...current().label),"dialogue-current");title.tabIndex=-1;
+ const nav=el("div",undefined,"dialogue-scene-nav");
+ const prev=btn(t("الموقف السابق","Previous scenario"),()=>openScene(scene-1));
+ const next=btn(t("الموقف التالي","Next scenario"),()=>openScene(scene+1));
+ prev.disabled=scene===0;next.disabled=scene===scenes.length-1;nav.append(prev,next);
  log=el("ol",undefined,"dialogue-log");
  log.tabIndex=0;log.setAttribute("aria-label",t("سجل المحادثة","Conversation transcript"));
  for(let i=0;i<=replies.length;i++){
@@ -119,7 +177,7 @@ function render(){
  input=null;mic=null;send=null;hint=null;closing=null;
  if(done){
   closing=el("p",t(...messages.complete),"dialogue-task");closing.tabIndex=-1;
-  feedback.append(closing,btn(t("الموقف التالي","Next scenario"),()=>{reset(code,(scene+1)%scenes.length);input.focus();}));
+  feedback.append(closing);
  }else{
   const step=replies.length;
   const task=el("p",t(...current().steps[step]),"dialogue-task");task.id="dialogue-task";
@@ -157,13 +215,13 @@ function render(){
  if(!window.SpeechRecognition&&!window.webkitSpeechRecognition&&!done){
   const note=el("p",t(...messages.unsupported),"dialogue-privacy dialogue-mic-note");feedback.append(note);
  }
- contents.append(log,feedback);host.replaceChildren(controls,contents,privacy,live);setStatus(statusCode);updateControls();
+ contents.append(log,feedback);host.replaceChildren(controls,directory(),title,nav,contents,privacy,live);setStatus(statusCode);updateControls();
 }
 const live=el("span",undefined,"dialogue-sr");live.setAttribute("aria-live","polite");live.setAttribute("aria-atomic","true");
 document.addEventListener("click",e=>{
  if(!e.target.closest("[data-dialogue-entry]"))return;
  const next=e.target.closest("[data-dialogue-entry]").dataset.dialogueEntry||preferred();
- if(Object.hasOwn(scripts,next)&&next!==code)reset(next,scene);
+ if(known(next)&&next!==code)reset(next,scene);
 });
 window.addEventListener("pagehide",()=>{stopListening();stopAudio();setStatus("");});
 new MutationObserver(()=>{stopListening();setStatus("");render();}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
