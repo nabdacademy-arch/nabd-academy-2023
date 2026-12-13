@@ -21,6 +21,7 @@ const client={auth:{getUser:async()=>({data:{user:enabled?{id:"fixture-dir",emai
   assert.equal(new URL(p.url()).hash,"#ql-manage");
   await p.locator("#quality-desk-extras summary").click();
   await p.locator("#quality-desk-tools .nx-workspace").waitFor();
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Entire quality page fits the viewport");
   await p.close();
   console.log("Quality desk: authorized-only local navigation at "+width+"px");
  }}finally{await b.close()}

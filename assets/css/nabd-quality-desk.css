@@ -12,3 +12,7 @@
 #quality-desk-extras summary{cursor:pointer;font-weight:700;min-height:38px}
 .ql-site :is(#ql-manage,#ql-smart-exam,#ql-builder,#ql-paper-import,#ql-preview,#ql-proctor-panel){scroll-margin-top:20px}
 @media(max-width:680px){.quality-desk-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.quality-desk-actions a{font-size:.83rem;padding:7px}.quality-desk-actions small{font-size:.69rem}}
+/* A native file picker can exceed one grid column on narrow phones. */
+@media(max-width:430px){
+ #ql-config input[type=file]{min-inline-size:0;width:100%;max-width:100%}
+}
