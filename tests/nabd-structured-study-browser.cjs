@@ -1,5 +1,5 @@
 const {chromium}=require("playwright"),assert=require("node:assert/strict");
-(async()=>{const browser=await chromium.launch();try{
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:["--no-sandbox"]});try{
  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  await page.setContent('<!doctype html><html lang="ar" dir="rtl"><meta name="viewport" content="width=device-width,initial-scale=1"><body><main id="study"></main></body></html>');
