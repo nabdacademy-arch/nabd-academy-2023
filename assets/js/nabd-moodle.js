@@ -106,7 +106,7 @@ async function authenticate(){
  try{path=await window.NABDAcademicPath.get(db,user);}catch{path=undefined;}
  if(!path){
    window.NABDMoodleNews?.stop();
-   state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();renderRecommendations(null);
+   enrolling.clear();state.user=null;state.profile=null;state.academicPath=null;clearLectureArea();renderRecommendations(null);
    $("mdl-app").hidden=true;$("mdl-denied").hidden=true;$("mdl-login").hidden=true;
    $("mdl-path-setup").hidden=false;
    resetCourseFilters();
@@ -178,7 +178,8 @@ $("mdl-path-sign-out").addEventListener("click",signOut);
 $("mdl-path-retry").addEventListener("click",()=>authenticate().catch(()=>{}));
 $("mdl-refresh").addEventListener("click",()=>refreshAll(true));
 $("mdl-language").addEventListener("click",()=>applyLanguage(state.language==="ar"?"en":"ar"));
-let lastSuccessfulRefresh=null,unlockRefresh=false;
+let lastSuccessfulRefresh=null,unlockRefresh=false,enrollmentRevision=0;
+const enrolling=new Map();
 document.addEventListener("nabd:exam-unlocked",async()=>{
  const owner=state.user;
  if(!owner||unlockRefresh||$("mdl-app").hidden)return;
@@ -193,6 +194,7 @@ document.addEventListener("nabd:exam-unlocked",async()=>{
 async function refreshAll(manual=false){
  if(!state.user||state.loading)return;
  const owner=state.user;
+ const startedRevision=enrollmentRevision;
  state.loading=true;$("mdl-refresh").disabled=true;
  if(manual)notice("mdl-load-message",t("جارٍ تحديث بيانات حسابك…","Refreshing your account data…"));
  try{
@@ -212,6 +214,7 @@ async function refreshAll(manual=false){
   ];
   const failures=[];
   results.slice(0,4).forEach((result,index)=>{
+   if(keys[index]==="enrollments"&&startedRevision!==enrollmentRevision)return;
    const value=result.status==="fulfilled"?result.value:null;
    if(!value||value.error||!Array.isArray(value.data)){
     state[keys[index]]=null;failures.push(labels[index]);
@@ -226,7 +229,10 @@ async function refreshAll(manual=false){
   notice("mdl-load-message",failures.length?t("تعذر تحميل: ","Unable to load: ")+failures.join(state.language==="ar"?"، ":", ")+".":"",failures.length?"error":"");
   render();
  }finally{
-  if(state.user===owner){state.loading=false;$("mdl-refresh").disabled=false;}
+  if(state.user===owner){
+   state.loading=false;$("mdl-refresh").disabled=false;
+   if(startedRevision!==enrollmentRevision)void refreshAll().catch(()=>{});
+  }
  }
 }
 function stat(id,value){$(id).textContent=value===null?"—":String(value)}
@@ -360,10 +366,10 @@ function renderCourses(pathway){
    const picks=pathway?.recommendations.length?t(" يمكنك البدء بالمختارات المفتوحة أدناه."," Explore the open picks below."):"";
    box.append(node("p","mdl-empty",empty+picks));filterCourses();return;
  }
- const byCourse=new Map(state.enrollments.map(e=>[e.course_id,e]));
+ const byCourse=new Map(state.enrollments.map(e=>[String(e.course_id),e]));
  for(const course of pathway?.ordered||state.courses){
-   const enrol=byCourse.get(course.id);
-   const card=node("article","mdl-course");card.dataset.course=course.slug||"";
+   const id=String(course.id),enrol=byCourse.get(id);
+   const card=node("article","mdl-course");card.id="mdl-course-card-"+id;card.dataset.course=course.slug||"";
    card.dataset.mdlSearch=courseKey([course.title_ar,course.title_en,course.code,course.slug].filter(Boolean).join(" "));
    card.dataset.mdlEnrollment=enrol?"enrolled":"available";
    const banner=node("div","mdl-course-banner");
@@ -391,12 +397,10 @@ function renderCourses(pathway){
        if(window.NABDClassroom?.eligible(enrol)){
          enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",e=>{if(focusLecture(course))e.preventDefault()});
        }else{enter.href="learning/"}
-       actions.append(enter);
+       enter.classList.add("mdl-course-open");actions.append(enter);
      }
    }else{
-     const button=node("button","mdl-primary",t("التسجيل في الدورة","Enroll now"));button.type="button";
-     button.addEventListener("click",()=>enroll(course,button));
-     actions.append(button);
+     addEnrollmentControls(course,actions);
    }
    content.append(actions);
    if(short||window.NABDShortCourses?.hasCompanion?.(course.slug)){
@@ -423,12 +427,39 @@ function renderRecommendations(pathway){
    box.append(card);
  }
 }
-async function enroll(course,button){
- if(!state.user||!db||button.disabled)return;
- const owner=state.user;
- const courseLabel=state.language==="ar"?course.title_ar:course.title_en;
- if(!window.confirm(t("تأكيد التسجيل في دورة ","Confirm enrollment in ")+courseLabel+"؟"))return;
- button.disabled=true;button.textContent=t("جارٍ التسجيل…","Enrolling…");
+function addEnrollmentControls(course,actions){
+ const id=String(course.id),panel=node("div","mdl-enroll-confirm");
+ const button=node("button","mdl-primary",t("التسجيل في الدورة","Enroll now"));
+ const confirm=node("button","mdl-primary",t("تأكيد التسجيل","Confirm enrollment"));
+ const cancel=node("button","mdl-secondary",t("إلغاء","Cancel"));
+ const title=t(course.title_ar||course.title_en||course.code,course.title_en||course.title_ar||course.code);
+ const prompt=node("p","",t("هل تريد التسجيل في «"+title+"»؟","Enroll in “"+title+"”?"));
+ const status=node("p","mdl-enroll-status");status.setAttribute("role","status");
+ for(const control of [button,confirm,cancel])control.type="button";
+ panel.id="mdl-enroll-confirm-"+id;panel.hidden=true;
+ button.setAttribute("aria-controls",panel.id);button.setAttribute("aria-expanded","false");
+ confirm.setAttribute("aria-describedby",panel.id+"-title");prompt.id=panel.id+"-title";
+ const controls=node("div","mdl-course-actions");controls.append(confirm,cancel);panel.append(prompt,controls,status);actions.append(button,panel);
+ const close=()=>{if(enrolling.get(id)===state.user)return;panel.hidden=true;status.textContent="";button.setAttribute("aria-expanded","false");button.focus();};
+ button.addEventListener("click",()=>{
+  if(!state.user)return;
+  if(!panel.hidden){close();return}
+  panel.hidden=false;button.setAttribute("aria-expanded","true");confirm.focus();
+ });
+ cancel.addEventListener("click",close);
+ panel.addEventListener("keydown",event=>{if(event.key==="Escape"&&!confirm.disabled){event.preventDefault();close();}});
+ confirm.addEventListener("click",()=>enroll(course,{button,confirm,cancel,status,title}));
+}
+async function enroll(course,{button,confirm,cancel,status,title}){
+ const owner=state.user,id=String(course.id);
+ if(!owner||!db||confirm.disabled||enrolling.has(id))return;
+ enrolling.set(id,owner);
+ button.disabled=confirm.disabled=cancel.disabled=true;
+ confirm.textContent=t("جارٍ التسجيل…","Enrolling…");status.textContent="";
+ const report=(message,kind)=>{
+  status.textContent=message;status.dataset.kind=kind;
+  if(!status.isConnected)notice("mdl-course-message",message,kind);
+ };
  let timeoutId=null;
  try{
    const result=await Promise.race([
@@ -437,27 +468,36 @@ async function enroll(course,button){
    ]);
    if(state.user!==owner)return;
    const {data,error}=result||{};
-   if(error||!Array.isArray(data)||data.length===0){
-     notice("mdl-course-message",t("تعذر إتمام التسجيل. تحقق من اتصال الإنترنت وحالة حساب الطالب، ثم أعد المحاولة.","Enrollment could not be completed. Check your internet connection and student account, then try again."),"error");
+   const row=(Array.isArray(data)?data:[data]).find(x=>x&&String(x.course_id)===id);
+   if(error||!row){
+     const reason=String(error?.message||"");
+     report(reason.includes("COURSE_NOT_OPEN")
+       ?t("هذا المساق غير متاح للتسجيل لتخصصك أو سنتك حاليًا. حدّث قائمة الدورات وتحقق من مسارك الدراسي.","This course is not open for your specialty or year. Refresh the course list and check your academic path.")
+       :reason.includes("STUDENT_ONLY")
+       ?t("التسجيل متاح من حساب طالب. تحقق من الحساب الذي سجلت الدخول به.","A student account is required. Check which account you signed in with.")
+       :t("لم يتأكد التسجيل. تحقق من اتصالك وحاول مجددًا.","Enrollment was not confirmed. Check your connection and try again."),"error");
      return;
    }
-   const enrolled=data[0];
-   const existing=(state.enrollments||[]).filter(e=>String(e.course_id)!==String(course.id));
-   state.enrollments=[...existing,{course_id:enrolled.course_id||course.id,status:enrolled.enrollment_status||"active",progress:0}];
-   notice("mdl-course-message",t("تم تسجيلك بنجاح في دورة ","Successfully enrolled in ")+courseLabel+".","success");
+   const existing=(state.enrollments||[]).filter(e=>String(e.course_id)!==id);
+   const enrollment={course_id:row.course_id,status:row.enrollment_status||"active",progress:0};
+   state.enrollments=[...existing,enrollment];enrollmentRevision++;
+   if($("mdl-course-scope")?.value==="available")$("mdl-course-scope").value="all";
+   notice("mdl-course-message",t("دورة: ","Course: ")+title+" · "+courseStatus(enrollment),"success");
    render();
+   $("mdl-course-card-"+id)?.querySelector(".mdl-course-open")?.focus();
    refreshAll().catch(()=>{});
  }catch(error){
    if(state.user!==owner)return;
    const timedOut=error?.message==="ENROLLMENT_TIMEOUT";
-   notice("mdl-course-message",timedOut
-     ?t("استغرق الاتصال بخدمة التسجيل وقتًا طويلًا. لم نتلقَّ تأكيدًا؛ حدّث المودل للتحقق من حالة التسجيل قبل إعادة المحاولة.","The enrollment service timed out. No confirmation was received; refresh the Moodle page to verify your enrollment before trying again.")
+   report(timedOut
+     ?t("لم يصل تأكيد التسجيل. حدّث المودل للتحقق قبل إعادة المحاولة.","No enrollment confirmation arrived. Refresh Moodle to check before retrying.")
      :t("تعذر الاتصال بخدمة التسجيل. تحقق من الإنترنت وحاول مجددًا.","Could not reach the enrollment service. Check your internet connection and try again."),"error");
  }finally{
    if(timeoutId!==null)clearTimeout(timeoutId);
-   if(state.user===owner&&button.isConnected){
-     button.disabled=false;
-     button.textContent=t("التسجيل في الدورة","Enroll now");
+   if(enrolling.get(id)===owner)enrolling.delete(id);
+   if(state.user===owner&&confirm.isConnected){
+     button.disabled=confirm.disabled=cancel.disabled=false;
+     confirm.textContent=t("تأكيد التسجيل","Confirm enrollment");
    }
  }
 }

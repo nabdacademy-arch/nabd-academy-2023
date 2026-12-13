@@ -72,6 +72,7 @@ const origin=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8911/";
    assert.ok(slugs.every(s=>rows.some(c=>c.slug===s&&c.major===major)));
    assert.equal(await page.locator(".mdl-short-lessons").count(),0);
    await courses.filter({hasText:rows.find(c=>c.code===selected).title_ar}).locator("button").click();
+   await page.getByRole("button",{name:"تأكيد التسجيل",exact:true}).click();
    const box=page.locator(".mdl-short-lessons");
    assert.equal(await page.getByText("30 ساعة دراسة تقديرية",{exact:true}).count(),rows.filter(c=>c.major===major).length);
    await box.locator(":scope > summary").click();

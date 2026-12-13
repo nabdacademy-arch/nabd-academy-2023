@@ -7,6 +7,7 @@ const assert=require("node:assert/strict");
   const ctx=await browser.newContext({viewport:{width,height:900}});
   await ctx.addInitScript(()=>{
    let signed=true,joined=false;
+   window.confirm=()=>false;window.enrollmentCalls=0;
    const mk=(slug,title,code)=>({id:slug,slug,major:"dentistry",code,title_ar:title,title_en:title,hours:30});
    const a=mk("dental-anatomy-morphology","تشريح الأسنان","DEN-D01"),b=mk("general-anatomy","التشريح العام","MED-A01");
    const oral=mk("dental-oral-tissues-development","أنسجة الفم وتطوّر السن","DEN-D02");
@@ -14,7 +15,7 @@ const assert=require("node:assert/strict");
     auth:{getUser:async()=>({data:{user:signed?{id:"student-test"}:null}}),signOut:async()=>{signed=false;return {}}},
     from(tab){return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:tab==="courses"?[a,b,oral]:tab==="enrollments"?[...(joined?[{course_id:a.id,status:"active"}]:[]),{course_id:b.id,status:"active"},{course_id:oral.id,status:"active"}]:[]}),
      maybeSingle:async()=>({data:tab==="profiles"?{role:"student"}:tab==="courses"?null:{major_code:"dentistry",academic_year:1}})}},
-    rpc:async(n,args)=>{if(n==="nabd_moodle_self_enroll"&&args.p_course_id===a.id){joined=true;return {data:[{course_id:a.id}]}}return {data:[]}}
+    rpc:async(n,args)=>{if(n==="nabd_moodle_self_enroll"&&args.p_course_id===a.id){if(++window.enrollmentCalls===1)return {error:{message:"COURSE_NOT_OPEN"}};joined=true;return {data:[{course_id:a.id}]}}return {data:[]}}
    })};
   });
   await ctx.route("https://**",r=>r.abort());
@@ -32,7 +33,20 @@ const assert=require("node:assert/strict");
   await oral.locator("ol .mdl-ar-play").last().click();
   assert.match(await page.locator("#mdl-ar-player iframe").getAttribute("src"),/QhaSgqkpvEA/);
   await page.locator("#mdl-ar-player").getByRole("button",{name:"أغلق المشغّل"}).click();
-  await course.locator("button").first().click();
+  const enroll=course.getByRole("button",{name:"التسجيل في الدورة",exact:true});
+  const confirm=course.getByRole("button",{name:"تأكيد التسجيل",exact:true});
+  await enroll.click();await confirm.waitFor();
+  assert.equal(await page.evaluate(()=>window.enrollmentCalls),0);
+  await course.getByRole("button",{name:"إلغاء",exact:true}).click();
+  assert.equal(await confirm.isVisible(),false);
+  assert.equal(await enroll.evaluate(b=>b===document.activeElement),true);
+  await enroll.click();await confirm.click();
+  assert.match(await course.locator(".mdl-enroll-status").innerText(),/غير متاح للتسجيل/);
+  assert.equal(await confirm.isEnabled(),true);
+  await confirm.click();
+  await course.getByText("مسجّل بالدورة",{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.enrollmentCalls),2);
+  assert.equal(await course.getByRole("link",{name:"افتح محاضرات المساق"}).count(),1);
   const details=course.locator(".mdl-ar-series");
   await details.locator("summary").click();
   assert.equal(await page.locator("#mdl-ar-player iframe").count(),0);
