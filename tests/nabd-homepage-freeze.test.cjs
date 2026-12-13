@@ -9,7 +9,7 @@ const homepage = fs.readFileSync(path.resolve(__dirname, "../index.html"));
 const header = Buffer.from("blob " + homepage.length + "\0");
 const actual = crypto.createHash("sha1").update(Buffer.concat([header, homepage])).digest("hex");
 // Owner-authorized university-style homepage simplification, 2026-12-13. Continue freezing the new approved HTML snapshot.
-const approved = "5dad3272b865565288ba127337478f3cbfeb039f";
+const approved = "aab3b12c5ac898da4aba1144ede1b9ee605be9de";
 
 assert.equal(
   actual,
