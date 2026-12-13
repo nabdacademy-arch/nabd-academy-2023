@@ -988,6 +988,7 @@ body.portal-body{
 <link rel="stylesheet" href="assets/css/nabd-nexus.css?v=2">
 <link rel="stylesheet" href="assets/css/student-academic-path.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-campus-interiors.css?v=1">
+<link rel="stylesheet" href="assets/css/nabd-student-desk.css?v=1">
 </head>
 <body class="portal-body nabd-student-workspace ni-student">
 <!-- =====================================================
@@ -1010,7 +1011,7 @@ body.portal-body{
       ← Home
     </a></div></header>
 <main class="portal-page">
-<section class="nabd-quality-feed" data-quality-feed data-quality-destination="student-exams.html" aria-label="الامتحانات المعتمدة لطلاب الأكاديمية"><strong class="nqf-title">الامتحانات والجودة · NABD EXAMS</strong><p class="nqf-copy">الامتحانات تظهر بعد اعتماد المدير فقط.</p><a class="nqf-link" href="student-exams.html">افتح امتحاناتي ←</a></section>
+
 <!-- ===================================================
          LOADER
          =================================================== -->
@@ -1234,12 +1235,12 @@ body.portal-body{
 <div class="dashboard-actions" aria-label="خدمات الطالب الأساسية">
 <a class="btn" id="studentSubjectLink" href="nabd-moodle.html" hidden><span data-academic-en="My specialty courses" data-academic-ar="مساقات تخصصي">My specialty courses</span></a>
 
-<a class="btn" href="learning/">عالمي التعليمي · Student Universe</a>
-<a class="btn" href="university-os.html">◈ نظام الدراسة V22 · UNIVERSITY OS</a>
 <button class="btn logout-btn" id="logoutButton" type="button">Sign out</button>
 <details class="portal-more-actions">
   <summary>خدمات إضافية <span lang="en">/ More services</span></summary>
   <nav class="portal-more-links" aria-label="خدمات طالب إضافية">
+    <a class="btn" href="learning/">عالمي التعليمي · Student Universe</a>
+    <a class="btn" href="university-os.html">◈ نظام الدراسة V22 · UNIVERSITY OS</a>
     <a class="btn btn-ghost" href="lecturers.html">موارد المحاضرين · Teaching resources</a>
     <a class="btn btn-ghost" href="academy.html">مسارات نبض · Pathways</a>
     <a class="btn btn-ghost" href="nabd-campus.html#student-navigation">التخصصات العامة · Public specialties</a>
@@ -1248,11 +1249,8 @@ body.portal-body{
 </details>
 </div>
 </div>
-<nav class="ni-student-quick" aria-label="Student shortcuts / اختصارات الطالب"><a href="#studentCourses"><span lang="ar" dir="rtl">مساقاتي</span><span lang="en" dir="ltr">My courses</span></a><a href="student-exams.html"><span lang="ar" dir="rtl">امتحاناتي</span><span lang="en" dir="ltr">My exams</span></a><a href="#studentCertificates"><span lang="ar" dir="rtl">شهاداتي</span><span lang="en" dir="ltr">My certificates</span></a></nav>
-<section class="dashboard-section" id="academicCatalog" hidden aria-labelledby="academicCatalogHeading">
-<div class="dashboard-section-head"><h2 id="academicCatalogHeading" data-academic-en="Courses in my specialty" data-academic-ar="المساقات المتاحة لتخصصي">Courses in my specialty</h2></div>
-<div class="academic-catalog" id="academicCatalogCourses"></div>
-</section>
+
+
 <section class="academic-setup" id="academicSetup" hidden aria-labelledby="academicSetupHeading">
 <h2 id="academicSetupHeading"><span data-academic-en="Set up your study path" data-academic-ar="حدّد مسارك الدراسي">Set up your study path</span></h2>
 <p id="academicSetupMessage" role="status"></p>
@@ -1261,6 +1259,24 @@ body.portal-body{
 </form>
 <button type="button" class="btn" id="academicSetupRetry" hidden><span data-academic-en="Try again" data-academic-ar="أعد المحاولة">Try again</span></button>
 </section>
+
+<section class="student-start-grid" aria-labelledby="student-start-title">
+ <section class="student-start-card">
+  <div class="student-start-copy">
+   <p class="student-kicker" lang="en" dir="ltr">NABD / STUDY DESK</p>
+   <h2 id="student-start-title"><span class="nw-ar" lang="ar" dir="rtl">خطوتك الدراسية التالية</span><span class="nw-en" lang="en" dir="ltr">Your next study step</span></h2>
+   <p id="studentContinueText"></p>
+   <div id="studentContinueProgress" hidden>
+    <progress id="studentContinueValue" max="100" value="0" aria-labelledby="studentContinueProgressLabel"></progress>
+    <span id="studentContinueProgressLabel"></span>
+   </div>
+   <a id="studentContinueLink" class="student-next-button" href="#student-course-section"><span class="nw-ar" lang="ar" dir="rtl">عرض مساقاتي</span><span class="nw-en" lang="en" dir="ltr">View my courses</span></a>
+  </div>
+  <picture class="student-start-photo"><img src="assets/images/portal-learning-540.webp" width="540" height="360" alt="" loading="lazy" decoding="async"></picture>
+ </section>
+ <section class="nabd-quality-feed" data-quality-feed data-quality-destination="student-exams.html" aria-label="الامتحانات المعتمدة لطلاب الأكاديمية"><strong class="nqf-title">الامتحانات والجودة · NABD EXAMS</strong><p class="nqf-copy">الامتحانات تظهر بعد اعتماد المدير فقط.</p><a class="nqf-link" href="student-exams.html">افتح امتحاناتي ←</a></section>
+</section>
+<nav class="ni-student-quick" aria-label="Student shortcuts / اختصارات الطالب"><a href="#student-course-section"><span lang="ar" dir="rtl">مساقاتي</span><span lang="en" dir="ltr">My courses</span></a><a href="student-exams.html"><span lang="ar" dir="rtl">امتحاناتي</span><span lang="en" dir="ltr">My exams</span></a><a href="#student-credentials"><span lang="ar" dir="rtl">شهاداتي</span><span lang="en" dir="ltr">My certificates</span></a><a href="verify-certificate.html"><span lang="ar" dir="rtl">التحقق من شهادة</span><span lang="en" dir="ltr">Verify a certificate</span></a></nav>
 <!-- =================================================
            METRICS
            ================================================= -->
@@ -1301,13 +1317,13 @@ body.portal-body{
 <!-- =================================================
            MY COURSES
            ================================================= -->
-<section class="dashboard-section">
+<section class="dashboard-section student-course-area" id="student-course-section" aria-labelledby="student-course-title">
 <div class="dashboard-section-head">
 <div>
 <span class="eyebrow">
               Learning
             </span>
-<h2>
+<h2 id="student-course-title">
               My Courses
             </h2>
 </div>
@@ -1315,10 +1331,46 @@ body.portal-body{
             Your enrolled courses
           </small>
 </div>
-<p class="nsc-notice">Lectures and resources are available here. Exams remain exclusively in Moodle.</p>
+<p class="nsc-notice">Open lectures here. For assessments, use the exams center or the link listed in your course.</p>
+<div class="student-course-filters" id="studentCourseFilters" hidden>
+ <label for="studentCourseQuery"><span class="nw-ar" lang="ar" dir="rtl">ابحث في مساقاتك</span><span class="nw-en" lang="en" dir="ltr">Find a course</span><input type="search" id="studentCourseQuery" autocomplete="off" maxlength="100"></label>
+ <label for="studentCourseState"><span class="nw-ar" lang="ar" dir="rtl">حالة المساق</span><span class="nw-en" lang="en" dir="ltr">Course status</span>
+  <select id="studentCourseState">
+   <option value="all">All courses</option><option value="progress">In progress</option><option value="ready">Not started</option><option value="complete">Completed</option><option value="other">Other statuses</option>
+  </select>
+ </label>
+ <p id="studentCourseCount" role="status" aria-live="polite"></p>
+</div>
 <div class="student-courses" id="studentCourses">
 <div class="empty-state">
             Loading your courses…
+          </div>
+</div>
+</section>
+<section class="dashboard-section" id="academicCatalog" hidden aria-labelledby="academicCatalogHeading">
+<div class="dashboard-section-head"><h2 id="academicCatalogHeading" data-academic-en="Courses in my specialty" data-academic-ar="المساقات المتاحة لتخصصي">Courses in my specialty</h2></div>
+<div class="academic-catalog" id="academicCatalogCourses"></div>
+</section>
+<!-- =================================================
+           MY CERTIFICATES
+           ================================================= -->
+<section class="dashboard-section" id="student-credentials" aria-labelledby="student-credentials-title">
+<div class="dashboard-section-head">
+<div>
+<span class="eyebrow">
+              Credentials
+            </span>
+<h2 id="student-credentials-title">
+              My Certificates
+            </h2>
+</div>
+<small>
+            Verified NABD certificates
+          </small>
+</div>
+<div class="student-certificates" id="studentCertificates">
+<div class="empty-state">
+            Loading your certificates…
           </div>
 </div>
 </section>
@@ -1380,29 +1432,8 @@ body.portal-body{
   <label class="os-check"><input type="checkbox" data-os-check="student-cert"><span>تحققت من النتيجة داخل سجل الأكاديمية الرسمي.</span></label>
  </div><div class="os-meter" id="os-cert-meter" role="status"></div><p class="os-muted">التأشير على البنود لا يغيّر حالة طلبك أو سجل الشهادات، ولا يُحفظ على الخادم.</p></div></div>
  </section>
-<!-- =================================================
-           MY CERTIFICATES
-           ================================================= -->
-<section class="dashboard-section">
-<div class="dashboard-section-head">
-<div>
-<span class="eyebrow">
-              Credentials
-            </span>
-<h2>
-              My Certificates
-            </h2>
-</div>
-<small>
-            Verified NABD certificates
-          </small>
-</div>
-<div class="student-certificates" id="studentCertificates">
-<div class="empty-state">
-            Loading your certificates…
-          </div>
-</div>
-</section>
+
+<details class="student-extra-tools" id="student-extra-tools"><summary><span class="nw-ar" lang="ar" dir="rtl">أدوات الدراسة والمراجعة</span><span class="nw-en" lang="en" dir="ltr">Study and review tools</span></summary><div id="student-nexus-mount"></div></details>
 </section>
 </main>
 <!-- =====================================================
@@ -1418,7 +1449,7 @@ body.portal-body{
 <script src="assets/js/nabd-watch-evidence.js?v=1"></script>
 <script src="assets/js/student-classroom.js?v=14"></script>
 <script src="assets/js/student-academic-path.js?v=1"></script>
-<script src="assets/js/portal.js?v=19"></script>
+<script src="assets/js/portal.js?v=20"></script>
 
 <script id="nabd-portal-safe-i18n">
 (function(){
@@ -1465,6 +1496,10 @@ body.portal-body{
     ["Sign out","تسجيل الخروج"],
     ["Enrolled courses","الدورات المسجلة"],
     ["Completed","المكتملة"],
+    ["All courses","كل المساقات"],
+    ["In progress","قيد الدراسة"],
+    ["Not started","لم تبدأ بعد"],
+    ["Other statuses","حالات أخرى"],
     ["Certificates","الشهادات"],
     ["Overall progress","التقدم العام"],
     ["Learning","التعلّم"],
@@ -1488,7 +1523,7 @@ body.portal-body{
     ["No courses found yet.","لم يتم العثور على دورات حتى الآن."],
     ["When your course enrollment is approved, it will appear here automatically.","عند اعتماد تسجيلك في الدورة ستظهر هنا تلقائيًا."],
     ["Open course →","فتح الدورة ←"],
-    ["Lectures and resources are available here. Exams remain exclusively in Moodle.","المحاضرات والموارد هنا، والامتحانات حصريًا في مودل."],
+    ["Open lectures here. For assessments, use the exams center or the link listed in your course.","افتح المحاضرات من هنا، وللاختبارات استخدم مركز الامتحانات أو الرابط داخل مساقك."],
     ["Lessons & lectures","الدروس والمحاضرات"],
     ["Open lecture","فتح المحاضرة"],
     ["External study paths","مسارات تعليمية خارجية"],
@@ -1671,6 +1706,6 @@ body.portal-body{
 <script defer src="assets/js/operations-suite.js?v=1"></script>
 <script defer src="assets/js/quality-feed.js?v=1"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
-<script defer data-nabd-nexus="student" src="assets/js/nabd-nexus.js?v=2"></script>
+<script defer data-nabd-nexus="student" src="assets/js/nabd-nexus.js?v=3"></script>
 </body>
 </html>

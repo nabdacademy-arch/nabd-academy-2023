@@ -223,14 +223,26 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
     contentType:"application/javascript",
     body:`const result=data=>({data,error:null}); const student={id:"visual-fixture",email:"fixture@example.invalid"};
     const found=location.search.includes("student=fixture")?student:null;
-    window.nabdSupabase={auth:{getSession:async()=>result({session:found?{user:found}:null}),getUser:async()=>result({user:found}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-      from(table){const data=table==="profiles"?{id:student.id,role:"student",full_name:"Fixture Student"}:table==="nabd_student_academic_paths"?{major_code:"medicine",academic_year:2}:[];
+    window.nabdSupabase={auth:{getSession:async()=>result({session:found?{user:found}:null}),getUser:async()=>result({user:found}),signOut:async()=>result(null),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+      courses:[
+        {id:"anatomy",slug:"general-anatomy",title_ar:"التشريح العام",title_en:"General Anatomy",status:"active"},
+        {id:"physiology",slug:"physiology",title_ar:"علم وظائف الأعضاء",title_en:"Physiology",status:"active"},
+        {id:"pathology",slug:"pathology",title_ar:"علم الأمراض",title_en:"Pathology",status:"active"}
+      ],
+      enrollments:[
+        {course_id:"pathology",status:"pending",progress_percent:0},
+        {course_id:"physiology",status:"completed",progress_percent:100},
+        {course_id:"anatomy",status:"active",progress_percent:42},
+        {course_id:"outside",status:"active",progress_percent:99}
+      ],
+      from(table){const data=table==="profiles"?{id:student.id,role:"student",full_name:"Fixture Student"}:table==="nabd_student_academic_paths"?{major_code:"medicine",academic_year:2}:table==="courses"?this.courses:table==="enrollments"?this.enrollments:[];
         const q={select:()=>q,eq:()=>q,order:()=>q,limit:()=>q,in:()=>q,maybeSingle:async()=>result(data),single:async()=>result(data),then:resolve=>Promise.resolve(result(data)).then(resolve)};return q;},
       rpc:async()=>result([])};`
    }));
    await page.goto(new URL("portal.html",base).href);
    await page.locator("#signInForm").waitFor();
    assert.equal(await page.locator("#dashboardSection").isVisible(),false);
+   assert.equal(await page.locator("#studentContinueText").innerText(),"");
    await page.goto(new URL("portal.html?student=fixture",base).href);
    await page.locator("#dashboardSection.active").waitFor();
    assert.equal(await page.locator(".nabd-gate--student").isVisible(),false);
@@ -239,6 +251,35 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    assert.ok(h1.width>=180 && h1.height<155, "Welcome heading must not collapse into a tall column: "+JSON.stringify(h1));
    await page.waitForFunction(()=>document.querySelector(".ni-student-photo img")?.naturalWidth>0);
    await within("Authenticated student workspace"); await snap("interior-student");
+   assert.equal(await page.locator("#studentContinueLink").getAttribute("href"),"course.html?id=general-anatomy");
+   assert.equal(await page.locator("#studentContinueValue").getAttribute("value"),"42");
+   assert.equal(await page.locator("#studentCourses .student-course-card").count(),3,"unscoped course must not appear");
+   assert.equal(await page.locator("#student-extra-tools").evaluate(el=>el.open),false);
+   await page.locator("#student-extra-tools summary").click();
+   await page.locator("#student-nexus-mount .nx-workspace").waitFor();
+   await page.locator("#student-extra-tools summary").click();
+   await page.selectOption("#studentCourseState","complete");
+   assert.equal(await page.locator("#studentCourses [data-study-state]:visible").count(),1);
+   assert.match(await page.locator("#studentCourses [data-study-state]:visible").innerText(),/Physiology|علم وظائف الأعضاء/);
+   await page.selectOption("#studentCourseState","all");
+   const original=await page.locator("#studentCourses [data-study-state=progress] .nsc-classroom").elementHandle();
+   await page.fill("#studentCourseQuery","التَّشريح");
+   assert.equal(await page.locator("#studentCourses [data-study-state]:visible").count(),1);
+   assert.equal(await page.evaluate(node=>node.isConnected,original),true,"Filtering preserves the classroom and its listeners");
+   await page.fill("#studentCourseQuery","no matching title");
+   assert.equal(await page.locator("#studentCourses [data-study-state]:visible").count(),0);
+   await page.fill("#studentCourseQuery","");
+   const before=(await page.locator("html").getAttribute("lang"));
+   await page.locator("#portalLangBtn").click();
+   await page.waitForFunction(old=>document.documentElement.lang!==old,before);
+   assert.match(await page.locator("#studentContinueText").innerText(),before==="ar"?/General Anatomy/:/التشريح العام/);
+   await within("Filtered and translated student workspace");
+   if(width===390){
+    await page.locator("#logoutButton").click();
+    assert.equal(await page.locator("#dashboardSection").isVisible(),false);
+    assert.equal(await page.locator("#studentContinueText").textContent(),"");
+    assert.equal(await page.locator("#studentContinueLink").getAttribute("href"),"#student-course-section");
+   }
    await page.close(); console.log("PASS responsive homepage and published discovery feeds at "+width+"px");
   }
  } finally {await browser.close()}
