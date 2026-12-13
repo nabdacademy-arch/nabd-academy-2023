@@ -109,7 +109,7 @@ async function main(){
   await studentPage.goto(url("portal.html"),{waitUntil:"domcontentloaded"});
   assert.equal(await studentPage.locator("details.portal-more-actions").count(),1);
   const studentLinks=await studentPage.locator("details.portal-more-actions .portal-more-links a").evaluateAll(links=>links.map(link=>link.getAttribute("href")).sort());
-  assert.deepEqual(studentLinks,["academy.html","index.html#courses","lecturers.html","nabd-campus.html#student-navigation"]);
+  assert.deepEqual(studentLinks,["academy.html","index.html#courses","learning/","lecturers.html","nabd-campus.html#student-navigation","university-os.html"]);
   assert.equal(await studentPage.locator("#logoutButton").count(),1);
   await studentPage.close();
   const facultyPage=await browser.newPage({viewport:{width:390,height:844}});
