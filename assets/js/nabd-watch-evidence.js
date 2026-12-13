@@ -6,16 +6,7 @@ function plausible(previous,next,ms,rate){
  return Number.isFinite(previous)&&Number.isFinite(next)&&next>=previous&&ms>=0&&ms<=2200&&
   next-previous<=ms*Math.min(2,Math.max(.25,rate))+220;
 }
-let loading=null;
-function youtube(){
- if(root.YT?.Player)return Promise.resolve(root.YT);
- if(loading)return loading;
- loading=new Promise((resolve,reject)=>{
-  const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.async=true;script.referrerPolicy="strict-origin-when-cross-origin";
-  const start=Date.now(),timer=setInterval(()=>{if(root.YT?.Player){clearInterval(timer);resolve(root.YT)}else if(Date.now()-start>12000){clearInterval(timer);script.remove();reject(new Error("provider"));}},100);
-  script.onerror=()=>{clearInterval(timer);script.remove();reject(new Error("provider"))};document.head.append(script);
- }).catch(e=>{loading=null;throw e});return loading;
-}
+const youtube=()=>root.NABDYoutubePlayer?.playerApi()||Promise.reject(new Error("provider"));
 const child=(tag,text)=>{const x=document.createElement(tag);if(text)x.textContent=text;return x};
 function mount({host,db,course,video,t,valid,refreshPlayer,onChange}){
  let generation=0,active=false,adapter=null,timer=null,disposed=false,snapshot=null;
@@ -58,16 +49,16 @@ function mount({host,db,course,video,t,valid,refreshPlayer,onChange}){
   generation++;clearTimeout(readyTimer);clearInterval(timer);timer=null;nonce=null;last=null;anchorNeeded=true;manualSeek=false;
   if(adapter){if(!activeFrame?.isConnected)try{adapter.destroy()}catch{}adapter=null;}
  }
- function onFrame(frame){
-  if(!active||!alive())return;
+ function onFrame(frame,events){
+  if(!active||!alive())return false;
   resetAdapter();activeFrame=frame;
   const g=generation;
   youtube().then(YT=>{
    if(!alive()||g!==generation||!frame.isConnected)return;
-   readyTimer=setTimeout(()=>{if(alive()&&g===generation&&!nonce){start.hidden=false;failure(t("لم يستجب المشغّل للتتبّع. يمكنك إعادة المحاولة.","The player did not respond to tracking. You can retry."));}},15000);
+   readyTimer=setTimeout(()=>{if(alive()&&g===generation&&!nonce){events?.onError(null);start.hidden=false;failure(t("لم يستجب المشغّل للتتبّع. يمكنك إعادة المحاولة.","The player did not respond to tracking. You can retry."));}},15000);
    adapter=new YT.Player(frame,{events:{
     onReady:async e=>{
-     if(!alive()||g!==generation)return;clearTimeout(readyTimer);
+     if(!alive()||g!==generation)return;clearTimeout(readyTimer);events?.onReady();
      try{const result=await rpc("nabd_watch_start");if(!alive()||g!==generation)return;
       if(!result?.nonce)throw Error("media");nonce=result.nonce;paint(result);last=null;submittedAt=stamp();
       timer=setInterval(()=>{
@@ -91,9 +82,10 @@ function mount({host,db,course,video,t,valid,refreshPlayer,onChange}){
      if(e.data===0){const ms=position(e.target),now=stamp();if(!document.hidden&&plausible(last.ms,ms,now-last.at,e.target.getPlaybackRate()))enqueue(ms,true,true);last=null;anchorNeeded=true;}
      else if(e.data===2||e.data===3){enqueue(last.ms,true);last=null;anchorNeeded=true;}
     },
-    onError:()=>{if(!alive()||g!==generation)return;clearTimeout(readyTimer);clearInterval(timer);nonce=null;last=null;start.hidden=false;failure(t("يوتيوب لم يفتح الفيديو داخل نبض. الفتح من المصدر لا يُحسب آليًا.","YouTube did not open this video in NABD. Watching at the original source is not recorded."));}
+    onError:e=>{if(!alive()||g!==generation)return;events?.onError(e.data);clearTimeout(readyTimer);clearInterval(timer);nonce=null;last=null;start.hidden=false;failure(t("يوتيوب لم يفتح الفيديو داخل نبض. الفتح من المصدر لا يُحسب آليًا.","YouTube did not open this video in NABD. Watching at the original source is not recorded."));}
    }});
-  }).catch(()=>{if(alive()&&g===generation){start.hidden=false;failure(t("واجهة التتبّع غير متاحة الآن؛ جرّب مرة أخرى.","Tracking is unavailable. Try again."));}});
+  }).catch(()=>{if(alive()&&g===generation){events?.onError(null);start.hidden=false;failure(t("واجهة التتبّع غير متاحة الآن؛ جرّب مرة أخرى.","Tracking is unavailable. Try again."));}});
+  return true;
  }
  start.addEventListener("click",()=>{if(!alive())return;active=true;start.hidden=true;info.textContent=t("جارٍ تجهيز التتبّع. شغّل الفيديو بعد التحميل.","Preparing tracking. Play the video after loading.");refreshPlayer();});
  resume.addEventListener("click",()=>{if(!alive()||!adapter||!snapshot)return;manualSeek=true;last=null;anchorNeeded=true;adapter.seekTo(Math.max(0,(snapshot.resume_ms-800)/1000),true);});

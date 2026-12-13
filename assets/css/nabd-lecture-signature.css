@@ -16,6 +16,7 @@
 .nls-filters input::placeholder{color:#596f79}
 .nls-tabs,.nls-actions,.nls-pagination,.nls-resources{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .nls-btn,.nls-tab{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:40px;padding:5px 9px;border:1px solid #c2cfd0;border-radius:3px;background:#fff;color:#204658;font:740 .79rem/1.4 system-ui,Tahoma,sans-serif;text-decoration:none;cursor:pointer;overflow-wrap:anywhere;text-align:center}
+.nls-shell .nls-btn[hidden]{display:none}
 .nls-btn:hover,.nls-tab:hover{background:#edf3f3}
 .nls-tab[aria-pressed=true]{background:#f0e3c9;border-color:#caa263;color:#3f3220}
 .nls-primary{background:var(--nls-navy,#183c52);border-color:var(--nls-navy,#183c52);color:white}

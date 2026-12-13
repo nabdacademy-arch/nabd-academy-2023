@@ -88,3 +88,27 @@ test("expanded Arabic courses retain verified video IDs, source order and timed 
  assert.equal(d.biochemistry.ar.items.filter(x=>x.kind==="video"&&x.embedAllowed===false).length,4);
  assert.ok(d.pathology.ar.items.some(x=>x.teacher==="د. أحمد النمر"&&x.url.endsWith("3F7vzT0Sow4")));
 });
+
+test("accept common YouTube embed, live and playlist links without opening unknown hosts",()=>{
+ const id="o3dUpdKI5UU",list="PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8";
+ for(const link of [`https://www.youtube-nocookie.com/embed/${id}`,`https://m.youtube.com/live/${id}`,`https://www.youtube.com/watch?v=${id}&list=${list}`]){
+  assert.equal(new URL(api.classify(link).src).pathname,"/embed/"+id);
+ }
+ for(const link of [`https://www.youtube-nocookie.com/embed/videoseries?list=${list}`,`https://www.youtube.com/watch?list=${list}`]){
+  assert.equal(new URL(api.classify(link).src).searchParams.get("list"),list);
+ }
+ assert.equal(api.classify(`https://www.youtube.com:444/watch?v=${id}`).kind,"link");
+ assert.equal(api.classify(`https://youtu.be/${id}/extra`).kind,"link");
+ const player=require("../assets/js/nabd-youtube-player.js");
+ assert.equal(player.playerUrl(`https://www.youtube.com.example.org/embed/${id}`),null);
+ assert.equal(player.playerUrl(`https://www.youtube.com/embed/videoseries?list=malformed`),null);
+ const catalog=require("../assets/js/student-study-paths.js");
+ for(const [course,tracks] of Object.entries(catalog)){
+  for(const track of Object.values(tracks)){
+   for(const item of track.items.filter(i=>i.kind!=="directory"&&i.embedAllowed!==false)){
+    const media=api.classify(item.url);
+    assert.ok(media?.kind==="embed"&&player.playerUrl(media.src),course+": "+item.title);
+   }
+  }
+ }
+});

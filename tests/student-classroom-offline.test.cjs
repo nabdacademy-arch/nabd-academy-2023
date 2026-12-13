@@ -17,7 +17,7 @@ function player(lang,online){
   focus(){this.focused=true;}
  });
  const stage=el("div"),current={stage},root={navigator:{onLine:online}};
- const context={root,active:current,valid:()=>true,el,action:label=>el("button","",label),t:(ar,en)=>lang==="ar"?ar:en};
+ const context={root,youtubeStandardEmbed:()=>null,active:current,valid:()=>true,el,action:label=>el("button","",label),t:(ar,en)=>lang==="ar"?ar:en};
  runInNewContext(show,context);
  context.showMedia(current,{kind:"embed",src:"https://www.youtube-nocookie.com/embed/abcdefghijk"},"Lesson");
  return {stage,root,context};
