@@ -9,12 +9,12 @@ const homepage = fs.readFileSync(path.resolve(__dirname, "../index.html"));
 const header = Buffer.from("blob " + homepage.length + "\0");
 const actual = crypto.createHash("sha1").update(Buffer.concat([header, homepage])).digest("hex");
 // Owner-authorized university-style homepage redesign, 2026-12-13. Continue freezing the new approved HTML snapshot.
-const approved = "065ccb33f39f13269a4f2a764b9f5aa931cd2e42";
+const approved = "3c2a623bb1e92e6664944cbcc045e938d0b34a3a";
 
 assert.equal(
   actual,
   approved,
   "index.html changed: preserve the approved homepage byte-for-byte unless the owner explicitly authorizes an exception"
 );
-assert.ok(homepage.includes(Buffer.from("NABD Academy of Medical Sciences")), "institutional name metadata must remain present");
+assert.ok(homepage.includes(Buffer.from("NABD Academy for Medical Sciences")), "institutional name metadata must remain present");
 console.log("NABD homepage freeze guard: PASS");
