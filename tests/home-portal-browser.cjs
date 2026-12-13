@@ -36,6 +36,8 @@ const fs=require("node:fs");
    if(JSON.stringify(before.routes)!==JSON.stringify(expected))throw Error("Unexpected primary cards: "+before.routes);
    if(!before.visible||!before.legacyHidden||before.shortcuts<3||before.staffLinks<3||!before.staffInitiallyClosed||!before.contained)
     throw Error("Broken home structure or responsive containment: "+JSON.stringify(before));
+   const disclosure=page.locator("#neo-home-more");
+   if(!(await disclosure.evaluate(el=>el.open))) await disclosure.locator(":scope > summary").click();
    await page.locator(".neo-staff-services summary").click();
    if(!(await page.locator(".neo-staff-services").evaluate(el=>el.open)))throw Error("Staff links do not expand");
    const geometry=await page.evaluate(()=>{
