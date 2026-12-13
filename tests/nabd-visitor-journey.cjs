@@ -32,6 +32,43 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    if(width<=900) assert.ok(heroGeometry.image.top>=heroGeometry.action.bottom,"Small screens start with the message and action, then the photograph");
    else assert.ok(heroGeometry.image.right<heroGeometry.title.left||heroGeometry.image.left>heroGeometry.title.right,"Desktop aligns the campus photograph alongside the mission");
    await snap("home");
+   const trigger=page.locator("#neoPortals summary"), portals=page.locator("#neoPortalPanel");
+   await trigger.waitFor();
+   assert.equal(await portals.isVisible(),false,"Portal panel must not clutter the default homepage");
+   await trigger.focus(); await page.keyboard.press("Enter");
+   await portals.waitFor();
+   assert.deepEqual(await portals.locator("a").evaluateAll(links=>links.map(a=>a.getAttribute("href"))),
+    ["portal.html","research-news.html","scholarships.html","verify-certificate.html","login-portals.html"]);
+   await within("Portals disclosure");
+   const panelBox=await portals.boundingBox();
+   assert.ok(panelBox.x>=0&&panelBox.x+panelBox.width<=width+1&&panelBox.height<420,"Compact portal panel fits viewport");
+   await page.waitForFunction(()=>[...document.querySelectorAll("#neoPortalPanel img")].every(img=>img.complete&&img.naturalWidth>0));
+   await page.keyboard.press("Tab");
+   assert.equal(await page.evaluate(()=>document.activeElement.getAttribute("href")),"portal.html");
+   await snap("home-portal-menu");
+   await page.keyboard.press("Escape");
+   await portals.waitFor({state:"hidden"});
+   assert.equal(await trigger.evaluate(el=>el===document.activeElement),true,"Escape returns focus to NABD Portals");
+   if(width===390||width===1440){
+    await page.locator("#neoLang").click(); await page.locator('[data-home-lang="en"]').click(); await lang("en");
+    await trigger.click(); await portals.waitFor();
+    assert.equal((await trigger.innerText()).trim(),"NABD Portals");
+    assert.equal(await portals.locator("a").first().innerText(),"Student Portal\nCourses and exams");
+    await within("English portal menu");
+    await portals.locator('a[href="research-news.html"]').click();
+    await page.waitForURL("**/research-news.html");
+    await page.goto(base); await lang("en");
+    if(width===390){
+     await page.locator("#neoLang").click(); await page.locator('[data-home-lang="fr"]').click();
+     await page.waitForFunction(()=>document.documentElement.lang==="fr");
+     await trigger.click(); await portals.waitFor();
+     assert.equal((await trigger.innerText()).trim(),"Portails NABD");
+     assert.match(await portals.innerText(),/Vérifier un certificat/);
+     await page.keyboard.press("Escape"); await portals.waitFor({state:"hidden"});
+    }
+    await page.locator("#neoLang").click(); await page.locator('[data-home-lang="ar"]').click(); await lang("ar");
+   }
+
    for(const image of await page.locator(".uni-specialty-photo,.uni-discovery-photo").all()){
     await image.scrollIntoViewIfNeeded();
     await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await image.elementHandle());
