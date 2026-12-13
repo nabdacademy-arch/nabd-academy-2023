@@ -11,9 +11,9 @@ function choices(correct,available,offset){
  others.splice(offset%(others.length+1),0,correct);return others;
 }
 if(typeof module==="object"&&module.exports){module.exports={normal,choices};return;}
-const root=document.getElementById("lingua-campus"),data=window.NABDLinguaGeneral;
+const root=document.getElementById("lingua-campus"),data=window.NABDLinguaCurriculum;
 if(!root||!data)return;
-const {locales,lessons}=data, key="nabd-lingua-general-v2",oldKey="nabd-lingua-local-v1";
+const {locales,lessons,chapters,index}=data, key="nabd-lingua-general-v2",oldKey="nabd-lingua-local-v1";
 const validCode=value=>locales.some(language=>language[0]===value);
 let state={},legacy={},storageOK=true;
 function load(k){
@@ -21,8 +21,10 @@ function load(k){
  catch{storageOK=false;return {};}
 }
 state=load(key);legacy=load(oldKey);
-const requested=new URLSearchParams(location.search).get("course");
+const params=new URLSearchParams(location.search),requested=params.get("course");
 let code=validCode(requested)?requested:validCode(state.language)?state.language:"en";
+const pageSize=10;
+let chapter="",catalogPage=0,searchTerm="";
 let unit=0,mode="study",pos=0,direction="meaning",attempt=null,finished=false,score=0,queue=[],feedback;
 const en=()=>document.documentElement.lang==="en";
 const t=(ar,english)=>en()?english:ar;
@@ -37,10 +39,14 @@ function record(c=code){
  return item;
 }
 function selected(){
- const index=lessons.findIndex(l=>l[0]===record().unit);
- return index<0?0:index;
+ return index.get(record().unit)??0;
 }
-unit=selected();
+unit=index.get(params.get("unit"))??selected();
+function restoreCatalog(){
+ const info=lessons[unit][6];
+ chapter=info.chapter;catalogPage=Math.floor(((info.serial-1)%50)/pageSize);searchTerm="";
+}
+restoreCatalog();
 function save(){
  state.language=code;record().unit=lessons[unit][0];
  try{localStorage.setItem(key,JSON.stringify(state));}catch{storageOK=false;}
@@ -50,14 +56,19 @@ function button(txt,run,cls){const b=node("button",txt,cls||"lingua-btn");b.type
 function group(label,cls){const g=node("div",undefined,cls);g.setAttribute("role","group");g.setAttribute("aria-label",label);return g;}
 function pressed(b,active){b.setAttribute("aria-pressed",String(active));return b;}
 function path(c){
- const r=record(c);return lessons.reduce((count,[id])=>count+Number((r.units[id]?.quiz===4)||(r.units[id]?.write===4)),0);
+ const r=record(c);return Object.entries(r.units).filter(([id,value])=>index.has(id)&&(value?.quiz===4||value?.write===4)).length;
 }
 function earlier(c){
  const done=legacy[c]?.done||{};return [6,4,2].filter((n,i)=>Number(done[i])===n).length;
 }
 const lesson=()=>lessons[unit];
 const items=()=>lesson()[5].map((row,i)=>({row,id:lesson()[0]+"-"+i}));
-const mistakes=()=>lessons.flatMap(l=>l[5].flatMap((row,i)=>record().mistakes[l[0]+"-"+i]? [{row,id:l[0]+"-"+i}] : []));
+const mistakes=()=>Object.entries(record().mistakes).flatMap(([id,flag])=>{
+ if(flag!==true)return [];
+ const match=id.match(/^(.+)-([0-3])$/), lesson=match&&lessons[index.get(match[1])];
+ const row=lesson?.[5][Number(match[2])];
+ return row?[{row,id}]:[];
+});
 const englishMeaning=()=>en()&&code!=="en";
 const meaning=item=>item.row[englishMeaning()?1:0];
 const target=item=>item.row[1+locales.findIndex(l=>l[0]===code)];
@@ -68,17 +79,23 @@ function jump(selector){
  const el=root.querySelector(selector);if(!el)return;
  el.focus({preventScroll:true});
 }
-function setTopic(index){
- unit=index;direction="meaning";save();start("study");
+function updateURL(){
+ try{
+  const url=new URL(location.href);url.searchParams.set("course",code);url.searchParams.set("unit",lessons[unit][0]);
+  history.replaceState(null,"",url);
+ }catch{}
+}
+function setTopic(next,showLocation=false){
+ unit=next;direction="meaning";
+ if(showLocation)restoreCatalog();
+ save();updateURL();start("study");
 }
 function selectLanguage(next){
- code=next;unit=selected();direction="meaning";save();
- try{const url=new URL(location.href);url.searchParams.set("course",code);history.replaceState(null,"",url);}catch{}
- start("study");
+ code=next;unit=selected();direction="meaning";restoreCatalog();save();updateURL();start("study");
 }
 function start(next,focus=true){
  mode=next;pos=0;score=0;attempt=null;finished=false;queue=next==="review"?mistakes():items();render();
- if(focus)jump(".lingua-stage-title");
+ if(focus){jump(".lingua-stage-title");root.querySelector(".lingua-stage")?.scrollIntoView({block:"nearest"});}
 }
 function speak(text,slow){
  const missing=()=>{if(feedback?.isConnected)feedback.textContent=t("صوت هذه اللغة غير متاح على جهازك.","Audio for this language isn't available on this device.");};
@@ -90,7 +107,7 @@ function speak(text,slow){
  }catch{missing();}
 }
 function exportProgress(){
- const body={type:"NABD Lingua practice record",notCredential:true,localOnly:true,courses:locales.map(([c,name])=>({language:name,completed:path(c),total:lessons.length,olderUnitsCompleted:earlier(c),units:lessons.map(([id])=>({id,quiz:Number(record(c).units[id]?.quiz)||0,writing:Number(record(c).units[id]?.write)||0}))}))};
+ const body={type:"NABD Lingua practice record",notCredential:true,localOnly:true,courses:locales.map(([c,name])=>({language:name,completed:path(c),total:lessons.length,olderUnitsCompleted:earlier(c),units:Object.entries(record(c).units).filter(([id])=>index.has(id)).map(([id,u])=>({id,quiz:Number(u?.quiz)||0,writing:Number(u?.write)||0}))}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)],{type:"application/json"}));
  const a=node("a");a.href=url;a.download="nabd-lingua-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -125,14 +142,47 @@ function render(){
  root.append(grid);
  const panel=node("section",undefined,"lingua-panel");
  panel.append(node("h3",course()[1]+" · "+t("مواقف الحياة اليومية","Everyday situations")));
- const topics=group(t("موضوع الدرس","Lesson topic"),"lingua-topics");
- lessons.forEach((l,i)=>{
-  const text=l[en()?2:1],complete=record().units[l[0]]?.quiz===4||record().units[l[0]]?.write===4;
-  const b=button(text,()=>setTopic(i),"lingua-topic");
-  b.dataset.topic=l[0];if(complete)b.append(node("span",t(" مكتمل"," Complete"),"lingua-topic-done"));
-  topics.append(pressed(b,unit===i));
- });
- panel.append(topics);
+ const catalog=node("details",undefined,"lingua-library");catalog.open=true;
+ catalog.append(node("summary",t("دليل الوحدات · ١٠٠٠ وحدة في هذه اللغة","Unit directory · 1,000 units in this language")));
+ const filters=group(t("تصفية الوحدات","Filter units"),"lingua-filters"), select=node("select"), search=node("input");
+ select.setAttribute("aria-label",t("الموضوع","Topic"));search.setAttribute("aria-label",t("ابحث عن وحدة","Find a unit"));
+ search.type="search";search.placeholder=t("ابحث بالعنوان أو الرقم…","Search title or unit number…");search.maxLength=100;search.value=searchTerm;
+ for(const topic of [ {id:"",ar:"جميع المواضيع",en:"All topics"}, ...chapters]){
+  const option=node("option",en()?topic.en:topic.ar);option.value=topic.id;select.append(option);
+ }
+ select.value=chapter;filters.append(select,search);
+ const results=group(t("نتائج الوحدات","Unit results"),"lingua-topics"), footer=group(t("صفحات الوحدات","Unit pages"),"lingua-pagination");
+ catalog.append(filters,results,footer);panel.append(catalog);
+ function drawUnits(){
+  const q=normal(searchTerm,course()[3]);const targetColumn=1+locales.findIndex(l=>l[0]===code);
+  const pool=chapter&&!q?chapters.find(x=>x.id===chapter).units:lessons;
+  const found=q?pool.filter(l=>{
+   const m=l[6];return [l[1],l[2],m.chapterAr,m.chapterEn,m.actions[targetColumn],String(m.serial)].some(x=>normal(x,course()[3]).includes(q));
+  }):pool;
+  const pageCount=Math.max(1,Math.ceil(found.length/pageSize));catalogPage=Math.min(pageCount-1,Math.max(0,catalogPage));
+  results.replaceChildren();footer.replaceChildren();
+  for(const l of found.slice(catalogPage*pageSize,(catalogPage+1)*pageSize)){
+   const meta=l[6],complete=record().units[l[0]]?.quiz===4||record().units[l[0]]?.write===4;
+   const b=button(l[en()?2:1],()=>setTopic(index.get(l[0])),"lingua-topic");
+   b.prepend(node("span",String(meta.serial).padStart(4,"0"),"lingua-topic-no"));
+   b.dataset.topic=l[0];if(complete)b.append(node("span",t(" مكتمل"," Complete"),"lingua-topic-done"));
+   results.append(pressed(b,index.get(l[0])===unit));
+  }
+  if(!found.length)results.append(node("p",t("لم نجد وحدة بهذا البحث.","No units match this search.")));
+  const prev=button(t("الصفحة السابقة","Previous page"),()=>{catalogPage--;drawUnits();root.querySelector(".lingua-pagination button:not([disabled])")?.focus();});
+  const next=button(t("الصفحة التالية","Next page"),()=>{catalogPage++;drawUnits();[...root.querySelectorAll(".lingua-pagination button:not([disabled])")].at(-1)?.focus();});
+  prev.disabled=catalogPage===0;next.disabled=catalogPage+1>=pageCount;
+  const count=node("span",(catalogPage+1)+" / "+pageCount+" · "+found.length+" "+t("وحدة","units"));count.setAttribute("role","status");
+  footer.append(prev,count,next);
+ }
+ search.addEventListener("input",()=>{searchTerm=search.value;catalogPage=0;if(searchTerm.trim()){chapter="";select.value="";}drawUnits();});
+ select.addEventListener("change",()=>{chapter=select.value;catalogPage=0;searchTerm="";search.value="";drawUnits();});
+ drawUnits();
+ const activeUnit=group(t("الوحدة الحالية","Current unit"),"lingua-unit-nav");
+ const previous=button(t("الوحدة السابقة","Previous unit"),()=>setTopic(unit-1,true));previous.disabled=unit===0;
+ const following=button(t("الوحدة التالية","Next unit"),()=>setTopic(unit+1,true));following.disabled=unit+1===lessons.length;
+ activeUnit.append(previous,node("span",t("الوحدة ","Unit ")+lesson()[6].serial+" / "+lessons.length),following);
+ panel.append(activeUnit);
  const modes=group(t("طريقة التدريب","Practice mode"),"lingua-tabs lingua-modes");
  for(const [m,a,b] of [["study","البطاقات والاستماع","Cards & listening"],["quiz","اختبار الفهم","Understanding quiz"],["write","تدريب الكتابة","Writing practice"],["review","راجع أخطاءك","Review mistakes"]]){
   modes.append(pressed(button(t(a,b)+(m==="review"?" ("+mistakes().length+")":""),()=>start(m)),mode===m));
@@ -178,7 +228,7 @@ function render(){
    form.addEventListener("submit",e=>{e.preventDefault();const text=input.value.trim();if(text)mark(text,normal(text,course()[3])===normal(answer,course()[3]));});
    form.append(input,submit);stage.append(form,node("small",t("نقارن بالصيغة التي تدربت عليها؛ قد توجد صيغ أخرى صحيحة.","Matched to the phrase taught here. Other wording can also be correct.")));
   }else{
-   const possible=[...items(),...queue,...lessons.flatMap(l=>l[5].map(row=>({row})))].map(toTarget?target:meaning);
+   const possible=[...items(),...queue,...lessons[0][5].map(row=>({row}))].map(toTarget?target:meaning);
    const list=group(t("خيارات الإجابة","Answer options"),"lingua-options");
    for(const value of choices(answer,possible,pos+unit+1)){
     const b=button(value,()=>mark(value,value===answer),"lingua-option");b.lang=toTarget?course()[3]:meaningLanguage;b.dir=b.lang==="ar"?"rtl":"ltr";
@@ -205,7 +255,7 @@ document.querySelectorAll("a[data-lingua-start]").forEach(link=>link.addEventLis
  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0)return;
  const next=link.dataset.linguaStart;if(!validCode(next))return;
  event.preventDefault();selectLanguage(next);
- try{history.replaceState(null,"",link.href);}catch{}
+ try{const url=new URL(location.href);url.hash="lingua-campus";history.replaceState(null,"",url);}catch{}
  root.focus({preventScroll:true});root.scrollIntoView({block:"start"});
 }));
 new MutationObserver(()=>{attempt=null;pos=0;score=0;finished=false;queue=mode==="review"?mistakes():items();render();}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
