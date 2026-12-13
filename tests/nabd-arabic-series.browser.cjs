@@ -19,7 +19,7 @@ const assert=require("node:assert/strict");
    })};
   });
   await ctx.route("https://**",r=>r.abort());
-  await ctx.route("**/assets/js/*.js*",r=>/nabd-moodle|nabd-arabic-series|nabd-youtube-player|nabd-short-courses|config\.js|student-academic-path|supabase-client/.test(r.request().url())?r.continue():r.abort());
+  await ctx.route("**/assets/js/*.js*",r=>/nabd-moodle|nabd-arabic-series|nabd-youtube-player|student-classroom|nabd-short-courses|config\.js|student-academic-path|supabase-client/.test(r.request().url())?r.continue():r.abort());
   const page=await ctx.newPage();
   const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("dialog",d=>d.accept());
   await page.goto((process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8911/")+"nabd-moodle.html");

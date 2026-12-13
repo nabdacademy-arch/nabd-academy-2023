@@ -44,7 +44,7 @@ const origin=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8911/";
    const slugs=await courses.evaluateAll(items=>items.map(x=>x.dataset.course));
    assert.ok(slugs.every(s=>rows.find(c=>c.slug===s).major===major));
    assert.equal(await page.locator(".mdl-short-lessons").count(),0);
-   await courses.first().locator("button").click();
+   await courses.first().getByRole("button",{name:"التسجيل في الدورة",exact:true}).click();
    await page.getByRole("button",{name:"تأكيد التسجيل",exact:true}).click();
    const box=page.locator(".mdl-short-lessons");
    await box.locator(":scope > summary").click();
