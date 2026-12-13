@@ -12,11 +12,14 @@ function classify(value){
  try{
   const u=new URL(value);if(u.protocol!=="https:"||u.username||u.password)return null;
   let id="";
-  if(u.hostname==="youtu.be")id=u.pathname.split("/")[1];
-  if(["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname)){
-   const playlist=u.pathname==="/playlist"?u.searchParams.get("list"):null;
+  const youtube=["youtube.com","www.youtube.com","m.youtube.com"].includes(u.hostname);
+  const privatenocookie=["youtube-nocookie.com","www.youtube-nocookie.com"].includes(u.hostname);
+  if(!u.port&&u.hostname==="youtu.be")id=u.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+  if(!u.port&&(youtube||privatenocookie)){
+   const path=u.pathname.replace(/\/$/,"");
+   const playlist=(path==="/embed/videoseries"||youtube&&(path==="/playlist"||path==="/watch"&&!u.searchParams.get("v")))?u.searchParams.get("list"):null;
    if(/^PL[A-Za-z0-9_-]{10,80}$/.test(playlist||""))return {kind:"embed",url:u.href,src:"https://www.youtube-nocookie.com/embed/videoseries?list="+playlist+"&playsinline=1"};
-   id=u.pathname==="/watch"?u.searchParams.get("v"):u.pathname.match(/^\/(?:shorts|embed)\/([A-Za-z0-9_-]{11})\/?$/)?.[1];
+   id=path==="/embed/videoseries"?null:youtube&&path==="/watch"?u.searchParams.get("v"):path.match(privatenocookie?/^\/embed\/([A-Za-z0-9_-]{11})$/:/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{11})$/)?.[1];
   }
   if(/^[A-Za-z0-9_-]{11}$/.test(id||""))return {kind:"embed",url:u.href,src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1"};
   if(["vimeo.com","www.vimeo.com"].includes(u.hostname)&&/^\/\d+\/?$/.test(u.pathname))return {kind:"embed",url:u.href,src:"https://player.vimeo.com/video/"+u.pathname.split("/")[1]};
@@ -102,7 +105,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    if(!active)return;
    const old=active;active=null;
    old.cleanup?.();old.watch?.dispose();
-   old.viewer.remove();
+   old.viewer.remove();old.mediaStop?.();
    old.button.setAttribute("aria-expanded","false");
    if(restore){
     if(old.returnFocus?.isConnected&&old.returnFocus.getClientRects().length)old.returnFocus.focus();
@@ -146,7 +149,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    a.target="_blank";a.rel="noopener noreferrer";return a;
   }
   function showMedia(current,media,title,preferStandard=false){
-   const {stage}=current;stage.replaceChildren();stage.classList.remove("nsc-study-unavailable","nsc-study-document");
+   const {stage}=current;stage.replaceChildren();current.mediaStop?.();current.mediaStop=null;stage.classList.remove("nsc-study-unavailable","nsc-study-document");
    if(media?.kind==="embed"){
     if(root.navigator?.onLine===false){
      stage.classList.add("nsc-study-unavailable");
@@ -165,12 +168,35 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     frame.referrerPolicy="strict-origin-when-cross-origin";
     frame.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
     frame.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";frame.allowFullscreen=true;
-    const embed=(preferStandard&&youtubeStandardEmbed(media))||media.src;
-    frame.src=current.watch?.src(embed)||embed;stage.append(frame);current.watch?.onFrame(frame);
+    const youtube=root.NABDYoutubePlayer;
+    const isYoutube=Boolean(youtube?.playerUrl(media.src));
+    const embed=(isYoutube&&youtube?.configure(frame,media.src,preferStandard))||
+      (preferStandard&&youtubeStandardEmbed(media))||media.src;
+    const status=el("p","nsc-study-media-message");status.setAttribute("role","status");status.hidden=true;
+    const validFrame=()=>active===current&&valid()&&frame.isConnected;
+    const error=code=>{
+     if(!validFrame())return;
+     status.textContent=youtube.status(code,t);status.hidden=false;
+     if([100,101,150].includes(code))current.suggest?.();
+    };
+    const ready=()=>{if(validFrame())status.hidden=true;};
+    frame.src=current.watch?.src(embed)||embed;stage.append(frame);
+    if(isYoutube&&youtube){
+     stage.after(status);
+     const tracked=current.watch?.onFrame(frame,{onError:error,onReady:ready});
+     const stop=tracked?null:youtube.watch(frame,{valid:validFrame,onError:error,onReady:ready});
+     current.mediaStop=()=>{status.remove();stop?.();};
+    }else current.watch?.onFrame(frame);
+
    }else if(media?.kind==="video"){
     const video=el("video","nsc-study-video");video.setAttribute("aria-label",title);video.controls=true;video.preload="metadata";video.playsInline=true;video.src=media.src;
     video.addEventListener("error",()=>{
-     if(active===current)stage.append(el("p","nsc-study-media-message",t("الفيديو لم يبدأ. جرّب زر المصدر أو ارجع إلى القائمة.","Video did not start. Try the original source or return to the list.")));
+     if(active!==current||!valid())return;
+     const notice=el("p","nsc-study-media-message",t("الفيديو لم يبدأ. أعد المحاولة داخل الصفحة.","The video did not start. Retry without leaving this page."));
+     notice.setAttribute("role","status");
+     const retry=action(t("إعادة تشغيل الفيديو","Retry video"));
+     retry.addEventListener("click",()=>{if(active===current&&valid()){if(media.refresh)media.refresh();else showMedia(current,media,title);}});
+     stage.after(notice,retry);current.mediaStop=()=>{notice.remove();retry.remove();};
     },{once:true});
     stage.append(video);
    }else if(media?.kind==="pdf"){
@@ -237,8 +263,21 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
      main.append(el("p","nsc-study-meta",t("قوائم التشغيل والروابط الخارجية لا تُحسب ضمن المشاهدة المسجلة. اختر فيديو فرديًا مدرجًا.","Playlists and external links do not count as recorded viewing. Choose a registered individual video.")));
     }
    }
+   const unit=item.unit?.en||item.reference;
+   viewer.suggest=()=>{
+    if(!unit||viewer.alternatives)return;
+    const matches=track.filter(entry=>entry.item!==item&&(entry.item.unit?.en||entry.item.reference)===unit&&entry.item.embedAllowed!==false&&entry.item.kind!=="directory"&&["embed","video"].includes(classify(entry.item.url)?.kind)).slice(0,3);
+    if(!matches.length)return;
+    const section=el("section","nsc-player-options"),row=el("div","nsc-study-toolbar");
+    section.append(el("strong","",t("مواد بديلة عن نفس المحور داخل نبض","Alternative materials on the same topic in NABD")),row);
+    for(const entry of matches){
+     const b=action(entry.item.title);b.addEventListener("click",()=>entry.open(viewer.returnFocus));row.append(b);
+    }
+    viewer.alternatives=section;main.append(section);
+   };
    showMedia(viewer,media,item.title,standardYouTube);
    if(media)addSourceControls(viewer,media,item.title);
+   if(item.embedAllowed===false)viewer.suggest();
    const panel=el("section","nsc-study-panel"),tabs=el("div","nsc-study-tabs"),content=el("div","nsc-study-tab-content");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",t("أدوات المحاضرة","Lecture tools"));
    content.setAttribute("role","tabpanel");const key=String(course.slug)+":"+item.url;
    const tabDefs=[[t("التعليق النصي","Transcript"),"transcript"],[t("ملاحظات","Notes"),"notes"],[t("ملفات ومصادر","Files & sources"),"files"]];
@@ -290,7 +329,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
       const url=await files.signed(db,row.attachment_path,ext==="pptx");
       if(!valid()||active!==current||!button.isConnected)return;
       current.main.append(directLink(url,t("فتح الملف الأصلي ↗","Open original file ↗")));
-      if(ext==="pdf"||ext==="mp4"||ext==="webm")showMedia(current,{kind:ext==="pdf"?"pdf":"video",src:url},title);
+      if(ext==="pdf"||ext==="mp4"||ext==="webm")showMedia(current,{kind:ext==="pdf"?"pdf":"video",src:url,refresh:()=>button.click()},title);
       else{
        current.stage.replaceChildren(el("p","",t("هذا مرفق PowerPoint. اضغط «فتح الملف الأصلي» لتنزيله.","This is a PowerPoint attachment. Use Open original file to download it.")));
       }
@@ -307,7 +346,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
     const actions=el("div","nsc-actions"),trigger=action(study.item.embedAllowed===false?t("خيارات المصدر","Source options"):"Open lecture");trigger.setAttribute("aria-expanded","false");
     const titleButton=el("button","nsc-study-title-button",row.title);titleButton.type="button";title.replaceChildren(titleButton);
     const open=prior=>studyViewer(study.item,study.path,trigger,study.track,study.index,prior||trigger);
-    study.track[study.index]={open};
+    study.track[study.index]={open,item:study.item};
     trigger.addEventListener("click",()=>open(trigger));titleButton.addEventListener("click",()=>open(titleButton));
     titleButton.addEventListener("nabd:open-lecture",e=>{if(open(e.detail?.returnFocus))e.preventDefault()});
     actions.append(trigger);article.append(actions);return article;

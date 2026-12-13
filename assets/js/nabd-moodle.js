@@ -24,7 +24,7 @@ function renderLectures(){
  const nav=$("mdl-lectures-nav");if(nav)nav.hidden=false;
  const available=state.courses!==null&&state.enrollments!==null;
  const byId=new Map((state.enrollments||[]).filter(e=>api?.eligible(e)).map(e=>[String(e.course_id),e]));
- const courses=(state.courses||[]).filter(c=>byId.has(String(c.id))&&!window.NABDShortCourses?.has(c.slug));
+ const courses=(state.courses||[]).filter(c=>byId.has(String(c.id)));
  const signature=JSON.stringify([state.user.id,state.language,available,!!api,courses.map(c=>[c.id,c.slug,c.title_ar,c.title_en,byId.get(String(c.id)).status])]);
  if(signature===lectureSignature)return;
  window.NABDStructuredStudy?.clear();window.NABDLectureSignature?.clear();api?.clear();box.replaceChildren();lectureSignature=signature;
@@ -42,7 +42,9 @@ function renderLectures(){
 function focusLecture(course){
  if(window.NABDLectureSignature?.focusCourse(course.id))return true;
  const target=$(lectureId(course));if(!target)return;
- const details=target.querySelector?.(".nsc-classroom");if(details)details.open=true;
+ const details=target.querySelector?.(".nsc-classroom");
+ if(details){const group=target.closest(".nls-materials");if(group)group.open=true;details.open=true;}
+ target.scrollIntoView({block:"start"});return true;
 }
 function node(tag,className,value){
  const element=document.createElement(tag);
@@ -384,7 +386,7 @@ function renderCourses(pathway){
    const actions=node("div","mdl-course-actions");
    if(enrol){
      actions.append(node("span","mdl-pill "+(enrol.status==="completed"?"graded":""),courseStatus(enrol)));
-     if(!short){
+     if(!short||window.NABDClassroom?.eligible(enrol)){
        const enter=node("a","",t("افتح مساحة التعلم","Open learning"));
        if(window.NABDClassroom?.eligible(enrol)){
          enter.href="#"+lectureId(course);enter.textContent=t("افتح محاضرات المساق","Open course lectures");enter.addEventListener("click",e=>{if(focusLecture(course))e.preventDefault()});
