@@ -27,11 +27,14 @@
   function render(){
     const terms = normalizeSearch(el('studio-search').value).trim().split(/\s+/);
     const filter = el('studio-filter').value;
+    const kind = el('studio-kind-filter')?.value || 'all';
     const visible = records.filter(row => {
       if (filter !== 'all' && row.status !== filter) return false;
+      if (kind !== 'all' && row.kind !== kind) return false;
       const searchable = normalizeSearch([row.title, row.objective, title(row.course_id)].join(' '));
       return terms.every(term => searchable.includes(term));
     });
+    if(el('studio-filter-count'))el('studio-filter-count').textContent=visible.length+' من '+records.length+' سجل محمّل';
     el('studio-records').innerHTML=visible.length?visible.map(x=>{
       const link=safeURL(x.resource_url), start=sessionDate(x.starts_at);
       const date=start?new Intl.DateTimeFormat('ar',{dateStyle:'medium',timeStyle:'short'}).format(start):x.starts_at?'موعد غير متاح':'';
@@ -63,6 +66,7 @@
     async function refresh(){
     const token=++generation;el('studio-more').hidden=true;records=[];assignments=[];courses=[];admin=false;
     el('studio-workspace').hidden=true;el('studio-admin').hidden=true;el('studio-editor').hidden=true;
+    if(el('studio-compose-shortcut'))el('studio-compose-shortcut').hidden=true;
     el('studio-record').reset();clearAttachment();el('studio-record').elements.id.value='';el('editor-title').textContent='صمّم جلسة أو موردًا';
     let result;
     try{result=await db.auth.getUser()}catch(error){
@@ -82,6 +86,7 @@
       el('studio-admin').hidden=!admin;
       const writable=courses.filter(c=>admin||assigned(String(c.id)));
       el('studio-editor').hidden=!writable.length;
+      if(el('studio-compose-shortcut'))el('studio-compose-shortcut').hidden=!writable.length;
       el('record-course').innerHTML=options(writable);el('assignment-course').innerHTML=options(courses);
       el('studio-assignments').innerHTML=admin?assignments.map(a=>`<p>${escape(a.display_name)} · ${escape(title(a.course_id))} · ${a.active?'مفعّل':'موقوف'}</p>`).join(''):'';
       el('studio-workspace').hidden=false;await loadPage(true);if(token!==generation)return;status('تم تحميل السجلات المتاحة وفق صلاحيات حسابك.');
@@ -136,10 +141,15 @@
   el('studio-more').onclick=()=>loadPage().catch(report);
   el('studio-logout').onclick=()=>busy(el('studio-logout'),async()=>{const result=await db.auth.signOut();if(result.error)throw result.error;await refresh()});
   el('studio-search').oninput=render;el('studio-filter').onchange=render;
+  if(el('studio-kind-filter'))el('studio-kind-filter').onchange=render;
   function clearAccount(){
     generation++;
     user=null;records=[];assignments=[];courses=[];admin=false;offset=0;
     el('studio-workspace').hidden=true;
+    if(el('studio-compose-shortcut'))el('studio-compose-shortcut').hidden=true;
+    if(el('studio-kind-filter'))el('studio-kind-filter').value='all';
+    if(el('studio-filter-count'))el('studio-filter-count').textContent='';
+    el('studio-search').value='';el('studio-filter').value='all';
     el('studio-editor').hidden=true;
     el('studio-admin').hidden=true;
     el('studio-record').reset();clearAttachment();

@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  const errors=[];
  for(const mode of ['lecturer','conflict','student','admin','missing','guest']){
   const context=await browser.newContext({viewport:{width:390,height:844}});
@@ -23,7 +23,19 @@ const assert=require('node:assert/strict');
    assert.equal(await page.locator('#studio-records a').count(),0,'reject script URL');
    assert.equal(await page.locator('#studio-admin').isVisible(),mode==='admin');
    assert.equal(await page.locator('#studio-editor').isVisible(),mode!=='student');
+   assert.equal(await page.locator('#studio-compose-shortcut').isVisible(),mode!=='student');
    if(mode==='student')assert.equal(await page.locator('[data-edit]').count(),0);
+   await page.locator('#studio-kind-filter').selectOption('resource');
+   assert.equal(await page.locator('.nw-record').count(),0);
+   assert.match(await page.locator('#studio-filter-count').innerText(),/^0 من 1/);
+   await page.locator('#studio-kind-filter').selectOption('session');
+   assert.equal(await page.locator('.nw-record').count(),1);
+   if(mode==='lecturer'){
+    assert.equal(await page.locator('#lecturer-extra-tools').evaluate(el=>el.open),false);
+    await page.locator('#lecturer-extra-tools summary').click();
+    await page.locator('#lecturer-nexus-mount .nx-workspace').waitFor();
+    await page.locator('#lecturer-extra-tools summary').click();
+   }
    if(mode==='lecturer'||mode==='conflict'){
     await page.locator('[data-edit]').click();await page.locator('[name=title]').fill('جلسة محدّثة');await page.locator('[name=resource_url]').fill('https://example.org/lesson');
     await page.locator('#studio-record button[type=submit], #studio-record button:not([type])').first().click();
@@ -40,8 +52,8 @@ const assert=require('node:assert/strict');
   await context.close();
  }
  const page=await browser.newPage();await page.route('https://**/*',r=>r.abort());
- await page.goto('http://127.0.0.1:8000/academy.html');assert.equal(await page.locator('.nw-path').count(),6);
+ await page.goto('http://127.0.0.1:8000/academy.html');assert.equal(await page.locator('.nw-path').count(),9);
  for(const width of [390,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)}
  await page.screenshot({path:'/tmp/nabd-pathways-desktop.png',fullPage:true});
- assert.deepEqual(errors,[]);await browser.close();console.log('PASS: five account states, edit/save, HTML/URL safety, search, six pathways, mobile/desktop layout');
+ assert.deepEqual(errors,[]);await browser.close();console.log('PASS: five account states, edit/save, HTML/URL safety, search, nine pathways, mobile/desktop layout');
 })().catch(e=>{console.error(e);process.exit(1)});

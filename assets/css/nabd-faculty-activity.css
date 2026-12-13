@@ -1,0 +1,30 @@
+/* International Faculty: campus palette, scoped to the activity workspace. */
+.fw-page{color-scheme:light;background:#f6f2e9;color:#172e40;--txt:#172e40;--muted:#465c6c;--cyan:#1c4d63;--mint:#235d52;--panel:#fff;--line:#dad7cc}
+.fw-page .n360-nav{min-height:61px;color:#fff;background:#10283a;border-bottom:3px solid #d3ad70}
+.fw-page .n360-logo em{color:#ecd19a}
+.fw-page main{width:min(1000px,calc(100% - 30px));padding-top:18px}
+.fw-hero{padding:clamp(18px,4vw,33px);background:#10283a;color:#fff;border-block-end:3px solid #d3ad70;border-radius:4px}
+.fw-hero .n360-eyebrow{color:#efd39b;letter-spacing:.07em}
+.fw-hero h1{margin:2px 0;font-size:clamp(1.55rem,4vw,2.7rem);line-height:1.4;color:white}
+.fw-hero p{margin:7px 0 0;max-width:68ch;color:#e0e9ef;line-height:1.6}
+.fw-page .n360-hero-actions{margin-block:10px;gap:7px}
+.fw-page .n360-btn{min-height:44px;border-radius:4px}
+.fw-page .n360-btn.ghost{color:#173d53;background:#fff;border:1px solid #cbd4d7}
+.fw-page .n360-btn.primary{color:#fff;background:#17465b;border:1px solid #17465b}
+.fw-page .n360-status:not(.bad){color:#294b5e;background:#edf3f4;border-color:#d1dfe1;border-radius:4px}
+.fw-page .n360-panel{padding:clamp(13px,3vw,23px);border:1px solid #dcd7cb;border-radius:4px;background:#fff;box-shadow:0 4px 14px #10283a0a}
+.fw-page .n360-panel h2{margin-block-start:0}
+.fw-desk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:9px;margin:14px 0}
+.fw-desk a{display:grid;gap:3px;text-decoration:none;min-width:0;padding:11px 13px;border:1px solid #ddd8cb;border-inline-start:3px solid #b59157;border-radius:4px;background:#fff;color:#17394e}
+.fw-desk a:hover{text-decoration:underline}
+.fw-desk small{color:#465c6c;line-height:1.55}
+.fw-page .fw-card{background:#fafaf7;border-color:#dce2dd;border-radius:4px;min-width:0}
+.fw-page .fw-card h3{font-size:1rem;color:#174057}
+.fw-page #fw-metrics{margin-block-start:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,139px),1fr))}
+.fw-page #fw-metrics .fw-card p{color:#235d52;font-weight:800;font-size:1.35rem}
+.fw-filters{display:grid;grid-template-columns:2fr 1fr;gap:7px;padding:10px;background:#f0f4f4;border:1px solid #d8e0df;border-radius:4px}
+.fw-filters label{display:grid;gap:4px;min-width:0;font-size:.88rem}
+.fw-page :is(.fw-filters input,#fw-filter,.n360-form input,.n360-form textarea,.n360-form select,.fw-card textarea,.fw-card select){box-sizing:border-box;min-height:44px;min-width:0;max-width:100%;padding:7px 9px;border:1px solid #a9bbc4;background:white;color:#19384b;border-radius:4px}
+#fw-result-count{grid-column:1/-1;margin:0;color:#465c6c;font-size:.84rem}
+.fw-page :focus-visible{outline-color:#8e5913}
+@media(max-width:520px){.fw-page .n360-nav{gap:9px;padding:8px 14px}.fw-page .n360-logo{font-size:1rem}.fw-page .n360-hero-actions{display:flex;flex-wrap:wrap}.fw-page .n360-hero-actions .n360-btn{font-size:.82rem;padding:5px 9px}.fw-filters{grid-template-columns:minmax(0,1fr)}}
