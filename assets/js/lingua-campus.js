@@ -139,7 +139,9 @@ function render(){
   node("p",t("ابدأ بموقف يهمّك، واستمع، ثم اختبر فهمك وجرّب الكتابة. مناسب للمبتدئين ودون حساب.","Start with a real situation, listen, check your understanding and try writing. For beginners, with no account required."),"lingua-lead"));
  const grid=group(t("اختر لغة","Choose a language"),"lingua-grid");
  locales.forEach(([c,name,ar])=>grid.append(pressed(button((en()?name:ar+" · "+name)+" — "+path(c)+"/"+lessons.length,()=>selectLanguage(c),"lingua-course"),code===c)));
- root.append(grid);
+ const dialogue=node("a",t("محادثة صوتية أو كتابية ←","Practise conversation →"),"dialogue-studio-link");
+ dialogue.href="#lingua-dialogue";dialogue.setAttribute("data-dialogue-entry",code);
+ root.append(grid,dialogue);
  const panel=node("section",undefined,"lingua-panel");
  panel.append(node("h3",course()[1]+" · "+t("مواقف الحياة اليومية","Everyday situations")));
  const catalog=node("details",undefined,"lingua-library");catalog.open=true;
