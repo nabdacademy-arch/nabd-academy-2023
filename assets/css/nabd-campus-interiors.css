@@ -57,3 +57,11 @@
  .ni-student .dashboard-hero .dashboard-actions{width:100%;max-width:100%}
 }
 .ni-student .dashboard-hero .academic-label:not([hidden]){color:#173447!important;background:#e9f0f3!important}
+
+/* Public language studio, separate from sign-in and account-only courses. */
+.ni-language-entry{width:100%;max-width:1260px;margin:18px auto 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:clamp(14px,3vw,24px);background:#fcfaf4;border:1px solid #e1d9c5;border-inline-start:4px solid #a77b37;color:#132f3a;border-radius:12px}
+.ni-language-mark{direction:ltr;min-width:52px;padding:12px 7px;text-align:center;border-radius:8px;background:#153c50;color:#f7dfad;font:700 1.35rem Georgia,serif}
+.ni-language-copy h2,.ni-language-copy p{margin:0}.ni-language-copy h2 span,.ni-language-copy p span{display:block}
+.ni-language-copy h2 span[lang=en],.ni-language-copy p span[lang=en]{font-size:.78em;color:#435668}.ni-language-copy p.nw-eyebrow{font-size:.69rem;color:#76521b;margin-bottom:4px}
+.ni-language-copy>p:last-child{margin-top:6px;line-height:1.6}
+@media(max-width:640px){.ni-language-entry{grid-template-columns:auto minmax(0,1fr);gap:10px}.ni-language-entry>a{grid-column:1/-1;justify-self:stretch}}

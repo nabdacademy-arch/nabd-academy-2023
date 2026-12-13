@@ -21,6 +21,11 @@ on:
       - 'verify-certificate.html'
       - 'assets/css/nabd-welcome.css'
       - 'login-portals.html'
+      - 'language-department.html'
+      - 'assets/css/language-department.css'
+      - 'assets/css/nabd-campus-interiors.css'
+      - 'assets/js/lingua-campus.js'
+      - 'tests/nabd-language-department.browser.cjs'
       - 'nabd-moodle.html'
       - 'faculty-portal.html'
       - 'health-campus/medicine.html'
@@ -53,6 +58,11 @@ on:
       - 'verify-certificate.html'
       - 'assets/css/nabd-welcome.css'
       - 'login-portals.html'
+      - 'language-department.html'
+      - 'assets/css/language-department.css'
+      - 'assets/css/nabd-campus-interiors.css'
+      - 'assets/js/lingua-campus.js'
+      - 'tests/nabd-language-department.browser.cjs'
       - 'nabd-moodle.html'
       - 'faculty-portal.html'
       - 'health-campus/medicine.html'
@@ -84,6 +94,7 @@ jobs:
           sleep 2
           node tests/gateway-browser-smoke.cjs
           node tests/home-portal-browser.cjs
+          node tests/nabd-language-department.browser.cjs
           NABD_SCREENSHOTS=gateway-browser-results node tests/nabd-visitor-journey.cjs
           node --test tests/nabd-certificate-verification.test.mjs
           node tests/nabd-certificate-verification-browser.cjs
