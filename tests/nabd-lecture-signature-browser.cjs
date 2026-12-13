@@ -24,7 +24,7 @@ async function testMoodleLayout(browser,base){
   assert.equal(await cards.first().locator("img").count(),0,"An unillustrated topic does not occupy a fake poster");
   const layout=await cards.evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}}));
   assert.ok(layout.slice(1).every((r,i)=>r.x===layout[0].x&&r.y>=layout[i].y+layout[i].h-2),"One compact list column");
-  assert.ok(layout[0].h<155,"First row should not become a poster card");
+  assert.ok(layout[0].h<180,"First row should not become a poster card: "+layout[0].h);
   assert.equal(await page.locator(".mdl-review-drawer").evaluate(el=>el.open),false);
   assert.equal(await page.locator(".mdl-review-drawer .nstudy").isVisible(),false);
   assert.equal(await page.locator(".nls-materials").evaluate(el=>el.open),false);

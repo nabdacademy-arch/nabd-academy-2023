@@ -75,3 +75,8 @@
  .nls-actions .nls-btn,.nls-tab{min-height:44px}
 }
 @media(max-width:360px){.nls-side{grid-template-columns:minmax(0,1fr)}.nls-btn{padding-inline:6px}}
+/* Keep the three row actions together even with a wider Arabic fallback font. */
+@media(max-width:680px){
+ .nls-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:325px;gap:4px}
+ .nls-actions .nls-btn{padding-inline:4px;font-size:.73rem}
+}
