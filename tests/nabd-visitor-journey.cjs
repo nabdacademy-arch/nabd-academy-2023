@@ -6,7 +6,7 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:["--no-sandbox"]});
  try {
-  for(const width of [320,390,1440]){
+  for(const width of [320,390,720,980,1440]){
    const page=await browser.newPage({viewport:{width,height:900},serviceWorkers:"block",reducedMotion:"reduce"});
    page.setDefaultTimeout(10000);
    // Use the real public content and deliberately simulate unavailable external APIs.
@@ -45,8 +45,8 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    });
    assert.equal(discovery.emblems,2,"Both cards have editorial emblems");
    assert.equal(discovery.feeds,2,"Live research and scholarships feeds remain available");
-   if(width>560){
-    assert.ok(Math.abs(discovery.cards[0].y-discovery.cards[1].y)<2&&Math.abs(discovery.cards[0].h-discovery.cards[1].h)<2,"Desktop cards align at top and bottom");
+   if(width>780){
+    assert.ok(Math.abs(discovery.cards[0].y-discovery.cards[1].y)<2,"Desktop panels align at the top without forcing equal heights");
     assert.ok(Math.abs(discovery.covers[0].h-discovery.covers[1].h)<2,"Equal photo heights");
     assert.ok(Math.abs(discovery.buttons[0].y-discovery.buttons[1].y)<3,"Aligned primary links");
    }else{
@@ -54,65 +54,102 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    }
    await page.locator(".uni-discovery-heading").scrollIntoViewIfNeeded();
    await snap("research-scholarships");
-   assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Secondary services are collapsed by default");
-   assert.equal(await page.locator(".ed-main .neo-hero-buttons a").count(),2,"Two primary hero actions");
-   assert.equal(await page.locator(".nabd-medical-dashboard .nabd-leadership").count(),0,"Founder portrait is not in the primary academic directory");
-   await page.locator('#neo-home-more > summary').click();
-   await page.locator("#neo-home-more .nabd-leadership").waitFor({state:"visible"});
-   await within("Expanded services");
-   await page.locator('#neo-home-more > summary').click();
-   await page.locator("#neo-about .neo-about-photo").scrollIntoViewIfNeeded();
-   await page.waitForFunction(()=>{const img=document.querySelector("#neo-about .neo-about-photo");return img.complete&&img.naturalWidth>0&&!img.closest("details");});
-   assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Founder profile remains visible without expanding secondary services");
-   await within("Visible founder profile");
-   await page.goto(new URL("#neo-councils",base).href);
-   await page.locator("#neo-councils").waitFor({state:"visible"});
-   assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),true,"Deep links reveal collapsed institutional sections");
-   await page.goto(base);
-   await page.locator('#neo-home-more > summary').waitFor({state:"visible"});
+   if([320,390,1440].includes(width)){
+    assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Secondary services are collapsed by default");
+    assert.equal(await page.locator(".ed-main .neo-hero-buttons a").count(),2,"Two primary hero actions");
+    assert.equal(await page.locator(".nabd-medical-dashboard .nabd-leadership").count(),0,"Founder portrait is not in the primary academic directory");
+    await page.locator('#neo-home-more > summary').click();
+    await page.locator("#neo-home-more .nabd-leadership").waitFor({state:"visible"});
+    await within("Expanded services");
+    await page.locator('#neo-home-more > summary').click();
+    await page.locator("#neo-about .neo-about-photo").scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>{const img=document.querySelector("#neo-about .neo-about-photo");return img.complete&&img.naturalWidth>0&&!img.closest("details");});
+    assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Founder profile remains visible without expanding secondary services");
+    await within("Visible founder profile");
+    await page.goto(new URL("#neo-councils",base).href);
+    await page.locator("#neo-councils").waitFor({state:"visible"});
+    assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),true,"Deep links reveal collapsed institutional sections");
+    await page.goto(base);
+    await page.locator('#neo-home-more > summary').waitFor({state:"visible"});
 
-   await page.locator("#editorial-query").fill("medicine");
-   await page.locator("#editorial-results a[href=\"health-campus/medicine.html\"]").waitFor({state:"visible"});
-   await within("Home search");
-   await page.locator("#editorial-query").fill("zzzz-no-matching-service");
-   await page.locator("#editorial-results p").waitFor({state:"visible"});
-   await page.locator("#editorial-query").fill("");
-   await page.locator("#editorial-results").waitFor({state:"hidden"});
-   await page.locator(".nw-home-start").click();
-   await page.locator("#page-title").filter({hasText:"فكّ شفرة المصطلح الطبي"}).waitFor();
-   await page.getByRole("radio",{name:"بطيء",exact:true}).check();
-   await page.getByRole("radio",{name:"cardi",exact:true}).check();
-   await page.getByRole("radio",{name:/لا؛ نحتاج/}).check();
-   await page.getByRole("button",{name:"صحّح إجاباتي"}).click();
-   await page.getByRole("heading",{name:"3/3"}).waitFor();
-   await page.goto(new URL("login-portals.html",base).href); await lang("ar"); await within("Portal AR");
-   const image=page.locator(".ne-portal-figure img");
-   await page.waitForFunction(()=>document.querySelector(".ne-portal-figure img")?.naturalWidth>0);
-   assert.ok((await image.evaluate(img=>new URL(img.currentSrc).pathname)).endsWith(width<=700?"portal-learning-540.webp":"portal-learning-1080.webp"),"Responsive photo source");
-   const staffImage=page.locator(".ne-staff-image img");
-   await staffImage.scrollIntoViewIfNeeded();
-   await page.waitForFunction(()=>document.querySelector(".ne-staff-image img")?.naturalWidth>0);
-   await page.locator("#main-title").scrollIntoViewIfNeeded();
-   await snap("portals-ar");
-   await page.locator('[data-language="en"]').click(); await lang("en"); await within("Portal EN"); await snap("portals-en");
-   assert.equal(await page.locator("#main-title").innerText(),"NABD Portals");
-   await page.getByRole("link",{name:"Student sign-in",exact:true}).click();
-   await page.locator("#gateway-login input[type=email]").waitFor();
-   await page.locator('a[href="nabd-moodle.html"]').first().click(); await lang("en"); await within("Moodle");
-   await page.getByRole("link",{name:"Browse open lessons without an account"}).click();
-   await lang("en"); await page.getByRole("heading",{name:"NABD LMS",exact:true}).first().waitFor();
-   await page.goto(new URL("login-portals.html",base).href); await lang("en");
-   await page.locator('a[href="faculty-portal.html#n360-faculty-access"]').click(); await lang("en");
-   await page.getByRole("link",{name:"Open faculty invitation",exact:true}).waitFor();
-   assert.ok(await page.locator("#n360-faculty-login").count()); await within("Faculty");
-   await page.goto(new URL("health-campus/medicine.html",base).href);
-   await page.locator('.nw-pathway-start a[href="../learning/#lesson/anatomical-language"]').click(); await lang("en");
-   await page.getByRole("heading",{name:/Anatomy: directions and planes/i}).first().waitFor();
-   await page.locator("#language").click(); await lang("ar");
-   await page.goto(new URL("login-portals.html",base).href); await lang("ar");
-   await page.locator('.nw-services a[href="verify-certificate.html"]').click();
-   await page.locator("#verifyForm").waitFor();
-   await page.close(); console.log("PASS guest, quiz, language, mobile geometry, teaching and verification routes at "+width+"px");
+    await page.locator("#editorial-query").fill("medicine");
+    await page.locator("#editorial-results a[href=\"health-campus/medicine.html\"]").waitFor({state:"visible"});
+    await within("Home search");
+    await page.locator("#editorial-query").fill("zzzz-no-matching-service");
+    await page.locator("#editorial-results p").waitFor({state:"visible"});
+    await page.locator("#editorial-query").fill("");
+    await page.locator("#editorial-results").waitFor({state:"hidden"});
+    await page.locator(".nw-home-start").click();
+    await page.locator("#page-title").filter({hasText:"فكّ شفرة المصطلح الطبي"}).waitFor();
+    await page.getByRole("radio",{name:"بطيء",exact:true}).check();
+    await page.getByRole("radio",{name:"cardi",exact:true}).check();
+    await page.getByRole("radio",{name:/لا؛ نحتاج/}).check();
+    await page.getByRole("button",{name:"صحّح إجاباتي"}).click();
+    await page.getByRole("heading",{name:"3/3"}).waitFor();
+    await page.goto(new URL("login-portals.html",base).href); await lang("ar"); await within("Portal AR");
+    const image=page.locator(".ne-portal-figure img");
+    await page.waitForFunction(()=>document.querySelector(".ne-portal-figure img")?.naturalWidth>0);
+    assert.ok((await image.evaluate(img=>new URL(img.currentSrc).pathname)).endsWith(width<=700?"portal-learning-540.webp":"portal-learning-1080.webp"),"Responsive photo source");
+    const staffImage=page.locator(".ne-staff-image img");
+    await staffImage.scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>document.querySelector(".ne-staff-image img")?.naturalWidth>0);
+    await page.locator("#main-title").scrollIntoViewIfNeeded();
+    await snap("portals-ar");
+    await page.locator('[data-language="en"]').click(); await lang("en"); await within("Portal EN"); await snap("portals-en");
+    assert.equal(await page.locator("#main-title").innerText(),"NABD Portals");
+    await page.getByRole("link",{name:"Student sign-in",exact:true}).click();
+    await page.locator("#gateway-login input[type=email]").waitFor();
+    await page.locator('a[href="nabd-moodle.html"]').first().click(); await lang("en"); await within("Moodle");
+    await page.getByRole("link",{name:"Browse open lessons without an account"}).click();
+    await lang("en"); await page.getByRole("heading",{name:"NABD LMS",exact:true}).first().waitFor();
+    await page.goto(new URL("login-portals.html",base).href); await lang("en");
+    await page.locator('a[href="faculty-portal.html#n360-faculty-access"]').click(); await lang("en");
+    await page.getByRole("link",{name:"Open faculty invitation",exact:true}).waitFor();
+    assert.ok(await page.locator("#n360-faculty-login").count()); await within("Faculty");
+    await page.goto(new URL("health-campus/medicine.html",base).href);
+    await page.locator('.nw-pathway-start a[href="../learning/#lesson/anatomical-language"]').click(); await lang("en");
+    await page.getByRole("heading",{name:/Anatomy: directions and planes/i}).first().waitFor();
+    await page.locator("#language").click(); await lang("ar");
+    await page.goto(new URL("login-portals.html",base).href); await lang("ar");
+    await page.locator('.nw-services a[href="verify-certificate.html"]').click();
+    await page.locator("#verifyForm").waitFor();
+   }
+   // Load unequal, realistic feeds through the actual public renderers. The
+   // empty-state checks alone cannot catch a collapsed first carousel track.
+   await page.route("**/assets/js/supabase-client.js?*",route=>route.fulfill({
+    contentType:"application/javascript",
+    body:`window.nabdSupabase={from(table){
+      const row=id=>({id,title:id===1?"فرصة دراسية لطلبة العلوم الصحية في العام الأكاديمي المقبل":
+        "An editorial example with a longer headline for small-screen layout verification",description:"تعريف بالفرصة والمواعيد وشروط التقديم. ".repeat(8),
+        abstract:"Summary for the layout fixture. ".repeat(20),author_name:"Sample researcher",pdf_path:"fixture.pdf",
+        application_url:"https://example.org/application",published_at:"2026-11-17"});
+      const q={select:()=>q,eq:()=>q,order:()=>q,limit:async()=>({
+        data:table==="nabd_research_papers"?[row(2)]:[row(1),row(2),row(3)],error:null})};return q;
+    }};`
+   }));
+   await page.goto(base);
+   const grants=page.locator("[data-scholarship-home] .sch-card");
+   await grants.nth(2).waitFor();
+   assert.equal(await page.locator("[data-research-home] .sch-card").count(),1);
+   const published=await page.evaluate(()=>Array.from(document.querySelectorAll(".neo-news-pair>section"),section=>{
+    const track=section.querySelector(".sch-grid");
+    const cards=[...track.querySelectorAll(".sch-card")].map(el=>el.getBoundingClientRect());
+    const footer=section.querySelector(".sch-btn--muted").getBoundingClientRect();
+    const box=track.getBoundingClientRect();
+    return {trackWidth:track.clientWidth,trackHeight:track.clientHeight,
+      slideWidths:cards.map(r=>r.width),slideHeights:cards.map(r=>r.height),footerGap:footer.top-box.bottom};
+   }));
+   for(const panel of published){
+    assert.ok(panel.slideWidths.every(w=>Math.abs(w-panel.trackWidth)<=2),"Every published slide fills one track: "+JSON.stringify(panel));
+    assert.ok(panel.trackHeight<400&&Math.max(...panel.slideHeights)<400&&panel.footerGap<100,
+      "Published cards and their footer must not leave excessive space: "+JSON.stringify(panel));
+   }
+   const next=page.locator("#nabd-scholarships-news .neo-news-controls button").last();
+   await next.click();
+   await page.waitForFunction(()=>{const t=document.querySelector("[data-scholarship-home]"),card=t.querySelectorAll(".sch-card")[1];return Math.abs(card.getBoundingClientRect().left-t.getBoundingClientRect().left)<3});
+   assert.equal(await grants.nth(1).locator("a").getAttribute("href"),"https://example.org/application");
+   await within("Published discovery feeds");
+   await page.close(); console.log("PASS responsive homepage and published discovery feeds at "+width+"px");
   }
  } finally {await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
