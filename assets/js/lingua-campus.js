@@ -5,7 +5,7 @@ const courses=[
 ["en","English","الإنجليزية","en-US",["Hello","Thank you","Please","Good morning","I am a student","Where is the library?","I have an appointment","I need help","How are you?","See you tomorrow","research","health"]],
 ["ru","Русский","الروسية","ru-RU",["Здравствуйте","Спасибо","Пожалуйста","Доброе утро","Я студент","Где библиотека?","У меня назначена встреча","Мне нужна помощь","Как дела?","До завтра","исследование","здоровье"]],
 ["de","Deutsch","الألمانية","de-DE",["Hallo","Danke","Bitte","Guten Morgen","Ich studiere","Wo ist die Bibliothek?","Ich habe einen Termin","Ich brauche Hilfe","Wie geht es dir?","Bis morgen","Forschung","Gesundheit"]],
-["fr","Français","الفرنسية","fr-FR",["Bonjour","Merci","S'il vous plaît","Bonjour","Je suis étudiant","Où est la bibliothèque ?","J'ai un rendez-vous","J'ai besoin d'aide","Comment vas-tu ?","À demain","recherche","santé"]],
+["fr","Français","الفرنسية","fr-FR",["Salut","Merci","S'il vous plaît","Bonjour","Je suis étudiant","Où est la bibliothèque ?","J'ai un rendez-vous","J'ai besoin d'aide","Comment vas-tu ?","À demain","recherche","santé"]],
 ["es","Español","الإسبانية","es-ES",["Hola","Gracias","Por favor","Buenos días","Soy estudiante","¿Dónde está la biblioteca?","Tengo una cita","Necesito ayuda","¿Cómo estás?","Hasta mañana","investigación","salud"]],
 ["tr","Türkçe","التركية","tr-TR",["Merhaba","Teşekkür ederim","Lütfen","Günaydın","Ben öğrenciyim","Kütüphane nerede?","Randevum var","Yardıma ihtiyacım var","Nasılsın?","Yarın görüşürüz","araştırma","sağlık"]]
 ];
