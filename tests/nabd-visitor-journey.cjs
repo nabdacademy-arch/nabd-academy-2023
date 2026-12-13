@@ -27,6 +27,23 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
     await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await image.elementHandle());
    }
    await within("Photographic academic sections");
+   const discovery=await page.evaluate(()=>{
+    const root=document.querySelector(".neo-news-pair");
+    const cards=[...root.querySelectorAll(":scope > section")];
+    const box=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,bottom:r.bottom};};
+    return {cards:cards.map(box),covers:cards.map(c=>box(c.querySelector(".uni-discovery-cover"))),buttons:cards.map(c=>box(c.querySelector(".sch-home-head > a"))),emblems:root.querySelectorAll(".uni-discovery-emblem").length,feeds:root.querySelectorAll("[data-research-home],[data-scholarship-home]").length};
+   });
+   assert.equal(discovery.emblems,2,"Both cards have editorial emblems");
+   assert.equal(discovery.feeds,2,"Live research and scholarships feeds remain available");
+   if(width>560){
+    assert.ok(Math.abs(discovery.cards[0].y-discovery.cards[1].y)<2&&Math.abs(discovery.cards[0].h-discovery.cards[1].h)<2,"Desktop cards align at top and bottom");
+    assert.ok(Math.abs(discovery.covers[0].h-discovery.covers[1].h)<2,"Equal photo heights");
+    assert.ok(Math.abs(discovery.buttons[0].y-discovery.buttons[1].y)<3,"Aligned primary links");
+   }else{
+    assert.ok(discovery.cards[1].y>=discovery.cards[0].bottom,"Narrow screens stack both editorial cards");
+   }
+   await page.locator(".uni-discovery-heading").scrollIntoViewIfNeeded();
+   await snap("research-scholarships");
    await page.evaluate(()=>window.scrollTo(0,0));
    const heroGeometry=await page.evaluate(()=>{const image=document.querySelector(".uni-hero-photo img").getBoundingClientRect(),intro=document.querySelector(".ed-main").getBoundingClientRect();return {fullWidth:image.width>=innerWidth-3,photoFirst:image.bottom<=intro.top+2};});
    assert.ok(heroGeometry.fullWidth&&heroGeometry.photoFirst,"University opening uses a full-width photo above the introduction");
