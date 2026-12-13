@@ -26,6 +26,10 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
     await image.scrollIntoViewIfNeeded();
     await page.waitForFunction(el=>el.complete&&el.naturalWidth>0,await image.elementHandle());
    }
+   const discovery=await page.evaluate(()=>{const sections=[...document.querySelectorAll(".neo-news-pair>section")];return sections.map(el=>{const rect=el.getBoundingClientRect(),feature=el.querySelector(".uni-discovery-feature"),feed=el.querySelector(".uni-discovery-feed"),photo=feature.querySelector("img"),head=feature.querySelector(".sch-home-head");return {top:rect.top,bottom:rect.bottom,width:rect.width,photoGap:head.getBoundingClientRect().top-photo.getBoundingClientRect().bottom,feedWidth:feed.getBoundingClientRect().width,feedScroll:feed.scrollWidth,featureWidth:feature.getBoundingClientRect().width,layout:getComputedStyle(el.querySelector(".sch-container")).gridTemplateColumns.split(" ").length,visible:!!el.querySelector("[data-research-home],[data-scholarship-home]")};});});
+   assert.equal(discovery.length,2);
+   assert.ok(discovery[1].top>=discovery[0].bottom-1,"Discovery sections use separate full-width editorial rows");
+   for(const d of discovery){assert.ok(d.photoGap>=0&&d.photoGap<=25,"No excessive blank gap beneath discovery photographs");assert.ok(d.feedScroll<=d.feedWidth+2&&d.visible&&d.featureWidth>100,"Contained public feed");assert.equal(d.layout,viewport.width<=700?1:2);}
    await within("Photographic academic sections");
    await page.evaluate(()=>window.scrollTo(0,0));
    const heroGeometry=await page.evaluate(()=>{const image=document.querySelector(".uni-hero-photo img").getBoundingClientRect(),intro=document.querySelector(".ed-main").getBoundingClientRect();return {fullWidth:image.width>=innerWidth-3,photoFirst:image.bottom<=intro.top+2};});
