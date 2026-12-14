@@ -4,7 +4,8 @@
 const common=typeof module==="object"&&module.exports;
 const base=common?require("./lingua-general-data.js"):root.NABDLinguaGeneral;
 const situations=common?require("./lingua-situations.js"):root.NABDLinguaSituations;
-if(!base||!situations)return;
+const extra=common?require("./lingua-it-pt.js"):root.NABDLinguaItPt;
+if(!base||!situations||!extra)return;
 const skills=[
 ["intent","التعبير عن الرغبة","Express intent","عبّر عمّا تريد أو لا تريد فعله، وما تفضّله.","Say what you want, do not want or prefer to do.",[
 ["أودّ %s.","أريد %s.","لا أريد %s.","أفضّل %s."],
@@ -60,19 +61,20 @@ function fill(text,chunk){
  const out=text.replace("%s",()=>chunk);
  return out[0].toUpperCase()+out.slice(1);
 }
-const framesBySkill=new Map(skills.map(skill=>[skill[0],skill[5]]));
+const framesBySkill=new Map(skills.map(skill=>[skill[0],[...skill[5],...extra.frames[skill[0]]]]));
 function exampleRows(skillId,action){
  return [0,1,2,3].map(row=>framesBySkill.get(skillId).map((language,col)=>fill(language[row],action[col])));
 }
 for(const [i,[chapter,chapterAr,chapterEn,actions]] of situations.entries()){
- for(const [actionIndex,action] of actions.entries()){
+ for(const [actionIndex,original] of actions.entries()){
+  const action=[...original,...extra.actions[chapter][actionIndex]];
   for(const [skillIndex,[skillId,skillAr,skillEn,goalAr,goalEn]] of skills.entries()){
    const serial=lessons.length+1, id=chapter+"-"+String(actionIndex+1).padStart(2,"0")+"-"+skillId;
    const meta={chapter,serial,skillId,actions:action,chapterAr,chapterEn};
    let lesson;
    const retained=actionIndex===0&&skillIndex===0&&starters.get(legacy[chapter]);
    if(retained){
-    lesson=[...retained,{...meta,starter:true}];
+    lesson=[...retained.slice(0,5),retained[5].map((row,j)=>[...row,...extra.starters[retained[0]][j].split("|")]),{...meta,starter:true}];
    }else{
     lesson=[id,skillAr+" · "+action[0],skillEn+" · "+action[1],goalAr,goalEn,null,meta];
     Object.defineProperty(lesson,5,{get:()=>exampleRows(skillId,action)});
@@ -82,6 +84,6 @@ for(const [i,[chapter,chapterAr,chapterEn,actions]] of situations.entries()){
  }
 }
 const index=new Map(lessons.map((l,i)=>[l[0],i]));
-const result={locales:base.locales,lessons,chapters,index,exampleRows};
+const result={locales:[...base.locales,...extra.locales],lessons,chapters,index,exampleRows};
 if(common)module.exports=result;else root.NABDLinguaCurriculum=Object.freeze(result);
 })(typeof window!=="undefined"?window:globalThis);

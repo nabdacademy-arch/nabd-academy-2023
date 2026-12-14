@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 function normal(value,locale){
- return String(value||"").toLocaleLowerCase(locale).normalize("NFKD").replace(/\p{M}/gu,"")
+ return String(value||"").replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15)).toLocaleLowerCase(locale).normalize("NFKD").replace(/\p{M}/gu,"")
   .replace(/[’‘']/g,"").replace(/ß/g,"ss").replace(/ı/g,"i")
   .replace(/[^\p{L}\p{N}]+/gu," ").trim();
 }
@@ -24,7 +24,7 @@ state=load(key);legacy=load(oldKey);
 const params=new URLSearchParams(location.search),requested=params.get("course");
 let code=validCode(requested)?requested:validCode(state.language)?state.language:"en";
 const pageSize=10;
-let chapter="",catalogPage=0,searchTerm="";
+let chapter="",catalogPage=0,searchTerm="",savedOnly=false;
 let unit=0,mode="study",pos=0,direction="meaning",attempt=null,finished=false,score=0,queue=[],feedback;
 const en=()=>document.documentElement.lang==="en";
 const t=(ar,english)=>en()?english:ar;
@@ -35,6 +35,7 @@ function record(c=code){
  if(!current||typeof current!=="object"||Array.isArray(current))state.records[c]={};
  const item=state.records[c];
  if(!item.units||typeof item.units!=="object"||Array.isArray(item.units))item.units={};
+ if(!item.saved||typeof item.saved!=="object"||Array.isArray(item.saved))item.saved={};
  if(!item.mistakes||typeof item.mistakes!=="object"||Array.isArray(item.mistakes))item.mistakes={};
  return item;
 }
@@ -91,7 +92,7 @@ function setTopic(next,showLocation=false){
  save();updateURL();start("study");
 }
 function selectLanguage(next){
- code=next;unit=selected();direction="meaning";restoreCatalog();save();updateURL();start("study");
+ code=next;savedOnly=false;unit=selected();direction="meaning";restoreCatalog();save();updateURL();start("study");
 }
 function start(next,focus=true){
  mode=next;pos=0;score=0;attempt=null;finished=false;queue=next==="review"?mistakes():items();render();
@@ -153,11 +154,29 @@ function render(){
   const option=node("option",en()?topic.en:topic.ar);option.value=topic.id;select.append(option);
  }
  select.value=chapter;filters.append(select,search);
+ const savedActions=node("div",undefined,"lingua-saved-actions");
+ function bookmarkLabel(){
+  return record().saved[lesson()[0]]===true?t("إزالة من المحفوظات","Remove from saved"):t("احفظ هذه الوحدة","Save this unit");
+ }
+ const bookmark=button(bookmarkLabel(),()=>{
+  const id=lesson()[0], table=record().saved;
+  if(table[id]===true)delete table[id];else table[id]=true;
+  save();bookmark.textContent=bookmarkLabel();pressed(bookmark,table[id]===true);
+  if(savedOnly)drawUnits();
+ });
+ pressed(bookmark,record().saved[lesson()[0]]===true);
+ const showSaved=pressed(button(t("الوحدات المحفوظة","Saved units"),()=>{
+  savedOnly=!savedOnly;catalogPage=0;
+  if(savedOnly){chapter="";select.value="";searchTerm="";search.value="";}
+  pressed(showSaved,savedOnly);catalog.open=true;drawUnits();
+ }),savedOnly);
+ savedActions.append(bookmark,showSaved);panel.append(savedActions);
  const results=group(t("نتائج الوحدات","Unit results"),"lingua-topics"), footer=group(t("صفحات الوحدات","Unit pages"),"lingua-pagination");
  catalog.append(filters,results,footer);panel.append(catalog);
  function drawUnits(){
   const q=normal(searchTerm,course()[3]);const targetColumn=1+locales.findIndex(l=>l[0]===code);
-  const pool=chapter&&!q?chapters.find(x=>x.id===chapter).units:lessons;
+  const scoped=chapter&&!q?chapters.find(x=>x.id===chapter).units:lessons;
+  const pool=savedOnly?scoped.filter(l=>record().saved[l[0]]===true):scoped;
   const found=q?pool.filter(l=>{
    const m=l[6];return [l[1],l[2],m.chapterAr,m.chapterEn,m.actions[targetColumn],String(m.serial)].some(x=>normal(x,course()[3]).includes(q));
   }):pool;
@@ -170,7 +189,7 @@ function render(){
    b.dataset.topic=l[0];if(complete)b.append(node("span",t(" مكتمل"," Complete"),"lingua-topic-done"));
    results.append(pressed(b,index.get(l[0])===unit));
   }
-  if(!found.length)results.append(node("p",t("لم نجد وحدة بهذا البحث.","No units match this search.")));
+  if(!found.length)results.append(node("p",savedOnly&&!q?t("ما في وحدات محفوظة ضمن هذا العرض.","No saved units in this view."):t("لم نجد وحدة بهذا البحث.","No units match this search.")));
   const prev=button(t("الصفحة السابقة","Previous page"),()=>{catalogPage--;drawUnits();root.querySelector(".lingua-pagination button:not([disabled])")?.focus();});
   const next=button(t("الصفحة التالية","Next page"),()=>{catalogPage++;drawUnits();[...root.querySelectorAll(".lingua-pagination button:not([disabled])")].at(-1)?.focus();});
   prev.disabled=catalogPage===0;next.disabled=catalogPage+1>=pageCount;
