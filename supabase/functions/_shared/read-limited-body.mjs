@@ -34,13 +34,14 @@ export async function readLimitedText(body, contentLength, maxBytes) {
       }
       total += value.byteLength;
       if (total > maxBytes) {
-        await reader.cancel();
         throw new RangeError("Request body exceeds the configured limit");
       }
       chunks.push(value);
     }
   } catch (error) {
-    try { await reader.cancel(error); } catch { /* cancellation is best-effort */ }
+    // Cancellation is best-effort: a broken stream must not mask the original
+    // size-limit/read error returned to the caller.
+    try { await reader.cancel(error); } catch { /* preserve the original error */ }
     throw error;
   } finally {
     reader.releaseLock();
