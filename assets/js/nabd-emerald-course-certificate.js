@@ -9,7 +9,7 @@ function newId(date){
   return "NABD-CC-"+date.slice(0,4)+"-"+Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
 }
 function url(id,page){
-  if(!/^NABD-CC-\d{4}-[A-F0-9]{32}$/.test(id)) throw new Error("Invalid certificate number");
+  if(!/^(?:NABD-CC-\d{4}-[A-F0-9]{32}|NABD-EX-\d{4}-[A-Z0-9]{8})$/.test(id)) throw new Error("Invalid certificate number");
   const u=new URL("verify-certificate.html",page);u.searchParams.set("certificate",id);return u.href;
 }
 function paint(c,d,qr,bar){
@@ -81,10 +81,13 @@ function paint(c,d,qr,bar){
 async function render(d,qrFactory,page=location.href){
   if(!Number.isInteger(d.hours)||d.hours<1||d.hours>10000)throw new Error("Invalid training hours");
   if(!d.publicName||!d.courseTitle||!/^\d{4}-\d{2}-\d{2}$/.test(d.startDate)||!/^\d{4}-\d{2}-\d{2}$/.test(d.endDate)||!/^\d{4}-\d{2}-\d{2}$/.test(d.issueDate)||d.startDate>d.endDate||d.endDate>d.issueDate)throw new Error("Invalid course certificate data");
-  const qr=await qrFactory(url(d.certificateId,page));const bar=document.createElement("canvas");
+  const verify=url(d.certificateId,page);
+  const qr=await qrFactory(d.preview?"NABD PREVIEW - NOT ISSUED":verify);const bar=document.createElement("canvas");
   if(typeof window.JsBarcode!=="function")throw new Error("Barcode library unavailable");
-  window.JsBarcode(bar,d.certificateId,{format:"CODE128",displayValue:false,width:3,height:88,margin:24,background:"#ffffff",lineColor:"#000000"});
-  const c=document.createElement("canvas");c.width=3508;c.height=2480;paint(c,d,qr,bar);return c;
+  window.JsBarcode(bar,d.preview?"PREVIEW":d.certificateId,{format:"CODE128",displayValue:false,width:3,height:88,margin:24,background:"#ffffff",lineColor:"#000000"});
+  const c=document.createElement("canvas");c.width=3508;c.height=2480;paint(c,d,qr,bar);
+  if(d.preview){const ctx=c.getContext("2d");ctx.save();ctx.translate(900,530);ctx.rotate(-.28);ctx.fillStyle="rgba(150,20,20,.27)";ctx.textAlign="center";ctx.font="bold 92px Arial";ctx.fillText("PREVIEW — NOT ISSUED",0,0);ctx.font="bold 45px Arial";ctx.fillText("معاينة — غير صالحة",0,66);ctx.restore();}
+  return c;
 }
 async function pdf(canvas){
   const {buildCertificatePdf}=await import("./nabd-certificate-pdf.mjs?v=1");
