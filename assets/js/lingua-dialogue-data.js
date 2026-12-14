@@ -33,7 +33,77 @@ const scripts={
  ru:[
   [["Здравствуйте! Что будете пить?","Мне чай, пожалуйста."],["Конечно. Здесь или с собой?","С собой, пожалуйста."],"Вот ваш чай. Хорошего дня!"],
   [["Доброе утро. Чем могу помочь?","Один билет до центра, пожалуйста."],["Вот ваш билет. Что-нибудь ещё?","С какой платформы отправляется поезд?"],"С третьей платформы. Счастливого пути!"],
-  [["Здравствуйте! Что вы ищете?","Я ищу учебник по иностранному языку."],["Вот учебник для начинающих.","Можно взять эту книгу домой?"],"Да. Можете взять её на две недели."]]
+  [["Здравствуйте! Что вы ищете?","Я ищу учебник по иностранному языку."],["Вот учебник для начинающих.","Можно взять эту книгу домой?"],"Да. Можете взять её на две недели."]],
+ "it": [
+  [
+   [
+    "Salve! Che cosa prende?",
+    "Vorrei un tè, per favore."
+   ],
+   [
+    "Certamente. Lo prende qui o da portare via?",
+    "Da portare via, per favore."
+   ],
+   "Ecco a lei. Buona giornata!"
+  ],
+  [
+   [
+    "Buongiorno. Come posso aiutarla?",
+    "Un biglietto per il centro, per favore."
+   ],
+   [
+    "Ecco il suo biglietto. Le serve altro?",
+    "Da quale binario parte il treno?"
+   ],
+   "Dal binario tre. Buon viaggio!"
+  ],
+  [
+   [
+    "Salve! Che cosa cerca?",
+    "Cerco un manuale per imparare una lingua."
+   ],
+   [
+    "Ecco un manuale per principianti.",
+    "Posso prendere in prestito questo libro?"
+   ],
+   "Certo. Può tenerlo per due settimane."
+  ]
+ ],
+ "pt": [
+  [
+   [
+    "Olá! O que você quer beber?",
+    "Eu gostaria de um chá, por favor."
+   ],
+   [
+    "Claro. É para beber aqui ou para viagem?",
+    "Para viagem, por favor."
+   ],
+   "Aqui está. Tenha um ótimo dia!"
+  ],
+  [
+   [
+    "Bom dia! Como posso ajudar?",
+    "Uma passagem para o centro, por favor."
+   ],
+   [
+    "Aqui está a sua passagem. Mais alguma coisa?",
+    "De qual plataforma sai o trem?"
+   ],
+   "Da plataforma três. Boa viagem!"
+  ],
+  [
+   [
+    "Olá! O que você está procurando?",
+    "Estou procurando um livro para aprender uma língua."
+   ],
+   [
+    "Aqui está um livro para iniciantes.",
+    "Posso pegar este livro emprestado?"
+   ],
+   "Sim. Você pode ficar com ele por duas semanas."
+  ]
+ ]
 };
 if(typeof module==="object"&&module.exports)module.exports={scenes,scripts};
 else root.NABDLinguaDialogues={scenes,scripts};

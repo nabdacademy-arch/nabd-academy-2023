@@ -64,7 +64,7 @@ const base=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8123/";
     await page.evaluate(()=>window.rec.onresult({results:[[{transcript:"old result"}]]}));
     assert.equal(await lab.getByRole("textbox",{name:"Your reply"}).inputValue(),"");
    }
-   for(const language of ["en","fr","es","de","tr","ru"]){
+   for(const language of ["en","fr","es","de","tr","it","pt","ru"]){
     await lab.getByRole("combobox",{name:"Language"}).selectOption(language);
     assert.equal(await lab.locator(".dialogue-partner p").getAttribute("lang"),language);
    }
@@ -95,7 +95,7 @@ const base=process.env.NABD_TEST_ORIGIN||"http://127.0.0.1:8123/";
    assert.ok(await lab.evaluate(x=>x.scrollWidth<=x.clientWidth+1));
    assert.ok(await page.evaluate(()=>!Object.values(localStorage).some(x=>x.includes("emporter"))));
    assert.deepEqual(errors,[]);
-   await page.close();console.log(width+"px: typed chat, all six languages, speech adapter and fallback");
+   await page.close();console.log(width+"px: typed chat, all eight languages, speech adapter and fallback");
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
