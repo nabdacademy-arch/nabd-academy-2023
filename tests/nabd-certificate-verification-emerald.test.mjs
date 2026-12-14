@@ -32,7 +32,7 @@ test("same record ID in printed data, QR and linear barcode; founder independent
  assert.equal(canvas.width,3072);assert.equal(canvas.height,2048);
  assert.equal(new URL(link).searchParams.get("certificate"),id);
  assert.deepEqual(bars,[{id,format:"CODE128"}]);
- for(const v of [id.slice(0,13),id.slice(13),record.publicName,record.courseTitle,"MOHAMMED.K.S.ALRJA","Founder & General Director","President of the Scientific","Academic Council"])assert.ok(seen.includes(v),v);
+ for(const v of [id.slice(0,13),id.slice(13),record.publicName,record.courseTitle,"MOHAMMED K.S.ALRJA","M. K. S. Alrja","Founder & General Director","President of the Scientific","Academic Council"])assert.ok(seen.includes(v),v);
  assert.equal(classifyRecord([{certificate_id:id,status:"valid",public_name:record.publicName,course_title:record.courseTitle,hours:30,issue_date:record.issueDate}],id).state,"valid");
  assert.equal(classifyRecord([{certificate_id:id,status:"revoked"}],id).state,"revoked");
  await assert.rejects(api.render({...record,hours:0},async()=>({}),page));
