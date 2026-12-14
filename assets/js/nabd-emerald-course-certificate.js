@@ -33,24 +33,24 @@ function paint(c,d,qr,bar,master){
  function rule(a,b,y){x.beginPath();x.moveTo(a,y);x.lineTo(b,y);x.strokeStyle="#967744";x.lineWidth=1;x.stroke();}
  text(d.publicName,821,435,62,466,"italic 700","Georgia, Arial","#805a19",21);
  text(d.courseTitle,817,574,42,548,"italic 700","Georgia, Arial","#fff0c9",16);
- text("with a total of "+d.hours+" training hours",821,639,24,710,"400","Georgia, Arial");
- text("Training period: "+d.startDate+" — "+d.endDate,821,665,20,710);
- text("in accordance with the Academy’s course completion requirements.",821,691,19,710);
+ text("with a total of "+d.hours+" training hours,",821,631,24,710,"400","Georgia, Arial");
+ text("in accordance with the Academy’s course completion requirements.",821,657,21,710);
+ text("Training period: "+d.startDate+" — "+d.endDate,821,683,18,710);
  // Real linear barcode. Place it in the cleared strip without obscuring the seal.
- x.fillStyle="#fff";x.fillRect(560,704,520,27);x.imageSmoothingEnabled=false;x.drawImage(bar,560,704,520,27);
+ x.fillStyle="#fff";x.fillRect(480,699,680,30);x.imageSmoothingEnabled=false;x.drawImage(bar,480,699,680,30);
  // Replace the sample QR with a real QR and white quiet zone.
- x.fillStyle="#fff";x.fillRect(337,745,116,116);x.drawImage(qr,346,754,98,98);x.imageSmoothingEnabled=true;
- text("Verify Certificate",395,878,15,132,"700","Arial");
- text("Scan the QR",395,900,12,132,"400","Arial");
+ x.fillStyle="#fff";x.fillRect(331,741,128,128);x.drawImage(qr,343,753,104,104);x.imageSmoothingEnabled=true;
+ text("Verify Certificate",395,883,15,132,"700","Arial");
+ text("Scan the QR",395,903,12,132,"400","Arial");
  // Founder attribution, not a signature; the council signature is the only signature field.
- text("MOHAMMED.K.S.ALRJA",623,810,17,224,"700","Georgia, Arial");
+ text("MOHAMMED.K.S.ALRJA",619,810,18,232,"700","Georgia, Arial");
  text("Founder & General Director",623,840,15,228,"700","Georgia, Arial");
  text("المؤسس والمدير العام",623,865,17,225,"700","Arial");
- rule(1035,1203,804);
- text("President of the Scientific",1119,824,14,225,"700","Georgia, Arial");
- text("Academic Council",1119,843,14,225,"700","Georgia, Arial");
- text("رئيس المجلس العلمي الأكاديمي",1119,867,15,229,"700","Arial");
- text("Authorized signature",1119,887,12,220,"400","Arial");
+ rule(1013,1208,799);
+ text("President of the Scientific",1107,820,15,225,"700","Georgia, Arial");
+ text("Academic Council",1107,841,15,225,"700","Georgia, Arial");
+ text("رئيس المجلس العلمي الأكاديمي",1107,865,15,225,"700","Arial");
+ text("Authorized signature",1107,887,12,220,"400","Arial");
  const id=d.certificateId;
  if(id.length>27){text(id.slice(0,13),1358,781,10,190,"700","Arial");text(id.slice(13),1358,792,10,190,"700","Arial", "#082b20",7);}
  else text(id,1358,786,13,190,"700","Arial");
