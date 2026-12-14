@@ -128,26 +128,28 @@
 <button type="button" class="btn secondary" data-tab="consultations" id="consultationsTab">🩺 الاستشارات الطبية</button>
 <button type="button" class="btn secondary" data-tab="eventRegistrations" id="eventRegistrationTab">روابط تسجيل اللقاءات</button>
 <button type="button" class="btn secondary" data-tab="hopeScholarship" id="hopeScholarshipTab">منحة نبض الأمل</button>
-<button type="button" class="btn secondary" data-tab="exceptionalCertificates" id="exceptionalCertificatesTab">الشهادات الاستثنائية • خاص بالمدير</button>
+<button type="button" class="btn secondary" data-tab="exceptionalCertificates" id="exceptionalCertificatesTab">✦ صنع الشهادات • خاص بالمدير</button>
 </div>
 <section id="exceptionalCertificates" class="panel card hidden" lang="ar" dir="rtl">
- <div class="module-toolbar"><h2>الشهادات الاستثنائية</h2><button id="ecRefresh" type="button" class="btn secondary">تحديث السجل</button></div>
- <p class="dim">مسار إداري مستقل لإصدار الشهادات التي تعتمدها إدارة الأكاديمية استثنائيًا. لا يغيّر شروط الشهادات الاعتيادية ولا سجلاتها أو مسارات التقييم.</p>
+ <div class="module-toolbar"><h2>استوديو صنع الشهادات | NABD Certificate Studio</h2><button id="ecRefresh" type="button" class="btn secondary">تحديث السجل</button></div>
+ <p class="dim">اصنع شهادة إتمام بالاسم والدورة اللذين تختارهما، سواء كان المستفيد طالبًا مسجلًا أو متدربًا خارجيًا. هذا المسار الإداري مستقل ولا يغيّر شروط الشهادات الاعتيادية.</p>
  <div class="notice-box">هذا القسم متاح لحساب المدير المحدد فقط. كل إصدار يُسجّل في سجل استثنائي منفصل مع رقم شهادة فريد واسم المصدر الإداري وتاريخ الإصدار.</div>
  <form id="ecForm" class="newform">
   <label>ربط بحساب طالب (اختياري)<select id="ecStudent" class="input"><option value="">بدون ربط بحساب طالب (تسجيل مستقل)</option></select></label>
   <label>الاسم الظاهر على الشهادة<input id="ecName" class="input" required maxlength="180" placeholder="الاسم كما سيظهر على الشهادة"></label>
   <label>اسم الدورة / البرنامج<input id="ecCourse" class="input" required maxlength="220" placeholder="مثال: التشريح العام"></label>
-  <label>عدد الساعات<input id="ecHours" class="input" type="number" min="1" max="10000" value="30" required></label>
+  <label>عدد الساعات<input id="ecHours" class="input" type="number" min="1" max="10000" step="1" placeholder="الساعات الفعلية" required></label>
   <label>تاريخ بداية التدريب<input id="ecStart" class="input" type="date" required></label>
   <label>تاريخ نهاية التدريب<input id="ecEnd" class="input" type="date" required></label>
   <label>تاريخ إصدار الشهادة<input id="ecDate" class="input" type="date" required readonly aria-readonly="true"><small class="dim">يُحدد تلقائيًا بتاريخ الإصدار الفعلي عند إنشاء الشهادة.</small></label>
   <label>رقم الشهادة<div class="actions" style="gap:8px;align-items:center"><input id="ecId" class="input" required maxlength="90" placeholder="اضغط توليد الكود" readonly><button id="ecReserve" type="button" class="btn secondary">توليد الكود وحفظه</button></div><small class="dim">يُحجز الرقم فورًا في قاعدة البيانات ولا يمكن استخدامه لشهادة أخرى.</small></label>
   <label>سبب / ملاحظة الاعتماد الإداري<input id="ecNote" class="input" required minlength="5" maxlength="1200" placeholder="توضيح مختصر لسبب اعتماد الإصدار الاستثنائي"></label>
+  <label style="display:flex;gap:10px;align-items:center"><input id="ecConfirm" type="checkbox" required> أؤكد أن المستفيد أتم الدورة المذكورة وأن نشر اسمه وبيانات الشهادة في سجل التحقق مصرح به.</label>
   <div id="ecMessage" class="status hidden" role="status" aria-live="polite"></div>
   <div class="actions"><button id="ecPreview" class="btn secondary" type="button">معاينة الشهادة</button><button id="ecIssue" class="btn" type="submit">إصدار الشهادة وتسجيلها</button><button id="ecReset" class="btn secondary" type="button">مسح الحقول</button></div>
  </form>
- <h3>سجل الشهادات الاستثنائية</h3><div class="scroll"><table><thead><tr><th>رقم الشهادة</th><th>الاسم</th><th>البرنامج</th><th>الساعات</th><th>تاريخ الإصدار</th><th>ربط الطالب</th><th>وقت التسجيل</th></tr></thead><tbody id="ecRows"><tr><td colspan="7">جارٍ تحميل السجل…</td></tr></tbody></table></div>
+ <div id="ecArtwork" aria-live="polite"></div>
+ <h3>سجل الشهادات الصادرة من الاستوديو</h3><div class="scroll"><table><thead><tr><th>رقم الشهادة</th><th>الاسم</th><th>البرنامج</th><th>الساعات</th><th>تاريخ الإصدار</th><th>ربط الطالب</th><th>وقت التسجيل</th><th>تنزيل وتحقق</th></tr></thead><tbody id="ecRows"><tr><td colspan="8">جارٍ تحميل السجل…</td></tr></tbody></table></div>
 </section>
 <section id="eventRegistrations" class="panel card hidden nre-admin" dir="rtl" lang="ar" aria-labelledby="nre-title">
  <header class="nre-head"><div><p class="nre-kicker" lang="en" dir="ltr">NABD ACADEMY · EVENT DESK</p><h2 id="nre-title">روابط تسجيل اللقاءات</h2><p>أنشئ رابطًا مستقلًا لكل لقاء. الرابط يعرض الإعلان والنموذج فقط، وقائمة المسجلين تبقى هنا.</p></div><button type="button" class="nre-btn" id="nre-new">＋ إنشاء رابط جديد</button></header>
@@ -609,7 +611,7 @@ window.createCertificate=async()=>{
 };
 (async()=>{let{data}=await db.auth.getSession();if(data.session)admin(data.session.user)})();</script>
 <script src="admin-extensions.js?v=3"></script>
-<script src="assets/js/nabd-emerald-course-certificate.js?v=1"></script>
+<script src="assets/js/nabd-emerald-course-certificate.js?v=2"></script>
 <script src="assets/js/nabd-fixed-certificate-admin.js?v=2"></script>
 <script src="assets/js/academy-priorities.js"></script>
 <script src="assets/js/learning-admin.js"></script>
@@ -706,5 +708,5 @@ q('mcRequests').addEventListener('click',e=>{
 <script defer src="assets/js/nabd-hope-admin-metrics.js?v=1"></script>
 <script defer data-nabd-nexus="admin" src="assets/js/nabd-nexus.js?v=2"></script>
 <script defer src="assets/js/nabd-event-registration.js?v=2"></script>
-<script src="assets/js/nabd-exceptional-certificates.js?v=6"></script>
+<script src="assets/js/nabd-exceptional-certificates.js?v=7"></script>
 </body></html>
