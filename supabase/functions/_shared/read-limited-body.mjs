@@ -11,7 +11,7 @@ export async function readLimitedText(body, contentLength, maxBytes) {
   }
 
   if (contentLength !== null && contentLength !== undefined && contentLength !== "") {
-    if (!/^\\d+$/.test(contentLength)) {
+    if (!/^\d+$/.test(contentLength)) {
       throw new TypeError("Invalid Content-Length");
     }
     const declared = Number(contentLength);
