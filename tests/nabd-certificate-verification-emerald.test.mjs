@@ -11,7 +11,8 @@ function setup(){
  for(const n of ["scale","fillRect","beginPath","fill","stroke","moveTo","lineTo","strokeRect","bezierCurveTo","save","restore","arc","quadraticCurveTo","closePath","drawImage","translate","rotate"])ctx[n]=()=>{};
  const bars=[],window={JsBarcode(c,id,o){bars.push({id,format:o.format})}};
  const document={createElement(){return{getContext(){return ctx}}}};
- runInNewContext(code,{window,crypto:webcrypto,URL,document});
+ class ImageMock { constructor(){this.naturalWidth=1536;this.naturalHeight=1024;} async decode(){assert.match(this.src,/assets\/certificates\/NABD-original-master\.png$/);} }
+ runInNewContext(code,{window,crypto:webcrypto,URL,document,Image:ImageMock,location:{href:page}});
  return {api:window.NABD_EmeraldCertificate,seen,bars};
 }
 test("unique 128-bit IDs accepted by existing verification route",()=>{
@@ -28,10 +29,10 @@ test("same record ID in printed data, QR and linear barcode; founder independent
  const record={certificateId:id,publicName:"طالب تجريبي",courseTitle:"Medical Terminology",hours:30,startDate:"2026-12-01",endDate:"2026-12-10",issueDate:"2026-12-15"};
  let link;
  const canvas=await api.render(record,async u=>{link=u;return{}},page);
- assert.equal(canvas.width,3508);assert.equal(canvas.height,2480);
+ assert.equal(canvas.width,3072);assert.equal(canvas.height,2048);
  assert.equal(new URL(link).searchParams.get("certificate"),id);
  assert.deepEqual(bars,[{id,format:"CODE128"}]);
- for(const v of [id,record.publicName,record.courseTitle,"MOHAMMED.K.S.ALRJA","Founder & General Director","President of the Scientific Academic Council"])assert.ok(seen.includes(v),v);
+ for(const v of [id.slice(0,13),id.slice(13),record.publicName,record.courseTitle,"MOHAMMED.K.S.ALRJA","Founder & General Director","President of the Scientific","Academic Council"])assert.ok(seen.includes(v),v);
  assert.equal(classifyRecord([{certificate_id:id,status:"valid",public_name:record.publicName,course_title:record.courseTitle,hours:30,issue_date:record.issueDate}],id).state,"valid");
  assert.equal(classifyRecord([{certificate_id:id,status:"revoked"}],id).state,"revoked");
  await assert.rejects(api.render({...record,hours:0},async()=>({}),page));
@@ -49,4 +50,11 @@ test("director-issued exceptional ID works with same public verification; previe
  assert.equal(link,"NABD PREVIEW - NOT ISSUED");
  assert.equal(bars.at(-1).id,"PREVIEW");
  assert.ok(seen.includes("PREVIEW — NOT ISSUED"));
+});
+
+// Deployment must never proceed without the original artwork asset.
+test("original artwork asset is present and has its original dimensions",()=>{
+ const png=readFileSync(new URL("../assets/certificates/NABD-original-master.png",import.meta.url));
+ assert.equal(png.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+ assert.equal(png.readUInt32BE(16),1536);assert.equal(png.readUInt32BE(20),1024);
 });
