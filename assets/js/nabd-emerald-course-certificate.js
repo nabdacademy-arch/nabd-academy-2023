@@ -42,15 +42,18 @@ function paint(c,d,qr,bar,master){
  x.fillStyle="#fff";x.fillRect(331,741,128,128);x.drawImage(qr,343,753,104,104);x.imageSmoothingEnabled=true;
  text("Verify Certificate",395,883,15,132,"700","Arial");
  text("Scan the QR",395,903,12,132,"400","Arial");
- // Founder attribution, not a signature; the council signature is the only signature field.
- text("MOHAMMED.K.S.ALRJA",619,810,18,232,"700","Georgia, Arial");
- text("Founder & General Director",623,840,15,228,"700","Georgia, Arial");
- text("المؤسس والمدير العام",623,865,17,225,"700","Arial");
+ // Separate council approval field and founder's authorized typographic signature.
+ if(d.preview)text("NABD Council",619,777,25,225,"italic 400","Georgia, Arial","#19394b");
+ rule(507,731,799);
+ text("رئيس المجلس العلمي الأكاديمي",619,821,16,225,"700","Arial");
+ text("President of the Scientific",619,844,15,225,"700","Georgia, Arial");
+ text("Academic Council",619,865,15,225,"700","Georgia, Arial");
+ text(d.preview?"Sample signature":"Authorized signature",619,887,12,225,"400","Arial");
+ text("M. K. S. Alrja",1107,777,30,224,"italic 400","Georgia, Arial","#19394b");
  rule(1013,1208,799);
- text("President of the Scientific",1107,820,15,225,"700","Georgia, Arial");
- text("Academic Council",1107,841,15,225,"700","Georgia, Arial");
- text("رئيس المجلس العلمي الأكاديمي",1107,865,15,225,"700","Arial");
- text("Authorized signature",1107,887,12,220,"400","Arial");
+ text("MOHAMMED K.S.ALRJA",1107,821,17,225,"700","Georgia, Arial");
+ text("Founder & General Director",1107,846,15,225,"700","Georgia, Arial");
+ text("المؤسس والمدير العام",1107,872,17,225,"700","Arial");
  const id=d.certificateId;
  if(id.length>27){text(id.slice(0,13),1358,781,10,190,"700","Arial");text(id.slice(13),1358,792,10,190,"700","Arial", "#082b20",7);}
  else text(id,1358,786,13,190,"700","Arial");
