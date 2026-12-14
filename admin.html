@@ -481,7 +481,7 @@ window.issueCertificateForm=()=>{
   <p><b>Student</b></p><select id="issueStudent" class="input"><option value="">Choose student</option>${students.map(s=>`<option value="${s.id}">${esc(s.full_name||s.email)}</option>`).join("")}</select>
   <p><b>Course</b></p><select id="issueCourse" class="input"><option value="">Choose course</option>${S.c.map(c=>`<option value="${c.id}">${esc(c.title_en||c.title||c.slug||c.id)}</option>`).join("")}</select>
   <p><b>Public name on certificate</b></p><input id="issueName" class="input" placeholder="Student name">
-  <p><b>Hours</b></p><input id="issueHours" class="input" type="number" min="1" value="30">
+  <p><b>Hours</b></p><input id="issueHours" class="input" type="number" min="1" max="10000" step="1" placeholder="Actual training hours">
   <p><b>Training start date</b></p><input id="issueStart" class="input" type="date">
   <p><b>Training end date</b></p><input id="issueEnd" class="input" type="date">
   <p><b>Issue date</b></p><input id="issueDate" class="input" type="date" value="${new Date().toISOString().slice(0,10)}">
@@ -496,15 +496,16 @@ window.issueCertificateForm=()=>{
       $("issueName").value=student?.full_name||"";
       refreshId();
     };
-    $("issueCourse").onchange=()=>{const course=S.c.find(x=>String(x.id)===$("issueCourse").value);if(Number.isInteger(Number(course?.hours))&&Number(course.hours)>0)$("issueHours").value=course.hours;refreshId()};
+    $("issueCourse").onchange=()=>{const course=S.c.find(x=>String(x.id)===$("issueCourse").value);$("issueHours").value=Number.isInteger(Number(course?.hours))&&Number(course.hours)>0?course.hours:"";refreshId()};
     $("issueDate").onchange=refreshId;
+    $("issueName").onchange=refreshId;
     refreshId();
   },0);
 };
 
 function loadImage(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src})}
 function fitText(ctx,text,maxWidth,startSize,minSize=20){let size=startSize;do{ctx.font=`700 ${size}px Arial`;if(ctx.measureText(text).width<=maxWidth)return size;size-=2}while(size>=minSize);return minSize}
-async function makeQR(text){const box=document.createElement("div");box.style.position="fixed";box.style.left="-9999px";document.body.appendChild(box);new QRCode(box,{text,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});await new Promise(r=>setTimeout(r,120));const img=box.querySelector("img"),can=box.querySelector("canvas");let src=img?.src||can?.toDataURL("image/png");box.remove();return loadImage(src)}
+async function makeQR(text){const box=document.createElement("div");box.style.position="fixed";box.style.left="-9999px";document.body.appendChild(box);new QRCode(box,{text,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});await new Promise(r=>setTimeout(r,120));const img=box.querySelector("img"),can=box.querySelector("canvas");let src=img?.src||can?.toDataURL("image/png");box.remove();return loadImage(src)}
 function fmtDate(v){if(!v)return "—";const [y,m,d]=v.split("-");return `${d}/${m}/${y}`}
 async function generateCertificate(d){
   return window.NABD_EmeraldCertificate.render(d,makeQR);
@@ -549,7 +550,8 @@ window.createCertificate=async()=>{
   if(button){button.disabled=true;button.textContent="Processing…";}
   try{
     const cr=S.c.find(x=>String(x.id)===String(courseId));
-    const courseTitle=cr?.title_en||cr?.title||cr?.slug||"Course";
+    const courseTitle=cr?.title_en||cr?.title||cr?.title_ar;
+    if(!courseTitle)return feedback("تعذر تأكيد اسم الدورة من سجل المقررات.",true);
     const {data:existing,error:checkError}=await db.from("certificates")
       .select("certificate_id").eq("certificate_id",certificateId).maybeSingle();
     if(checkError){
@@ -557,7 +559,8 @@ window.createCertificate=async()=>{
       return;
     }
     if(existing){
-      feedback("رقم الشهادة مستخدم مسبقًا. اختر رقمًا مختلفًا.",true);
+      $("issueCertId").value=window.NABD_EmeraldCertificate.newId(issueDate);
+      feedback("رقم الشهادة مستخدم مسبقًا. تم توليد رقم جديد؛ راجع البيانات وأعد المحاولة.",true);
       return;
     }
 
@@ -584,9 +587,6 @@ window.createCertificate=async()=>{
       return;
     }
 
-    try{await load();}catch(refreshError){
-      feedback("تم حفظ سجل الشهادة، لكن تعذر تحديث القائمة تلقائيًا: "+(refreshError?.message||""),true);
-    }
     // Keep the existing private bucket and row-level authorization.
     let attached=false;
     try{
@@ -597,6 +597,7 @@ window.createCertificate=async()=>{
       if(linkError||linked?.certificate_id!==certificateId)throw new Error(linkError?.message||"PDF link not confirmed");
       attached=true;
     }catch(storageError){console.warn("Certificate PDF attachment failed",storageError?.message);}
+    try{await load();}catch(refreshError){console.warn("Certificate list refresh failed",refreshError?.message);}
     showGenerated(canvas,certificateId,pdf,attached);
     note(attached?"Certificate issued and PDF attached.":"Certificate record issued. PDF attachment not confirmed; download the file and repair attachment without reissuing.");
   }catch(error){
