@@ -1,7 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-
-const { readLimitedText } = await import('../supabase/functions/_shared/read-limited-body.mjs');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readLimitedText } from '../supabase/functions/_shared/read-limited-body.mjs';
 
 test('overflow remains a RangeError when stream cancellation also fails', async () => {
   let cancelCalls = 0;
