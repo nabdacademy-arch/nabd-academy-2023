@@ -1,194 +1,77 @@
-/* NABD Exceptional Certificates — isolated director-only workflow.
-   Does not read from or write to the legacy certificates/enrollment/assessment flow. */
+/* NABD Director Certificate Studio. Uses existing director-only RPCs. */
 (function(){
-'use strict';
+"use strict";
 const $=id=>document.getElementById(id);
-const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dateNow=()=>new Date().toISOString().slice(0,10);
-let busy=false, rows=[];
-function message(text,error=false){const el=$('ecMessage');if(!el)return;el.textContent=text;el.className='status'+(error?' error':'');el.classList.remove('hidden');}
-function getDb(){return window.nabdAdminDb;}
-function getState(){return window.nabdAdminState||{p:[]};}
-function render(){
- const body=$('ecRows');if(!body)return;
- if(!rows.length){body.innerHTML='<tr><td colspan="7">لا توجد شهادات استثنائية مسجلة حتى الآن.</td></tr>';return;}
- body.innerHTML=rows.map(r=>'<tr><td><b>'+safe(r.certificate_id)+'</b></td><td>'+safe(r.public_name)+'</td><td>'+safe(r.course_title)+'</td><td>'+safe(r.hours)+'</td><td>'+safe(r.issue_date)+'</td><td>'+safe(r.student_id||'غير مرتبط بحساب')+'</td><td>'+safe(new Date(r.issued_at).toLocaleString())+'</td></tr>').join('');
+const validId=id=>/^NABD-EX-[0-9]{4}-[A-Z0-9]{8}$/.test(id);
+const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Gaza",year:"numeric",month:"2-digit",day:"2-digit"});
+const db=()=>window.nabdAdminDb;
+let busy=false,rows=[],allowed=false;
+const fields=["ecStudent","ecName","ecCourse","ecHours","ecStart","ecEnd","ecDate","ecId","ecNote"];
+function message(value,error=false){const el=$("ecMessage");el.textContent=value;el.className="status"+(error?" error":"");el.classList.remove("hidden");}
+function cell(row,value){const td=document.createElement("td");td.textContent=String(value??"—");row.append(td);return td;}
+function button(label,fn){const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=label;b.addEventListener("click",fn);return b;}
+function toggle(){for(const el of $("ecForm").elements)el.disabled=busy||!allowed;$("ecRefresh").disabled=busy;}
+function showRows(){const body=$("ecRows");body.replaceChildren();
+ if(!rows.length){const tr=document.createElement("tr");const td=cell(tr,"لا توجد شهادات مسجلة.");td.colSpan=8;body.append(tr);return;}
+ for(const r of rows){const tr=document.createElement("tr");for(const k of ["certificate_id","public_name","course_title","hours","issue_date","student_id","issued_at"])cell(tr,r[k]);const tools=cell(tr,"");tools.append(button("تنزيل PDF",()=>downloadRecord(r)),button("تحقق",()=>window.open(window.NABD_EmeraldCertificate.url(r.certificate_id,location.href),"_blank","noopener,noreferrer")));body.append(tr);}
 }
 async function loadRows(){
- const db=getDb();if(!db)return;
- const {data,error}=await db.rpc('nabd_exceptional_certificate_list');
- if(error){message('تعذر تحميل سجل الشهادات الاستثنائية: '+error.message,true);return;}
- rows=Array.isArray(data)?data:[];
- render();
+ allowed=false;toggle();rows=[];showRows();
+ const {data,error}=await db().rpc("nabd_exceptional_certificate_list");
+ if(error){message("تعذر فتح سجل المدير: "+error.message,true);return false;}
+ if(!Array.isArray(data)){message("لم يؤكد الخادم صلاحية سجل المدير.",true);return false;}
+ rows=data;allowed=true;toggle();showRows();return true;
 }
 function fillStudents(){
- const select=$('ecStudent');if(!select)return;
- const students=(getState().p||[]).filter(p=>p.role==='student');
- select.innerHTML='<option value="">بدون ربط بحساب طالب (تسجيل مستقل)</option>'+students.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.full_name||p.email||p.id)+'</option>').join('');
+ const sel=$("ecStudent"),selected=sel.value;sel.replaceChildren(new Option("بدون حساب طالب (إصدار مستقل)",""));
+ for(const p of (window.nabdAdminState?.p||[]).filter(p=>p.role==="student"))sel.add(new Option(p.full_name||p.email||p.id,p.id));
+ sel.value=selected;
 }
-function resetForm(){
- ['ecStudent','ecName','ecCourse','ecHours','ecStart','ecEnd','ecDate','ecId','ecNote'].forEach(id=>{const el=$(id);if(el)el.value='';});
- $('ecId').dataset.reservedCode='';
- $('ecHours').value='30';$('ecDate').value=dateNow();
+function reset(){for(const id of fields)$(id).value="";$("ecDate").value=today();$("ecId").dataset.reservedCode="";}
+function values(){return {student_id:$("ecStudent").value||null,public_name:$("ecName").value.trim(),course_title:$("ecCourse").value.trim(),hours:Number($("ecHours").value),training_start_date:$("ecStart").value,training_end_date:$("ecEnd").value,issue_date:today(),certificate_id:$("ecId").value.trim(),administrative_note:$("ecNote").value.trim()};}
+function validate(r,official){
+ if(r.public_name.length<2||r.public_name.length>180||r.course_title.length<2||r.course_title.length>220||!Number.isInteger(r.hours)||r.hours<1||r.hours>10000||!r.training_start_date||!r.training_end_date||r.training_start_date>r.training_end_date||r.training_end_date>r.issue_date)throw Error("أكمل الاسم والدورة والساعات الفعلية والتواريخ الصحيحة.");
+ if(official&&(!validId(r.certificate_id)||$("ecId").dataset.reservedCode!==r.certificate_id||r.administrative_note.length<5||r.administrative_note.length>1200||!$("ecConfirm").checked))throw Error("احجز الكود، وأدخل سبب الإصدار، وأكد استحقاق المستفيد.");
 }
-async function reserveCode(){
- if(busy)return;
- const db=getDb();if(!db){message('قاعدة البيانات غير متاحة.',true);return;}
- const button=$('ecReserve');button.disabled=true;button.textContent='جارٍ حجز الكود…';
- try{
-  const requested=$('ecId').value.trim()||null;
-  const {data,error}=await db.rpc('nabd_exceptional_certificate_reserve_code',{p_requested_code:requested});
-  if(error)throw error;
-  $('ecId').value=data;$('ecId').dataset.reservedCode=data;
-  message('تم توليد وحجز الكود في قاعدة البيانات فورًا: '+data);
- }catch(e){message('تعذر حجز الكود: '+(e?.message||String(e)),true);}
- finally{button.disabled=false;button.textContent='توليد / حجز الكود فورًا';}
+function visual(r,preview=false){return {publicName:r.public_name,courseTitle:r.course_title,hours:r.hours,startDate:r.training_start_date,endDate:r.training_end_date,issueDate:r.issue_date,certificateId:r.certificate_id,preview};}
+async function qr(text){
+ const el=document.createElement("div");el.style.cssText="position:fixed;left:-99999px;top:0";document.body.append(el);
+ try{new QRCode(el,{text,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});const canvas=el.querySelector("canvas");if(!canvas)throw Error("QR unavailable");const img=new Image();img.src=canvas.toDataURL("image/png");await img.decode();return img;}finally{el.remove();}
 }
-function collectPreviewRecord(){
- return {
-  publicName:$('ecName').value.trim(),courseTitle:$('ecCourse').value.trim(),
-  hours:Number($('ecHours').value),startDate:$('ecStart').value,endDate:$('ecEnd').value,
-  issueDate:dateNow(),certificateId:$('ecId').value.trim().toUpperCase()
- };
+async function prepare(r,preview=false){const api=window.NABD_EmeraldCertificate;const canvas=await api.render(visual(r,preview),qr);return {canvas,pdf:await api.pdf(canvas)};}
+function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);}
+function display(r,art,preview=false){
+ const host=$("ecArtwork");host.replaceChildren();
+ const title=document.createElement("h3");title.textContent=preview?"معاينة غير صالحة للإصدار":"شهادة مسجلة: "+r.certificate_id;
+ const img=document.createElement("img");img.alt=title.textContent;img.style.cssText="max-width:100%;height:auto;display:block;margin:12px auto";img.src=art.canvas.toDataURL("image/png");
+ host.append(title,img);
+ if(!preview){host.append(button("تنزيل PDF",()=>save(art.pdf,r.certificate_id+".pdf")),button("تنزيل PNG",()=>{const a=document.createElement("a");a.href=img.src;a.download=r.certificate_id+".png";a.click()}),button("فتح صفحة التحقق",()=>window.open(window.NABD_EmeraldCertificate.url(r.certificate_id,location.href),"_blank","noopener,noreferrer")));}
 }
-async function previewCertificate(){
- if(busy)return;
- const d=collectPreviewRecord();
- if(!d.publicName||!d.courseTitle||!d.startDate||!d.endDate||!d.issueDate||!Number.isInteger(d.hours)||d.hours<1){
-  message('أكمل الاسم واسم الدورة والساعات وتواريخ التدريب والإصدار أولًا.',true);return;
- }
- if(d.startDate>d.endDate){message('تاريخ بداية التدريب يجب ألا يتجاوز تاريخ نهايته.',true);return;}
- if(typeof window.generateCertificate!=='function'||typeof window.showGenerated!=='function'){
-  message('محرك المعاينة غير متاح. حدّث الصفحة وحاول مجددًا.',true);return;
- }
- const button=$('ecPreview');button.disabled=true;button.textContent='جارٍ تجهيز المعاينة…';
- try{
-  if(!/^NABD-EX-[0-9]{4}-[A-Z0-9]{8}$/.test(d.certificateId)){
-   d.certificateId='NABD-EX-PREVIEW-ONLY';
-  }
-  const canvas=await window.generateCertificate(d);
-  window.showGenerated(canvas,'PREVIEW-'+(d.certificateId||'CERTIFICATE'));
-  message('هذه معاينة فقط؛ لم يتم إصدار الشهادة أو تسجيلها.');
- }catch(e){message('تعذرت معاينة الشهادة: '+(e?.message||String(e)),true);}
- finally{button.disabled=false;button.textContent='معاينة الشهادة';}
-}
-async function issue(){
- if(busy)return;
- const db=getDb();
- const record={
-  student_id:$('ecStudent').value||null,
-  public_name:$('ecName').value.trim(),
-  course_title:$('ecCourse').value.trim(),
-  hours:Number($('ecHours').value),
-  training_start_date:$('ecStart').value,
-  training_end_date:$('ecEnd').value,
-  issue_date:dateNow(),
-  certificate_id:$('ecId').value.trim().toUpperCase(),
-  administrative_note:$('ecNote').value.trim()
- };
- if(!record.public_name||!record.course_title||!record.training_start_date||!record.training_end_date||!record.issue_date||!record.certificate_id||!record.administrative_note||!Number.isInteger(record.hours)||record.hours<1){
-  message('يرجى إكمال جميع الحقول، بما فيها سبب/ملاحظة الإصدار الإداري.',true);return;
- }
- if(!/^NABD-EX-[0-9]{4}-[A-Z0-9]{8}$/.test(record.certificate_id)){message('صيغة الكود غير صحيحة. استخدم زر توليد / حجز الكود فورًا.',true);return;}
- if($('ecId').dataset.reservedCode!==record.certificate_id){message('يجب حجز الكود في قاعدة البيانات أولًا باستخدام زر توليد / حجز الكود فورًا.',true);return;}
- if(record.training_start_date>record.training_end_date){message('تاريخ بداية التدريب يجب ألا يتجاوز تاريخ نهايته.',true);return;}
- if(typeof window.generateCertificate!=='function'||typeof window.showGenerated!=='function'){message('تعذر تحميل محرك قالب الشهادة. حدّث الصفحة وحاول مجددًا.',true);return;}
- const button=$('ecIssue');busy=true;button.disabled=true;button.textContent='جارٍ الحفظ وإصدار الشهادة…';
- try{
-  // Build the visual first; no database record is created if the template cannot render.
-  const canvas=await window.generateCertificate({
-   publicName:record.public_name,courseTitle:record.course_title,hours:record.hours,
-   startDate:record.training_start_date,endDate:record.training_end_date,
-   issueDate:record.issue_date,certificateId:record.certificate_id
-  });
-  const {data,error}=await db.rpc('nabd_exceptional_certificate_create',{p_record:record});
-  if(error)throw error;
-  await loadRows();
-  message('تم تسجيل الشهادة الاستثنائية في سجلها المستقل بنجاح. رقم الشهادة: '+record.certificate_id);
-  window.showGenerated(canvas,record.certificate_id);
-  resetForm();
- }catch(e){message('لم يتم تسجيل الشهادة: '+(e?.message||String(e)),true);}
- finally{busy=false;button.disabled=false;button.textContent='إصدار الشهادة الاستثنائية وتسجيلها';}
-}
+async function run(fn){if(busy||!allowed)return;busy=true;toggle();try{await fn()}catch(e){message(e?.message||String(e),true)}finally{busy=false;toggle();}}
+async function reserve(){await run(async()=>{
+ const {data,error}=await db().rpc("nabd_exceptional_certificate_reserve_code",{p_requested_code:null});
+ if(error)throw error;if(!validId(data))throw Error("لم يُرجع السجل كودًا صالحًا.");
+ $("ecId").value=data;$("ecId").dataset.reservedCode=data;message("تم حجز الرقم: "+data+" — لم تصدر الشهادة بعد.");
+});}
+async function preview(){await run(async()=>{const r=values();validate(r,false);r.certificate_id=validId(r.certificate_id)?r.certificate_id:"NABD-EX-"+r.issue_date.slice(0,4)+"-PREVIEW0";display(r,await prepare(r,true),true);message("معاينة فقط؛ لا تحمل رمز تحقق صالحًا.");});}
+async function issue(){await run(async()=>{
+ const r=values();validate(r,true);const art=await prepare(r);
+ const {data,error}=await db().rpc("nabd_exceptional_certificate_create",{p_record:r});
+ if(error)throw error;
+ if(data?.certificate_id!==r.certificate_id||data?.status!=="valid"){allowed=false;throw Error("لم يؤكد الخادم نتيجة الإصدار. حدّث السجل قبل إعادة المحاولة.");}
+ reset();$("ecConfirm").checked=false;display(r,art);message("تم إصدار الشهادة وحفظ رقمها: "+r.certificate_id);
+ try{await loadRows()}catch(e){message("تم الإصدار؛ تعذر تحديث السجل. حمّل الشهادة ولا تكرر الإصدار.",true);}
+});}
+async function downloadRecord(r){await run(async()=>{if(!validId(r.certificate_id))throw Error("رقم السجل غير صالح.");const art=await prepare(r);display(r,art);save(art.pdf,r.certificate_id+".pdf");});}
 function init(){
- const form=$('ecForm');if(!form||form.dataset.ready)return;form.dataset.ready='1';
- $('ecDate').value=dateNow();fillStudents();
- $('ecReserve').addEventListener('click',reserveCode);
- $('ecPreview').addEventListener('click',previewCertificate);
- $('ecStudent').addEventListener('change',()=>{const p=(getState().p||[]).find(x=>x.id===$('ecStudent').value);if(p&&p.full_name&&!$('ecName').value)$('ecName').value=p.full_name;});
- form.addEventListener('submit',e=>{e.preventDefault();issue();});
- $('ecRefresh').addEventListener('click',loadRows);
- $('ecReset').addEventListener('click',resetForm);
- loadRows();
+ const form=$("ecForm");if(!form||form.dataset.ready)return;form.dataset.ready="1";reset();fillStudents();toggle();
+ $("ecReserve").addEventListener("click",reserve);$("ecPreview").addEventListener("click",preview);
+ $("ecReset").addEventListener("click",()=>{if(!busy){reset();$("ecConfirm").checked=false;$("ecArtwork").replaceChildren();}});
+ $("ecRefresh").addEventListener("click",async()=>{if(!busy)try{await loadRows()}catch(e){message(e.message,true);}});
+ $("ecStudent").addEventListener("change",()=>{const p=(window.nabdAdminState?.p||[]).find(x=>x.id===$("ecStudent").value);if(p?.full_name)$("ecName").value=p.full_name;});
+ form.addEventListener("submit",e=>{e.preventDefault();issue();});
 }
-
-// Render on the academy's approved master artwork. Never redraw or approximate the design.
-function ecFit(ctx,text,max,start,min=12){
- let size=start;
- while(size>min){ctx.font='700 '+size+'px Georgia';if(ctx.measureText(String(text)).width<=max)break;size-=1;}
- return size;
-}
-function ecDate(value){
- if(!value)return '—';
- const [y,m,d]=String(value).split('-');
- return y&&m&&d ? d+'/'+m+'/'+y : String(value);
-}
-async function ecQR(text){
- const box=document.createElement('div');box.style.cssText='position:fixed;left:-99999px;top:0';document.body.appendChild(box);
- new QRCode(box,{text,width:320,height:320,correctLevel:QRCode.CorrectLevel.H});
- await new Promise(r=>setTimeout(r,100));
- const im=box.querySelector('img'),cv=box.querySelector('canvas');
- const src=im?.src||cv?.toDataURL('image/png');box.remove();
- if(!src)throw new Error('تعذر إنشاء رمز QR');
- const image=new Image();image.src=src;await image.decode();return image;
-}
-window.generateCertificate=async function(d){
- const template=new Image();
- template.src='assets/certificates/certificate-template.png?v=20261207-approved';
- await template.decode();
- const W=template.naturalWidth,H=template.naturalHeight;
- const c=document.createElement('canvas');c.width=W;c.height=H;
- const x=c.getContext('2d');x.drawImage(template,0,0,W,H);
- const sx=W/1536,sy=H/1024;
- x.textAlign='center';x.textBaseline='middle';x.fillStyle='#102f4b';
-
- // Only fill the pre-existing blank fields of the approved certificate artwork.
- let fs=ecFit(x,d.publicName,790*sx,34*sx,19*sx);
- x.font='700 '+fs+'px Georgia';x.fillText(d.publicName,768*sx,334*sy);
-
- fs=ecFit(x,d.courseTitle,350*sx,23*sx,14*sx);
- x.font='700 '+fs+'px Georgia';x.fillText(d.courseTitle,675*sx,477*sy);
-
- x.fillStyle='#18384f';x.font='600 '+(14*sx)+'px Arial';
- x.fillText(ecDate(d.startDate),455*sx,759*sy);
- x.fillText(ecDate(d.endDate),785*sx,759*sy);
- x.font='700 '+(17*sx)+'px Arial';x.fillText(String(d.hours),1122*sx,758*sy);
-
- // Replace the artwork's sample verification graphic with this certificate's live QR,
- // unique CODE128 barcode, issue date and identifier, confined to the existing QR panel.
- const verifyUrl=new URL('verify-certificate.html',location.href);
- verifyUrl.searchParams.set('certificate',String(d.certificateId));
- const qr=await ecQR(verifyUrl.href+'#verify');
- x.save();
- x.fillStyle='#fff';x.fillRect(1286*sx,748*sy,180*sx,224*sy);
- x.drawImage(qr,1325*sx,758*sy,100*sx,100*sy);
- if(typeof JsBarcode!=='function')throw new Error('محرك الباركود CODE128 غير متاح');
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- JsBarcode(svg,String(d.certificateId),{format:'CODE128',width:1.05,height:30,displayValue:false,margin:0,background:'#ffffff',lineColor:'#102f4b'});
- const blobUrl=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
- try{
-  const bar=new Image();bar.src=blobUrl;await bar.decode();
-  x.drawImage(bar,1300*sx,862*sy,150*sx,27*sy);
- }finally{URL.revokeObjectURL(blobUrl);}
- x.fillStyle='#102f4b';x.textAlign='center';
- x.font='700 '+(10*sx)+'px Arial';x.fillText(String(d.certificateId),1376*sx,907*sy);
- x.font='600 '+(8*sx)+'px Arial';x.fillText('ISSUED '+ecDate(d.issueDate||dateNow()),1376*sx,925*sy);
- x.restore();
- return c;
-};
-
-window.nabdExceptionalCertificatesInit=init;
-document.addEventListener('DOMContentLoaded',init);
-const observer=new MutationObserver(()=>{if(!$('exceptionalCertificates')?.classList.contains('hidden'))init();});
-document.addEventListener('DOMContentLoaded',()=>{const panel=$('exceptionalCertificates');if(panel)observer.observe(panel,{attributes:true,attributeFilter:['class']});});
+async function activate(){init();if(busy)return;fillStudents();try{await loadRows()}catch(e){message(e?.message||String(e),true);}}
+window.nabdExceptionalCertificatesInit=activate;
+document.addEventListener("DOMContentLoaded",()=>{init();$("exceptionalCertificatesTab")?.addEventListener("click",activate);const p=$("exceptionalCertificates");if(p&&!p.classList.contains("hidden"))activate();});
 })();
