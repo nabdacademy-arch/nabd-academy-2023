@@ -485,15 +485,20 @@ window.issueCertificateForm=()=>{
   <p><b>Training start date</b></p><input id="issueStart" class="input" type="date">
   <p><b>Training end date</b></p><input id="issueEnd" class="input" type="date">
   <p><b>Issue date</b></p><input id="issueDate" class="input" type="date" value="${new Date().toISOString().slice(0,10)}">
-  <p><b>Certificate ID</b></p><input id="issueCertId" class="input" placeholder="Example: NABD-MT-2026-0058">
+  <p><b>Certificate ID / الرقم الفريد</b></p><input id="issueCertId" class="input" readonly placeholder="Generated automatically"><p style="font-size:12px">يُولّد رقم عشوائي مستقل لكل شهادة، ولا يُعتمد إلا بعد حفظها في السجل الرسمي. الاسم المنشور وبيانات الدورة تظهر في صفحة التحقق العامة.</p>
   <div id="issueStatus" class="status hidden" role="status" aria-live="polite" style="white-space:pre-wrap"></div>
   <button id="issueSubmit" type="button" class="btn" style="margin-top:14px;width:100%" onclick="createCertificate()">Issue &amp; Generate Certificate</button>`);
   setTimeout(()=>{
     const sel=$("issueStudent");
+    const refreshId=()=>{try{$("issueCertId").value=window.NABD_EmeraldCertificate.newId($("issueDate").value)}catch{$("issueCertId").value=""}};
     if(sel)sel.onchange=()=>{
       const student=S.p.find(x=>x.id===sel.value);
-      if(student&&$("issueName"))$("issueName").value=student.full_name||"";
+      $("issueName").value=student?.full_name||"";
+      refreshId();
     };
+    $("issueCourse").onchange=()=>{const course=S.c.find(x=>String(x.id)===$("issueCourse").value);if(Number.isInteger(Number(course?.hours))&&Number(course.hours)>0)$("issueHours").value=course.hours;refreshId()};
+    $("issueDate").onchange=refreshId;
+    refreshId();
   },0);
 };
 
@@ -502,42 +507,18 @@ function fitText(ctx,text,maxWidth,startSize,minSize=20){let size=startSize;do{c
 async function makeQR(text){const box=document.createElement("div");box.style.position="fixed";box.style.left="-9999px";document.body.appendChild(box);new QRCode(box,{text,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});await new Promise(r=>setTimeout(r,120));const img=box.querySelector("img"),can=box.querySelector("canvas");let src=img?.src||can?.toDataURL("image/png");box.remove();return loadImage(src)}
 function fmtDate(v){if(!v)return "—";const [y,m,d]=v.split("-");return `${d}/${m}/${y}`}
 async function generateCertificate(d){
-  const tpl=await loadImage("assets/certificates/certificate-template.png?v="+Date.now());
-  const c=document.createElement("canvas");c.width=tpl.naturalWidth;c.height=tpl.naturalHeight;
-  const x=c.getContext("2d");x.drawImage(tpl,0,0,c.width,c.height);
-  const W=c.width,H=c.height,sx=W/1536,sy=H/1024;
-  x.textAlign="center";x.textBaseline="middle";
-
-  // Recipient name: first blank line under "This is to certify that"
-  x.fillStyle="#102f4b";
-  let fs=fitText(x,d.publicName,790*sx,34*sx,19*sx);
-  x.font=`700 ${fs}px Georgia`;
-  x.fillText(d.publicName,768*sx,334*sy);
-
-  // Course title: centered inside the gold course banner
-  fs=fitText(x,d.courseTitle,350*sx,23*sx,14*sx);
-  x.font=`700 ${fs}px Georgia`;
-  x.fillText(d.courseTitle,675*sx,477*sy);
-
-  // Dates and hours: their dedicated bottom fields
-  x.fillStyle="#18384f";x.font=`600 ${14*sx}px Arial`;
-  x.textAlign="center";x.fillText(fmtDate(d.startDate),455*sx,759*sy);
-  x.fillText(fmtDate(d.endDate),785*sx,759*sy);
-  x.font=`700 ${17*sx}px Arial`;
-  x.fillText(String(d.hours),1122*sx,758*sy);
-
-  // Certificate ID: directly above the verification box
-  x.font=`700 ${12*sx}px Arial`;
-  x.fillText(d.certificateId,1375*sx,923*sy);
-
-  // QR: replace the decorative QR area at lower-right
-  const verify=`https://nabdacademy-arch.github.io/nabd-academy-2023/?cert=${encodeURIComponent(d.certificateId)}#verify`;
-  const qr=await makeQR(verify),qs=104*sx;
-  x.fillStyle="#fff";x.fillRect(1318*sx,775*sy,116*sx,116*sy);
-  x.drawImage(qr,1324*sx,781*sy,qs,qs);
-  return c
+  return window.NABD_EmeraldCertificate.render(d,makeQR);
 }
-function showGenerated(canvas,id){const url=canvas.toDataURL("image/png");open(`<h2>Certificate Generated</h2><p><b>${esc(id)}</b></p><img class="cert-preview" src="${url}" alt="Generated certificate"><div class="actions" style="margin-top:12px"><button id="downloadCert" class="btn">Download PNG</button><button id="doneCert" class="btn secondary" type="button">Done</button></div>`);setTimeout(()=>{$("downloadCert").onclick=()=>{const a=document.createElement("a");a.href=url;a.download=id+".png";a.click()};$("doneCert").onclick=close},0)}
+function showGenerated(canvas,id,pdf,attached){
+  const url=canvas.toDataURL("image/png");
+  const msg=attached?"تم حفظ سجل الشهادة وربط ملف PDF بحساب الطالب.":"تم حفظ سجل الشهادة، لكن لم يتأكد ربط ملف PDF بحساب الطالب. نزّل النسخة وراجع التخزين قبل إعادة الإصدار.";
+  open(`<h2>Certificate Generated</h2><p><b>${esc(id)}</b></p><p role="status">${msg}</p><img class="cert-preview" src="${url}" alt="Generated certificate"><div class="actions" style="margin-top:12px"><button id="downloadCert" class="btn">Download PDF</button><button id="downloadCertPng" class="btn secondary">Download PNG</button><button id="doneCert" class="btn secondary" type="button">Done</button></div>`);
+  setTimeout(()=>{
+    $("downloadCert").onclick=()=>{const u=URL.createObjectURL(pdf);const a=document.createElement("a");a.href=u;a.download=id+".pdf";a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)};
+    $("downloadCertPng").onclick=()=>{const a=document.createElement("a");a.href=url;a.download=id+".png";a.click()};
+    $("doneCert").onclick=close;
+  },0);
+}
 window.createCertificate=async()=>{
   const feedback=(message,isError=false)=>{
     const el=$("issueStatus");
@@ -550,17 +531,17 @@ window.createCertificate=async()=>{
   const studentId=$("issueStudent")?.value||"";
   const courseId=$("issueCourse")?.value||"";
   const publicName=$("issueName")?.value.trim()||"";
-  const hours=parseInt($("issueHours")?.value,10);
+  const hours=Number($("issueHours")?.value);
   const startDate=$("issueStart")?.value||"";
   const endDate=$("issueEnd")?.value||"";
   const issueDate=$("issueDate")?.value||"";
   const certificateId=($("issueCertId")?.value||"").trim().toUpperCase();
 
-  if(!studentId||!courseId||!publicName||!Number.isFinite(hours)||hours<1||!startDate||!endDate||!issueDate||!certificateId)
+  if(!studentId||!courseId||!publicName||!Number.isInteger(hours)||hours<1||hours>10000||!startDate||!endDate||!issueDate||!certificateId)
     return feedback("يرجى استكمال جميع الحقول والتأكد من إدخال عدد ساعات صحيح.",true);
-  if(!/^NABD-[A-Z0-9-]+$/.test(certificateId))
+  if(!/^NABD-CC-\d{4}-[A-F0-9]{32}$/.test(certificateId)||certificateId.slice(8,12)!==issueDate.slice(0,4))
     return feedback("يجب أن يبدأ رقم الشهادة بـ NABD-.",true);
-  if(startDate>endDate)
+  if(startDate>endDate||endDate>issueDate)
     return feedback("تاريخ بداية التدريب يجب أن يسبق تاريخ نهايته.",true);
 
   const button=$("issueSubmit");
@@ -580,9 +561,10 @@ window.createCertificate=async()=>{
       return;
     }
 
-    let canvas;
+    let canvas,pdf;
     try{
       canvas=await generateCertificate({publicName,courseTitle,hours,startDate,endDate,issueDate,certificateId});
+      pdf=await window.NABD_EmeraldCertificate.pdf(canvas);
     }catch(e){
       feedback("تعذر إنشاء معاينة الشهادة. تحقق من تحميل قالب الشهادة ورمز QR. "+(e?.message||""),true);
       return;
@@ -605,8 +587,18 @@ window.createCertificate=async()=>{
     try{await load();}catch(refreshError){
       feedback("تم حفظ سجل الشهادة، لكن تعذر تحديث القائمة تلقائيًا: "+(refreshError?.message||""),true);
     }
-    showGenerated(canvas,certificateId);
-    note("Certificate issued and saved successfully.");
+    // Keep the existing private bucket and row-level authorization.
+    let attached=false;
+    try{
+      const filePath=studentId+"/"+certificateId+".pdf";
+      const {error:uploadError}=await db.storage.from("certificates").upload(filePath,pdf,{upsert:false,contentType:"application/pdf"});
+      if(uploadError)throw uploadError;
+      const {data:linked,error:linkError}=await db.from("certificates").update({file_path:filePath}).eq("certificate_id",certificateId).eq("student_id",studentId).select("certificate_id").maybeSingle();
+      if(linkError||linked?.certificate_id!==certificateId)throw new Error(linkError?.message||"PDF link not confirmed");
+      attached=true;
+    }catch(storageError){console.warn("Certificate PDF attachment failed",storageError?.message);}
+    showGenerated(canvas,certificateId,pdf,attached);
+    note(attached?"Certificate issued and PDF attached.":"Certificate record issued. PDF attachment not confirmed; download the file and repair attachment without reissuing.");
   }catch(error){
     feedback("حدث خطأ أثناء تنفيذ الإصدار: "+(error?.message||String(error)),true);
   }finally{
@@ -616,6 +608,7 @@ window.createCertificate=async()=>{
 };
 (async()=>{let{data}=await db.auth.getSession();if(data.session)admin(data.session.user)})();</script>
 <script src="admin-extensions.js?v=3"></script>
+<script src="assets/js/nabd-emerald-course-certificate.js?v=1"></script>
 <script src="assets/js/nabd-fixed-certificate-admin.js?v=2"></script>
 <script src="assets/js/academy-priorities.js"></script>
 <script src="assets/js/learning-admin.js"></script>
