@@ -17,6 +17,7 @@ on:
       - 'council-ai-pilot.html'
       - 'tests/nabd-certificate-verification*'
       - 'assets/js/nabd-certificate-*'
+      - 'assets/js/nabd-emerald-course-certificate.js'
       - 'assets/css/nabd-certificate-verification.css'
       - 'verify-certificate.html'
       - 'assets/css/nabd-welcome.css'
@@ -59,6 +60,7 @@ on:
       - 'council-ai-pilot.html'
       - 'tests/nabd-certificate-verification*'
       - 'assets/js/nabd-certificate-*'
+      - 'assets/js/nabd-emerald-course-certificate.js'
       - 'assets/css/nabd-certificate-verification.css'
       - 'verify-certificate.html'
       - 'assets/css/nabd-welcome.css'
@@ -107,7 +109,7 @@ jobs:
           node --test tests/nabd-lingua-general.test.cjs tests/nabd-lingua-curriculum.test.cjs
           node tests/nabd-language-department.browser.cjs
           NABD_SCREENSHOTS=gateway-browser-results node tests/nabd-visitor-journey.cjs
-          node --test tests/nabd-certificate-verification.test.mjs
+          node --test tests/nabd-certificate-verification.test.mjs tests/nabd-certificate-verification-emerald.test.mjs
           node tests/nabd-certificate-verification-browser.cjs
           node --test tests/nabd-council-pilot.test.mjs
           node tests/nabd-council-pilot-browser.cjs
