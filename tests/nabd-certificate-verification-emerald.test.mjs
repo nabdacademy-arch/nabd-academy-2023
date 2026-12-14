@@ -8,7 +8,7 @@ const page="https://example.test/nabd/admin.html";
 const code=readFileSync(new URL("../assets/js/nabd-emerald-course-certificate.js",import.meta.url),"utf8");
 function setup(){
  const seen=[],ctx={measureText(s){return {width:s.length*Number(this.font.match(/\d+/g).at(-1))*.52}},createLinearGradient(){return{addColorStop(){}}},fillText(s){seen.push(s)}};
- for(const n of ["scale","fillRect","beginPath","fill","stroke","moveTo","lineTo","strokeRect","bezierCurveTo","save","restore","arc","quadraticCurveTo","closePath","drawImage"])ctx[n]=()=>{};
+ for(const n of ["scale","fillRect","beginPath","fill","stroke","moveTo","lineTo","strokeRect","bezierCurveTo","save","restore","arc","quadraticCurveTo","closePath","drawImage","translate","rotate"])ctx[n]=()=>{};
  const bars=[],window={JsBarcode(c,id,o){bars.push({id,format:o.format})}};
  const document={createElement(){return{getContext(){return ctx}}}};
  runInNewContext(code,{window,crypto:webcrypto,URL,document});
@@ -36,4 +36,17 @@ test("same record ID in printed data, QR and linear barcode; founder independent
  assert.equal(classifyRecord([{certificate_id:id,status:"revoked"}],id).state,"revoked");
  await assert.rejects(api.render({...record,hours:0},async()=>({}),page));
  await assert.rejects(api.render({...record,endDate:"2026-12-16"},async()=>({}),page));
+});
+
+test("director-issued exceptional ID works with same public verification; preview is not valid",async()=>{
+ const {api,seen,bars}=setup();
+ const id="NABD-EX-2026-ABC12345", record={certificateId:id,publicName:"External learner",courseTitle:"Medical Terminology",hours:30,startDate:"2026-12-01",endDate:"2026-12-10",issueDate:"2026-12-15"};
+ let link;
+ await api.render(record,async u=>{link=u;return{}},page);
+ assert.equal(readVerificationInput(link,new URL("verify-certificate.html",page).href),id);
+ assert.equal(bars.at(-1).id,id);
+ await api.render({...record,preview:true},async u=>{link=u;return{}},page);
+ assert.equal(link,"NABD PREVIEW - NOT ISSUED");
+ assert.equal(bars.at(-1).id,"PREVIEW");
+ assert.ok(seen.includes("PREVIEW — NOT ISSUED"));
 });
