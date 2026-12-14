@@ -106,3 +106,12 @@ test('reader lock is released when the stream itself errors', async () => {
   await assert.rejects(readLimitedText(body, null, 12000), /simulated stream failure/);
   assert.equal(released, true);
 });
+
+test('multilingual UTF-8 remains intact when network chunks split inside code points', async () => {
+  const { readLimitedText } = await helperPromise;
+  const payload = 'نبض 🩺 — تعليم طبي متاح للجميع';
+  const bytes = encoder.encode(payload);
+  const chunks = Array.from(bytes, byte => new Uint8Array([byte]));
+  assert.ok(chunks.length > payload.length, 'fixture must include multi-byte UTF-8 characters');
+  assert.equal(await readLimitedText(streamFrom(chunks), null, 12000), payload);
+});
