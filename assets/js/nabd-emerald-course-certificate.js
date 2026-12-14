@@ -40,6 +40,12 @@ function paint(c,d,qr,bar){
   }
   emblem(166,150,79);text("NABD",166,254,56,"#f5d99f","Georgia","700",225);
   text("MEDICAL SCIENCES",166,296,15,"#fff4d8","Arial","700",250);
+  // Founder attribution is distinct from the scientific council's signature.
+  rule(45,403,247,403,"#c9a769",1.4);
+  text("MOHAMMED.K.S.ALRJA",146,437,22,"#fff1cf","Georgia","700",250,14);
+  text("Founder & General Director",146,472,16,"#f5d99f","Arial","700",250,12);
+  text("المؤسس والمدير العام",146,503,20,"#fff1cf","Arial","700",245,14);
+  rule(45,537,247,537,"#c9a769",1.4);
   text("EDUCATION",146,760,17,"#f5d99f","Arial","700",225);
   text("RESEARCH",146,798,17,"#f5d99f","Arial","700",225);
   text("INNOVATION",146,836,17,"#f5d99f","Arial","700",225);
