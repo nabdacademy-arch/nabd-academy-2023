@@ -786,10 +786,15 @@ async function deleteExam(x,trigger){
    const fileNotice=x.source_path
      ? " احتُفظ بملف PDF المرتبط؛ سيُزال فقط عبر تنظيف خادمي آمن بعد التحقق الذري من المراجع."
      : "";
-   await loadExams();
+   let refreshNotice="";
+   try{await loadExams();}catch{
+     // The delete RPC already confirmed success; a failed list refresh must not
+     // misreport the destructive operation as failed or invite a duplicate retry.
+     refreshNotice=" تعذّر تحديث قائمة الامتحانات؛ أعد تحميل الصفحة للتحقق من القائمة.";
+   }
    status("ql-list-status","تم حذف الامتحان "+label+" نهائيًا، مع "+
      Number(data.deleted_submissions||0)+" تسليم/نتيجة و"+
-     Number(data.deleted_proctor_events||0)+" حدث مراقبة."+fileNotice,"success");
+     Number(data.deleted_proctor_events||0)+" حدث مراقبة."+fileNotice+refreshNotice,"success");
  }catch(e){
    status("ql-list-status",String(e?.message||"تعذّر حذف الامتحان."),"error");
  }finally{trigger.disabled=false;}
