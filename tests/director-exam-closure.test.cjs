@@ -46,3 +46,38 @@ test('zero affected rows, a missing record and a failed read cannot confirm clos
     assert.deepEqual(p.calls,['write','read']);assert.equal(p.messages.at(-1).kind,'error');
   }
 });
+
+const deleteLogic = js.slice(js.indexOf('async function deleteExam('),js.indexOf('const closingExams='));
+async function deletePanel({rpcReply,refresh,sourcePath='lecture.pdf'}){
+  const messages=[],calls=[],trigger={disabled:false};
+  const context=vm.createContext({
+    director:{id:'owner'},editingId:null,trigger,window:{confirm:()=>true},
+    client:{rpc:async(name,args)=>{calls.push([name,args]);return rpcReply;}},
+    resetBuilder(){},loadExams:async()=>{calls.push(['refresh']);if(refresh)throw Error('offline');},
+    status:(_,text,kind)=>messages.push({text,kind})
+  });
+  vm.runInContext(deleteLogic+';globalThis.runDelete=deleteExam;',context);
+  await context.runDelete({id:'exam',title:'Sample',source_path:sourcePath},trigger);
+  return {messages,calls,trigger};
+}
+test('confirmed deletion remains successful when the exam list refresh is offline',async()=>{
+  const p=await deletePanel({
+    rpcReply:{data:{ok:true,exam_id:'exam',deleted_exams:1,deleted_submissions:2,deleted_proctor_events:1}},
+    refresh:true
+  });
+  const final=p.messages.at(-1);
+  assert.equal(final.kind,'success');
+  assert.match(final.text,/تم حذف الامتحان/);
+  assert.match(final.text,/احتُفظ بملف PDF المرتبط/);
+  assert.match(final.text,/تعذّر تحديث قائمة الامتحانات/);
+  assert.equal(JSON.stringify(p.calls),JSON.stringify([['nabd_quality_delete_exam',{p_exam:'exam'}],['refresh']]));
+  assert.equal(p.trigger.disabled,false);
+});
+test('an unconfirmed delete is never reported as completed',async()=>{
+  const p=await deletePanel({rpcReply:{error:{message:'offline'},data:null},refresh:false});
+  const final=p.messages.at(-1);
+  assert.equal(final.kind,'error');
+  assert.doesNotMatch(final.text,/تم حذف الامتحان/);
+  assert.equal(p.calls.length,1);
+  assert.equal(p.trigger.disabled,false);
+});
