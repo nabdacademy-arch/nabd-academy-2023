@@ -545,6 +545,7 @@ async function saveExistingAcademicPath(event) {
   if (!owner || button.disabled || state.academicPath !== null) return;
   button.disabled = true;
   try {
+    if(!await window.NABDAcademicPath.isAvailable(window.nabdSupabase,$("#existingMajor").value))throw new Error("ACADEMIC_MAJOR_UNAVAILABLE");
     const saved = await window.NABDAcademicPath.choose(window.nabdSupabase,$("#existingMajor").value,$("#existingYear").value);
     if (state.user !== owner) return;
     await loadDashboard(owner);
@@ -1457,6 +1458,10 @@ async function handleSignUp(event) {
 
 
   try {
+    if(!await window.NABDAcademicPath.isAvailable(window.nabdSupabase,path.major_code)){
+      setStatus(status,academicText("هذا التخصص غير متاح للتسجيل حاليًا. حاول لاحقًا.","This specialty is not available for registration yet. Please try again later."),"error");
+      return;
+    }
     const { data, error } =
       await window.nabdSupabase
         .auth
@@ -2106,6 +2111,7 @@ document.addEventListener(
   async () => {
 
     startLoaderFailsafe();
+    window.NABDAcademicPath?.refreshOptions(window.nabdSupabase);
 
 
     $("#signInTab")
