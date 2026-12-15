@@ -67,3 +67,6 @@ body.compact-campus .topic-lesson p{margin:6px 0;font-size:14px;line-height:1.8;
 body.compact-campus .topic-lesson p strong{color:#f4d28b}
 body.compact-campus .topic-lesson a{display:inline-block;color:#b9e6ff;font-size:13px;padding-block:7px;text-underline-offset:3px}
 body.compact-campus .dept[open]{border-color:#bda167}
+
+/* Curriculum expansion, accessible static learning blocks. */
+body.compact-campus .nabd-learning-roadmap{background:#102c43;border:1px solid #3b5970;border-radius:12px;padding:14px;margin:14px 0;color:#e4edf6;overflow-wrap:anywhere}body.compact-campus .nabd-learning-roadmap h3{font-size:17px;color:#f4d28b;margin:0 0 8px}body.compact-campus .nabd-learning-roadmap ol,body.compact-campus .nabd-learning-roadmap ul{padding-inline-start:24px;line-height:1.85}body.compact-campus .nabd-learning-roadmap a{color:#b9e6ff;text-decoration:underline;text-underline-offset:3px}body.compact-campus .nabd-concept{margin:8px 0;border:1px solid #355672;border-radius:8px;padding:8px;background:#102c43}body.compact-campus .nabd-concept summary{cursor:pointer;color:#f4d28b;display:list-item;padding:5px;font-size:13px;font-weight:700}body.compact-campus .nabd-concept p{padding-inline:5px}body.compact-campus .nabd-concept summary:focus-visible,body.compact-campus .nabd-learning-roadmap a:focus-visible{outline:2px solid #ffdc8f;outline-offset:3px}
