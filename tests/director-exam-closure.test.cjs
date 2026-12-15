@@ -70,7 +70,7 @@ test('confirmed deletion remains successful when the exam list refresh is offlin
   assert.match(final.text,/تم حذف الامتحان/);
   assert.match(final.text,/احتُفظ بملف PDF المرتبط/);
   assert.match(final.text,/تعذّر تحديث قائمة الامتحانات/);
-  assert.deepEqual(p.calls,[['nabd_quality_delete_exam',{p_exam:'exam'}],['refresh']]);
+  assert.equal(JSON.stringify(p.calls),JSON.stringify([['nabd_quality_delete_exam',{p_exam:'exam'}],['refresh']]));
   assert.equal(p.trigger.disabled,false);
 });
 test('an unconfirmed delete is never reported as completed',async()=>{
