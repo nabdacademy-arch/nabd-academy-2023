@@ -88,7 +88,8 @@ window.nabdSupabase={
   assert.match(await p.locator("#studentAcademicLabel").innerText(),/Veterinary|الطب البيطري/);
   await p.locator("#studentSubjectLink").click();
   await p.locator("#mdl-app:visible").waitFor();
-  await p.waitForFunction(()=>/No courses are open|لا توجد مساقات تسجيل مفتوحة/.test(document.querySelector("#mdl-courses").textContent));
+  await p.locator("#mdl-courses .mdl-empty").waitFor({state:"visible"});
+  assert.match(await p.locator("#mdl-courses").innerText(),/No courses are open|لا توجد مساقات تسجيل مفتوحة/);
   assert.equal(await p.locator("#mdl-courses [data-course]").count(),0);
   await c.close();
   console.log(width+"px: required signup, saved specialty, scoped catalogue, legacy setup, and intentional empty veterinary state");
