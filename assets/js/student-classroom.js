@@ -128,7 +128,18 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    label.tabIndex=-1;
    info.append(label);main.append(info,stage);viewer.append(header,main);
    viewer.dir=document.documentElement.dir||"ltr";viewer.setAttribute("aria-label",title);
-   const item={viewer,main,info,stage,label,button,returnFocus:returnFocus||button,cleanup:null};active=item;
+   let cinema;
+   if(document.body?.hasAttribute("data-moodle-root")){
+    cinema=action(t("قاعة السينما","Cinema view"));cinema.hidden=true;
+    cinema.classList.add("nsc-study-close","mdl-cinema-toggle");
+    cinema.setAttribute("aria-pressed","true");
+    cinema.addEventListener("click",()=>{
+     const simple=stage.classList.toggle("mdl-cinema-simple");
+     cinema.setAttribute("aria-pressed",String(!simple));
+    });
+    tools.prepend(cinema);
+   }
+   const item={viewer,main,info,stage,label,button,cinema,returnFocus:returnFocus||button,cleanup:null};active=item;
    if(viewerHost)host.append(viewer);else host.prepend(viewer);
    button.setAttribute("aria-expanded","true");
    expand.addEventListener("click",()=>{
@@ -150,6 +161,8 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
   }
   function showMedia(current,media,title,preferStandard=false){
    const {stage}=current;stage.replaceChildren();current.mediaStop?.();current.mediaStop=null;stage.classList.remove("nsc-study-unavailable","nsc-study-document");
+   const cinematic=Boolean(current.cinema&&(media?.kind==="video"||media?.kind==="embed"&&root.navigator?.onLine!==false));
+   if(current.cinema){stage.classList.toggle("mdl-cinema",cinematic);current.cinema.hidden=!cinematic;}
    if(media?.kind==="embed"){
     if(root.navigator?.onLine===false){
      stage.classList.add("nsc-study-unavailable");
