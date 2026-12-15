@@ -50,7 +50,7 @@ function clear(restore=false){
  if(restore&&trigger.isConnected)trigger.focus();
 }
 function play({player,box,b,isCurrent,t,title,embed,original}){
- let standard=false;
+ let standard=false,simple=false;
  function open(focus=true){
   if(!box.isConnected||!box.open||!isCurrent())return;
   clear();const session={host:player,trigger:b,box};active=session;
@@ -63,7 +63,16 @@ function play({player,box,b,isCurrent,t,title,embed,original}){
   const status=n("p","mdl-ar-note");status.setAttribute("role","status");status.hidden=true;
   const retry=n("button","mdl-ar-play",t("أعد تحميل الفيديو","Reload video"));retry.type="button";retry.addEventListener("click",()=>open());
   const swap=n("button","mdl-ar-play",standard?t("استخدم مشغّل الخصوصية","Use privacy-enhanced player"):t("جرّب مشغّل يوتيوب الآخر هنا","Try the other YouTube player here"));swap.type="button";swap.addEventListener("click",()=>{standard=!standard;open();});
-  player.append(heading,frame,status,retry);
+  if(document.body?.hasAttribute("data-moodle-root")){
+   const stage=n("div",simple?"mdl-cinema mdl-cinema-simple":"mdl-cinema");
+   const cinema=n("button","mdl-ar-play mdl-cinema-toggle",t("قاعة السينما","Cinema view"));
+   cinema.type="button";cinema.setAttribute("aria-pressed",String(!simple));
+   cinema.addEventListener("click",()=>{
+    simple=stage.classList.toggle("mdl-cinema-simple");
+    cinema.setAttribute("aria-pressed",String(!simple));
+   });
+   stage.append(frame);player.append(heading,cinema,stage,status,retry);
+  }else player.append(heading,frame,status,retry);
   if(youtube)player.append(swap);
   player.append(close,anchor(original,t("افتح على يوتيوب ↗","Open on YouTube ↗")));player.hidden=false;
   session.stop=youtube?.watch(frame,{valid:()=>active===session&&isCurrent(),

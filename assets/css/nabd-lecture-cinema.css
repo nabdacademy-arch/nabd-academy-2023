@@ -1,0 +1,35 @@
+/* The stage uses the same 1200×870 coordinates as the theatre illustration.
+   Keep the live player at 16:9 inside the screen; decoration never covers controls. */
+.mdl-cinema{
+  width:100%;min-width:0;margin-block:0;box-sizing:border-box;
+}
+[data-moodle-root] .mdl-cinema:not(.mdl-cinema-simple){
+  display:block;position:relative;aspect-ratio:1200/870;min-height:0;
+  border-radius:12px;overflow:hidden;
+  background:#0b1420 url("../images/nabd-lecture-cinema.svg") center/100% 100% no-repeat;
+}
+[data-moodle-root] .mdl-cinema:not(.mdl-cinema-simple) > :is(iframe,video){
+  position:absolute;inset-inline-start:3.3333%;inset-block-start:7.3563%;
+  width:93.3334%;height:auto;min-height:0!important;max-height:none;
+  aspect-ratio:16/9;margin:0;border:0;border-radius:3px;background:#02050a;object-fit:contain;
+}
+[data-moodle-root] .nsc-study-expanded .mdl-cinema:not(.mdl-cinema-simple){min-height:0}
+[data-moodle-root] .mdl-cinema-simple > video{object-fit:contain}
+[data-moodle-root] .mdl-cinema-toggle{min-height:44px}
+[data-moodle-root] .mdl-cinema-toggle[aria-pressed="true"]{background:#123446;color:#fff;border-color:#123446}
+[data-moodle-root] .mdl-ar-player .mdl-cinema-toggle{margin-block:5px}
+@media(max-width:550px){
+  [data-moodle-root] .mdl-cinema:not(.mdl-cinema-simple){border-radius:6px}
+}
+@media(max-width:550px){
+  [data-moodle-root] .nsc-study-main > .mdl-cinema:not(.mdl-cinema-simple){
+    width:calc(100% + 16px);margin-inline:-8px;
+  }
+}
+/* Lecture details are on the light panel; the top bar retains its light labels. */
+[data-moodle-root] #mdl-lectures-section .nsc-study-main :is(.nsc-study-title,.nsc-study-teacher,.nsc-study-meta,.nsc-study-original){
+  color:#193346!important;
+}
+[data-moodle-root] #mdl-lectures-section .nsc-study-main > .nsc-study-media-message{
+  color:#732e2b;background:#fff0e8;border-radius:5px;
+}
