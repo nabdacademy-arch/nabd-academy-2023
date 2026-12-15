@@ -25,8 +25,8 @@ window.nabdSupabase={
   },
   signOut:async()=>{sessionStorage.clear();return response(null);}
  },
- from(table){return {select(){return this},eq(){return this},order(){return this},limit(){return this},
-  maybeSingle:async()=>response(result(table)),then(resolve){return Promise.resolve(response(result(table))).then(resolve)}}},
+ from(table){let selectedCode;return {select(){return this},eq(k,v){if(k==="code")selectedCode=v;return this},order(){return this},limit(){return this},
+  maybeSingle:async()=>response(table==="nabd_academic_majors"?(sessionStorage.getItem("fixture-majors-disabled")?null:{code:selectedCode}):result(table)),then(resolve){return Promise.resolve(response(result(table))).then(resolve)}}},
  rpc:async(name,p)=>{if(name==="nabd_choose_student_academic_path"){
    if(!chosen())sessionStorage.setItem("fixture-path",JSON.stringify(path(p.p_major,p.p_year)));
    return response([chosen()]);
@@ -41,7 +41,21 @@ window.nabdSupabase={
   const p=await c.newPage();
   await p.goto(base+"/portal.html#signUpTab");
   await p.locator("#signUpView.active").waitFor();
-  assert.equal(await p.locator("#signUpMajor option").count(),8);
+  assert.equal(await p.locator("#signUpMajor option").count(),10);
+  for(const major of ["pharmacy","pharmd"]){
+   assert.equal(await p.locator(`#signUpMajor option[value="${major}"]`).count(),1);
+   assert.equal(await p.locator(`#existingMajor option[value="${major}"]`).count(),1);
+  }
+  await p.waitForFunction(()=>[...document.querySelectorAll('#signUpMajor option[value="pharmacy"],#signUpMajor option[value="pharmd"]')].every(o=>!o.disabled));
+  await p.evaluate(()=>sessionStorage.setItem("fixture-majors-disabled","1"));
+  await p.reload();
+  await p.locator("#signUpView.active").waitFor();
+  assert.equal(await p.locator('#signUpMajor option[value="pharmacy"]').isDisabled(),true);
+  assert.equal(await p.locator('#signUpMajor option[value="pharmd"]').isDisabled(),true);
+  await p.evaluate(()=>sessionStorage.removeItem("fixture-majors-disabled"));
+  await p.reload();
+  await p.locator("#signUpView.active").waitFor();
+  await p.waitForFunction(()=>[...document.querySelectorAll('#signUpMajor option[value="pharmacy"],#signUpMajor option[value="pharmd"]')].every(o=>!o.disabled));
   assert.equal(await p.locator("#signUpYear option").count(),9);
   await p.locator("#signUpName").fill("New student");
   await p.locator("#signUpEmail").fill("new@test.invalid");
@@ -74,7 +88,8 @@ window.nabdSupabase={
   assert.match(await p.locator("#studentAcademicLabel").innerText(),/Veterinary|الطب البيطري/);
   await p.locator("#studentSubjectLink").click();
   await p.locator("#mdl-app:visible").waitFor();
-  await p.waitForFunction(()=>/No courses are open|لا توجد مساقات مفتوحة/.test(document.querySelector("#mdl-courses").textContent));
+  await p.locator("#mdl-courses .mdl-empty").waitFor({state:"visible"});
+  assert.match(await p.locator("#mdl-courses").innerText(),/No courses are open|لا توجد مساقات تسجيل مفتوحة/);
   assert.equal(await p.locator("#mdl-courses [data-course]").count(),0);
   await c.close();
   console.log(width+"px: required signup, saved specialty, scoped catalogue, legacy setup, and intentional empty veterinary state");

@@ -13,3 +13,6 @@ For course-linked exams, assign the exam's course and map the course to the appr
 4. Verify signup fields, existing account setup, by-specialty navigation, and unrelated historic results independently of current navigation.
 
 The local database check uses synthetic accounts in a disposable Postgres instance via PGlite. The local browser check uses a scripted Supabase fixture and does not create real accounts or send email.
+
+## Pharmacy and PharmD registration extension
+Apply `20261215094700_add_pharmacy_pharmd_majors.sql` to Supabase to activate the new choices. The updated frontend keeps both new options disabled until the authoritative catalogue confirms their availability; the signup handler rechecks availability before account creation. Pharmacy (`pharmacy`) and Doctor of Pharmacy (`pharmd`) are separate choices for signup and legacy setup, with the existing year range. No private course entitlements are granted by this migration. Staff must explicitly map reviewed courses to each major; the UI recommends existing public learning resources without inventing available courses. Run the existing DB and browser checks and confirm the two catalogue rows in production; the frontend enables the new choices only after verifying each row.

@@ -1,0 +1,33 @@
+name: Student pharmacy registration verification
+on:
+  pull_request:
+    paths:
+      - 'portal.html'
+      - 'nabd-moodle.html'
+      - 'assets/js/student-academic-path.js'
+      - 'assets/js/nabd-moodle-pathways.js'
+      - 'supabase/migrations/*pharmacy_pharmd_majors.sql'
+      - 'tests/student-academic-path*'
+      - 'tests/nabd-moodle-pathways.test.cjs'
+      - '.github/workflows/student-academic-pharmacy.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save @electric-sql/pglite playwright@1.56.1
+      - run: node --test tests/student-academic-path.db.cjs tests/nabd-moodle-pathways.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8908 >/tmp/nabd-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8908/portal.html >/dev/null && break; sleep 1; done
+          node tests/student-academic-path.browser.cjs
