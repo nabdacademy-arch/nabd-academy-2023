@@ -50,8 +50,11 @@ window.nabdSupabase={
   await p.evaluate(()=>sessionStorage.setItem("fixture-majors-disabled","1"));
   await p.reload();
   await p.locator("#signUpView.active").waitFor();
-  assert.equal(await p.locator('#signUpMajor option[value="pharmacy"]').isDisabled(),true);
-  assert.equal(await p.locator('#signUpMajor option[value="pharmd"]').isDisabled(),true);
+  // Native option.disabled is the actual selectability state; wait for the async catalogue check.
+  await p.waitForFunction(()=>{
+   const options=[...document.querySelectorAll('#signUpMajor option[value="pharmacy"],#signUpMajor option[value="pharmd"],#existingMajor option[value="pharmacy"],#existingMajor option[value="pharmd"]')];
+   return options.length===4&&options.every(o=>o.disabled===true);
+  });
   await p.evaluate(()=>sessionStorage.removeItem("fixture-majors-disabled"));
   await p.reload();
   await p.locator("#signUpView.active").waitFor();
@@ -93,6 +96,29 @@ window.nabdSupabase={
   assert.equal(await p.locator("#mdl-courses [data-course]").count(),0);
   await c.close();
   console.log(width+"px: required signup, saved specialty, scoped catalogue, legacy setup, and intentional empty veterinary state");
+ }
+ // Independently exercise each new major through real form submission with mocked auth.
+ for(const [major,year,width] of [["pharmacy",2,390],["pharmd",6,1440]]){
+  const c=await b.newContext({viewport:{width,height:850}});
+  await c.route("**/assets/js/supabase-client.js?*",r=>r.fulfill({contentType:"application/javascript",body:fake}));
+  await c.route("https://**",r=>r.abort());
+  const p=await c.newPage();
+  await p.goto(base+"/portal.html#signUpTab");
+  await p.locator("#signUpView.active").waitFor();
+  await p.waitForFunction(m=>document.querySelector('#signUpMajor option[value="'+m+'"]')?.disabled===false,major);
+  await p.locator("#signUpName").fill("New student");
+  await p.locator("#signUpEmail").fill("new@test.invalid");
+  await p.locator("#signUpPassword").fill("mock-pass-45");
+  await p.locator("#signUpPasswordConfirm").fill("mock-pass-45");
+  await p.locator("#signUpMajor").selectOption(major);
+  await p.locator("#signUpYear").selectOption(String(year));
+  await p.locator("#signUpButton").click();
+  await p.locator("#studentAcademicLabel:visible").waitFor();
+  assert.deepEqual(await p.evaluate(()=>window.fixtureSignup),{major,year});
+  assert.match(await p.locator("#studentAcademicLabel").innerText(),major==="pharmd"?/PharmD|دكتور صيدلة/:/Pharmacy|الصيدلة/);
+  assert.equal(await p.locator("#academicCatalogCourses a").count(),0);
+  await c.close();
+  console.log(major+": signup choice, saved year, and no unapproved course access");
  }
  await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
