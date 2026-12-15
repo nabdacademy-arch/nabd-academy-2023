@@ -41,7 +41,11 @@ window.nabdSupabase={
   const p=await c.newPage();
   await p.goto(base+"/portal.html#signUpTab");
   await p.locator("#signUpView.active").waitFor();
-  assert.equal(await p.locator("#signUpMajor option").count(),8);
+  assert.equal(await p.locator("#signUpMajor option").count(),10);
+  for(const major of ["pharmacy","pharmd"]){
+   assert.equal(await p.locator(`#signUpMajor option[value="${major}"]`).count(),1);
+   assert.equal(await p.locator(`#existingMajor option[value="${major}"]`).count(),1);
+  }
   assert.equal(await p.locator("#signUpYear option").count(),9);
   await p.locator("#signUpName").fill("New student");
   await p.locator("#signUpEmail").fill("new@test.invalid");

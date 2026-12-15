@@ -5,7 +5,7 @@ const path=require('node:path');
 const {build}=require('../assets/js/nabd-moodle-pathways.js');
 const {validate}=require('../assets/js/student-academic-path.js');
 const root=path.resolve(__dirname,'..');
-const majors=['medicine','dentistry','nursing','physiotherapy','veterinary','psychology','natural-sciences'];
+const majors=['medicine','dentistry','nursing','physiotherapy','veterinary','psychology','natural-sciences','pharmacy','pharmd'];
 const record=(slug)=>Object.freeze({id:slug,slug});
 
 test('course ordering prioritizes enrollments and only suggests a course in the supplied list',()=>{
@@ -22,7 +22,7 @@ test('course ordering prioritizes enrollments and only suggests a course in the 
  assert.equal(rows[0].slug,'pathology');
 });
 
-test('seven verified majors receive localized picks; empty course lists never grow',()=>{
+test('nine verified majors receive localized picks; empty course lists never grow',()=>{
  for(const major of majors)for(let year=1;year<=8;year++){
   const p=validate(major,year);
   for(const lang of ['ar','en']){

@@ -73,3 +73,27 @@ test("specialty authorization is enforced in Postgres, not by the UI",async()=>{
   await assert.rejects(d.query("select * from public.nabd_choose_student_academic_path('medicine',1::smallint)"),/permission denied/);
  } finally {await d.close();}
 });
+
+
+test("pharmacy and PharmD are distinct stored signup and existing student choices",async()=>{
+ const d=new PGlite();
+ try {
+  await d.exec(fixture);
+  await d.exec(migration);
+  const addition=fs.readFileSync("supabase/migrations/20261215094700_add_pharmacy_pharmd_majors.sql","utf8");
+  await d.exec(addition);
+  await d.exec(addition);
+  assert.deepEqual(await values(d,"select code from public.nabd_academic_majors where code in ('pharmacy','pharmd') order by code"),["pharmacy","pharmd"]);
+  await d.exec(`insert into auth.users values ('${uid(71)}','{"nabd_major":"pharmacy","nabd_academic_year":2}','pharm@test.invalid'), ('${uid(72)}','{"nabd_major":"pharmd","nabd_academic_year":6}','pharmd@test.invalid'), ('${uid(73)}','{}','existing@test.invalid');`);
+  await auth(d,71);
+  assert.deepEqual(await values(d,"select major_code from public.nabd_student_academic_paths"),["pharmacy"]);
+  assert.deepEqual(await values(d,"select academic_year::int from public.nabd_student_academic_paths"),[2]);
+  await auth(d,72);
+  assert.deepEqual(await values(d,"select major_code from public.nabd_student_academic_paths"),["pharmd"]);
+  assert.deepEqual(await values(d,"select academic_year::int from public.nabd_student_academic_paths"),[6]);
+  await auth(d,73);
+  assert.deepEqual(await values(d,"select major_code from public.nabd_choose_student_academic_path('pharmd',4::smallint)"),["pharmd"]);
+  assert.deepEqual(await values(d,"select major_code from public.nabd_choose_student_academic_path('pharmacy',4::smallint)"),["pharmd"]);
+  assert.deepEqual(await values(d,"select slug from public.courses"),[]);
+ }finally{await d.close();}
+});

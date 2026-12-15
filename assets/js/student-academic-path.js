@@ -2,6 +2,7 @@
 "use strict";
 const majors=Object.freeze({
  "medicine":["الطب البشري","Human Medicine"],"dentistry":["طب الأسنان","Dentistry"],
+ "pharmacy":["الصيدلة","Pharmacy"],"pharmd":["دكتور صيدلة (PharmD)","Doctor of Pharmacy (PharmD)"],
  "nursing":["التمريض","Nursing"],"physiotherapy":["العلاج الطبيعي","Physiotherapy"],
  "psychology":["علم النفس والصحة النفسية","Psychology and Mental Health"],
  "veterinary":["الطب البيطري","Veterinary Medicine"],"natural-sciences":["العلوم الطبيعية","Natural Sciences"]

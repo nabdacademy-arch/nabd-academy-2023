@@ -2,6 +2,8 @@
 (function(root){
 "use strict";
 const priorities={
+ pharmacy:[["science-general-chemistry","biochemistry","medical-terminology","physiology","med-evidence-reading"],["biochemistry","med-evidence-reading","physiology","science-general-chemistry","medical-terminology"]],
+ pharmd:[["medical-terminology","physiology","biochemistry","science-general-chemistry","med-evidence-reading"],["med-evidence-reading","physiology","biochemistry","medical-terminology","science-general-chemistry"]],
  medicine:[["med-cell-tissue-foundations","medical-terminology","general-anatomy","physiology","biochemistry","pathology","med-evidence-reading"],["med-evidence-reading","pathology","physiology","med-cell-tissue-foundations","general-anatomy","biochemistry","medical-terminology"]],
  dentistry:[["medical-terminology","general-anatomy","dental-anatomy-morphology","dental-oral-tissues-development","dental-material-properties","dental-community-oral-health","dental-imaging-diagram-reading"],["dental-anatomy-morphology","dental-oral-tissues-development","dental-material-properties","dental-community-oral-health","dental-imaging-diagram-reading","general-anatomy","medical-terminology"]],
  nursing:[["medical-terminology","physiology","general-anatomy","nursing-patient-safety-quality","nursing-team-communication","nursing-person-centred-foundations","nursing-documentation-literacy"],["nursing-patient-safety-quality","nursing-team-communication","nursing-person-centred-foundations","nursing-documentation-literacy","physiology","general-anatomy","medical-terminology"]],
@@ -26,6 +28,8 @@ const resources={
  vet:["health-campus/veterinary.html#curriculum","خريطة تخصص","Specialty map","موضوعات الطب البيطري","Veterinary medicine topics","اربط دراستك بمحاور الطب البيطري المنشورة في الأكاديمية.","Map your study to the academy’s published veterinary topics."]
 };
 const picks={
+ pharmacy:[["terminology","evidence","research"],["evidence","research"]],
+ pharmd:[["terminology","heart","evidence"],["evidence","research","heart"]],
  medicine:[["anatomy","histology","terminology"],["histology","evidence","research"]],
  dentistry:[["tooth","atlas","anatomy"],["atlas","tooth","research"]],
  nursing:[["nurse","terminology","heart"],["nurse","evidence","research"]],
