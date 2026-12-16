@@ -264,7 +264,9 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    const teacher=el("p","nsc-study-teacher",item.teacher||path.teacher);
    const meta=el("p","nsc-study-meta",item.kind==="series"?t("قائمة تشغيل متعددة المحاضرات","Multi-lecture playlist"):item.kind==="directory"?t("فهرس المصدر","Source directory"):item.durationSeconds?durationLabel(item.durationSeconds):t("المدة غير موثقة","Duration not verified"));
    info.append(teacher,meta);
-   if(root.NABDWatchEvidence&&db.rpc){
+   if(item.watchEvidence===false){
+    main.append(el("p","nsc-study-meta",t("محاضرة للدراسة. لا تغيّر سجل المشاهدة أو شروط الامتحان والشهادة.","Study lecture. It does not change recorded viewing or exam and certificate requirements.")));
+   }else if(root.NABDWatchEvidence&&db.rpc){
     const key=item.kind==="video"&&item.metadataVerified&&item.embedAllowed!==false&&youtubeStandardEmbed(media)?new URL(media.url).searchParams.get("v"):null;
     if(/^[A-Za-z0-9_-]{11}$/.test(key||"")&&item.durationSeconds>0){
      const watch=el("section","");
@@ -279,7 +281,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    const unit=item.unit?.en||item.reference;
    viewer.suggest=()=>{
     if(!unit||viewer.alternatives)return;
-    const matches=track.filter(entry=>entry.item!==item&&(entry.item.unit?.en||entry.item.reference)===unit&&entry.item.embedAllowed!==false&&entry.item.kind!=="directory"&&["embed","video"].includes(classify(entry.item.url)?.kind)).slice(0,3);
+    const matches=track.filter(entry=>entry.item!==item&&(entry.item.unit?.en||entry.item.reference)===unit&&entry.item.embedAllowed!==false&&entry.item.kind!=="directory"&&(item.watchEvidence!==false||entry.item.kind==="video")&&["embed","video"].includes(classify(entry.item.url)?.kind)).slice(0,3);
     if(!matches.length)return;
     const section=el("section","nsc-player-options"),row=el("div","nsc-study-toolbar");
     section.append(el("strong","",t("مواد بديلة عن نفس المحور داخل نبض","Alternative materials on the same topic in NABD")),row);
@@ -290,7 +292,7 @@ function mount(container,enrollments,owner,isCurrent,db,courses=[],translate=val
    };
    showMedia(viewer,media,item.title,standardYouTube);
    if(media)addSourceControls(viewer,media,item.title);
-   if(item.embedAllowed===false)viewer.suggest();
+   if(item.embedAllowed===false||item.kind==="series"&&item.watchEvidence===false)viewer.suggest();
    const panel=el("section","nsc-study-panel"),tabs=el("div","nsc-study-tabs"),content=el("div","nsc-study-tab-content");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label",t("أدوات المحاضرة","Lecture tools"));
    content.setAttribute("role","tabpanel");const key=String(course.slug)+":"+item.url;
    const tabDefs=[[t("التعليق النصي","Transcript"),"transcript"],[t("ملاحظات","Notes"),"notes"],[t("ملفات ومصادر","Files & sources"),"files"]];

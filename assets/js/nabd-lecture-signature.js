@@ -17,11 +17,12 @@ function art(course,item,lang){const title=(item.title+" "+item.reference).toLow
 function pageRows(rows,page){const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE)),index=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0));return {rows:rows.slice(index*PAGE_SIZE,(index+1)*PAGE_SIZE),page:index,pages};}
 function entries(courses,paths){return courses.flatMap(course=>["ar","en"].flatMap(lang=>{const path=paths[course.slug]?.[lang];return (path?.items||[]).map((item,index)=>({key:JSON.stringify([String(course.id),lang,index]),course,lang,path,item,index}));}));}
 function searchKey(value){return String(value??"").normalize("NFKC").toLowerCase().replace(/[\u064b-\u065f\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").trim();}
-function filter(rows,{query="",course="",language="",mode="all"}={}){
+function filter(rows,{query="",course="",language="",mode="all",unit=""}={}){
  const words=searchKey(query).split(/\s+/).filter(Boolean);
  return rows.filter(r=>(!course||String(r.course.id)===course)&&(!language||r.lang===language)&&
+   (mode==="legacy"?r.item.legacyWatch===true:r.item.legacyWatch!==true)&&(!unit||r.item.unit?.en===unit)&&
    (mode!=="primary"||r.item.primary===true)&&(mode!=="recorded"||r.item.kind==="video"&&r.item.metadataVerified===true)&&
-   (!words.length||words.every(word=>searchKey([r.item.title,r.item.reference,r.item.teacher||r.path.teacher,r.course.title_ar,r.course.title_en].join(" ")).includes(word))));
+   (!words.length||words.every(word=>searchKey([r.item.title,r.item.reference,r.item.unit?.ar,r.item.teacher||r.path.teacher,r.course.title_ar,r.course.title_en].join(" ")).includes(word))));
 }
 function mount(host,original,courses,valid,lang){clear();if(!host||!original||!valid())return;
  const ar=lang==="ar",t=(a,e)=>ar?a:e,rows=entries(courses,root.NABDStudyPaths||{}),saved=new Set(),opened=new Set(),recent=[];let mode="all",page=0;
@@ -47,14 +48,29 @@ function mount(host,original,courses,valid,lang){clear();if(!host||!original||!v
  const materialsJump=button(t("مواد هذا المساق","Published course materials"),()=>revealMaterials(courseSelect.value));materialsJump.hidden=true;
  const sourceNote=n("p","nls-source-note",t("هذه مصادر خارجية مقترحة، وليست تسجيلات نبض.","Suggested external sources, not NABD recordings."));
  main.append(filters,toolbar,materialsJump,sourceNote,message,grid);
- const tabButtons=[];for(const [id,a,e] of [["all","الكل","All"],["primary","المصادر الأساسية","Primary sources"],["recorded","فيديوهات موثقة","Documented videos"],["saved","المحفوظة","Saved"]]){
+ const tabButtons=[];for(const [id,a,e] of [["all","الكل","All"],["primary","المصادر الأساسية","Primary sources"],["recorded","فيديوهات موثقة","Documented videos"],["saved","المحفوظة","Saved"],...(rows.some(r=>r.item.legacyWatch)?[["legacy","سجل التشريح السابق","Previous anatomy viewing"]]:[])]){
   const b=button(t(a,e),()=>{mode=id;page=0;draw()},"nls-tab");b.setAttribute("aria-pressed",String(id==="all"));tabButtons.push([id,b]);toolbar.append(b);
  }
  const search=n("input","");search.type="search";search.placeholder=t("ابحث في المحاضرات…","Search lectures…");search.setAttribute("aria-label",search.placeholder);search.maxLength=150;
  const select=(label,options)=>{const s=n("select","");s.setAttribute("aria-label",label);for(const [v,l] of options){const o=n("option","",l);o.value=v;s.append(o);}return s;};
  const courseSelect=select(t("الدورة","Course"),[["",t("جميع دوراتي","All my courses")],...courses.map(c=>[String(c.id),ar?c.title_ar||c.title_en:c.title_en||c.title_ar])]);
  const language=select(t("لغة المحاضرة","Lecture language"),[["",t("كل اللغات","All languages")],["ar","العربية"],["en","English"]]);
- filters.append(search,courseSelect,language);for(const x of [search,courseSelect,language])x.addEventListener(x===search?"input":"change",()=>{page=0;draw()});
+ const chapter=select(t("محور التشريح","Anatomy chapter"),[]);
+ function syncChapters(){
+  const anatomy=courses.find(c=>c.slug==="general-anatomy");
+  const active=anatomy&&(courseSelect.value===String(anatomy.id)||!courseSelect.value&&courses.length===1);
+  const groups=new Map(rows.filter(r=>r.course.slug==="general-anatomy"&&r.item.primary&&r.item.kind==="series"&&r.item.unit)
+   .map(r=>[r.item.unit.en,ar?r.item.unit.ar:r.item.unit.en]));
+  const before=chapter.value;chapter.replaceChildren();
+  for(const [value,label] of [["",t("كل محاور التشريح","All anatomy chapters")],...groups]){
+   const o=n("option","",label);o.value=value;chapter.append(o);
+  }
+  chapter.hidden=!active||mode==="legacy"||language.value==="en"||!groups.size;
+  chapter.value=chapter.hidden?"":before;
+  if(chapter.selectedIndex<0)chapter.selectedIndex=0;
+ }
+ filters.append(search,courseSelect,language,chapter);
+ for(const x of [search,courseSelect,language,chapter])x.addEventListener(x===search?"input":"change",()=>{page=0;draw()});
  function image(r,file){
   const wrap=n("figure","nls-reference");
   const img=n("img","");img.src="atlas/media-hd/"+file;img.alt=t("صورة مرجعية تعليمية","Educational reference illustration");
@@ -93,8 +109,9 @@ function mount(host,original,courses,valid,lang){clear();if(!host||!original||!v
  function drawSide(){progress.value=opened.size;progressText.textContent=opened.size+" / "+rows.length+" "+t("مصدر مفتوح هذه الجلسة","sources opened this session");for(const [list,keys,empty] of [[savedList,[...saved],t("لا توجد محاضرات محفوظة.","No saved lectures.")],[recentList,recent,t("لا يوجد نشاط بعد.","No activity yet.")]]){list.replaceChildren();if(!keys.length)list.append(n("p","",empty));for(const key of keys.slice(0,3)){const r=rows.find(x=>x.key===key);if(r)list.append(button(r.item.title,()=>open(r),"nls-mini-button"));}}}
  function draw(){
   if(!valid())return;
+  syncChapters();
   for(const [id,b] of tabButtons)b.setAttribute("aria-pressed",String(mode===id));
-  const visible=filter(rows,{query:search.value,course:courseSelect.value,language:language.value,mode}).filter(r=>mode!=="saved"||saved.has(r.key));
+  const visible=filter(rows,{query:search.value,course:courseSelect.value,language:language.value,mode,unit:chapter.value}).filter(r=>mode!=="saved"||saved.has(r.key));
   materialsJump.hidden=!courseSelect.value;
   message.textContent=visible.length+" "+t("مورد تعليمي","study resources");
   const listing=pageRows(visible,page);page=listing.page;grid.replaceChildren();pager.replaceChildren();
