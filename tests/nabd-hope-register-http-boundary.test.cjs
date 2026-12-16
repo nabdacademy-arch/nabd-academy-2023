@@ -27,7 +27,7 @@ function loadHandler() {
   });
 
   const executable = source
-    .replace(/^import .*;\\s*$/gm, '')
+    .replace(/^import .*;\s*$/gm, '')
     .replace('const env=(n:string)', 'const env=(n)')
     .replace('const json=(d:unknown,s=200)', 'const json=(d,s=200)')
     .replace('const str=(v:any,min:number,max:number)', 'const str=(v,min,max)')
@@ -87,5 +87,5 @@ test('NABD Hope HTTP responses retain no-store and MIME-sniffing protections', a
   }));
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
-  assert.match(response.headers.get('Content-Type'), /^application\\/json;\\s*charset=utf-8$/);
+  assert.match(response.headers.get('Content-Type'), /^application\/json;\s*charset=utf-8$/);
 });
