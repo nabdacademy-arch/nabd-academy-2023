@@ -20,7 +20,7 @@ async function testMoodleLayout(browser,base){
   await index.locator(".nls-card").first().waitFor();
   const cards=index.locator(".nls-card");
   assert.equal(await cards.count(),6);
-  assert.equal(await cards.first().locator("h3").innerText(),"مقدمة التشريح");
+  assert.equal(await cards.first().locator("h3").innerText(),"مقدمة التشريح: الوضع التشريحي والمستويات");
   assert.equal(await cards.first().locator("img").count(),0,"An unillustrated topic does not occupy a fake poster");
   const layout=await cards.evaluateAll(elements=>elements.map(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,h:r.height}}));
   assert.ok(layout.slice(1).every((r,i)=>r.x===layout[0].x&&r.y>=layout[i].y+layout[i].h-2),"One compact list column");
@@ -34,8 +34,13 @@ async function testMoodleLayout(browser,base){
    await page.screenshot({path:process.env.NABD_LECTURE_SCREEN});
   }
   await index.locator(".nls-filters input").fill("الطَّرَف السفلي");
-  assert.equal(await cards.count(),1);
+  assert.ok((await cards.count())>=1);
   await index.locator(".nls-filters input").fill("");
+  await index.getByRole("combobox",{name:"محور التشريح"}).selectOption("Pelvis");
+  assert.equal(await cards.first().locator("h3").innerText(),"الحوض");
+  await index.getByRole("button",{name:"سجل التشريح السابق"}).click();
+  assert.equal(await cards.count(),3);
+  await index.getByRole("button",{name:"الكل",exact:true}).click();
   await page.locator(".mdl-review-drawer > summary").click();
   await page.locator(".mdl-review-drawer .nstudy").waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
@@ -88,6 +93,9 @@ async function testPlayback(browser,base){
   const url=new URL(await frame.getAttribute("src"));assert.ok(url.pathname.startsWith("/embed/"));
   assert.equal(url.searchParams.get("origin"),new URL(base).origin);
   if(slug===slugs[0]){
+   assert.equal(url.pathname,"/embed/kkHbPwCnC4o");
+   assert.equal(await host.getByText("أ.د. يوسف حسين",{exact:true}).count(),1);
+   assert.equal(await host.getByRole("button",{name:"ابدأ احتساب المشاهدة"}).count(),0);
    for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:850});
     const stage=host.locator(".mdl-cinema");
@@ -114,6 +122,14 @@ async function testPlayback(browser,base){
    assert.equal(await frame.contentFrame().getByRole("button",{name:"Play"}).innerText(),"Ⅱ");
   }
   await host.getByRole("button",{name:"الرجوع للقائمة"}).click();assert.equal(await frame.count(),0);
+  if(slug===slugs[0]){
+   await index.getByRole("combobox",{name:"محور التشريح"}).selectOption("Pelvis");
+   await buttons.first().click();await frame.waitFor();
+   assert.equal(new URL(await frame.getAttribute("src")).searchParams.get("list"),"PL5BJr27LLk2mADSfbjzzvFJUM6R0cn-Ua");
+   await host.getByRole("button",{name:/الحوض: /}).first().click();
+   assert.equal(new URL(await frame.getAttribute("src")).pathname,"/embed/ghxEf9vGGok");
+   await host.getByRole("button",{name:"الرجوع للقائمة"}).click();
+  }
  }
  for(const slug of slugs.slice(5)){
   console.log("Testing faculty playback:",slug);

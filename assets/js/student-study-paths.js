@@ -1,5 +1,337 @@
 /* Public study references. A direct link count is not a course completion claim. Unknown metadata stays unknown. */
-(function(root){const data={
+/* Arabic anatomy: original publisher playlist metadata, checked 2026-12-16.
+ * Individual links allow playback without relying on the playlist player.
+ * No new video is assigned to NABD's existing certificate/exam evidence set. */
+(function(root){
+ const anatomySource="https://www.youtube.com/@ProfDrYoussefHusseinAnatomy/playlists";
+ const anatomyChapters=[
+  ["مقدمة التشريح", "Anatomical language", "PL5BJr27LLk2kzccHPb7wubcFFATTtfLsK", [
+   ["kkHbPwCnC4o", "1. Anatomical position | Planes | Terms | Movements | Opposition | Ipsilateral | Coronal| Sagittal", 1984],
+   ["bBhimFYteas", "2. General bones | Skeleton | Functions | Types | Structures | Long bone| Ossification| Blood supply", 2565],
+   ["1Xem4BzwKKE", "2- General features of Bones - Synovial membrane - Synovial sheath - Synovial bursa", 1534],
+   ["cSTTBv70x6M", "3. Joints | Fibrous | Syndesmosis | Gomphosis | Cartilaginous | Synovial | Ellipsoid | Saddle| Hinge", 1799],
+   ["Z5Ew37Ylkz4", "4. Muscles | Skeletal | Cardiac | Smooth | Pennate| Raphe| Retinaculum Synovial bursa Sheath| Fascia", 1475],
+   ["OUn7cQJz3e0", "Cardiovascular System", 2628],
+   ["DitnQwU475U", "Respiratory System", 2374]
+  ]],
+  ["الطرف العلوي", "Upper limb", "PL5BJr27LLk2kRLJF-FLki-KtlKyoN5XL0", [
+   ["33cTrbLydng", "10. Shoulder region - Deltoid - Rotator cuff muscles", 1320],
+   ["Ea0W4NEair8", "34. Ulnar artery - Radial artery - Superficial palmar arch- Deep palmar arch", 3386],
+   ["EmLihX3tNSc", "11. Shoulder Region - Intermuscular spaces - Axillary nerve", 692],
+   ["tzuVDTGKBLY", "8. Muscles of back", 1150],
+   ["Rvv6brK4mt4", "9. Triangle of auscultation - Lumbar triangle- Triangle of safety- movements of scapula", 833],
+   ["ruHXwlGnpjM", "12. Muscles of arm - Biceps brachii- Coracobrachialis- Brachialis- Musculocutaneous nerve- Triceps", 1530],
+   ["713XvZ9ZcWA", "13. Cubital Fossa - Boundaries - Contents", 587],
+   ["4298JT1hLP4", "14. Superficial flexor muscles - Front of the forearm", 1466],
+   ["GweOfJhxC44", "15. Deep flexor muscles - Front of the Forearm", 929],
+   ["TXqFh_Ks-1U", "16. Flexor Retinaculum - Carpal Tunnel Syndrome", 1336],
+   ["ZcYm28EH0k4", "19. Extensor retinaculum of the hand - Anatomical snuff Box", 1201],
+   ["uGguHqYKiQ4", "17. Superficial extensor muscles - Back of the forearm", 1120],
+   ["J_30aGEUWRc", "18. Deep Extensor muscles - Back of the forearm", 978],
+   ["WkWCxJD0EGk", "20. Palmar aponeurosis of the hand", 322],
+   ["trau1VepjEs", "22. Lumbricals muscles - Palmar - Dorsal interossei muscles of the hand", 822],
+   ["7v98iKKU6Nw", "21. Thenar and hypothenar muscles of the hand", 1080],
+   ["tIt3KRX4mCM", "23. Fascial spaces of hand, Bulb space and hand grips", 894],
+   ["9r_JE47mRZs", "24. Median nerve , Roots, end, course, branches, injury and carpal tunnel syndrome", 1932],
+   ["TDIvViMxiWw", "25. Ulnar nerve , Roots, end, course, branches, injury and cubital tunnel syndrome", 1621],
+   ["uGAaoazp0kU", "26. Radial nerve , Roots, end, course, branches, injury", 1341],
+   ["mj7XXe55ROA", "28. Shoulder joint", 1927],
+   ["6E6R48LtPSw", "29. Elbow Joint", 1242],
+   ["YR-K9kNnGlU", "27. Sternoclavicular joint - Acromioclavicular joint", 943],
+   ["JSyXrB6CGho", "30. Radioulnar joints - Superior - Middle - Inferior", 1187],
+   ["ANdI2xBgG24", "31. Wrist Joint", 1048],
+   ["KVppAdUj9Uc", "4. Muscles of pectoral region - Clavipectoral fascia- Serratus anterior", 1840],
+   ["DPdMcD2hl50", "5. Anatomy of the female breast | Axillary tail of Spence | Lymphatic drainage | Blood supply", 1928],
+   ["Dvbww-225Jc", "6. Boundaries and contents of axilla- Axillary lymph nodes", 1074],
+   ["NHk7nqNIAnk", "32. Axillary artery - Anastomosis around scapula & surgical neck of humerus - around acromion", 2898],
+   ["kDAQQnBzdkY", "33. Brachial artery and anastomosis around the elbow joint", 2216],
+   ["QqO2DfpR0GI", "35. Superficial veins of the upper limb", 1246],
+   ["zW48kZgvrWU", "1. General features of clavicle and scapula bones", 1588],
+   ["JN9CtY6QmqE", "2. General features of humerus Bone", 1546],
+   ["wB1fMT9kJXM", "Brachial plexus | Injury | Erb,s paralysis | Policeman position | Klumpke,s paralysis | Claw hand", 1741],
+   ["Iaj75SO0oAY", "3. General features of Radius - Ulna - Bones of hand", 1411],
+   ["Ha7sKVG6HzI", "2 Lympatic drainge Breast axillary LN", 883],
+   ["VfzqAVl2X4g", "Axilla - Cervicoaxillary canal- Boundaries and contents", 1454]
+  ]],
+  ["الطرف السفلي", "Lower limb", "PL5BJr27LLk2kH2QDLYjYL170oUPRTNgwD", [
+   ["X5W1I-7thn0", "Posterior of the leg Superficial muscles", 516],
+   ["HArP72KWMYg", "Posterior of the leg = Deep muscles", 1282],
+   ["KOJkDRN50sc", "Peripheral Heart", 684],
+   ["NqF5BV5VV3k", "Tendocalcaneus", 684],
+   ["doUFIBG4Bwo", "Sacral Plexus - Roots - Branches", 443],
+   ["9I4xQsrkDD4", "Sacral plexus 2 (Modified)", 1048],
+   ["lD1CdNwBMsY", "22. Deep muscles of back of leg | Popliteus muscle | Unlocking of knee joint | Flexor retinaculum", 1639],
+   ["DThPoRByC8k", "21. Superficial muscles of back of leg | Soleus | Gastrocnemius | Peripheral heart | Triceps surae", 1361],
+   ["hVp6cHVWA3o", "24. Layers of the sole of the foot", 1830],
+   ["WzK-xwi-0Xs", "23. Arches of foot | Bones of foot | Calcaneus | Talus | Navicular | Plantar aponeurosis", 958],
+   ["ppGxOpK37oM", "19. Muscles of anterior compartment of leg | Extensor retinaculum", 1238],
+   ["sx57Te0uwQQ", "20. Deep peroneal nerve | Anterior tibial nerve | Foot drop | Extensor retinaculum", 683],
+   ["yUq5k9GWEiM", "16. Common peroneal nerve | Cutaneous nerve supply dorsum foot | Foot drop", 801],
+   ["6ogsJHJUekI", "17. Tibial nerve | Posterior tibial nerve| Talipes calcaneovalgus| Nerve supply sole foot", 1052],
+   ["tki8MzYlRp0", "18. Lateral compartment of leg | Superficial peroneal nerve | Cutaneous nerve supply dorsum of foot", 897],
+   ["LTHvZZSCsy8", "15. Popliteal fossa | Boundaries | Contents", 536],
+   ["W2aiwKKhdOE", "13. Hamstring muscles | Back of thigh | Gosse foot | Pes Anserinus", 829],
+   ["C2QgOCXfylY", "14. Sacral plexus | Sciatic nerve | Injury | Intramuscular injection | Variation| Sciatic bed", 1545],
+   ["fJiWyHYD0G0", "12. Lateral rotator muscles of thigh | Greater sciatic foramen | Lesser sciatic foramen", 1271],
+   ["e46elX0MzR0", "11. Gluteus maximus | Medius | Minimus| Gower sign| Trendelenburg sign| Lurching gait| Waddling gait", 1858],
+   ["vD4ppVWtJYE", "9. Muscles of medial side of thigh | Adductor groups | Tripod SGS | Obturator nerve", 1494],
+   ["oyaH0ITQdjA", "8. Femoral nerve | Saphenous nerve | Patellar plexus | Patellar tendon reflex | Injury", 763],
+   ["yDijGssDuJ8", "7. Lumbar plexus | Roots | Branches", 573],
+   ["aUaJTIZggCo", "10. Adductor canal | Hunter's canal | Subsartorial canal", 446],
+   ["vK_vYbcFO6Y", "6. Muscles of front of thigh | Quadriceps tendon | Articularis genu | Psoas major | Iliacus", 1489],
+   ["ZxgSzVB-gWw", "5. Femoral triangle | Femoral sheath | Femoral canal | Femoral hernia", 1271],
+   ["9fySwqr19pk", "4. Front of thigh | Camper's fascia | Scarpa's fascia | Fascia lata | Groin | Inguinal ligament", 1546],
+   ["ui2f61AjsPM", "3. Tibia | Intercondylar area | Soleal line | Vertical line | Fibula | Subcutaneous triangle | Fossa", 1323],
+   ["qepcJbFQRcE", "1. Hip bone | Pelvic girdle | Ischial tuberosity | Sacrum | Pubic bone | Iliac crest |", 1675],
+   ["whJCld_sw1g", "2. Femur | Angle of inclination | Angle of femoral torsion | Spiral line | Patella", 1360],
+   ["lzqKYvg1vY0", "28. Talocalcaneonavicular | Spring Bifurcate ligament | Inversion Eversion | Mechanism of walking", 869],
+   ["4Gt5rprYTTY", "27. Ankle joint | Deltoid ligament | Relations | Movements | Locking unlocking | Anastomosis", 1334],
+   ["_e4AKqdmfys", "26. Knee joint | Bursa | Cruciate ligaments | Menisci | Locking | unlocking | Anastomosis", 2908],
+   ["rCY8N9ME71k", "25. Hip joint | dislocation | capsule | Ligaments | movements | Trendelenburg | Gower sing", 2313],
+   ["sYKzdfniznw", "29. Femoral artery - obturator artery - Abnormal obturator artery", 1886],
+   ["7gLdK2MK6qk", "31. Dorsalis pedis artery - Plantar arch", 1534],
+   ["B9M4ooKaEmo", "30. Popliteal artery - Anterior tibial artery - Posterior tibial - Anastomosis around knee joint", 1113],
+   ["cZO18UH78jo", "32. Great saphenous vein", 2229]
+  ]],
+  ["الصدر", "Thorax", "PL5BJr27LLk2lWbgUEzXUHhMq5mpjTtBI6", [
+   ["aI45_incooc", "- Surface anatomy - pleura- lung", 1272],
+   ["ws7M5bL_qhM", "Mediastinal surfaces - Surface anatomy - Applied anatomy- Anatomy- pleura- Lung", 3524],
+   ["3smbdjHI-6Y", "Anatomy - diaphragm - respiratory movement", 1355],
+   ["Kwfr6vhW0mg", "Anatomy of intercostal nerves and muscles", 1531],
+   ["F-KYFwHxVpE", "Intercostal vessels & Azygos vein", 1670],
+   ["NQpVFou9PZc", "Trachea - Cervical part - Thoracic part - Tracheostomy - Bronchi - Segmental branches", 1319],
+   ["FUAb4TbSXX8", "Thoracic cage - Sternum - Ribs - Thoracic vertebrae", 2340],
+   ["W_ithwl7afY", "Anatomy of nose and paranasal sinuses", 3977],
+   ["Yh18jWesGuY", "Anatomy of Larynx", 2436],
+   ["jIBviyxQJhA", "Embryology - Development of nose & laryngotracheal tube -Diaphragm -", 2033],
+   ["qZVoXSwzK4I", "Mediastinum - Boundaries and contents - Superior mediastinum - Anterior - Middle - Posterior", 1758],
+   ["bPaYb0FKv4A", "Surface anatomy of pleura and lung", 832]
+  ]],
+  ["القلب والأوعية", "Cardiovascular anatomy", "PL5BJr27LLk2mJbFd_J73rfAYRw4VoUlJM", [
+   ["xuVGkbYC_Lo", "Facial artery - Dangerous area of face - Blood supply of face - Clinical anatomy", 1339],
+   ["MBXwLyFkneY", "- Coronary angioplasty - Blood supply of the heart", 2569],
+   ["Lqov_DEVPWg", "Fibrous pericardium = Pericardial sinuses", 1420],
+   ["TLVEXPDV-bo", "Middle meningeal artery", 647],
+   ["uAmHf2i3Ijs", "Maxillary artery and pterygoid venous plexus", 1943],
+   ["ExBOzQwFuss", "Development congenital heart Interatrial septum Interventricular septum Bulbus cordis Sinus venosus", 2583],
+   ["y9hbUANmPdQ", "- Anatomy of valves- Internal features of the heart", 2541],
+   ["cuZ41vplhK0", "Ascending aorta - Arch of aorta- Thoracic aorta- Abdominal aorta- Inferior vena cava", 1837],
+   ["mdaPO8t7d9k", "External and internal carotid artery- Internal and external jugular vein", 1622],
+   ["MyRgA5hVxsg", "Subclavian artery and vein", 1359],
+   ["yCGJlZ6FkdY", "Internal features of heart- cavity- Anatomy of valves", 2541],
+   ["9eNIOCBl_qM", "- Surface anatomy of valves- borders- grooves- External features of heart", 2155],
+   ["ZlXD6jF5MXA", "Development pharyngeal arch arteries - development aortic arch- Foetal circulation", 1780],
+   ["1ZcRDL3U0LI", "Foetal Circulation - Postnatal changes- Foramen ovale - Ductus arteriosus - Ductus venosus -", 1384],
+   ["2Q2F3tQ6j20", "Coronary angiography angioplasty Bypass graft Myocardial infarction Angina pectoris", 1175],
+   ["5yICo7aX_Q8", "Right to left Shunts- Left to right shunts- Fallot's tetralogy- Eisenmenger syndrome", 540]
+  ]],
+  ["البطن", "Abdomen", "PL5BJr27LLk2kyhanmJ24RROvT8_hT84l6", [
+   ["uR_npZShv6M", "Rectus abdominis | Pyramidalis | Rectus sheath | Paraumbilical hernia", 843],
+   ["pTTruzrRZ2A", "Layers anterior abdominal wall | Camper's fascia | Scarpa's fascia | Cremasteric reflex | Umbilicus", 1347],
+   ["ruS2katos7k", "Inguinal canal | Weak points | Compensatory mechanisms | Inguinal hernia | Deep inguinal test", 1559],
+   ["sel4aaEw_sQ", "Stomach | Surface anatomy | Relations | Blood supply | Lymphatic drainage | Peptic ulcer | Cells |", 2171],
+   ["-KUBPMawaUQ", "Duodenum | Surface anatomy| Relations| Suspensory ligament of Treitz | Openings| Peritoneal recesses", 1668],
+   ["DhmPBzkc7sA", "Peritoneum | Lesser sac | Epiploic foramen | Greater sac | Folds | Recesses | Morison's pouch", 2215],
+   ["RWIqSji6Wkg", "Liver | Surface anatomy | Anatomical lobes | Segmentations | Ligaments | Bare areas | Relations |", 2333],
+   ["aKsTYT8mAZM", "Biliary system | Gall bladder | Heisten's valve | Hartmann's pouch | Stones | Common bile duct", 1080],
+   ["kixuFpgGooU", "Small Jejunum Ileum| Characters of Large intestine | Appendix | Meckel's diverticulum | Mesentery |", 2155],
+   ["7cm19qJXGgU", "Coeliac trunk | Left gastric artery | Splenic artery | Hepatic artery | Ligation of hepatic artery", 1602],
+   ["u-_CO9clJ_k", "Portal vein | course | tributaries | Portosystemic anastomosis | Esophageal varices | Caput medusae", 1248],
+   ["LhUtZGFse_4", "Kidney | Surface anatomy | Relations | Segments | Coverings | Structure | Zuckerkandel | Morrison's", 2418],
+   ["rimxXv_90-E", "1- Spleen - Surface anatomy - Relations - Ligaments - Rupture - Splenomegaly - anatomical position", 1460],
+   ["FhWObsdTiMU", "9- Superior mesenteric artery - Inferior - Midgut - Hindgut - Root of mesentery - Marginal artery", 1617],
+   ["k5gZV87IzMQ", "Pancreas | Surface anatomy| Relations | Vessels related| Pancreatic duct| Cancer | Diabetes mellitus", 2042],
+   ["nSMLOSi5DN0", "Suprarenal gland| Difference between right and left| Relations| Blood supply| Development| Functions", 741],
+   ["4xhq3NWeHhc", "16- Muscles of Posterior abdominal wall - Thoracolumbar fascia - Psoas fascia", 1337],
+   ["z7nhuYfyq0k", "16 Posterior abdominal wall", 1337]
+  ]],
+  ["الحوض", "Pelvis", "PL5BJr27LLk2mADSfbjzzvFJUM6R0cn-Ua", [
+   ["ghxEf9vGGok", "Anal canal | Internal appearance | Anal sphincter | Rectal venous plexus | Hemorrhoid | Blood supply", 1508],
+   ["bm5aM8QYkos", "Rectum | Flexures | Houston's valves | Rectal shelves | Ulcerative colitis| Irritable bowel syndrome", 1630],
+   ["tuGjh9uXg30", "Anatomy of ureter | Normal constrictions | Relations | Pelvic part | Identification at operation |", 1355],
+   ["hNV7egD2giM", "Anatomy of Urethra | Female | male | Prostatic urethra | Urethral sphincters | Extravasated urine", 1390],
+   ["DcXDIsNbmKA", "1- Pelvic diaphragm - Levtor ani muscle - Levator prostate - Sphincter vagina - Levator ani Syndrome", 1488],
+   ["E1jyuKmUUBU", "13- Perineal pouches - Perineum - Urogenital Diaphragm - Perineal Body - membrane Extravasated urine", 2369],
+   ["RgOJLPCSBhA", "12- Ischiorectal fossa - Perineum - Ischiorectal abscess - anal fissure - Pudendal nerve block", 1105],
+   ["_gTnriX9RbM", "14- Internal iliac artery - Begin - End - Relations - Branches - Superior Inferior gluteal artery", 1043],
+   ["hYSSz_RksA8", "15- Internal Pudendal artery - Course - Branches - Pudendal nerve - Course - Branches - Block", 1513],
+   ["D0kgIUzUEx4", "6- Uterus - Peritoneal covering - Relations - Anteverted anteflexed - Broad ligament - Mackenrodt", 1757],
+   ["XzkOedL_J8w", "4- Urinary bladder - Relations - Ligaments - Trigone- Micturition- Reflex bladder - Flaccid bladder", 2071],
+   ["f2qVuxwTxFc", "7- Ovary - Ovarian fossa - Ligaments - Blood supply - Uterine - Fallopian Tube - Rupture of tube", 1160],
+   ["xA1MsTne8mI", "8- Vagina - Fornices - Hymen - Vaginal examination - Vulva - External genital organ - Bartholin's", 1051],
+   ["CPjeB9Xolno", "9- Testis - Tunica - Blood supply - Varicocele - Spermatic Cord - Vas deferens", 1440],
+   ["_uKKcBgXX9I", "10- Prostate - Lobes - Relations - Cancer prostate - BPH - Begin prostate hyperplasia", 783],
+   ["3vz_emqZIyo", "11- Penis - Root - Free part - Corpus cavernousum - Corpus spongiosum - Circumcision - Erection", 780]
+  ]],
+  ["الرأس والرقبة", "Head and neck", "PL5BJr27LLk2mHyH2vQcrInJlGum2gI9kU", [
+   ["FhQ3svbZllI", "Mandible | Nerves related | Glands related", 922],
+   ["6ehQsNoGzQA", "Skull - Norma basalis interna", 1066],
+   ["tWZQrG4fK1Q", "Skull - Norma basalis externa", 1454],
+   ["gsOl17rv8JE", "Skull - Norma lateralis", 1255],
+   ["rF1QKOIX3eI", "Skull - Norma verticalis - Norma Occipitalis - Norma Frontalis", 1220],
+   ["Knw4Usk7vos", "Muscles of mastication | Relations | Temporomandibular joint | TMJ | Ligaments | Dislocation", 2029],
+   ["8V8FNXEvtQI", "Sternocleidomastoid sternomastoid muscle | Relations | Torticollis", 607],
+   ["ncY0Twtr8m8", "Posterior triangle of the neck | Boundaries and contents", 378],
+   ["FddH7DhTqno", "Cervical plexus | Ansa cervicalis", 942],
+   ["2N0FCqG2aiI", "Scalp |layers |Blood supply |Nerve | Black eye | Wide gap cut | Profuse bleeding | occipitofrontalis", 2836],
+   ["t7cLTYFnJ08", "Extraocular muscles | Tendinous ring of Zinn | Limbus", 1033],
+   ["O5AhAmWeAwU", "Ciliary ganglia | Oculomotor nerve | Trochlear nerve | Abducent nerve | Ptosis | Squint | Diplopia", 1106],
+   ["RiTzKZl47Qk", "Eyelid | Structures |Tarsus | Lacrimal apparatus | Canthus | Conjunctiva | Fornix | Punctum", 1049],
+   ["diuqCiVdLyI", "Ophthalmic artery | Origin | Course | Branches | Central artery of retina | Complete blindness", 654],
+   ["3vF3aREohT0", "Cervical vertebrae | Typical | Atlas | Axis | Atlantooccipital joint | Atlantoaxial joint | Hanging", 1694],
+   ["VnIUbXLnoxk", "Suboccipital triangle of the neck | Boundaries | Floor | Contents | the thickest cutaneous nerve", 483],
+   ["pSdVq7QDpzE", "Scalenus anterior | Posterior | Medius | Origin | Insertion | actions | Nerve | Relations", 623],
+   ["wNVDeEuhcX8", "Phrenic nerve | Roots | Course | Branches | Injury | Hiccough | Why left is longer | Referred pain", 1341],
+   ["LTwXjyf4A_I", "Oral cavity | gum | Cheek | Ludwig's angina | Teeth | Parts | Structures | permanent | Primary", 1022],
+   ["Qs6vX2Mk8Fw", "Tongue | Muscles | Dorsum | Papillae | Nerve supply | Lingual artery | lymphatic drainage", 2091],
+   ["riqeYN8BZJM", "Palate | Hard palate | Muscles of the palate | Movements of soft palate", 1125],
+   ["GxsWXDw0x8o", "Parotid gland | Capsule| Mumps | Structures inside| Steensen's duct | Frey's syndrome | Bells, palsy", 2336],
+   ["piGJ5iXJihc", "Submandibular gland | Wharton's duct | Stone in submandibular duct | Sublingual gland | Nerve supply", 2125],
+   ["s8KCOn8RQNk", "3- Lymphatic of head and neck", 1017],
+   ["3b73SF3lIy8", "Thyroid gland | Capsule | Retrosternal goiter | Relations | Verves related | Superior thyroid artery", 2078],
+   ["HfLABadpRic", "Pituitary gland | Position | Relations | Lobes| Blood supply| Hypothalohypophseal portal circulation", 488],
+   ["Npwh39o8R5s", "Mandibular Nerve - Auriculotemporal nerve - Lingual nerve - Inferior alveolar nerve", 1736],
+   ["Lq8F1xwhQdY", "Maxillary Nerve - Pterygopalatine Ganglia", 1860],
+   ["ibxh8qXJKJk", "Muscles of Face - Orbicularis oculi - Orbicularis oris - Buccinator - Muscles of facial expression", 1562],
+   ["MYuyuzhZXqY", "Facial nerve - Chorda tympani - Greater petrosal nerve - Facial palsy - Bell's palsy", 2427],
+   ["9PdXz5MCUfM", "29- Auditory pathway - Scala vestibuli -Scala tympani - Cochlear duct -Basilar membrane - Hair cells", 1144],
+   ["VekfYKeiY6c", "Internal Ear - inner - Bony labyrinth - Membranous - Semicircular canal- Vestibule- Cochlea", 2018],
+   ["dVcgG-sUNGI", "Middle Ear - Boundaries of tympanic cavity - contents - Eustachian tube - Mastoid antrum", 2007],
+   ["-h1lq_AzFJM", "External Ear - Auricle - Tympanic membrane - Ear drum - Otoscope - External acoustic auditory meatus", 945],
+   ["z2YnI0nC_WY", "Glossopharyngeal Nerve - Otic Ganglia", 1395],
+   ["FKamt-KSB_U", "Vagus nerve - Pharyngeal nerve - Superior laryngeal nerve - Recurrent laryngeal nerve - Lesion", 1788],
+   ["tVxOBUB9gqo", "Accessory nerve - Cranial part - Spinal part - Surface anatomy - Paralysis", 738],
+   ["BBQnky_NujU", "Hypoglossal nerve - Course - Branches - Desendes hyoglossi - paralysis", 814],
+   ["189ZAUntWX0", "Vestibular system - Apparatus - Receptors - Macula - Crista - Pathway", 2080],
+   ["ae0lhurv9m0", "Sympathetic trunk - Cervical ganglia - Thoracic part - Abdominal - Pelvic- Sacral parasympathetic", 1506],
+   ["md1QGuXr7TI", "Ophthalmic Nerve", 1502]
+  ]],
+  ["التشريح العصبي", "Neuroanatomy", "PL5BJr27LLk2lsco6IhjiIPtJ1RQpGDOoB", [
+   ["tE6MnC5G8vk", "16- Lateral Ventricle", 969],
+   ["FvjjB8tyMTs", "10- Functional and cortical areas of superolateral superolateral surface of cerebral hemisphere", 1038],
+   ["0e6sEJqpBhY", "17- The Third 3rd Ventricle", 626],
+   ["2LZxUvrQTXQ", "13- Commissural fibers - Corpus callosum", 908],
+   ["P0zBk-IYGGM", "12- Association fibers - Fornix - Medial longitudinal bundle", 1074],
+   ["QffkIWFl8pM", "9- Sulci and gyri of superolateral surface of Cerebral hemisphere", 1274],
+   ["6upDl8H8K1E", "11- Sulci and gyri of medial and inferior surfaces of cerebral hemisphere with cortical areas", 964],
+   ["ddyS0BhrhJc", "8- Cerebellar peduncles", 1420],
+   ["52SU9oOTO-I", "7- External features of the cerebellum - Nuclei - Blood supply", 891],
+   ["prxKkD1i7w8", "22- Blood supply of brain - Cerebral artery- Circle of Willis", 1133],
+   ["vprHp9QFXhw", "14- Basal ganglia - Nuclei", 1201],
+   ["S0IupkF0NMk", "5- Cranial nuclei 5th trigeminal 7th Facial 8th Vestibulocochlear and non cranial Nuclei of pons", 965],
+   ["4PXiezTgE_4", "6- Cranial nuclei 3rd Oculomotor 4th Trochlear and non cranial Nuclei of midbrain", 979],
+   ["eQEaDPbSAPI", "15- Internal capsule", 1456],
+   ["W2rBuyKNLsA", "4- Cranial nuclei Glossopharyngeal Vagus Hypoglossal and non cranial Nuclei of medulla oblongata", 1651],
+   ["NrwwKDwr7jQ", "2- External features of brainstem anterior posterior surfaces- 4th ventricle", 2683],
+   ["0zIT8xZNkZE", "3- The 4th ventricle", 1724],
+   ["hC-xMjJbzck", "1- Spinal cord - External features - Nuclei- Meninges -Subarachnoid space - Blood supply", 3299],
+   ["I9rOidayvB4", "19- Interpeduncular fossa and circle of Willis", 485],
+   ["XrOiHwUPGIY", "18- CSF (cerebrospinal fluid) Circulation - Choroid plexus", 644],
+   ["hI5UX2RpsxI", "26- Development, Embryology and congenital anomalies of spinal cord", 910],
+   ["v0xx7-SmSu8", "27- Development Embryology and congenital anomalies of the brain", 837],
+   ["-SMeol6I-9U", "24- Dural venous sinuses- Superior sagittal sinus - Confluence of sinuses", 1107],
+   ["GumgiT006Hg", "25- Cavernous sinus", 1100],
+   ["DLGbxGIlUCw", "23- Dural folds - Tentorium cerebelli - Falx cerebri- Diaphragma sella", 1030],
+   ["jLaTpOU1lU8", "10a- ألأعجاز العلمي في القرأن---نَاصِيَةٍ كَاذِبَةٍ خَاطِئَةٍ", 598],
+   ["8p8wStHIwvc", "20- Limbic system- Fornix - Amygdaloid body - Hippocampus", 1603],
+   ["9nmyfHUTfnE", "21- Hippocampus - فرس البحر - الحصين - قرن أمون", 782],
+   ["D6cWYziU-No", "حاسة الشم - 28- Olfactory pathway", 657],
+   ["zM_bVVw9_KU", "5V Introduction to Nervous System", 2397],
+   ["BVgDXGDcpz0", "Diencephalon Thalamus Metathalamus", 1937],
+   ["lW8_yn29lSA", "Noncranial nuclei of brain stem", 1154]
+  ]],
+  ["علم الأجنة العام", "General embryology", "PL5BJr27LLk2kGkWiS578g2VL1kL7-hIs7", [
+   ["VCp5Y12zMZ4", "1- Introduction of Gametogenesis", 1013],
+   ["9Guh0AjnYY8", "2. Spermatogenesis", 1344],
+   ["MTkXxgNNYrI", "3. Oogenesis", 737],
+   ["5pq9mAQv164", "4- Ovarian cycle", 1715],
+   ["l-TYmfOAsOs", "5. Uterine cycle - Menstruation", 1128],
+   ["Wfx0UHVVDLk", "6. Fertilization | Steps | Results", 1063],
+   ["pkT68nZY_c8", "7. Implantation", 870],
+   ["3xKx17mnZGw", "8- The 2nd week - Bilaminar germ disc", 736],
+   ["h3n4YUeAY2g", "9- The 2nd week - Chorionic vesicle", 702],
+   ["qJCAkQREi9g", "10- The 3rd week | Primitive streak | primitive node | notochord", 854],
+   ["nlBJD9t_VVU", "11- The 3rd week - Trilaminar germ disc - Intraembryonic Mesoderm", 1086],
+   ["9nl0DLCyi_Q", "12- The 3rd week - Trilaminar germ disc - Intraembryonic endoderm and ectoderm", 771],
+   ["iy4BvuOFDqA", "13- The third week- Folding of the embryo", 937],
+   ["JmR5mx0JuZI", "14- Fetal membranes - Development of Amnion and amniotic fluid - Amniocentesis - Detection of sex", 1002],
+   ["3Z5fwuaqBSE", "15- Fetal membranes - Yolk sac - Functions - Congenital anomalies of Vitellointestnial duct", 848],
+   ["j5C8xWNeZrI", "16- Fetal membranes - Development of Umbilical cord", 1072],
+   ["0XgRDr_wHpw", "17- Development of placenta and placental barrier", 1399],
+   ["b-22-ZOGX0c", "18- Functions of Placenta", 777],
+   ["YBtplsB-yBY", "19- Congenital anomalies of Placenta - Placenta praevia - Placenta accreta - Battledore placenta", 844],
+   ["lV-3dgK3faw", "20- Twins", 544],
+   ["wIGD0ZnX21w", "الحبل السري", 590],
+   ["Vmcbd5TwW9g", "3 3rd week Derivatives of Lateral Intraembryonic Mesoderm", 238],
+   ["PMIcqTV_tCk", "2 3rd week Derivatives of Intermediate Intraembryonic Mesoderm", 170],
+   ["9UZEdf2Tk0U", "1 3rd week Derivatives of Medial Intraembryonic Mesoderm", 271],
+   ["8BazP28rX8s", "Gastrulation Trilaminar Germ Disc", 296],
+   ["md2TNb3EK0U", "Primordial Germ Cells", 336],
+   ["0kcdbSvW3_w", "4a 3rd week Derivatives of Embryonic ectoderm", 159]
+  ]]
+ ];
+ const anatomyVideos=[];
+ const anatomyPlaylists=anatomyChapters.map(([ar,en,id,videos])=>{
+  const source="https://www.youtube.com/playlist?list="+id;
+  const unit={ar,en};
+  const module=en==="General embryology"?"embryology":undefined;
+  for(const [video,title,durationSeconds] of videos){
+   anatomyVideos.push({title:ar+": "+title,url:"https://www.youtube.com/watch?v="+video,reference:en,source,
+    kind:"video",durationSeconds,metadataVerified:true,watchEvidence:false,unit,module});
+  }
+  return {title:ar,url:source,reference:en,source,kind:"series",primary:true,watchEvidence:false,unit,module};
+ });
+ const anatomyLegacy=[
+  {
+    "title": "البطن: جدار البطن الأمامي",
+    "url": "https://www.youtube.com/watch?v=IXCZY0hJUP8",
+    "reference": "Anterior abdominal wall",
+    "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+    "kind": "video",
+    "durationSeconds": 461,
+    "metadataVerified": true,
+    "teacher": "د. أحمد مصطفى كمال",
+    "legacyWatch": true,
+    "unit": {
+      "ar": "فيديوهات سجل المشاهدة السابق",
+      "en": "Previous watch-evidence videos"
+    }
+  },
+  {
+    "title": "البطن: الصفاق",
+    "url": "https://www.youtube.com/watch?v=qyFmEsLQp-I",
+    "reference": "Peritoneum",
+    "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+    "kind": "video",
+    "durationSeconds": 314,
+    "metadataVerified": true,
+    "teacher": "د. أحمد مصطفى كمال",
+    "legacyWatch": true,
+    "unit": {
+      "ar": "فيديوهات سجل المشاهدة السابق",
+      "en": "Previous watch-evidence videos"
+    }
+  },
+  {
+    "title": "البطن: التروية الدموية للأمعاء",
+    "url": "https://www.youtube.com/watch?v=0WeIT3X-ZHc",
+    "reference": "Gut blood supply",
+    "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
+    "kind": "video",
+    "durationSeconds": 324,
+    "metadataVerified": true,
+    "teacher": "د. أحمد مصطفى كمال",
+    "legacyWatch": true,
+    "unit": {
+      "ar": "فيديوهات سجل المشاهدة السابق",
+      "en": "Previous watch-evidence videos"
+    }
+  }
+];
+ const anatomyArabic={teacher:"أ.د. يوسف حسين",source:anatomySource,
+  items:[{...anatomyVideos[0],title:"مقدمة التشريح: الوضع التشريحي والمستويات",primary:true},
+   ...anatomyPlaylists,...anatomyVideos.slice(1),...anatomyLegacy]};
+ const data={
   "medical-terminology": {
     "ar": {
       "teacher": "د. علي حمد · Arglish",
@@ -158,108 +490,7 @@
     }
   },
   "general-anatomy": {
-    "ar": {
-      "teacher": "د. أحمد مصطفى كمال",
-      "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-      "items": [
-        {
-          "title": "مقدمة التشريح",
-          "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5Hf6qwMirSqJcPqhSAzUyN2",
-          "reference": "Anatomical language",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-          "kind": "series"
-        },
-        {
-          "title": "الطرف العلوي",
-          "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5H2VQpDOv6Q5Crueeb-kk2S",
-          "reference": "Musculoskeletal system",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-          "kind": "series"
-        },
-        {
-          "title": "الطرف السفلي",
-          "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5HMeNoRTZ_vo1l0THUx_PPQ",
-          "reference": "Musculoskeletal system",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-          "kind": "series"
-        },
-        {
-          "title": "الصدر",
-          "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5HXIF2-PsGx8FCLHy-laSKs",
-          "reference": "Thorax",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-          "kind": "series"
-        },
-        {
-          "title": "البطن",
-          "url": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
-          "reference": "Abdomen · official series",
-          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
-          "kind": "series"
-        },
-        {
-          "title": "البطن: جدار البطن الأمامي",
-          "url": "https://www.youtube.com/watch?v=IXCZY0hJUP8",
-          "reference": "Anterior abdominal wall",
-          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
-          "kind": "video",
-          "durationSeconds": 461,
-          "metadataVerified": true
-        },
-        {
-          "title": "البطن: الصفاق",
-          "url": "https://www.youtube.com/watch?v=qyFmEsLQp-I",
-          "reference": "Peritoneum",
-          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
-          "kind": "video",
-          "durationSeconds": 314,
-          "metadataVerified": true
-        },
-        {
-          "title": "البطن: التروية الدموية للأمعاء",
-          "url": "https://www.youtube.com/watch?v=0WeIT3X-ZHc",
-          "reference": "Gut blood supply",
-          "source": "https://www.youtube.com/playlist?list=PLQ9L9YPwJ5i9jKLL_mGt7tJfNZdMxbFT8",
-          "kind": "video",
-          "durationSeconds": 324,
-          "metadataVerified": true
-        },
-        {
-          "title": "الرأس والرقبة",
-          "url": "https://www.youtube.com/playlist?list=PL-lf_6wR0G5EHSZYFoGIpGnUqC3GXVXPN",
-          "reference": "Head and neck",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-          "kind": "series"
-        },
-        {
-          "title": "دليل المحاضرات حسب المنطقة",
-          "url": "https://www.youtube.com/@ProfDrAhmed.MKamal/playlists",
-          "reference": "Anatomical language / Musculoskeletal system / Thorax / Abdomen / Head and neck",
-          "source": "https://med-archive.blogspot.com/2018/05/anatomy-dr-ahmed-mostafa-kamal.html",
-          "kind": "directory"
-        },
-        {
-          "title": "علم الأجنة — General Embryology · فهرس مرشح",
-          "url": "https://www.youtube.com/playlist?list=PLxpvcIEhbjiJWmydQ2xirT1RgVtRRlxTj",
-          "reference": "Embryology — playlist link reported by student index; playback and individual sequence not verified",
-          "source": "https://telemetr.io/fa/channels/1275596680-AAAAAEwID4hvZP0lPufQ8g/posts?cursor=IDw%3D",
-          "kind": "series",
-          "teacher": "د. سامح غازي",
-          "module": "embryology",
-          "primary": true
-        },
-        {
-          "title": "علم الأجنة — قناة د. سامح غازي",
-          "url": "https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg",
-          "reference": "Embryology — official channel, relevant videos need enumeration",
-          "source": "https://www.youtube.com/channel/UCrDFQehraUQiJfHxIx6LGfg",
-          "kind": "directory",
-          "teacher": "د. سامح غازي",
-          "module": "embryology",
-          "primary": true
-        }
-      ]
-    },
+    "ar": anatomyArabic,
     "en": {
       "teacher": "AnatomyZone",
       "source": "https://anatomyzone.com/",
