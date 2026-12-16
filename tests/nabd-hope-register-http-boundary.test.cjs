@@ -14,7 +14,9 @@ function loadHandler() {
     .replace('const env=(n:string)', 'const env=(n)')
     .replace('const json=(d:unknown,s=200)', 'const json=(d,s=200)')
     .replace('const str=(v:any,min:number,max:number)', 'const str=(v,min,max)')
-    .replace('async function captcha(token:string,action:string)', 'async function captcha(token,action)');
+    .replace('async function captcha(token:string,action:string)', 'async function captcha(token,action)')
+    .replace('let b:any', 'let b')
+    .replace('(x:any)=>', '(x)=>');
   const context = {
     Deno: {
       env: { get: () => '' },
