@@ -1,5 +1,6 @@
 import {createClient} from "jsr:@supabase/supabase-js@2";
 import {readLimitedText} from "../_shared/read-limited-body.mjs";
+import {isJsonContentType} from "./content-type.mjs";
 const origin="https://nabdacademy-arch.github.io";
 const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info,x-supabase-api-version","Access-Control-Allow-Methods":"POST,OPTIONS","Cache-Control":"no-store","Content-Type":"application/json; charset=utf-8","Vary":"Origin","X-Content-Type-Options":"nosniff"};
 const json=(d:unknown,s=200)=>new Response(JSON.stringify(d),{status:s,headers});
@@ -15,6 +16,7 @@ Deno.serve(async req=>{
  if(req.headers.get("Origin")&&req.headers.get("Origin")!==origin)return json({error:"ORIGIN_FORBIDDEN"},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST")return json({error:"METHOD_NOT_ALLOWED"},405);
+ if(!isJsonContentType(req.headers.get("Content-Type")))return json({error:"UNSUPPORTED_MEDIA_TYPE"},415);
  let b:any;try{const raw=await readLimitedText(req.body,req.headers.get("Content-Length"),12000);b=JSON.parse(raw)}catch{return json({error:"INVALID_INPUT"},400)}
  if(!["submit","lookup"].includes(b?.action)||typeof b?.code!=="string"||!uuid.test(b?.code||"")||!str(b?.email,5,254)||!str(b?.captcha,1,2048))return json({error:"INVALID_INPUT"},400);
  const email=b.email.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return json({error:"INVALID_INPUT"},400);
