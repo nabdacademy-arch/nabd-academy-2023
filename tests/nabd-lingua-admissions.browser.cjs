@@ -24,10 +24,10 @@ const server=http.createServer((req,res)=>{
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:'window.NABD_LINGUA_ADMISSIONS={enabled:false}'}));
       await page.goto(url);
       assert.equal(await page.locator('#email-form').isVisible(),false);
-      assert.equal(await page.locator('#email-form').isVisible(),false);
+      assert.equal(await page.locator('#academic-campus').isVisible(),false);
       await page.unroute(configPattern);
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const waiver='NABD-'+ 'A'.repeat(32);
+      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); const waiver='NABD-'+ 'A'.repeat(32);
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
@@ -54,6 +54,12 @@ const server=http.createServer((req,res)=>{
         if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
         if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'0590000000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
         if(p.pathname.includes('/storage/')&&method==='POST'){stored=true;return send({});}
+        if(p.pathname.endsWith('lingua_learning_progress')){
+          if(state!=='approved'&&!reviewer)return send([],403);
+          if(method==='POST'){const d=req.postDataJSON();if(learningRows.has(d.day))return send({},409);learningRows.set(d.day,d);return send([d],201);}
+          if(method==='PATCH'){const day=Number(p.searchParams.get('day')?.replace('eq.',''));const d={...learningRows.get(day),...req.postDataJSON()};learningRows.set(day,d);return send([d]);}
+          return send([...learningRows.values()]);
+        }
         if(p.pathname.endsWith('lingua_admissions_applications')){
           if(method==='POST'){state='draft';return send(null,201);}
           if(method==='PATCH'){
@@ -61,6 +67,7 @@ const server=http.createServer((req,res)=>{
             if(next==='pending'&&!stored)return send({},403);
             state=next;return send([{status:state}]);
           }
+          if(p.searchParams.get('status')==='eq.approved')return send(state==='approved'&&reviewer?[{user_id:id,display_name:'طالب تجريبي'}]:[]);
           if(p.searchParams.get('status')==='eq.pending')return send(state==='pending'&&reviewer?[{user_id:id,display_name:'متقدم تجريبي',goal:'study',fee_amount:50,currency:'ILS',payment_method:'jawwal'}]:[]);
           return send(state?[{...res,status:state,fee_amount:state==='draft'?null:waived?0:50,currency:state==='draft'?null:'ILS',waiver_id:waived?'fixture-waiver':null,waiver_percent:waived?issuedPercent:0,fee_ils:waived&&issuedPercent<100?50*(100-issuedPercent)/100:50,fee_usd:waived&&issuedPercent<100?17*(100-issuedPercent)/100:17}]:[]);
         }
@@ -96,6 +103,7 @@ const server=http.createServer((req,res)=>{
       await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('تم إرسال الطلب'));
       assert.equal(state,'pending');
       assert.equal(await page.locator('#accepted-link').isVisible(),false);
+      assert.equal(await page.locator('#academic-campus').isVisible(),false);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('fixture-session')),false);
       reviewer=true;
@@ -135,12 +143,30 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#payment').isVisible(),false);
       assert.equal(stored,false);
       assert.equal(waived,true);
+      await page.locator('#academic-campus').waitFor();
+      await page.waitForFunction(()=>document.querySelector('#campus-unit-title').textContent==='التعريف بالنفس');
+      assert.equal(await page.evaluate(()=>window.NABD_ACADEMIC_LESSONS.length),60);
+      await page.locator('[data-campus-tab="quiz"]').click();
+      for(let i=0;i<4;i++){
+        const correct=await page.evaluate(i=>{const l=window.NABD_ACADEMIC_LESSONS[0];return i===0?l.answer:l.vocab[i-1][1]},i);
+        const radio=page.locator('#campus-quiz input').filter({visible:true});
+        await page.locator('input[name="campus-q-'+i+'"]').evaluateAll((nodes,correct)=>nodes.find(n=>n.dataset.answer===correct).click(),correct);
+      }
+      await page.locator('#campus-quiz button[type=submit]').click();
+      assert.match(await page.locator('#campus-quiz-feedback').innerText(),/4\/4/);
+      await page.locator('#campus-save-consent').check();
+      await page.locator('#campus-save').click();
+      await page.waitForFunction(()=>document.querySelector('#campus-days').textContent==='1 / 60');
+      assert.equal(learningRows.get(1).practice_correct,4);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       await page.locator('#signout').click();
+      assert.equal(await page.locator('#academic-campus').isVisible(),false);
       reviewer=true;
       await page.goto(url+'?view=director');
       await page.locator('#login-email').fill('test@example.invalid');
       await page.locator('#login-password').fill('Fixture-password-123');
       await page.locator('#password-form button[type=submit]').click();
+      await page.waitForFunction(()=>document.querySelector('#academic-admin-list').textContent.includes('1/60'));
       await page.locator('#waiver-percent').selectOption('50');
       await page.locator('#issue-waiver button[type=submit]').click();
       await page.locator('#issued-code').waitFor();
@@ -163,6 +189,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#waiver-panel').isVisible(),false);
       assert.equal(await page.locator('#payment-form').isVisible(),true);
       assert.equal(state,'draft');
+      assert.equal(await page.locator('#academic-campus').isVisible(),false);
       await page.close();
       console.log('passed at '+width+'px');
     }
