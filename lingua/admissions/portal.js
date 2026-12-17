@@ -10,6 +10,7 @@
   const showOnly = id => sections.forEach(x => show(x,x===id));
   const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. راجع سياسة الاسترداد الموضّحة أدناه.' };
   const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
+  const levels={pre_a1:'مبتدئ تمامًا',a1:'A1 · مبتدئ',a2:'A2 · أساسي',b1:'B1 · متوسط',b2:'B2 · فوق المتوسط',c1:'C1 · متقدم',c2:'C2 · إتقان',unsure:'غير متأكد'};
   let session = null, email = '', admissions = null, busy = false;
   const own = mem => mem && typeof mem.id === 'string' && /^[0-9a-f-]{36}$/i.test(mem.id) && mem.email_confirmed_at;
   function rpcFailure(e, fallback) {
@@ -84,12 +85,12 @@
   async function queue() {
     const q=$('queue'); q.replaceChildren();set('review-status','جارٍ تحميل الطلبات…');
     try {
-      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,goal,status,fee_amount,currency,payment_method&status=eq.pending&order=submitted_at.asc&limit=50');
+      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,english_level,goal,status,fee_amount,currency,payment_method,submitted_at&status=eq.pending&order=submitted_at.asc&limit=50');
       set('review-status',rows.length?'هذه أقدم الطلبات المعلّقة، بحدّ أقصى 50 طلبًا.':'لا توجد طلبات معلّقة.');
       for (const row of rows) {
         const li=document.createElement('li'), title=document.createElement('strong'), tools=document.createElement('div');
         title.textContent=row.display_name;tools.className='actions';
-        li.append(title,document.createTextNode(' · '+goal(row.goal)+' · '+row.fee_amount+' '+row.currency+' · '+row.payment_method),tools);
+        li.append(title,document.createTextNode(' · '+goal(row.goal)+' · المستوى: '+(levels[row.english_level]||'غير محدد')+' · '+row.fee_amount+' '+row.currency+' · '+row.payment_method),tools);
         const receipt=document.createElement('button');receipt.className='btn';receipt.type='button';receipt.textContent='تنزيل إشعار الدفع';
         receipt.onclick=async()=>{
           try{
@@ -142,7 +143,7 @@
         $('agree').checked=false;await readProfile();note('تغيّرت حالة التسجيل أو الشروط. اقرأ الشروط الحالية قبل محاولة الإرسال.');return;
       }
       await api('/rest/v1/lingua_admissions_applications',{method:'POST',body:{
-        user_id:session.user.id,display_name:$('display-name').value.trim(),goal:$('goal').value,terms_version:givenVersion
+        user_id:session.user.id,display_name:$('display-name').value.trim(),goal:$('goal').value,english_level:$('english-level').value,terms_version:givenVersion
       }},session.access_token);
       $('apply-form').reset();
       await readProfile();
@@ -160,17 +161,28 @@
     return formats[file.type].every((x,i)=>bytes[i]===x);
   }
   async function renderPayment(application){
-    const rows=await get('lingua_admissions_payment_methods','?select=code,label,destination,recipient,currency&enabled=eq.true&order=code.asc');
+    const rows=await get('lingua_admissions_payment_methods','?select=code,label,destination,recipient,currency,qr_asset&enabled=eq.true&order=code.asc');
     const list=$('methods'), select=$('method');select.replaceChildren();
     const placeholder=new Option('اختر طريقة التحويل','');select.append(placeholder);
     for (const row of rows||[]){
       const li=document.createElement('li'), name=document.createElement('strong'), destination=document.createElement('bdi');
       name.textContent=row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' دولار')+') · المستلم: '+row.recipient+' · ';
+      if(row.code==='binance' && (row.currency!=='USD' || !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(row.destination)))continue;
+      if(row.code==='jawwal' && row.currency!=='ILS')continue;
+      if(row.code==='paypal' && row.currency!=='USD')continue;
       if(row.code==='paypal'){
         let url;try{url=new URL(row.destination);}catch{continue;}
         if(url.protocol!=='https:' || !['paypal.com','www.paypal.com','paypal.me','www.paypal.me'].includes(url.hostname)||url.username||url.password)continue;
         const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='فتح PayPal';li.append(name,a);
       }else{destination.textContent=row.destination;li.append(name,destination);}
+      if(row.code==='binance'){
+        const info=document.createElement('p');info.className='note';info.textContent='USDT · TRC20 (TRON) فقط. لا تستخدم أي شبكة أخرى. تحقق من العنوان قبل التحويل.';li.append(info);
+      }
+      const copy=document.createElement('button');copy.type='button';copy.className='btn';copy.textContent='نسخ بيانات التحويل';
+      copy.onclick=async()=>{try{await navigator.clipboard.writeText(row.destination);copy.textContent='تم النسخ';}catch{note('تعذّر النسخ؛ انسخ بيانات التحويل يدويًا.');}};li.append(copy);
+      if(row.qr_asset && /^payment-qr\/[a-zA-Z0-9_-]+\.png$/.test(row.qr_asset)){
+        const qr=document.createElement('img');qr.src=new URL(row.qr_asset,location.href).href;qr.alt='رمز QR لوسيلة الدفع '+row.label;qr.width=180;qr.height=180;qr.loading='lazy';qr.style.display='block';qr.style.maxWidth='100%';qr.style.objectFit='contain';qr.onerror=()=>qr.remove();li.append(qr);
+      }
       list.append(li);select.append(new Option(row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' دولار')+')',row.code));
     }
     show('payment-form',select.options.length>1);
