@@ -8,7 +8,7 @@
   const note = x => set('notice', x);
   const closed = 'التسجيل غير مفتوح حاليًا. يمكنك متابعة الدروس العامة دون حساب.';
   const sections = ['password-form','email-form','otp-form','setup-password','profile','review'];
-  const showOnly = id => sections.forEach(x => show(x,x===id));
+  const showOnly = id => { sections.forEach(x => show(x,x===id)); window.NABD_ACADEMIC?.close(); };
   const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. يحق لك استرداد كامل رسوم التسجيل بعد التحقق من التحويل.' };
   const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
   const levels={pre_a1:'مبتدئ تمامًا',a1:'A1 · مبتدئ',a2:'A2 · أساسي',b1:'B1 · متوسط',b2:'B2 · فوق المتوسط',c1:'C1 · متقدم',c2:'C2 · إتقان',unsure:'غير متأكد'};
@@ -65,7 +65,7 @@
     return session.access_token;
   }
   function loginScreen(message){
-    showOnly('password-form');show('new-row',!directorMode && !!termsURL());
+    showOnly('password-form');show('process-panel',!directorMode);show('new-row',!directorMode && !!termsURL());
     note(message|| (directorMode?'الدخول مخصص لحساب المراجع المخوّل فقط.':termsURL()?'سجّل الدخول أو أنشئ حسابًا مستقلًا لأول مرة.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول.'));
   }
   function rpcFailure(e, fallback) {
@@ -122,19 +122,21 @@
     if(directorMode){
       show('application-result',false);show('apply-form',false);show('payment',false);show('review',!!role?.length);
       note(role?.length?'تم تسجيل الدخول إلى لوحة مدير المعهد.':'هذا الحساب ليس مخوّلًا لمراجعة الطلبات.');
-      if(role?.length)await queue();
+      if(role?.length){await queue();window.NABD_ACADEMIC?.admin({get});}
       return;
     }
     show('application-result',!!state&&state!=='draft');
     set('result',percent===100?'تم قبولك بإعفاء كامل من رسوم التسجيل (100%). لا يلزم أي دفع.':situation[state]||'');
     show('refund-contact',state==='declined');
     show('accepted-link',state==='approved');
+    show('process-panel',state!=='approved');
+    if(state==='approved')window.NABD_ACADEMIC?.open({userId:id,get,write:(path,options)=>api(path,options,session?.access_token)});
     const terms=termsURL();
     show('apply-form',!state && !!terms);
     if (!state && terms) $('terms').href=terms;
     if (!state && !terms) note('تم تأكيد بريدك، لكن تقديم الطلبات غير مفتوح الآن.');
     show('review',false);
-    show('payment',!!state&&percent!==100);
+    show('payment',!!state&&percent!==100&&state!=='approved');
     show('waiver-panel',state==='draft'&&percent===0&&!!termsURL());
     show('payment-form',false);
     $('methods').replaceChildren();
