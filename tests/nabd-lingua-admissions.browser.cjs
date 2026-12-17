@@ -51,7 +51,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#academic-campus').isVisible(),false);
       await page.unroute(configPattern);
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); const waiver='NABD-'+ 'A'.repeat(32);
+      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); let placement=null; const waiver='NABD-'+ 'A'.repeat(32);
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
@@ -78,6 +78,11 @@ const server=http.createServer((req,res)=>{
         if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
         if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'0590000000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
         if(p.pathname.includes('/storage/')&&method==='POST'){stored=true;return send({});}
+        if(p.pathname.endsWith('lingua_placement_results')){
+          if(state!=='approved'&&!reviewer)return send([],403);
+          if(method==='POST'){if(reviewer||state!=='approved')return send({},403);if(placement)return send({},409);const d=req.postDataJSON();assert.equal(d.user_id,id);assert.equal(d.answers.length,24);placement={user_id:id,score:18,level:'B2',completed_at:'2026-12-17T12:00:00Z'};return send(null,201);}
+          return send(placement?[placement]:[]);
+        }
         if(p.pathname.endsWith('lingua_learning_progress')){
           if(state!=='approved'&&!reviewer)return send([],403);
           if(method==='POST'){const d=req.postDataJSON();if(learningRows.has(d.day))return send({},409);learningRows.set(d.day,d);return send([d],201);}
@@ -128,6 +133,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(state,'pending');
       assert.equal(await page.locator('#accepted-link').isVisible(),false);
       assert.equal(await page.locator('#academic-campus').isVisible(),false);
+      assert.equal(await page.locator('#lingua-placement').count(),0);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('fixture-session')),false);
       reviewer=true;
@@ -167,7 +173,14 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#payment').isVisible(),false);
       assert.equal(stored,false);
       assert.equal(waived,true);
+      await page.locator('#lingua-placement form').waitFor();
+      assert.equal(await page.locator('#academic-campus').isVisible(),false);
+      assert.equal(await page.locator('#lingua-placement fieldset').count(),24);
+      for(let i=0;i<24;i++)await page.locator('#lingua-placement input[name="q'+i+'"]').first().check();
+      await page.locator('#lingua-placement button[type=submit]').click();
       await page.locator('#academic-campus').waitFor();
+      assert.equal(placement.score,18);
+      assert.match(await page.locator('#lingua-placement').innerText(),/B2/);
       assert.equal(await page.locator('#campus-video-slot #lecture-library').count(),1);
       assert.equal(await page.locator('#public-video-slot #lecture-library').count(),0);
       assert.equal(await page.locator('#public-video-slot').isVisible(),false);
@@ -177,14 +190,27 @@ const server=http.createServer((req,res)=>{
       await page.locator('#lecture-catalog .lecture-card').first().getByRole('button',{name:'مشاهدة المحاضرة'}).click();
       await page.locator('#campus-tab-videos #lecture-frame iframe').waitFor();
       assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
+      await page.locator('#video-review').click();
+      assert.equal(await page.locator('#video-quick-check fieldset').count(),2);
       await page.locator('[data-campus-tab="lesson"]').click();
       assert.equal(await page.locator('#lecture-frame iframe').count(),0);
       assert.equal(await page.locator('#campus-tab-videos').isVisible(),false);
       await page.waitForFunction(()=>document.querySelector('#campus-unit-title').textContent==='التعريف بالنفس');
       assert.equal(await page.evaluate(()=>window.NABD_ACADEMIC_LESSONS.length),60);
+      assert.equal(await page.evaluate(()=>window.NABD_ASSESSMENT_BANK.length),300);
+      assert.equal(await page.locator('#lesson-quick-check fieldset').count(),2);
+      await page.locator('[data-campus-tab="listen"]').click();
+      assert.equal(await page.locator('#listening-quick-check fieldset').count(),1);
+      assert.equal(await page.locator('#speaking-quick-check input').count(),3);
+      await page.locator('[data-campus-tab="final"]').click();
+      await page.locator('#final-start').click();
+      assert.equal(await page.locator('#final-questions fieldset').count(),60);
+      await page.locator('#final-mode').selectOption('all');
+      await page.locator('#final-start').click();
+      assert.equal(await page.locator('#final-questions fieldset').count(),300);
       await page.locator('[data-campus-tab="quiz"]').click();
       for(let i=0;i<4;i++){
-        const correct=await page.evaluate(i=>{const l=window.NABD_ACADEMIC_LESSONS[0];return i===0?l.answer:l.vocab[i-1][1]},i);
+        const correct=await page.evaluate(i=>{const l=window.NABD_ACADEMIC_LESSONS[0];return i===0?l.answer:l.vocab[i-1][0]},i);
         const radio=page.locator('#campus-quiz input').filter({visible:true});
         await page.locator('input[name="campus-q-'+i+'"]').evaluateAll((nodes,correct)=>nodes.find(n=>n.dataset.answer===correct).click(),correct);
       }
