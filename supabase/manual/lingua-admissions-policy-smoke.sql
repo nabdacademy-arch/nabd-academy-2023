@@ -19,24 +19,24 @@ set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","email":"fixture-applicant@example.invalid","is_anonymous":false}',true);
 do $$ begin
   begin
-    insert into public.lingua_admissions_applications (user_id,display_name,goal,terms_version)
-    values (auth.uid(),'Fixture One','study','fixture-terms');
+    insert into public.lingua_admissions_applications (user_id,display_name,goal,english_level,terms_version)
+    values (auth.uid(),'Fixture One','study','b1','fixture-terms');
     raise exception 'Closed registration was bypassed';
   exception when raise_exception then if sqlerrm <> 'Registration closed or policy changed' then raise; end if; end;
 end $$;
 reset role;
 update public.lingua_admissions_config set registration_open=true,terms_version='fixture-terms',fee_ils=50,fee_usd=17,refund_policy='Synthetic staging only';
-insert into public.lingua_admissions_payment_methods values ('jawwal','Fixture method','0000','Fixture recipient','ILS',true);
+insert into public.lingua_admissions_payment_methods(code,label,destination,recipient,currency,enabled) values ('jawwal','Fixture method','0590000000','Fixture recipient','ILS',true) on conflict (code) do update set enabled=true;
 set local role authenticated;
 do $$ begin
   begin
-    insert into public.lingua_admissions_applications (user_id,display_name,goal,terms_version)
-    values (auth.uid(),'Fixture One','study','wrong-version');
+    insert into public.lingua_admissions_applications (user_id,display_name,goal,english_level,terms_version)
+    values (auth.uid(),'Fixture One','study','b1','wrong-version');
     raise exception 'Outdated terms were accepted';
   exception when raise_exception then if sqlerrm <> 'Registration closed or policy changed' then raise; end if; end;
 end $$;
-insert into public.lingua_admissions_applications (user_id,display_name,goal,terms_version)
-values (auth.uid(),'Fixture One','study','fixture-terms');
+insert into public.lingua_admissions_applications (user_id,display_name,goal,english_level,terms_version)
+values (auth.uid(),'Fixture One','study','b1','fixture-terms');
 do $$ begin
   update public.lingua_admissions_applications set status='approved';
   raise exception 'Applicant was able to approve directly';

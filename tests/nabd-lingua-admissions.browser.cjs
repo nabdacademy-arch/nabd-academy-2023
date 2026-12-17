@@ -20,10 +20,13 @@ const server=http.createServer((req,res)=>{
     for(const width of [320,390,1440]){
       const page=await browser.newPage({viewport:{width,height:850}});
       const url='http://127.0.0.1:'+server.address().port+'/lingua/admissions/index.html';
+      const configPattern='**/lingua/admissions/config.js?*';
+      await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:'window.NABD_LINGUA_ADMISSIONS={enabled:false}'}));
       await page.goto(url);
       assert.equal(await page.locator('#email-form').isVisible(),false);
       assert.equal(await page.locator('#email-form').isVisible(),false);
-      await page.route('**/lingua/admissions/config.js?*',r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
+      await page.unroute(configPattern);
+      await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
       let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0;
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
