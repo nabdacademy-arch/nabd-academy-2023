@@ -341,7 +341,7 @@
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
   async function init() {
-    if(directorMode){set('account-title','دخول مدير المعهد');set('page-title','لوحة مدير المعهد');show('process-panel',false);}
+    if(directorMode){document.title='لوحة مدير معهد نبض | NABD LINGUA';set('account-title','دخول مدير المعهد');set('page-title','بوابة الإدارة المستقلة');set('portal-eyebrow','NABD LINGUA / DIRECTOR PORTAL');set('portal-description','بوابة إدارية خاصة بالمستخدمين المخوّلين. إدارة طلبات القبول والإعفاءات ومتابعة نتائج الطلاب.');show('director-entry',false);show('process-panel',false);}
     if(!config?.enabled){note(closed);return;}
     try {
       await readSettings();
