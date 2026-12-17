@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const config = window.NABD_LINGUA_ADMISSIONS;
+  const directorMode = new URLSearchParams(location.search).get('view') === 'director';
   const $ = id => document.getElementById(id);
   const set = (id, body) => { $(id).textContent = body; };
   const show = (id, enabled) => { $(id).hidden = !enabled; };
@@ -62,6 +63,12 @@
     showOnly('profile');
     set('identity',session.user.email);
     note('تم تأكيد بريدك.');
+    if(directorMode){
+      show('application-result',false);show('apply-form',false);show('payment',false);show('review',!!role?.length);
+      note(role?.length?'تم تسجيل الدخول إلى لوحة مدير المعهد.':'هذا الحساب ليس مخوّلًا لمراجعة الطلبات.');
+      if(role?.length)await queue();
+      return;
+    }
     show('application-result',!!state&&state!=='draft');
     set('result',situation[state]||'');
     show('accepted-link',state==='approved');
@@ -69,7 +76,7 @@
     show('apply-form',!state && !!terms);
     if (!state && terms) $('terms').href=terms;
     if (!state && !terms) note('تم تأكيد بريدك، لكن تقديم الطلبات غير مفتوح الآن.');
-    show('review',!!role?.length);
+    show('review',false);
     show('payment',!!state);
     show('payment-form',false);
     $('methods').replaceChildren();
@@ -79,7 +86,7 @@
       set('refund','سياسة الاسترداد: '+application.refund_policy);
       if(state==='draft')await renderPayment(application);
     }
-    if (role?.length) await queue();
+    if (role?.length) note('تم تأكيد بريدك. يمكنك فتح لوحة المدير من قائمة الروابط.');
   }
   const goal = g => goals[g] || 'غير محدد';
   async function queue() {
@@ -121,7 +128,7 @@
   }
   $('email-form').addEventListener('submit',locked($('email-form'),async()=>{
     email=$('email').value.trim();
-    const create=$('new-account').checked && !!termsURL();
+    const create=!directorMode && $('new-account').checked && !!termsURL();
     try{
       await api('/auth/v1/otp',{method:'POST',body:{email,create_user:create}});
       showOnly('otp-form');note('تحقق من بريدك وأدخل رمز الدخول.');$('otp').focus();
@@ -209,15 +216,17 @@
     const token=session?.access_token;
     session=null;$('apply-form').reset();$('email-form').reset();$('otp').value='';
     $('queue').replaceChildren();set('identity','');
-    showOnly('email-form');note('تم تسجيل الخروج من هذه الصفحة.');
+    showOnly('email-form');show('new-row',!directorMode && !!termsURL());note('تم تسجيل الخروج من هذه الصفحة.');
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
   async function init() {
+    if(directorMode){set('account-title','دخول مدير المعهد');set('page-title','لوحة مدير المعهد');show('process-panel',false);}
     if(!config?.enabled){note(closed);return;}
     try {
       await readSettings();
       showOnly('email-form');
-      show('new-row',!!termsURL());
+      show('new-row',!directorMode && !!termsURL());
+      if(directorMode){note('الدخول مخصص لحساب المراجع المخوّل فقط.');return;}
       note(termsURL()?'يمكنك طلب رمز دخول لحساب المعهد أو إنشاء حساب جديد.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول.');
     } catch { note('تعذّر الاتصال ببوابة القبول. حاول لاحقًا.'); }
   }
