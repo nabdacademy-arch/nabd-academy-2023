@@ -63,6 +63,7 @@ const server=http.createServer((req,res)=>{
         if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
         if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'0590000000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
         if(p.pathname.includes('/storage/')&&method==='POST'){stored=true;return send({});}
+        if(p.pathname.includes('/storage/')&&method==='GET')return stored&&reviewer?r.fulfill({status:200,headers,contentType:'application/pdf',body:'%PDF-1.4 fixture'}):send({},403);
         if(p.pathname.endsWith('lingua_placement_results')){
           if(state!=='approved'&&!reviewer)return send([],403);
           if(method==='POST'){if(reviewer||state!=='approved')return send({},403);if(placement)return send({},409);const d=req.postDataJSON();assert.equal(d.user_id,id);assert.equal(d.answers.length,24);placement={user_id:id,score:18,level:'B2',completed_at:'2026-12-17T12:00:00Z'};return send(null,201);}
@@ -81,7 +82,8 @@ const server=http.createServer((req,res)=>{
             if(next==='pending'&&!stored)return send({},403);
             state=next;return send([{status:state}]);
           }
-          if(p.searchParams.get('status')==='eq.approved')return send(state==='approved'&&reviewer?[{user_id:id,display_name:'طالب تجريبي'}]:[]);
+          if(p.searchParams.get('status')==='eq.approved')return send(state==='approved'&&reviewer?[{user_id:id,display_name:'طالب تجريبي',status:state,goal:'study',fee_amount:waived?0:50,currency:'ILS',payment_method:'jawwal',waiver_percent:waived?issuedPercent:0}]:[]);
+          if(p.searchParams.get('status')==='in.(pending,approved,declined)')return send(reviewer&&['pending','approved','declined'].includes(state)?[{user_id:id,display_name:'طالب تجريبي',status:state,goal:'study',fee_amount:waived?0:50,currency:'ILS',payment_method:'jawwal',waiver_percent:waived?issuedPercent:0}]:[]);
           if(p.searchParams.get('status')==='eq.pending')return send(state==='pending'&&reviewer?[{user_id:id,display_name:'متقدم تجريبي',goal:'study',fee_amount:50,currency:'ILS',payment_method:'jawwal'}]:[]);
           return send(state?[{...res,status:state,fee_amount:state==='draft'?null:waived?0:50,currency:state==='draft'?null:'ILS',waiver_id:waived?'fixture-waiver':null,waiver_percent:waived?issuedPercent:0,fee_ils:waived&&issuedPercent<100?50*(100-issuedPercent)/100:50,fee_usd:waived&&issuedPercent<100?17*(100-issuedPercent)/100:17}]:[]);
         }
@@ -139,6 +141,21 @@ const server=http.createServer((req,res)=>{
       await page.getByRole('button',{name:'قبول',exact:true}).click();
       await page.waitForFunction(()=>document.querySelector('#review-status').textContent.includes('لا توجد طلبات'));
       assert.equal(state,'approved');
+      await page.waitForFunction(()=>document.querySelector('#review-status').textContent.includes('تم حفظ القبول'));
+      await page.locator('[data-registry-view="approved"]').click();
+      await page.locator('#queue li').waitFor();
+      assert.match(await page.locator('#queue').innerText(),/طالب تجريبي/);
+      assert.equal(await page.getByRole('button',{name:'قبول',exact:true}).count(),0);
+      const downloadPromise=page.waitForEvent('download');
+      await page.getByRole('button',{name:'تنزيل إشعار الدفع',exact:true}).click();
+      const download=await downloadPromise;
+      assert.match(download.suggestedFilename(),/lingua-receipt-.*\.pdf$/);
+      await page.locator('[data-registry-view="archive"]').click();
+      await page.locator('#queue li').waitFor();
+      assert.match(await page.locator('#queue').innerText(),/مقبول/);
+      await page.locator('[data-registry-view="finance"]').click();
+      await page.locator('#queue li').waitFor();
+      assert.match(await page.locator('#queue').innerText(),/50 ILS/);
       assert.equal(await page.locator('#waiver-percent option').count(),11);
       await page.locator('#waiver-percent').selectOption('100');
       await page.locator('#issue-waiver button[type=submit]').click();
