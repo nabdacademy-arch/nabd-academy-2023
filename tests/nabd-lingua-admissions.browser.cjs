@@ -1,0 +1,88 @@
+'use strict';
+const assert=require('node:assert/strict');
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const project='https://dpgoaghwukfdjrlrecof.supabase.co', id='10000000-0000-4000-8000-000000000001';
+const root=path.resolve(__dirname,'..');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css'};
+const server=http.createServer((req,res)=>{
+  const p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+  if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||!fs.statSync(p).isFile()){res.writeHead(404).end();return;}
+  res.setHeader('Content-Type',types[path.extname(p)]||'application/octet-stream');
+  fs.createReadStream(p).pipe(res);
+});
+(async()=>{
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const browser=await chromium.launch({args:['--no-sandbox'],executablePath:process.env.CHROMIUM_PATH});
+  try{
+    for(const width of [320,390,1440]){
+      const page=await browser.newPage({viewport:{width,height:850}});
+      const url='http://127.0.0.1:'+server.address().port+'/lingua/admissions/index.html';
+      await page.goto(url);
+      assert.equal(await page.locator('#email-form').isVisible(),false);
+      assert.match(await page.locator('#notice').innerText(),/غير مفتوح/);
+      await page.route('**/lingua/admissions/config.js?*',r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
+      let state=null, stored=false, reviewer=false;
+      const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
+      await page.route(project+'/**',async r=>{
+        const req=r.request(), p=new URL(req.url()), method=req.method();
+        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type,prefer,x-upsert','access-control-allow-methods':'GET,POST,PATCH,OPTIONS'};
+        if(method==='OPTIONS')return r.fulfill({status:204,headers});
+        const send=(x,status=200)=>r.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(x)});
+        if(p.pathname.endsWith('/otp'))return send({});
+        if(p.pathname.endsWith('/verify'))return send({access_token:'fixture-session',user:{id,email:'test@example.invalid',email_confirmed_at:'2026-12-17'}});
+        if(p.pathname.endsWith('lingua_admissions_config'))return send([{...res,terms_version:'t',registration_open:true}]);
+        if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
+        if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'00000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
+        if(p.pathname.includes('/storage/')&&method==='POST'){stored=true;return send({});}
+        if(p.pathname.endsWith('lingua_admissions_applications')){
+          if(method==='POST'){state='draft';return send(null,201);}
+          if(method==='PATCH'){
+            const next=req.postDataJSON().status;
+            if(next==='pending'&&!stored)return send({},403);
+            state=next;return send([{status:state}]);
+          }
+          if(p.searchParams.get('status')==='eq.pending')return send(state==='pending'&&reviewer?[{user_id:id,display_name:'متقدم تجريبي',goal:'study',fee_amount:50,currency:'ILS',payment_method:'jawwal'}]:[]);
+          return send(state?[{...res,status:state,fee_amount:state==='draft'?null:50,currency:state==='draft'?null:'ILS'}]:[]);
+        }
+        return send({});
+      });
+      await page.reload();
+      await page.locator('#email').fill('test@example.invalid');
+      await page.locator('#new-account').check();
+      await page.locator('#email-form button[type=submit]').click();
+      await page.locator('#otp').fill('123456');
+      await page.locator('#otp-form button[type=submit]').click();
+      await page.locator('#display-name').fill('متقدم تجريبي');
+      await page.locator('#goal').selectOption('study');
+      await page.locator('#agree').check();
+      await page.locator('#apply-form button').click();
+      await page.locator('#method').selectOption('jawwal');
+      assert.match(await page.locator('#fee').innerText(),/50 شيكل أو 17 دولار/);
+      assert.match(await page.locator('#refund').innerText(),/استرداد كامل/);
+      await page.locator('#receipt').setInputFiles({name:'receipt.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nfixture')});
+      await page.locator('#payment-form button').click();
+      await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('تم إرسال الطلب'));
+      assert.equal(state,'pending');
+      assert.equal(await page.locator('#accepted-link').isVisible(),false);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+      assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('fixture-session')),false);
+      reviewer=true;
+      await page.locator('#signout').click();
+      await page.locator('#email').fill('test@example.invalid');
+      await page.locator('#email-form button[type=submit]').click();
+      await page.locator('#otp').fill('123456');
+      await page.locator('#otp-form button[type=submit]').click();
+      await page.locator('#queue li').waitFor();
+      await page.locator('#queue button').first().waitFor();
+      page.once('dialog',d=>d.accept());
+      await page.getByRole('button',{name:'قبول',exact:true}).click();
+      await page.waitForFunction(()=>document.querySelector('#review-status').textContent.includes('لا توجد طلبات'));
+      assert.equal(state,'approved');
+      await page.close();
+      console.log('passed at '+width+'px');
+    }
+  }finally{await browser.close();server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
