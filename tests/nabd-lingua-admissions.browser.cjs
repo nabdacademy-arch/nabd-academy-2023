@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#email-form').isVisible(),false);
       await page.unroute(configPattern);
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false; const waiver='NABD-'+ 'A'.repeat(32);
+      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const waiver='NABD-'+ 'A'.repeat(32);
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
@@ -44,11 +44,11 @@ const server=http.createServer((req,res)=>{
         }
         if(p.pathname.endsWith('/lingua_issue_waiver')){
           if(!reviewer)return send({},403);
-          issued=true;return send(waiver);
+          issuedPercent=req.postDataJSON().p_percent;assert.ok(issuedPercent>=10&&issuedPercent<=100&&issuedPercent%10===0);issued=true;return send(waiver);
         }
         if(p.pathname.endsWith('/lingua_redeem_waiver')){
           if(!issued||state!=='draft'||stored||req.postDataJSON().p_code!==waiver)return send(false);
-          issued=false;waived=true;state='approved';return send(true);
+          issued=false;waived=true;state=issuedPercent===100?'approved':'draft';return send(true);
         }
         if(p.pathname.endsWith('lingua_admissions_config'))return send([{...res,terms_version:'t',registration_open:true}]);
         if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
@@ -62,7 +62,7 @@ const server=http.createServer((req,res)=>{
             state=next;return send([{status:state}]);
           }
           if(p.searchParams.get('status')==='eq.pending')return send(state==='pending'&&reviewer?[{user_id:id,display_name:'متقدم تجريبي',goal:'study',fee_amount:50,currency:'ILS',payment_method:'jawwal'}]:[]);
-          return send(state?[{...res,status:state,fee_amount:state==='draft'?null:waived?0:50,currency:state==='draft'?null:'ILS',waiver_id:waived?'fixture-waiver':null}]:[]);
+          return send(state?[{...res,status:state,fee_amount:state==='draft'?null:waived?0:50,currency:state==='draft'?null:'ILS',waiver_id:waived?'fixture-waiver':null,waiver_percent:waived?issuedPercent:0,fee_ils:waived&&issuedPercent<100?50*(100-issuedPercent)/100:50,fee_usd:waived&&issuedPercent<100?17*(100-issuedPercent)/100:17}]:[]);
         }
         return send({});
       });
@@ -111,6 +111,8 @@ const server=http.createServer((req,res)=>{
       await page.getByRole('button',{name:'قبول',exact:true}).click();
       await page.waitForFunction(()=>document.querySelector('#review-status').textContent.includes('لا توجد طلبات'));
       assert.equal(state,'approved');
+      assert.equal(await page.locator('#waiver-percent option').count(),11);
+      await page.locator('#waiver-percent').selectOption('100');
       await page.locator('#issue-waiver button[type=submit]').click();
       await page.locator('#issued-code').waitFor();
       assert.equal(await page.locator('#issued-code').inputValue(),waiver);
@@ -133,6 +135,34 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#payment').isVisible(),false);
       assert.equal(stored,false);
       assert.equal(waived,true);
+      await page.locator('#signout').click();
+      reviewer=true;
+      await page.goto(url+'?view=director');
+      await page.locator('#login-email').fill('test@example.invalid');
+      await page.locator('#login-password').fill('Fixture-password-123');
+      await page.locator('#password-form button[type=submit]').click();
+      await page.locator('#waiver-percent').selectOption('50');
+      await page.locator('#issue-waiver button[type=submit]').click();
+      await page.locator('#issued-code').waitFor();
+      await page.locator('#signout').click();
+      reviewer=false;state=null;stored=false;waived=false;
+      await page.goto(url);
+      await page.locator('#login-email').fill('test@example.invalid');
+      await page.locator('#login-password').fill('Fixture-password-123');
+      await page.locator('#password-form button[type=submit]').click();
+      await page.locator('#display-name').fill('طالب إعفاء جزئي');
+      await page.locator('#english-level').selectOption('a1');
+      await page.locator('#goal').selectOption('study');
+      await page.locator('#agree').check();
+      await page.locator('#apply-form button').click();
+      await page.locator('#waiver-code').fill(waiver);
+      await page.locator('#waiver-form button').click();
+      await page.waitForFunction(()=>document.querySelector('#fee').textContent.includes('إعفاء 50%'));
+      assert.match(await page.locator('#fee').innerText(),/25 شيكل أو 8.5 USDT/);
+      assert.equal(await page.locator('#accepted-link').isVisible(),false);
+      assert.equal(await page.locator('#waiver-panel').isVisible(),false);
+      assert.equal(await page.locator('#payment-form').isVisible(),true);
+      assert.equal(state,'draft');
       await page.close();
       console.log('passed at '+width+'px');
     }

@@ -110,11 +110,12 @@
   async function readProfile() {
     const id=session.user.id;
     const [apps,role]=await Promise.all([
-      get('lingua_admissions_applications','?select=status,fee_ils,fee_usd,fee_amount,currency,refund_policy,waiver_id&user_id=eq.'+encodeURIComponent(id)),
+      get('lingua_admissions_applications','?select=status,fee_ils,fee_usd,fee_amount,currency,refund_policy,waiver_id,waiver_percent&user_id=eq.'+encodeURIComponent(id)),
       get('lingua_admissions_reviewers','?select=user_id&limit=1')
     ]);
     const application=apps?.[0];
     const state=application?.status;
+    const percent=Number(application?.waiver_percent ?? (application?.waiver_id?100:0));
     showOnly('profile');
     set('identity',session.user.email);
     note('تم تأكيد بريدك.');
@@ -125,7 +126,7 @@
       return;
     }
     show('application-result',!!state&&state!=='draft');
-    set('result',application?.waiver_id?'تم قبولك بإعفاء كامل من رسوم التسجيل (100%). لا يلزم أي دفع.':situation[state]||'');
+    set('result',percent===100?'تم قبولك بإعفاء كامل من رسوم التسجيل (100%). لا يلزم أي دفع.':situation[state]||'');
     show('refund-contact',state==='declined');
     show('accepted-link',state==='approved');
     const terms=termsURL();
@@ -133,13 +134,13 @@
     if (!state && terms) $('terms').href=terms;
     if (!state && !terms) note('تم تأكيد بريدك، لكن تقديم الطلبات غير مفتوح الآن.');
     show('review',false);
-    show('payment',!!state&&!application?.waiver_id);
-    show('waiver-panel',state==='draft'&&!!termsURL());
+    show('payment',!!state&&percent!==100);
+    show('waiver-panel',state==='draft'&&percent===0&&!!termsURL());
     show('payment-form',false);
     $('methods').replaceChildren();
-    if(state&&!application?.waiver_id){
+    if(state&&percent!==100){
       set('pay-title',state==='draft'?'الدفع وإرسال الطلب':'بيانات الرسوم');
-      set('fee',application.currency ? 'رسوم الطلب: '+application.fee_amount+' '+application.currency : 'الرسوم: '+application.fee_ils+' شيكل أو '+application.fee_usd+' USDT عند توفر الوسيلة. لا تدفع المبلغين.');
+      set('fee',(percent>0?'إعفاء '+percent+'% · المبلغ المتبقي: ':'الرسوم: ')+(application.currency ? application.fee_amount+' '+(application.currency==='USD'?'USDT':application.currency) : application.fee_ils+' شيكل أو '+application.fee_usd+' USDT عند توفر الوسيلة. لا تدفع المبلغين.'));
       set('refund','سياسة الاسترداد: '+application.refund_policy);
       if(state==='draft')await renderPayment(application);
     }
@@ -149,12 +150,12 @@
   async function queue() {
     const q=$('queue'); q.replaceChildren();set('review-status','جارٍ تحميل الطلبات…');
     try {
-      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,english_level,goal,status,fee_amount,currency,payment_method,submitted_at&status=eq.pending&order=submitted_at.asc&limit=50');
+      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,english_level,goal,status,fee_amount,currency,payment_method,submitted_at,waiver_percent&status=eq.pending&order=submitted_at.asc&limit=50');
       set('review-status',rows.length?'هذه أقدم الطلبات المعلّقة، بحدّ أقصى 50 طلبًا.':'لا توجد طلبات معلّقة.');
       for (const row of rows) {
         const li=document.createElement('li'), title=document.createElement('strong'), tools=document.createElement('div');
         title.textContent=row.display_name;tools.className='actions';
-        li.append(title,document.createTextNode(' · '+goal(row.goal)+' · المستوى: '+(levels[row.english_level]||'غير محدد')+' · '+row.fee_amount+' '+row.currency+' · '+row.payment_method),tools);
+        li.append(title,document.createTextNode(' · '+goal(row.goal)+' · المستوى: '+(levels[row.english_level]||'غير محدد')+' · '+row.fee_amount+' '+row.currency+' · '+row.payment_method+(row.waiver_percent?' · إعفاء '+row.waiver_percent+'%':'')),tools);
         const receipt=document.createElement('button');receipt.className='btn';receipt.type='button';receipt.textContent='تنزيل إشعار الدفع';
         receipt.onclick=async()=>{
           try{
@@ -234,10 +235,12 @@
     show('generated-waiver',false);$('issued-code').value='';
     if(!session||!directorMode)return;
     try{
-      const code=await api('/rest/v1/rpc/lingua_issue_waiver',{method:'POST',body:{p_email:$('waiver-email').value.trim()||null}},session.access_token);
+      const percent=Number($('waiver-percent').value);
+      if(percent<10||percent>100||percent%10!==0){set('waiver-status','اختر نسبة الإعفاء أولًا.');return;}
+      const code=await api('/rest/v1/rpc/lingua_issue_waiver',{method:'POST',body:{p_email:$('waiver-email').value.trim()||null,p_percent:percent}},session.access_token);
       if(typeof code!=='string'||!/^NABD-[0-9A-F]{32}$/.test(code))throw new Error('Invalid response');
       $('issued-code').value=code;show('generated-waiver',true);
-      set('waiver-status','تم توليد كود صالح لطالب واحد لمدة 7 أيام. شاركه مع الطالب فقط.');
+      set('waiver-status','تم توليد كود إعفاء '+percent+'% صالح لطالب واحد لمدة 7 أيام. شاركه مع الطالب فقط.');
     }catch(e){set('waiver-status',rpcFailure(e,'تعذر توليد الكود. تأكد من صلاحيتك وحاول مجددًا.'));}
   }));
   $('copy-waiver').onclick=async()=>{
@@ -252,7 +255,7 @@
     try{
       const ok=await api('/rest/v1/rpc/lingua_redeem_waiver',{method:'POST',body:{p_code:code}},session.access_token);
       if(ok!==true){note('الكود غير صالح لهذا الطلب، أو استُخدم أو انتهت صلاحيته. إذا سبق لك رفع إشعار دفع تواصل مع الإدارة.');return;}
-      $('waiver-form').reset();await readProfile();note('تم تفعيل الإعفاء الكامل وقبولك في المعهد.');
+      $('waiver-form').reset();await readProfile();note($('accepted-link').hidden?'تم تطبيق الإعفاء. ادفع المبلغ المتبقي الموضح أدناه.':'تم تفعيل الإعفاء الكامل وقبولك في المعهد.');
     }catch(e){note(rpcFailure(e,'تعذّر تفعيل الإعفاء. حاول مرة أخرى.'));}
   }));
   $('apply-form').addEventListener('submit',locked($('apply-form'),async()=>{
