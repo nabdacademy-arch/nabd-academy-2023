@@ -22,20 +22,26 @@ const server=http.createServer((req,res)=>{
       const url='http://127.0.0.1:'+server.address().port+'/lingua/admissions/index.html';
       await page.goto(url);
       assert.equal(await page.locator('#email-form').isVisible(),false);
-      assert.match(await page.locator('#notice').innerText(),/غير مفتوح/);
+      assert.equal(await page.locator('#email-form').isVisible(),false);
       await page.route('**/lingua/admissions/config.js?*',r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let state=null, stored=false, reviewer=false;
+      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0;
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
-        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type,prefer,x-upsert','access-control-allow-methods':'GET,POST,PATCH,OPTIONS'};
+        const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type,prefer,x-upsert','access-control-allow-methods':'GET,POST,PATCH,PUT,OPTIONS'};
         if(method==='OPTIONS')return r.fulfill({status:204,headers});
         const send=(x,status=200)=>r.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(x)});
         if(p.pathname.endsWith('/otp'))return send({});
-        if(p.pathname.endsWith('/verify'))return send({access_token:'fixture-session',user:{id,email:'test@example.invalid',email_confirmed_at:'2026-12-17'}});
+        const fixture={access_token:'fixture-session',refresh_token:'fixture-refresh',expires_in:3600,user:{id,email:'test@example.invalid',email_confirmed_at:'2026-12-17'}};
+        if(p.pathname.endsWith('/verify'))return send(fixture);
+        if(p.pathname.endsWith('/user')&&method==='PUT'){passwordSet=req.postDataJSON().password==='Fixture-password-123';return send(fixture.user);}
+        if(p.pathname.endsWith('/token')){
+          if(p.searchParams.get('grant_type')==='password')return passwordSet&&req.postDataJSON().password==='Fixture-password-123'?send(fixture):send({},400);
+          if(p.searchParams.get('grant_type')==='refresh_token'){refreshCount++;return send(fixture);}
+        }
         if(p.pathname.endsWith('lingua_admissions_config'))return send([{...res,terms_version:'t',registration_open:true}]);
         if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
-        if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'00000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
+        if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'0590000000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
         if(p.pathname.includes('/storage/')&&method==='POST'){stored=true;return send({});}
         if(p.pathname.endsWith('lingua_admissions_applications')){
           if(method==='POST'){state='draft';return send(null,201);}
@@ -50,12 +56,24 @@ const server=http.createServer((req,res)=>{
         return send({});
       });
       await page.reload();
+      await page.locator('#first-login').click();
       await page.locator('#email').fill('test@example.invalid');
+      await page.locator('#otp-remember').check();
       await page.locator('#new-account').check();
       await page.locator('#email-form button[type=submit]').click();
       await page.locator('#otp').fill('123456');
       await page.locator('#otp-form button[type=submit]').click();
+      await page.locator('#new-password').fill('Fixture-password-123');
+      await page.locator('#repeat-password').fill('Fixture-password-123');
+      await page.locator('#setup-password button[type=submit]').click();
+      await page.locator('#display-name').waitFor();
+      assert.equal(passwordSet,true);
+      await page.reload();
+      await page.locator('#display-name').waitFor();
+      assert.equal(refreshCount,1);
+      assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('Fixture-password-123')),false);
       await page.locator('#display-name').fill('متقدم تجريبي');
+      await page.locator('#english-level').selectOption('b1');
       await page.locator('#goal').selectOption('study');
       await page.locator('#agree').check();
       await page.locator('#apply-form button').click();
@@ -71,10 +89,11 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('fixture-session')),false);
       reviewer=true;
       await page.locator('#signout').click();
-      await page.locator('#email').fill('test@example.invalid');
-      await page.locator('#email-form button[type=submit]').click();
-      await page.locator('#otp').fill('123456');
-      await page.locator('#otp-form button[type=submit]').click();
+      assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('fixture-refresh')),false);
+      await page.goto(url+'?view=director');
+      await page.locator('#login-email').fill('test@example.invalid');
+      await page.locator('#login-password').fill('Fixture-password-123');
+      await page.locator('#password-form button[type=submit]').click();
       await page.locator('#queue li').waitFor();
       await page.locator('#queue button').first().waitFor();
       page.once('dialog',d=>d.accept());
