@@ -173,15 +173,11 @@
     const placeholder=new Option('اختر طريقة التحويل','');select.append(placeholder);
     for (const row of rows||[]){
       const li=document.createElement('li'), name=document.createElement('strong'), destination=document.createElement('bdi');
-      name.textContent=row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' دولار')+') · المستلم: '+row.recipient+' · ';
+      name.textContent=row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' USDT')+') · المستلم: '+row.recipient+' · ';
       if(row.code==='binance' && (row.currency!=='USD' || !/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(row.destination)))continue;
-      if(row.code==='jawwal' && row.currency!=='ILS')continue;
-      if(row.code==='paypal' && row.currency!=='USD')continue;
-      if(row.code==='paypal'){
-        let url;try{url=new URL(row.destination);}catch{continue;}
-        if(url.protocol!=='https:' || !['paypal.com','www.paypal.com','paypal.me','www.paypal.me'].includes(url.hostname)||url.username||url.password)continue;
-        const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='فتح PayPal';li.append(name,a);
-      }else{destination.textContent=row.destination;li.append(name,destination);}
+      if(!['jawwal','palpay','binance'].includes(row.code))continue;
+      if(['jawwal','palpay'].includes(row.code) && (row.currency!=='ILS' || !/^05[0-9]{8}$/.test(row.destination)))continue;
+      destination.textContent=row.destination;li.append(name,destination);
       if(row.code==='binance'){
         const info=document.createElement('p');info.className='note';info.textContent='USDT · TRC20 (TRON) فقط. لا تستخدم أي شبكة أخرى. تحقق من العنوان قبل التحويل.';li.append(info);
       }
@@ -190,7 +186,7 @@
       if(row.qr_asset && /^payment-qr\/[a-zA-Z0-9_-]+\.png$/.test(row.qr_asset)){
         const qr=document.createElement('img');qr.src=new URL(row.qr_asset,location.href).href;qr.alt='رمز QR لوسيلة الدفع '+row.label;qr.width=180;qr.height=180;qr.loading='lazy';qr.style.display='block';qr.style.maxWidth='100%';qr.style.objectFit='contain';qr.onerror=()=>qr.remove();li.append(qr);
       }
-      list.append(li);select.append(new Option(row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' دولار')+')',row.code));
+      list.append(li);select.append(new Option(row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' USDT')+')',row.code));
     }
     show('payment-form',select.options.length>1);
     if(select.options.length<=1){const li=document.createElement('li');li.textContent='لا توجد وسيلة دفع مفعّلة حاليًا. لا تحوّل أي مبلغ.';list.append(li);}
