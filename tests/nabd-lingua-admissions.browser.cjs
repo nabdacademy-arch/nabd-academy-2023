@@ -25,6 +25,8 @@ const server=http.createServer((req,res)=>{
       await page.route('https://www.youtube-nocookie.com/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>Mock YouTube player</title><p>Mock playback</p>'}));
       await page.route('https://www.youtube.com/iframe_api',r=>r.fulfill({contentType:'application/javascript',body:'window.YT={Player:function(el,config){this.destroy=()=>el.remove();this.getPlaylist=()=>["qOlTicOMK3I","hQqklVDsjno"];this.getPlaylistIndex=()=>0;this.playVideoAt=i=>{window.mockEpisode=i};setTimeout(()=>config.events.onReady(),0)}};window.onYouTubeIframeAPIReady()'}));
       await page.goto(url);
+      assert.equal(await page.locator('#director-entry').isVisible(),true);
+      assert.equal(await page.locator('#director-entry').getAttribute('href'),'?view=director');
       assert.equal(await page.locator('#lecture-library').isVisible(),false);
       assert.equal(await page.locator('#lecture-nav').isVisible(),false);
       assert.equal(await page.locator('#lecture-catalog .lecture-card').count(),0);
@@ -124,7 +126,10 @@ const server=http.createServer((req,res)=>{
       reviewer=true;
       await page.locator('#signout').click();
       assert.equal(await page.evaluate(()=>Object.values(localStorage).join().includes('fixture-refresh')),false);
-      await page.goto(url+'?view=director');
+      await page.locator('#director-entry').click();
+      await page.waitForURL(u=>u.searchParams.get('view')==='director');
+      await page.waitForFunction(()=>document.querySelector('#page-title').textContent==='بوابة الإدارة المستقلة');
+      assert.equal(await page.locator('#director-entry').isVisible(),false);
       await page.locator('#login-email').fill('test@example.invalid');
       await page.locator('#login-password').fill('Fixture-password-123');
       await page.locator('#password-form button[type=submit]').click();
