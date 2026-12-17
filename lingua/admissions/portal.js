@@ -8,7 +8,7 @@
   const note = x => set('notice', x);
   const closed = 'التسجيل غير مفتوح حاليًا. يمكنك متابعة الدروس العامة دون حساب.';
   const sections = ['password-form','email-form','otp-form','setup-password','profile','review'];
-  const showOnly = id => { sections.forEach(x => show(x,x===id)); window.NABD_ACADEMIC?.close(); };
+  const showOnly = id => { sections.forEach(x => show(x,x===id)); window.NABD_ACADEMIC?.close(); window.NABD_PLACEMENT?.close(); };
   const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. يحق لك استرداد كامل رسوم التسجيل بعد التحقق من التحويل.' };
   const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
   const levels={pre_a1:'مبتدئ تمامًا',a1:'A1 · مبتدئ',a2:'A2 · أساسي',b1:'B1 · متوسط',b2:'B2 · فوق المتوسط',c1:'C1 · متقدم',c2:'C2 · إتقان',unsure:'غير متأكد'};
@@ -122,7 +122,7 @@
     if(directorMode){
       show('application-result',false);show('apply-form',false);show('payment',false);show('review',!!role?.length);
       note(role?.length?'تم تسجيل الدخول إلى لوحة مدير المعهد.':'هذا الحساب ليس مخوّلًا لمراجعة الطلبات.');
-      if(role?.length){await queue();window.NABD_ACADEMIC?.admin({get});}
+      if(role?.length){await queue();window.NABD_ACADEMIC?.admin({get});window.NABD_PLACEMENT?.admin({get});}
       return;
     }
     show('application-result',!!state&&state!=='draft');
@@ -130,7 +130,14 @@
     show('refund-contact',state==='declined');
     show('accepted-link',state==='approved');
     show('process-panel',state!=='approved');
-    if(state==='approved')window.NABD_ACADEMIC?.open({userId:id,get,write:(path,options)=>api(path,options,session?.access_token)});
+    if(state==='approved'){
+      const write=(path,options)=>api(path,options,session?.access_token);
+      const link=$('accepted-link');
+      link.href='#lingua-placement';link.textContent='اختبار تحديد المستوى';
+      const placed=await window.NABD_PLACEMENT?.open({userId:id,get,write,onComplete:readProfile});
+      if(!session || session.user.id!==id)return;
+      if(placed){link.href='#academic-campus';link.textContent='ادخل الحرم الأكاديمي';window.NABD_ACADEMIC?.open({userId:id,get,write});}
+    }
     const terms=termsURL();
     show('apply-form',!state && !!terms);
     if (!state && terms) $('terms').href=terms;
