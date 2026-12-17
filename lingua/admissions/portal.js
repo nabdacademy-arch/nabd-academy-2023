@@ -1,0 +1,213 @@
+(() => {
+  'use strict';
+  const config = window.NABD_LINGUA_ADMISSIONS;
+  const $ = id => document.getElementById(id);
+  const set = (id, body) => { $(id).textContent = body; };
+  const show = (id, enabled) => { $(id).hidden = !enabled; };
+  const note = x => set('notice', x);
+  const closed = 'التسجيل غير مفتوح حاليًا. يمكنك متابعة الدروس العامة دون حساب.';
+  const sections = ['email-form','otp-form','profile','review'];
+  const showOnly = id => sections.forEach(x => show(x,x===id));
+  const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. راجع سياسة الاسترداد الموضّحة أدناه.' };
+  const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
+  let session = null, email = '', admissions = null, busy = false;
+  const own = mem => mem && typeof mem.id === 'string' && /^[0-9a-f-]{36}$/i.test(mem.id) && mem.email_confirmed_at;
+  function rpcFailure(e, fallback) {
+    if (e.status === 429) return 'طلبات كثيرة. حاول بعد قليل.';
+    if (e.status === 401 || (e.status === 403 && session)) return 'تعذّر التحقق من الجلسة أو الصلاحية. حاول تسجيل الدخول من جديد.';
+    return fallback;
+  }
+  async function api(path, options = {}, token = '') {
+    const headers = {apikey:config.key,Accept:'application/json'};
+    if (options.body) headers['Content-Type']='application/json';
+    if (options.file) { headers['Content-Type']=options.file.type;headers['x-upsert']='false'; }
+    if (options.returnRows) headers.Prefer='return=representation';
+    if (token) headers.Authorization='Bearer '+token;
+    const result = await fetch(config.url+path,{method:options.method||'GET',headers,body:options.file||(options.body?JSON.stringify(options.body):undefined),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    if(options.blob && result.ok) return result.blob();
+    let data=null;try { data=await result.json(); } catch {}
+    if (!result.ok) throw Object.assign(new Error('Portal request failed'),{status:result.status,code:data?.code});
+    return data;
+  }
+  const get = (table, query = '') => api('/rest/v1/'+table+query,{},session?.access_token);
+  const readSettings = async () => {
+    const rows=await get('lingua_admissions_config','?select=registration_open,terms_version,fee_ils,fee_usd,refund_policy');
+    admissions = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
+    return admissions;
+  };
+  function termsURL() {
+    const version=admissions?.terms_version;
+    if (!admissions?.registration_open || !version || !Object.hasOwn(config.terms,version)) return null;
+    const u=new URL(config.terms[version],location.href);
+    return u.origin===location.origin && u.protocol===location.protocol ? u.href : null;
+  }
+  function locked(form, task) { return async e => {
+    e?.preventDefault();
+    if (busy) return;
+    busy=true;
+    const buttons=[...form.querySelectorAll('button')];
+    buttons.forEach(x=>x.disabled=true);
+    try { await task(e); }
+    finally { busy=false;buttons.forEach(x=>x.disabled=false); }
+  }; }
+  async function readProfile() {
+    const id=session.user.id;
+    const [apps,role]=await Promise.all([
+      get('lingua_admissions_applications','?select=status,fee_ils,fee_usd,fee_amount,currency,refund_policy&user_id=eq.'+encodeURIComponent(id)),
+      get('lingua_admissions_reviewers','?select=user_id&limit=1')
+    ]);
+    const application=apps?.[0];
+    const state=application?.status;
+    showOnly('profile');
+    set('identity',session.user.email);
+    note('تم تأكيد بريدك.');
+    show('application-result',!!state&&state!=='draft');
+    set('result',situation[state]||'');
+    show('accepted-link',state==='approved');
+    const terms=termsURL();
+    show('apply-form',!state && !!terms);
+    if (!state && terms) $('terms').href=terms;
+    if (!state && !terms) note('تم تأكيد بريدك، لكن تقديم الطلبات غير مفتوح الآن.');
+    show('review',!!role?.length);
+    show('payment',!!state);
+    show('payment-form',false);
+    $('methods').replaceChildren();
+    if(state){
+      set('pay-title',state==='draft'?'الدفع وإرسال الطلب':'بيانات الرسوم');
+      set('fee',application.currency ? 'رسوم الطلب: '+application.fee_amount+' '+application.currency : 'الرسوم: '+application.fee_ils+' شيكل أو '+application.fee_usd+' دولار. لا تدفع المبلغين.');
+      set('refund','سياسة الاسترداد: '+application.refund_policy);
+      if(state==='draft')await renderPayment(application);
+    }
+    if (role?.length) await queue();
+  }
+  const goal = g => goals[g] || 'غير محدد';
+  async function queue() {
+    const q=$('queue'); q.replaceChildren();set('review-status','جارٍ تحميل الطلبات…');
+    try {
+      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,goal,status,fee_amount,currency,payment_method&status=eq.pending&order=submitted_at.asc&limit=50');
+      set('review-status',rows.length?'هذه أقدم الطلبات المعلّقة، بحدّ أقصى 50 طلبًا.':'لا توجد طلبات معلّقة.');
+      for (const row of rows) {
+        const li=document.createElement('li'), title=document.createElement('strong'), tools=document.createElement('div');
+        title.textContent=row.display_name;tools.className='actions';
+        li.append(title,document.createTextNode(' · '+goal(row.goal)+' · '+row.fee_amount+' '+row.currency+' · '+row.payment_method),tools);
+        const receipt=document.createElement('button');receipt.className='btn';receipt.type='button';receipt.textContent='تنزيل إشعار الدفع';
+        receipt.onclick=async()=>{
+          try{
+            const blob=await api(receiptPath(row.user_id),{blob:true},session.access_token);
+            const u=URL.createObjectURL(blob), a=document.createElement('a');
+            const ext={'image/png':'png','image/jpeg':'jpg','application/pdf':'pdf'}[blob.type]||'bin';
+            a.href=u;a.download='lingua-receipt.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
+          }catch(e){set('review-status',rpcFailure(e,'تعذّر فتح الإشعار.'));}
+        };
+        tools.append(receipt);
+        for (const [label,value] of [['قبول','approved'],['عدم قبول','declined']]) {
+          const b=document.createElement('button'); b.type='button';b.className='btn';b.textContent=label;
+          b.addEventListener('click',async()=>{
+            if (busy || !window.confirm('تأكيد القرار: '+label+'؟')) return;
+            busy=true;
+            try {
+              const result=await api('/rest/v1/lingua_admissions_applications?user_id=eq.'+encodeURIComponent(row.user_id)+'&status=eq.pending',{method:'PATCH',body:{status:value},returnRows:true},session.access_token);
+              await queue();
+              if(result?.length!==1)set('review-status','لم يتغير الطلب. قد يكون عولج مسبقًا.');
+            } catch(e) {set('review-status',rpcFailure(e,'تعذّر حفظ القرار. حاول مرة أخرى.'));}
+            finally {busy=false;}
+          });
+          tools.append(b);
+        }
+        q.append(li);
+      }
+    } catch(e) {set('review-status',rpcFailure(e,'تعذّر تحميل الطلبات.'));}
+  }
+  $('email-form').addEventListener('submit',locked($('email-form'),async()=>{
+    email=$('email').value.trim();
+    const create=$('new-account').checked && !!termsURL();
+    try{
+      await api('/auth/v1/otp',{method:'POST',body:{email,create_user:create}});
+      showOnly('otp-form');note('تحقق من بريدك وأدخل رمز الدخول.');$('otp').focus();
+    }catch(e){ note(rpcFailure(e,'لم نتمكن من إرسال الرمز. تحقق من البريد أو حاول لاحقًا.')); }
+  }));
+  $('otp-form').addEventListener('submit',locked($('otp-form'),async()=>{
+    try{
+      const verified=await api('/auth/v1/verify',{method:'POST',body:{type:'email',email,token:$('otp').value.trim()}});
+      if (!verified?.access_token || !own(verified.user)) throw new Error('Email not verified');
+      session=verified;$('otp').value='';
+      await readProfile();
+    }catch(e){session=null;note(rpcFailure(e,'لم ينجح الدخول. تحقق من الرمز أو اطلب رمزًا جديدًا.')); }
+  }));
+  $('apply-form').addEventListener('submit',locked($('apply-form'),async()=>{
+    const givenVersion=admissions?.terms_version;
+    try {
+      await readSettings();
+      if (!$('agree').checked || givenVersion!==admissions?.terms_version || !termsURL()){
+        $('agree').checked=false;await readProfile();note('تغيّرت حالة التسجيل أو الشروط. اقرأ الشروط الحالية قبل محاولة الإرسال.');return;
+      }
+      await api('/rest/v1/lingua_admissions_applications',{method:'POST',body:{
+        user_id:session.user.id,display_name:$('display-name').value.trim(),goal:$('goal').value,terms_version:givenVersion
+      }},session.access_token);
+      $('apply-form').reset();
+      await readProfile();
+      note('تم حفظ بياناتك. لا يعتبر الطلب مرسلًا قبل رفع إشعار الدفع.');
+    } catch(e) {
+      if(e.status===409){await readProfile().catch(()=>{});note('لديك طلب قائم بالفعل.');}
+      else note(rpcFailure(e,'تعذّر إرسال الطلب. راجع البيانات وحاول من جديد.'));
+    }
+  }));
+  const receiptPath=(id,authenticated=true)=>'/storage/v1/object/'+(authenticated?'authenticated/':'')+'lingua-receipts/'+encodeURIComponent(id)+'/receipt';
+  const formats={'image/jpeg':[255,216,255],'image/png':[137,80,78,71,13,10,26,10],'application/pdf':[37,80,68,70,45]};
+  async function validReceipt(file){
+    if(!file || file.size===0 || file.size>5*1024*1024 || !Object.hasOwn(formats,file.type)) return false;
+    const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer());
+    return formats[file.type].every((x,i)=>bytes[i]===x);
+  }
+  async function renderPayment(application){
+    const rows=await get('lingua_admissions_payment_methods','?select=code,label,destination,recipient,currency&enabled=eq.true&order=code.asc');
+    const list=$('methods'), select=$('method');select.replaceChildren();
+    const placeholder=new Option('اختر طريقة التحويل','');select.append(placeholder);
+    for (const row of rows||[]){
+      const li=document.createElement('li'), name=document.createElement('strong'), destination=document.createElement('bdi');
+      name.textContent=row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' دولار')+') · المستلم: '+row.recipient+' · ';
+      if(row.code==='paypal'){
+        let url;try{url=new URL(row.destination);}catch{continue;}
+        if(url.protocol!=='https:' || !['paypal.com','www.paypal.com','paypal.me','www.paypal.me'].includes(url.hostname)||url.username||url.password)continue;
+        const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='فتح PayPal';li.append(name,a);
+      }else{destination.textContent=row.destination;li.append(name,destination);}
+      list.append(li);select.append(new Option(row.label+' ('+(row.currency==='ILS'?application.fee_ils+' شيكل':application.fee_usd+' دولار')+')',row.code));
+    }
+    show('payment-form',select.options.length>1);
+    if(select.options.length<=1){const li=document.createElement('li');li.textContent='لا توجد وسيلة دفع مفعّلة حاليًا. لا تحوّل أي مبلغ.';list.append(li);}
+  }
+  $('payment-form').addEventListener('submit',locked($('payment-form'),async()=>{
+    if(!session)return;
+    const token=session.access_token, id=session.user.id, file=$('receipt').files[0], method=$('method').value;
+    try{
+      if(file){
+        if(!await validReceipt(file)){note('اختر إشعارًا صالحًا بصيغة PNG أو JPG أو PDF، بحد أقصى 5 ميغابايت.');return;}
+        try{await api(receiptPath(id,false),{method:'POST',file},token);}
+        catch(e){if(e.status!==409 && e.code!=='Duplicate' && e.code!=='ResourceAlreadyExists')throw e;}
+      }
+      // The database will accept transition only if the private upload already exists.
+      const result=await api('/rest/v1/lingua_admissions_applications?user_id=eq.'+encodeURIComponent(id)+'&status=eq.draft',{method:'PATCH',body:{status:'pending',payment_method:method},returnRows:true},token);
+      if(result?.length!==1){await readProfile();note('لم يتغير الطلب؛ راجع حالته أدناه.');return;}
+      $('payment-form').reset();await readProfile();note('تم إرسال الطلب وإشعار الدفع للمراجعة.');
+    }catch(e){note(rpcFailure(e,'تعذّر إرسال الطلب. تأكد من رفع إشعار الدفع واختيار طريقة مفعّلة، ثم حاول من جديد.'));}
+  }));
+  $('change-email').onclick=()=>{ $('otp').value='';showOnly('email-form');note('أدخل البريد الذي تريد استخدامه.');$('email').focus(); };
+  $('refresh').onclick=()=>{if(!busy)queue();};
+  $('signout').onclick=locked($('profile'),async()=>{
+    const token=session?.access_token;
+    session=null;$('apply-form').reset();$('email-form').reset();$('otp').value='';
+    $('queue').replaceChildren();set('identity','');
+    showOnly('email-form');note('تم تسجيل الخروج من هذه الصفحة.');
+    if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
+  });
+  async function init() {
+    if(!config?.enabled){note(closed);return;}
+    try {
+      await readSettings();
+      showOnly('email-form');
+      show('new-row',!!termsURL());
+      note(termsURL()?'يمكنك طلب رمز دخول لحساب المعهد أو إنشاء حساب جديد.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول.');
+    } catch { note('تعذّر الاتصال ببوابة القبول. حاول لاحقًا.'); }
+  }
+  init();
+})();
