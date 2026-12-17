@@ -168,6 +168,18 @@ const server=http.createServer((req,res)=>{
       assert.equal(stored,false);
       assert.equal(waived,true);
       await page.locator('#academic-campus').waitFor();
+      assert.equal(await page.locator('#campus-video-slot #lecture-library').count(),1);
+      assert.equal(await page.locator('#public-video-slot #lecture-library').count(),0);
+      assert.equal(await page.locator('#public-video-slot').isVisible(),false);
+      await page.locator('#campus-open-videos').click();
+      await page.locator('#campus-tab-videos').waitFor();
+      await page.locator('#lecture-level').selectOption('A1');
+      await page.locator('#lecture-catalog .lecture-card').first().getByRole('button',{name:'مشاهدة المحاضرة'}).click();
+      await page.locator('#campus-tab-videos #lecture-frame iframe').waitFor();
+      assert.equal(new URL(page.url()).pathname,new URL(url).pathname);
+      await page.locator('[data-campus-tab="lesson"]').click();
+      assert.equal(await page.locator('#lecture-frame iframe').count(),0);
+      assert.equal(await page.locator('#campus-tab-videos').isVisible(),false);
       await page.waitForFunction(()=>document.querySelector('#campus-unit-title').textContent==='التعريف بالنفس');
       assert.equal(await page.evaluate(()=>window.NABD_ACADEMIC_LESSONS.length),60);
       await page.locator('[data-campus-tab="quiz"]').click();
@@ -185,6 +197,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       await page.locator('#signout').click();
       assert.equal(await page.locator('#academic-campus').isVisible(),false);
+      assert.equal(await page.locator('#public-video-slot #lecture-library').count(),1);
       reviewer=true;
       await page.goto(url+'?view=director');
       await page.locator('#login-email').fill('test@example.invalid');
