@@ -110,7 +110,7 @@
   async function readProfile() {
     const id=session.user.id;
     const [apps,role]=await Promise.all([
-      get('lingua_admissions_applications','?select=status,fee_ils,fee_usd,fee_amount,currency,refund_policy&user_id=eq.'+encodeURIComponent(id)),
+      get('lingua_admissions_applications','?select=status,fee_ils,fee_usd,fee_amount,currency,refund_policy,waiver_id&user_id=eq.'+encodeURIComponent(id)),
       get('lingua_admissions_reviewers','?select=user_id&limit=1')
     ]);
     const application=apps?.[0];
@@ -125,7 +125,7 @@
       return;
     }
     show('application-result',!!state&&state!=='draft');
-    set('result',situation[state]||'');
+    set('result',application?.waiver_id?'تم قبولك بإعفاء كامل من رسوم التسجيل (100%). لا يلزم أي دفع.':situation[state]||'');
     show('refund-contact',state==='declined');
     show('accepted-link',state==='approved');
     const terms=termsURL();
@@ -133,10 +133,11 @@
     if (!state && terms) $('terms').href=terms;
     if (!state && !terms) note('تم تأكيد بريدك، لكن تقديم الطلبات غير مفتوح الآن.');
     show('review',false);
-    show('payment',!!state);
+    show('payment',!!state&&!application?.waiver_id);
+    show('waiver-panel',state==='draft'&&!!termsURL());
     show('payment-form',false);
     $('methods').replaceChildren();
-    if(state){
+    if(state&&!application?.waiver_id){
       set('pay-title',state==='draft'?'الدفع وإرسال الطلب':'بيانات الرسوم');
       set('fee',application.currency ? 'رسوم الطلب: '+application.fee_amount+' '+application.currency : 'الرسوم: '+application.fee_ils+' شيكل أو '+application.fee_usd+' USDT عند توفر الوسيلة. لا تدفع المبلغين.');
       set('refund','سياسة الاسترداد: '+application.refund_policy);
@@ -229,6 +230,31 @@
     const token=session?.access_token;session=null;forget();$('setup-password').reset();loginScreen();
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
+  $('issue-waiver').addEventListener('submit',locked($('issue-waiver'),async()=>{
+    show('generated-waiver',false);$('issued-code').value='';
+    if(!session||!directorMode)return;
+    try{
+      const code=await api('/rest/v1/rpc/lingua_issue_waiver',{method:'POST',body:{p_email:$('waiver-email').value.trim()||null}},session.access_token);
+      if(typeof code!=='string'||!/^NABD-[0-9A-F]{32}$/.test(code))throw new Error('Invalid response');
+      $('issued-code').value=code;show('generated-waiver',true);
+      set('waiver-status','تم توليد كود صالح لطالب واحد لمدة 7 أيام. شاركه مع الطالب فقط.');
+    }catch(e){set('waiver-status',rpcFailure(e,'تعذر توليد الكود. تأكد من صلاحيتك وحاول مجددًا.'));}
+  }));
+  $('copy-waiver').onclick=async()=>{
+    if(!$('issued-code').value)return;
+    try{await navigator.clipboard.writeText($('issued-code').value);set('waiver-status','تم نسخ الكود.');}
+    catch{$('issued-code').select();set('waiver-status','انسخ الكود المحدد يدويًا.');}
+  };
+  $('waiver-form').addEventListener('submit',locked($('waiver-form'),async()=>{
+    if(!session||directorMode)return;
+    const code=$('waiver-code').value.trim().toUpperCase();
+    if(!/^NABD-[0-9A-F]{32}$/.test(code)){note('تحقق من صيغة كود الإعفاء.');return;}
+    try{
+      const ok=await api('/rest/v1/rpc/lingua_redeem_waiver',{method:'POST',body:{p_code:code}},session.access_token);
+      if(ok!==true){note('الكود غير صالح لهذا الطلب، أو استُخدم أو انتهت صلاحيته. إذا سبق لك رفع إشعار دفع تواصل مع الإدارة.');return;}
+      $('waiver-form').reset();await readProfile();note('تم تفعيل الإعفاء الكامل وقبولك في المعهد.');
+    }catch(e){note(rpcFailure(e,'تعذّر تفعيل الإعفاء. حاول مرة أخرى.'));}
+  }));
   $('apply-form').addEventListener('submit',locked($('apply-form'),async()=>{
     const givenVersion=admissions?.terms_version;
     try {
@@ -298,7 +324,7 @@
   $('signout').onclick=locked($('profile'),async()=>{
     const token=session?.access_token;
     session=null;forget();deadline=0;$('password-form').reset();$('setup-password').reset();$('apply-form').reset();$('email-form').reset();$('otp').value='';
-    $('queue').replaceChildren();set('identity','');
+    $('queue').replaceChildren();set('identity','');$('issue-waiver').reset();$('waiver-form').reset();$('issued-code').value='';show('generated-waiver',false);set('waiver-status','');
     loginScreen('تم تسجيل الخروج من هذه الصفحة.');
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
