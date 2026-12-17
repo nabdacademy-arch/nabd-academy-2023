@@ -80,7 +80,7 @@
     if (options.file) { headers['Content-Type']=options.file.type;headers['x-upsert']='false'; }
     if (options.returnRows) headers.Prefer='return=representation';
     if (token) headers.Authorization='Bearer '+token;
-    const result = await fetch(config.url+path,{method:options.method||'GET',headers,body:options.file||(options.body?JSON.stringify(options.body):undefined),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+    const result = await fetch(config.url+path,{method:options.method||'GET',headers,body:options.file||(options.body?JSON.stringify(options.body):undefined),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(options.timeout||15000)});
     if(options.blob && result.ok) return result.blob();
     let data=null;try { data=await result.json(); } catch {}
     if (!result.ok) throw Object.assign(new Error('Portal request failed'),{status:result.status,code:data?.code});
@@ -164,6 +164,27 @@
     if($('registry-controls'))return;
     $('review-title').textContent='لوحة مدير المعهد — سجل الطلاب والطلبات';
     const root=document.createElement('section');root.id='registry-controls';
+    const enrollment=document.createElement('details');
+    enrollment.className='panel';enrollment.id='director-enrollment';
+    enrollment.innerHTML='<summary class="btn primary">+ تسجيل طالب يدويًا</summary><h3>إنشاء حساب طالب</h3><p class="note">أنشئ حسابًا جديدًا فقط بعد موافقة الطالب والتحقق من بريده. سلّم كلمة المرور المؤقتة إليه بصورة خاصة، واطلب منه تغييرها.</p><form id="director-enrollment-form"><label for="director-student-name">اسم الطالب الكامل</label><input id="director-student-name" required minlength="2" maxlength="100" autocomplete="off"><label for="director-student-email">البريد الإلكتروني</label><input id="director-student-email" type="email" required maxlength="254" autocomplete="off"><label for="director-student-password">كلمة مرور مؤقتة (12 حرفًا على الأقل)</label><input id="director-student-password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"><label for="director-enrollment-mode">نوع التسجيل</label><select id="director-enrollment-mode" required><option value="payment">إنشاء الحساب — يستكمل الطالب الدفع</option><option value="approved">قبول مباشر — إعفاء كامل 100%</option></select><label><input id="director-student-consent" type="checkbox" required> تحققت من ملكية البريد وموافقة الطالب البالغ على التسجيل وشروطه الحالية.</label><button class="btn primary" type="submit">إنشاء حساب الطالب</button></form><p id="director-enrollment-status" role="status"></p>';
+    root.append(enrollment);
+    const enrollmentForm=enrollment.querySelector('form');
+    enrollmentForm.addEventListener('submit',locked(enrollmentForm,async()=>{
+      if(!directorMode||$('review').hidden||!session?.access_token)return;
+      const status=$('director-enrollment-status'), mode=$('director-enrollment-mode').value;
+      const password=$('director-student-password');
+      if(!termsURL()){status.textContent='التسجيل مغلق أو الشروط غير متاحة.';password.value='';return;}
+      status.textContent='جارٍ إنشاء الحساب…';
+      try{
+        const result=await api('/functions/v1/lingua-director-register',{method:'POST',timeout:45000,body:{name:$('director-student-name').value.trim(),email:$('director-student-email').value.trim(),password:password.value,mode,consent:$('director-student-consent').checked,terms_version:admissions.terms_version}},session.access_token);
+        if(!result?.ok||result.status!==(mode==='approved'?'approved':'draft'))throw new Error('Unexpected result');
+        enrollmentForm.reset();
+        status.textContent=mode==='approved'?'تم إنشاء الحساب والقبول بإعفاء كامل. يمكن للطالب تسجيل الدخول وتقديم اختبار تحديد المستوى.':'تم إنشاء الحساب. يستطيع الطالب تسجيل الدخول واستكمال الدفع ورفع الإشعار، ثم انتظار المراجعة.';
+        if(mode==='approved'){registryView='approved';registryPage=0;await queue();window.NABD_ACADEMIC?.admin({get});window.NABD_PLACEMENT?.admin({get});}
+      }catch(e){
+        status.textContent=e.status===409?'لم يُنشأ حساب جديد. تحقق من البريد أو سياسة كلمة المرور أو حالة التسجيل.':rpcFailure(e,'تعذر تأكيد اكتمال التسجيل. تحقق من الحساب قبل إعادة المحاولة.');
+      }finally{password.value='';}
+    }));
     const heading=document.createElement('h3');heading.textContent='إدارة الطلبات والطلاب';
     const nav=document.createElement('div');nav.className='actions';nav.setAttribute('aria-label','أقسام سجل الطلبات');
     for(const [key,label] of Object.entries(registryViews)){
@@ -398,7 +419,7 @@
   $('signout').onclick=locked($('profile'),async()=>{
     const token=session?.access_token;
     session=null;forget();deadline=0;$('password-form').reset();$('setup-password').reset();$('apply-form').reset();$('email-form').reset();$('otp').value='';
-    registryRequest++;registryView='pending';registryPage=0;$('queue').replaceChildren();set('identity','');$('issue-waiver').reset();$('waiver-form').reset();$('issued-code').value='';show('generated-waiver',false);set('waiver-status','');
+    $('director-enrollment-form')?.reset();if($('director-enrollment-status'))set('director-enrollment-status','');if($('director-enrollment'))$('director-enrollment').open=false;registryRequest++;registryView='pending';registryPage=0;$('queue').replaceChildren();set('identity','');$('issue-waiver').reset();$('waiver-form').reset();$('issued-code').value='';show('generated-waiver',false);set('waiver-status','');
     loginScreen('تم تسجيل الخروج من هذه الصفحة.');
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
