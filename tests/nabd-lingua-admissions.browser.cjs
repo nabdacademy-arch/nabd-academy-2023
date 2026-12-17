@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#email-form').isVisible(),false);
       await page.unroute(configPattern);
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0;
+      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false; const waiver='NABD-'+ 'A'.repeat(32);
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
@@ -42,6 +42,14 @@ const server=http.createServer((req,res)=>{
           if(p.searchParams.get('grant_type')==='password')return passwordSet&&req.postDataJSON().password==='Fixture-password-123'?send(fixture):send({},400);
           if(p.searchParams.get('grant_type')==='refresh_token'){refreshCount++;return send(fixture);}
         }
+        if(p.pathname.endsWith('/lingua_issue_waiver')){
+          if(!reviewer)return send({},403);
+          issued=true;return send(waiver);
+        }
+        if(p.pathname.endsWith('/lingua_redeem_waiver')){
+          if(!issued||state!=='draft'||stored||req.postDataJSON().p_code!==waiver)return send(false);
+          issued=false;waived=true;state='approved';return send(true);
+        }
         if(p.pathname.endsWith('lingua_admissions_config'))return send([{...res,terms_version:'t',registration_open:true}]);
         if(p.pathname.endsWith('lingua_admissions_reviewers'))return send(reviewer?[{user_id:id}]:[]);
         if(p.pathname.endsWith('lingua_admissions_payment_methods'))return send([{code:'jawwal',label:'جوال باي',destination:'0590000000',recipient:'متلقٍ تجريبي',currency:'ILS'}]);
@@ -54,7 +62,7 @@ const server=http.createServer((req,res)=>{
             state=next;return send([{status:state}]);
           }
           if(p.searchParams.get('status')==='eq.pending')return send(state==='pending'&&reviewer?[{user_id:id,display_name:'متقدم تجريبي',goal:'study',fee_amount:50,currency:'ILS',payment_method:'jawwal'}]:[]);
-          return send(state?[{...res,status:state,fee_amount:state==='draft'?null:50,currency:state==='draft'?null:'ILS'}]:[]);
+          return send(state?[{...res,status:state,fee_amount:state==='draft'?null:waived?0:50,currency:state==='draft'?null:'ILS',waiver_id:waived?'fixture-waiver':null}]:[]);
         }
         return send({});
       });
@@ -103,6 +111,28 @@ const server=http.createServer((req,res)=>{
       await page.getByRole('button',{name:'قبول',exact:true}).click();
       await page.waitForFunction(()=>document.querySelector('#review-status').textContent.includes('لا توجد طلبات'));
       assert.equal(state,'approved');
+      await page.locator('#issue-waiver button[type=submit]').click();
+      await page.locator('#issued-code').waitFor();
+      assert.equal(await page.locator('#issued-code').inputValue(),waiver);
+      await page.locator('#signout').click();
+      assert.equal(await page.locator('#issued-code').inputValue(),'');
+      reviewer=false;state=null;stored=false;
+      await page.goto(url);
+      await page.locator('#login-email').fill('test@example.invalid');
+      await page.locator('#login-password').fill('Fixture-password-123');
+      await page.locator('#password-form button[type=submit]').click();
+      await page.locator('#display-name').fill('طالب إعفاء');
+      await page.locator('#english-level').selectOption('a1');
+      await page.locator('#goal').selectOption('study');
+      await page.locator('#agree').check();
+      await page.locator('#apply-form button').click();
+      await page.locator('#waiver-code').fill(waiver);
+      await page.locator('#waiver-form button').click();
+      await page.waitForFunction(()=>document.querySelector('#result').textContent.includes('إعفاء كامل'));
+      assert.equal(await page.locator('#accepted-link').isVisible(),true);
+      assert.equal(await page.locator('#payment').isVisible(),false);
+      assert.equal(stored,false);
+      assert.equal(waived,true);
       await page.close();
       console.log('passed at '+width+'px');
     }
