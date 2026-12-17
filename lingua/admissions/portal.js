@@ -156,26 +156,83 @@
     if (role?.length) note('تم تأكيد بريدك. يمكنك فتح لوحة المدير من قائمة الروابط.');
   }
   const goal = g => goals[g] || 'غير محدد';
+  // The reviewer registry is read-only except for decisions on pending requests.
+  const registryViews={pending:'طلبات قيد المراجعة',approved:'الطلاب المقبولون',declined:'الطلبات غير المقبولة',archive:'أرشيف الطلبات والقرارات',finance:'السجل المالي'};
+  const registryPageSize=50;
+  let registryView='pending',registryPage=0,registryRequest=0;
+  function registryControls(){
+    if($('registry-controls'))return;
+    $('review-title').textContent='لوحة مدير المعهد — سجل الطلاب والطلبات';
+    const root=document.createElement('section');root.id='registry-controls';
+    const heading=document.createElement('h3');heading.textContent='إدارة الطلبات والطلاب';
+    const nav=document.createElement('div');nav.className='actions';nav.setAttribute('aria-label','أقسام سجل الطلبات');
+    for(const [key,label] of Object.entries(registryViews)){
+      const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.dataset.registryView=key;
+      b.onclick=()=>{if(busy)return;registryView=key;registryPage=0;queue();};nav.append(b);
+    }
+    const help=document.createElement('p');help.className='note';help.textContent='تظل الطلبات وإشعارات الدفع مرتبطة بالطالب بعد القرار. المبالغ المعروضة هي رسوم الطلب المسجلة وليست كشفًا مصرفيًا.';
+    const pages=document.createElement('div');pages.className='actions';
+    const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');
+    prev.type=next.type='button';prev.className=next.className='btn';prev.textContent='السابق';next.textContent='التالي';
+    prev.id='registry-prev';next.id='registry-next';count.id='registry-page';count.setAttribute('aria-live','polite');
+    prev.onclick=()=>{if(!busy&&registryPage>0){registryPage--;queue();}};
+    next.onclick=()=>{if(!busy&&!next.disabled){registryPage++;queue();}};
+    prev.disabled=next.disabled=true;pages.append(prev,count,next);root.append(heading,nav,help,pages);
+    $('review-status').before(root);
+  }
+  function registryDate(value){
+    if(!value)return 'غير مسجل';
+    const date=new Date(value);return Number.isFinite(date.getTime())?date.toLocaleString('ar'):'غير مسجل';
+  }
   async function queue() {
-    const q=$('queue'); q.replaceChildren();set('review-status','جارٍ تحميل الطلبات…');
+    if(!session?.access_token||$('review').hidden)return;
+    registryControls();
+    const request=++registryRequest, view=registryView,page=registryPage,user=session.user.id;
+    const current=()=>request===registryRequest&&session?.user?.id===user&&!$('review').hidden;
+    const q=$('queue');q.replaceChildren();set('review-status','جارٍ تحميل الطلبات…');
+    for(const b of $('registry-controls').querySelectorAll('[data-registry-view]')){
+      const active=b.dataset.registryView===view;b.setAttribute('aria-pressed',String(active));b.classList.toggle('primary',active);
+    }
+    $('registry-prev').disabled=$('registry-next').disabled=true;
+    set('registry-page','الصفحة '+(page+1));
     try {
-      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,english_level,goal,status,fee_amount,currency,payment_method,submitted_at,waiver_percent&status=eq.pending&order=submitted_at.asc&limit=50');
-      set('review-status',rows.length?'هذه أقدم الطلبات المعلّقة، بحدّ أقصى 50 طلبًا.':'لا توجد طلبات معلّقة.');
-      for (const row of rows) {
+      const filter=['pending','approved','declined'].includes(view)?'eq.'+view:'in.(pending,approved,declined)';
+      const order=view==='pending'?'submitted_at.asc.nullslast,user_id.asc':'submitted_at.desc.nullslast,user_id.asc';
+      const rows=await get('lingua_admissions_applications','?select=user_id,display_name,english_level,goal,status,fee_amount,currency,payment_method,submitted_at,decided_at,waiver_percent&status='+filter+'&order='+order+'&limit='+(registryPageSize+1)+'&offset='+(page*registryPageSize));
+      if(!current())return;
+      if(!Array.isArray(rows))throw new Error('Invalid registry response');
+      $('registry-prev').disabled=page===0;$('registry-next').disabled=rows.length<=registryPageSize;
+      const shown=rows.slice(0,registryPageSize);
+      set('review-status',shown.length?registryViews[view]+' — '+shown.length+' سجلًا في هذه الصفحة.':view==='pending'?'لا توجد طلبات معلّقة.':'لا توجد سجلات في هذا القسم.');
+      for (const row of shown) {
         const li=document.createElement('li'), title=document.createElement('strong'), tools=document.createElement('div');
-        title.textContent=row.display_name;tools.className='actions';
-        li.append(title,document.createTextNode(' · '+goal(row.goal)+' · المستوى: '+(levels[row.english_level]||'غير محدد')+' · '+row.fee_amount+' '+row.currency+' · '+row.payment_method+(row.waiver_percent?' · إعفاء '+row.waiver_percent+'%':'')),tools);
-        const receipt=document.createElement('button');receipt.className='btn';receipt.type='button';receipt.textContent='تنزيل إشعار الدفع';
-        receipt.onclick=async()=>{
-          try{
-            const blob=await api(receiptPath(row.user_id),{blob:true},session.access_token);
-            const u=URL.createObjectURL(blob), a=document.createElement('a');
-            const ext={'image/png':'png','image/jpeg':'jpg','application/pdf':'pdf'}[blob.type]||'bin';
-            a.href=u;a.download='lingua-receipt.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
-          }catch(e){set('review-status',rpcFailure(e,'تعذّر فتح الإشعار.'));}
-        };
-        tools.append(receipt);
-        for (const [label,value] of [['قبول','approved'],['عدم قبول','declined']]) {
+        title.textContent=row.display_name||'اسم غير مسجل';tools.className='actions';
+        const status=row.status||view, statusLabel={pending:'قيد المراجعة',approved:'مقبول',declined:'غير مقبول'}[status]||'غير محدد';
+        const waived=Number(row.waiver_percent)===100;
+        const fee=row.fee_amount==null?'غير مسجلة':row.fee_amount+' '+(row.currency||'');
+        const details=document.createElement('p');details.textContent='الحالة: '+statusLabel+' · '+goal(row.goal)+' · المستوى: '+(levels[row.english_level]||'غير محدد')+' · الرسوم: '+fee+' · طريقة الدفع: '+(row.payment_method||'غير مسجلة')+(row.waiver_percent?' · إعفاء '+row.waiver_percent+'%':'');
+        const dates=document.createElement('p');dates.className='note';dates.textContent='تقديم الطلب: '+registryDate(row.submitted_at)+' · القرار: '+registryDate(row.decided_at);
+        li.append(title,details,dates,tools);
+        if(waived){
+          const noReceipt=document.createElement('span');noReceipt.className='note';noReceipt.textContent='إعفاء كامل — لا يلزم إشعار دفع';tools.append(noReceipt);
+        }else{
+          const receipt=document.createElement('button');receipt.className='btn';receipt.type='button';receipt.textContent='تنزيل إشعار الدفع';
+          const receiptStatus=document.createElement('span');receiptStatus.className='note';receiptStatus.setAttribute('role','status');
+          receipt.onclick=async()=>{
+            receipt.disabled=true;
+            try{
+              const blob=await api(receiptPath(row.user_id),{blob:true},session.access_token);
+              if(!current())return;
+              const u=URL.createObjectURL(blob), a=document.createElement('a');
+              const ext={'image/png':'png','image/jpeg':'jpg','application/pdf':'pdf'}[blob.type]||'bin';
+              a.href=u;a.download='lingua-receipt-'+row.user_id+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);
+              receiptStatus.textContent='تم طلب تنزيل الإشعار.';
+            }catch(e){if(current())receiptStatus.textContent=rpcFailure(e,'تعذّر فتح الإشعار؛ قد لا يكون مرفقًا.');}
+            finally{receipt.disabled=false;}
+          };
+          tools.append(receipt,receiptStatus);
+        }
+        if(status==='pending'&&view==='pending')for (const [label,value] of [['قبول','approved'],['عدم قبول','declined']]) {
           const b=document.createElement('button'); b.type='button';b.className='btn';b.textContent=label;
           b.addEventListener('click',async()=>{
             if (busy || !window.confirm('تأكيد القرار: '+label+'؟')) return;
@@ -184,6 +241,11 @@
               const result=await api('/rest/v1/lingua_admissions_applications?user_id=eq.'+encodeURIComponent(row.user_id)+'&status=eq.pending',{method:'PATCH',body:{status:value},returnRows:true},session.access_token);
               await queue();
               if(result?.length!==1)set('review-status','لم يتغير الطلب. قد يكون عولج مسبقًا.');
+              else{
+                const message=value==='approved'?'تم حفظ القبول. تجد بيانات الطالب وإشعار الدفع في الطلاب المقبولون والأرشيف.':'تم حفظ القرار. تجد الطلب في الطلبات غير المقبولة والأرشيف.';
+                set('review-status',$('review-status').textContent+' '+message);
+                window.NABD_ACADEMIC?.admin({get});window.NABD_PLACEMENT?.admin({get});
+              }
             } catch(e) {set('review-status',rpcFailure(e,'تعذّر حفظ القرار. حاول مرة أخرى.'));}
             finally {busy=false;}
           });
@@ -191,7 +253,7 @@
         }
         q.append(li);
       }
-    } catch(e) {set('review-status',rpcFailure(e,'تعذّر تحميل الطلبات.'));}
+    } catch(e) {if(current())set('review-status',rpcFailure(e,'تعذّر تحميل الطلبات.'));}
   }
   $('first-login').onclick=()=>{
     $('email').value=$('login-email').value.trim();$('otp-remember').checked=$('remember').checked;
@@ -336,7 +398,7 @@
   $('signout').onclick=locked($('profile'),async()=>{
     const token=session?.access_token;
     session=null;forget();deadline=0;$('password-form').reset();$('setup-password').reset();$('apply-form').reset();$('email-form').reset();$('otp').value='';
-    $('queue').replaceChildren();set('identity','');$('issue-waiver').reset();$('waiver-form').reset();$('issued-code').value='';show('generated-waiver',false);set('waiver-status','');
+    registryRequest++;registryView='pending';registryPage=0;$('queue').replaceChildren();set('identity','');$('issue-waiver').reset();$('waiver-form').reset();$('issued-code').value='';show('generated-waiver',false);set('waiver-status','');
     loginScreen('تم تسجيل الخروج من هذه الصفحة.');
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
