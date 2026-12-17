@@ -9,7 +9,7 @@
   const closed = 'التسجيل غير مفتوح حاليًا. يمكنك متابعة الدروس العامة دون حساب.';
   const sections = ['password-form','email-form','otp-form','setup-password','profile','review'];
   const showOnly = id => sections.forEach(x => show(x,x===id));
-  const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. راجع سياسة الاسترداد الموضّحة أدناه.' };
+  const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. يحق لك استرداد كامل رسوم التسجيل بعد التحقق من التحويل.' };
   const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
   const levels={pre_a1:'مبتدئ تمامًا',a1:'A1 · مبتدئ',a2:'A2 · أساسي',b1:'B1 · متوسط',b2:'B2 · فوق المتوسط',c1:'C1 · متقدم',c2:'C2 · إتقان',unsure:'غير متأكد'};
   let session = null, email = '', admissions = null, busy = false;
@@ -126,6 +126,7 @@
     }
     show('application-result',!!state&&state!=='draft');
     set('result',situation[state]||'');
+    show('refund-contact',state==='declined');
     show('accepted-link',state==='approved');
     const terms=termsURL();
     show('apply-form',!state && !!terms);
@@ -137,7 +138,7 @@
     $('methods').replaceChildren();
     if(state){
       set('pay-title',state==='draft'?'الدفع وإرسال الطلب':'بيانات الرسوم');
-      set('fee',application.currency ? 'رسوم الطلب: '+application.fee_amount+' '+application.currency : 'الرسوم: '+application.fee_ils+' شيكل أو '+application.fee_usd+' دولار. لا تدفع المبلغين.');
+      set('fee',application.currency ? 'رسوم الطلب: '+application.fee_amount+' '+application.currency : 'الرسوم: '+application.fee_ils+' شيكل أو '+application.fee_usd+' USDT عند توفر الوسيلة. لا تدفع المبلغين.');
       set('refund','سياسة الاسترداد: '+application.refund_policy);
       if(state==='draft')await renderPayment(application);
     }
