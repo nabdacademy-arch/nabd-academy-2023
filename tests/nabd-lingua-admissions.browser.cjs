@@ -81,7 +81,7 @@ const server=http.createServer((req,res)=>{
       await page.locator('#agree').check();
       await page.locator('#apply-form button').click();
       await page.locator('#method').selectOption('jawwal');
-      assert.match(await page.locator('#fee').innerText(),/50 شيكل أو 17 دولار/);
+      assert.match(await page.locator('#fee').innerText(),/50 شيكل أو 17 USDT/);
       assert.match(await page.locator('#refund').innerText(),/استرداد كامل/);
       await page.locator('#receipt').setInputFiles({name:'receipt.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nfixture')});
       await page.locator('#payment-form button').click();
