@@ -27,7 +27,7 @@ const server=http.createServer((req,res)=>{
       await page.goto(url);
       assert.equal(await page.locator('#lecture-library').isVisible(),true);
       assert.equal(await page.locator('#lecture-frame iframe').count(),0);
-      assert.equal(await page.locator('#lecture-catalog .lecture-card').count(),16);
+      assert.equal(await page.locator('#lecture-catalog .lecture-card').count(),23);
       await page.locator('#lecture-level').selectOption('A1');
       await page.locator('#lecture-catalog .lecture-card').first().getByRole('button',{name:'مشاهدة المحاضرة'}).click();
       await page.locator('#lecture-frame iframe').waitFor();
@@ -36,6 +36,8 @@ const server=http.createServer((req,res)=>{
       assert.match(frameSrc,/autoplay=1/);
       assert.match(frameSrc,/list=PLQzPhdgPsfyf-eUeKWm37zwqbKEPAteuB/);
       await page.locator('#lecture-episodes-panel').waitFor();
+      assert.match(await page.locator('#lecture-inventory').innerText(),/23 معرّف فيديو فريد/);
+      assert.match(await page.locator('#lecture-inventory').innerText(),/1\/5/);
       await page.locator('#lecture-episodes').selectOption('1');
       await page.locator('#lecture-episode-play').click();
       assert.equal(await page.evaluate(()=>window.mockEpisode),1);
