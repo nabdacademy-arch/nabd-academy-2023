@@ -7,19 +7,74 @@
   const show = (id, enabled) => { $(id).hidden = !enabled; };
   const note = x => set('notice', x);
   const closed = 'التسجيل غير مفتوح حاليًا. يمكنك متابعة الدروس العامة دون حساب.';
-  const sections = ['email-form','otp-form','profile','review'];
+  const sections = ['password-form','email-form','otp-form','setup-password','profile','review'];
   const showOnly = id => sections.forEach(x => show(x,x===id));
   const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. راجع سياسة الاسترداد الموضّحة أدناه.' };
   const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
   const levels={pre_a1:'مبتدئ تمامًا',a1:'A1 · مبتدئ',a2:'A2 · أساسي',b1:'B1 · متوسط',b2:'B2 · فوق المتوسط',c1:'C1 · متقدم',c2:'C2 · إتقان',unsure:'غير متأكد'};
   let session = null, email = '', admissions = null, busy = false;
   const own = mem => mem && typeof mem.id === 'string' && /^[0-9a-f-]{36}$/i.test(mem.id) && mem.email_confirmed_at;
+  const storageKey='nabd-lingua-auth-v2-'+(directorMode?'director':'student');
+  const maxRemember=(directorMode?12:168)*60*60*1000;
+  let remember=false, deadline=0, refreshPromise=null;
+  function forget(){
+    for(const name of ['localStorage','sessionStorage'])try{window[name].removeItem(storageKey);}catch{}
+  }
+  function saved(){
+    for(const name of ['sessionStorage','localStorage'])try{
+      const raw=window[name].getItem(storageKey);if(!raw)continue;
+      const x=JSON.parse(raw);
+      if(typeof x.refresh_token==='string' && x.refresh_token && Number.isFinite(x.deadline) && x.deadline>Date.now())return {...x,remember:name==='localStorage'};
+      window[name].removeItem(storageKey);
+    }catch{}
+    return null;
+  }
+  function persist(){
+    if(!session?.refresh_token || deadline<=Date.now())return;
+    try{
+      window[remember?'localStorage':'sessionStorage'].setItem(storageKey,JSON.stringify({refresh_token:session.refresh_token,deadline}));
+    }catch{}
+  }
+  function acceptSession(value){
+    if(!value?.access_token || !own(value.user))throw new Error('Unverified session');
+    session={...value,expires_at:value.expires_at||Math.floor(Date.now()/1000)+(value.expires_in||3600)};
+  }
+  function beginSession(value,keep){
+    acceptSession(value);remember=keep;deadline=Date.now()+(keep?maxRemember:12*60*60*1000);forget();persist();
+  }
+  async function refreshSession(restore=false){
+    if(refreshPromise)return refreshPromise;
+    const run=async()=>{
+      const stored=saved();
+      const token=stored?.refresh_token||session?.refresh_token;
+      if(!token || (restore&&!stored) || (stored?.deadline||deadline)<=Date.now())throw new Error('Session expired');
+      if(stored){remember=stored.remember;deadline=stored.deadline;}
+      const value=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:token}});
+      acceptSession(value);persist();return session.access_token;
+    };
+    refreshPromise=(async()=>{
+      try{return navigator.locks?await navigator.locks.request(storageKey,run):await run();}
+      catch(e){if(e.status===400||e.status===401||e.status===403){forget();session=null;}throw e;}
+      finally{refreshPromise=null;}
+    })();
+    return refreshPromise;
+  }
+  async function validToken(){
+    if(!session || (deadline&&deadline<=Date.now())){forget();session=null;throw new Error('Session expired');}
+    if(session.expires_at*1000<Date.now()+60000)return refreshSession();
+    return session.access_token;
+  }
+  function loginScreen(message){
+    showOnly('password-form');show('new-row',!directorMode && !!termsURL());
+    note(message|| (directorMode?'الدخول مخصص لحساب المراجع المخوّل فقط.':termsURL()?'سجّل الدخول أو أنشئ حسابًا مستقلًا لأول مرة.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول.'));
+  }
   function rpcFailure(e, fallback) {
     if (e.status === 429) return 'طلبات كثيرة. حاول بعد قليل.';
     if (e.status === 401 || (e.status === 403 && session)) return 'تعذّر التحقق من الجلسة أو الصلاحية. حاول تسجيل الدخول من جديد.';
     return fallback;
   }
   async function api(path, options = {}, token = '') {
+    if(token && !path.startsWith('/auth/v1/'))token=await validToken();
     const headers = {apikey:config.key,Accept:'application/json'};
     if (options.body) headers['Content-Type']='application/json';
     if (options.file) { headers['Content-Type']=options.file.type;headers['x-upsert']='false'; }
@@ -126,6 +181,21 @@
       }
     } catch(e) {set('review-status',rpcFailure(e,'تعذّر تحميل الطلبات.'));}
   }
+  $('first-login').onclick=()=>{
+    $('email').value=$('login-email').value.trim();$('otp-remember').checked=$('remember').checked;
+    $('login-password').value='';showOnly('email-form');show('new-row',!directorMode&&!!termsURL());
+    note('أدخل بريدك لتأكيده ثم إنشاء كلمة مرور أو استعادتها.');$('email').focus();
+  };
+  $('back-password').onclick=()=>{ $('login-email').value=$('email').value;loginScreen(); };
+  $('password-form').addEventListener('submit',locked($('password-form'),async()=>{
+    const password=$('login-password').value;
+    try{
+      const value=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('login-email').value.trim(),password}});
+      beginSession(value,$('remember').checked);
+      await readProfile();
+    }catch(e){session=null;forget();loginScreen(rpcFailure(e,'تعذّر تسجيل الدخول. تحقق من بياناتك أو استخدم أول دخول / نسيت كلمة المرور.'));}
+    finally{$('login-password').value='';}
+  }));
   $('email-form').addEventListener('submit',locked($('email-form'),async()=>{
     email=$('email').value.trim();
     const create=!directorMode && $('new-account').checked && !!termsURL();
@@ -138,10 +208,26 @@
     try{
       const verified=await api('/auth/v1/verify',{method:'POST',body:{type:'email',email,token:$('otp').value.trim()}});
       if (!verified?.access_token || !own(verified.user)) throw new Error('Email not verified');
-      session=verified;$('otp').value='';
-      await readProfile();
+      acceptSession(verified);deadline=0;$('otp').value='';
+      showOnly('setup-password');note('تم تأكيد البريد. اختر كلمة مرور جديدة للمعهد.');$('new-password').focus();
     }catch(e){session=null;note(rpcFailure(e,'لم ينجح الدخول. تحقق من الرمز أو اطلب رمزًا جديدًا.')); }
   }));
+  $('setup-password').addEventListener('submit',locked($('setup-password'),async()=>{
+    const password=$('new-password').value;
+    if(password!==$('repeat-password').value || password.length<12 || new TextEncoder().encode(password).length>72){note('كلمتا المرور يجب أن تتطابقا، وأن تكون الكلمة 12 حرفًا على الأقل وبحد أقصى 72 بايت.');return;}
+    if(!session?.access_token){loginScreen('انتهى التحقق؛ اطلب رمزًا جديدًا.');return;}
+    try{
+      await api('/auth/v1/user',{method:'PUT',body:{password},},session.access_token);
+      const value=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+      beginSession(value,$('otp-remember').checked);
+      await readProfile();
+    }catch(e){note(rpcFailure(e,'تعذّر حفظ كلمة المرور أو الدخول بها. حاول مرة أخرى أو اطلب رمزًا جديدًا.'));}
+    finally{$('setup-password').reset();}
+  }));
+  $('cancel-setup').onclick=locked($('setup-password'),async()=>{
+    const token=session?.access_token;session=null;forget();$('setup-password').reset();loginScreen();
+    if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
+  });
   $('apply-form').addEventListener('submit',locked($('apply-form'),async()=>{
     const givenVersion=admissions?.terms_version;
     try {
@@ -210,9 +296,9 @@
   $('refresh').onclick=()=>{if(!busy)queue();};
   $('signout').onclick=locked($('profile'),async()=>{
     const token=session?.access_token;
-    session=null;$('apply-form').reset();$('email-form').reset();$('otp').value='';
+    session=null;forget();deadline=0;$('password-form').reset();$('setup-password').reset();$('apply-form').reset();$('email-form').reset();$('otp').value='';
     $('queue').replaceChildren();set('identity','');
-    showOnly('email-form');show('new-row',!directorMode && !!termsURL());note('تم تسجيل الخروج من هذه الصفحة.');
+    loginScreen('تم تسجيل الخروج من هذه الصفحة.');
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
   async function init() {
@@ -220,10 +306,12 @@
     if(!config?.enabled){note(closed);return;}
     try {
       await readSettings();
-      showOnly('email-form');
-      show('new-row',!directorMode && !!termsURL());
-      if(directorMode){note('الدخول مخصص لحساب المراجع المخوّل فقط.');return;}
-      note(termsURL()?'يمكنك طلب رمز دخول لحساب المعهد أو إنشاء حساب جديد.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول.');
+      set('remember-note',directorMode?'على جهازك الخاص فقط؛ التذكر لمدة تصل إلى 12 ساعة.':'على جهازك الخاص فقط؛ التذكر لمدة تصل إلى 7 أيام.');
+      if(saved()){
+        try{await refreshSession(true);await readProfile();return;}
+        catch{session=null;loginScreen('تعذّر استعادة الجلسة. سجّل الدخول مجددًا.');return;}
+      }
+      loginScreen();
     } catch { note('تعذّر الاتصال ببوابة القبول. حاول لاحقًا.'); }
   }
   init();
