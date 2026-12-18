@@ -1,0 +1,28 @@
+name: NABD imaging catalog quality gate
+on:
+  push:
+    branches: [nabd-radiology-learning-hub]
+    paths:
+      - 'scripts/build_nabd_imaging_catalog.py'
+      - '.github/workflows/nabd-imaging-catalog.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and validate source catalog
+        run: python scripts/build_nabd_imaging_catalog.py
+      - name: Upload catalog for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nabd-imaging-catalog
+          path: assets/data/nabd-imaging-catalog.json
+          if-no-files-found: warn
