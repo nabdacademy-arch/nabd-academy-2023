@@ -9,7 +9,7 @@ import time
 import urllib.parse
 import urllib.request
 import urllib.error
-from concurrent.futures import ThreadPoolExecutor
+SEEDS = [["X-ray","chest","X-rays of the chest"],["X-ray","bone","X-rays of the hands"],["MRI","brain","MRI brain images"],["CT","neck","Computed tomography of paranasal sinuses"],["Ultrasound","renal","Ultrasound images of kidneys"],["Ultrasound","breast","Ultrasound images of breast"],["Ultrasound","neck","Ultrasound images of the thyroid gland"],["CT","abdomen","CT images of a normal abdomen and pelvis"],["CT","heart","Computed tomography images of the heart"],["CT","spine","Computed tomography images of the spine"],["Ultrasound","pelvis","Ultrasound images of uterus"],["Ultrasound","liver","Ultrasound images of livers"],["MRI","bone","Magnetic resonance imaging of the knee"],["X-ray","pelvis","X-rays of the male pelvis"],["X-ray","pelvis","X-rays of the female pelvis"],["X-ray","bone","X-rays of the feet"],["CT","chest","Computed tomography images of the thorax"],["CT","brain","CT images of brain"],["Ultrasound","liver","Ultrasound images of gallbladder"],["Ultrasound","heart","Echocardiography"],["CT","bone","CT images of the lower extremities"],["MRI","brain","Magnetic resonance imaging of the brain"],["CT","neck","Computed tomography images of the neck"],["X-ray","chest","X-rays of normal chest"]]
 
 TARGET=1200
 REGIONS={
@@ -31,7 +31,7 @@ MODES={
 "Ultrasound":["Medical ultrasound by body part or organ","Ultrasound images of human diseases and disorders"],
 "PET":["PET images","PET-CT images"],
 "Scintigraphy":["Scintigraphy images","Scintigraphy images of diseases and disorders"]}
-BAD=re.compile(r"\b(logo|icon|diagram|schematic|machine|scanner|equipment|room|facility|portrait|photograph|poster|certificate|animal|dog|cat|mouse|rat|horse|veterinary|phantom|simulation|synthetic)\b",re.I)
+BAD=re.compile(r"\b(logo|icon|diagram|schematic|machine|scanner|equipment|room|facility|portrait|photograph|poster|certificate|animal|dog|cat|mouse|rat|horse|veterinary|canine|feline|zebrafish|murine|rabbit|macaque|monkey|phantom|simulation|synthetic)\b",re.I)
 LIC=re.compile(r"^(CC BY(?:-SA)?(?:\s|$)|CC0(?:\s|$)|Public domain$)",re.I)
 def plain(s):
     return ' '.join(html.unescape(re.sub('<[^>]*>',' ',str(s or ''))).split())
@@ -53,7 +53,11 @@ def normalize(p,mode,region):
     if not original or not source: return
     return dict(id=str(p['pageid']),sha1=i['sha1'],title=title,mod=mode,region=region,width=w,height=h,url=original,thumb=url(i.get('thumburl'),'upload.wikimedia.org') or original,source=source,license=license,licenseUrl=licurl,artist=artist,credit=val('Credit'))
 def search(query,continuation):
-    params=dict(action='query',format='json',formatversion='2',generator='search',gsrnamespace='6',gsrlimit='50',gsrsearch=query,prop='imageinfo',iiprop='url|size|sha1|mime|extmetadata',iiurlwidth='400',iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist|Credit',maxlag='5')
+    params=dict(action='query',format='json',formatversion='2',prop='imageinfo',iiprop='url|size|sha1|mime|extmetadata',iiurlwidth='400',iiextmetadatafilter='LicenseShortName|LicenseUrl|Artist|Credit',maxlag='5')
+    if query.startswith('Category:'):
+        params.update(generator='categorymembers',gcmtitle=query,gcmtype='file',gcmnamespace='6',gcmlimit='50')
+    else:
+        params.update(generator='search',gsrnamespace='6',gsrlimit='50',gsrsearch=query)
     params.update(continuation)
     req=urllib.request.Request('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(params),headers={'User-Agent':'NABD-Open-Imaging-Atlas/1.0 (https://github.com/nabdacademy-arch/nabd-academy-2023)'})
     for attempt in range(3):
@@ -68,7 +72,13 @@ def search(query,continuation):
     return {}
 def main():
     seen=set();ids=set();records=[];counts=collections.Counter();attempted=0
-    jobs=[(mode,region,'deepcat:"'+cats[group]+'" ('+terms+') filetype:bitmap filewidth:>=720 fileheight:>=720') for group in range(2) for mode,cats in MODES.items() for region,terms in REGIONS.items()]
+    jobs=[(mode,region,'Category:'+cat) for mode,region,cat in SEEDS]
+    # Fallback: simple search terms, no recursive-category or numeric search syntax.
+    synonyms={'X-ray':'radiograph','CT':'CT scan','MRI':'MRI','Ultrasound':'ultrasound','PET':'PET scan','Scintigraphy':'scintigraphy'}
+    for pos in range(3):
+        for region,terms in REGIONS.items():
+            word=terms.split(' OR ')[min(pos,len(terms.split(' OR '))-1)]
+            for mode,term in synonyms.items(): jobs.append((mode,region,term+' '+word+' filetype:bitmap'))
     # Round-robin pages across organ/modalities to avoid one dominant category.
     pending=collections.deque((m,r,q,{},0) for m,r,q in jobs)
     while pending and len(records)<TARGET:
@@ -82,7 +92,7 @@ def main():
             records.append(row);seen.add(row['sha1']);ids.add(row['id']);counts[region]+=1
             if len(records)>=TARGET: break
         if result.get('continue') and counts[region]<180 and round_no<9: pending.append((mode,region,q,result['continue'],round_no+1))
-        print('Indexed',len(records),'scanned',attempted,'region',region,'mode',mode,flush=True);time.sleep(.6)
+        print('Indexed',len(records),'scanned',attempted,'region',region,'mode',mode,'query',q,'returned',len(pages),flush=True);time.sleep(.6)
     destination=pathlib.Path('assets/data/nabd-imaging-catalog.json')
     destination.parent.mkdir(parents=True,exist_ok=True)
     destination.write_text(json.dumps(dict(version=2,source='Wikimedia Commons',status='source metadata screened; independent clinical review pending',target=TARGET,records=records,region_counts=dict(counts),scanned=attempted),ensure_ascii=False,separators=(',',':')),encoding='utf-8')
