@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert/strict"),I=require("./integrity.js");
+test("synthetic provenance",async()=>{const b=await I.synthetic();assert.equal((await I.inspect(b)).ok,true)});
+test("source tamper",async()=>{const b=await I.synthetic();b.sources[0].text+=" altered";assert.equal((await I.inspect(b)).ok,false)});
+test("excerpt tamper",async()=>{const b=await I.synthetic();b.evidence[0].excerpt="invented";assert.equal((await I.inspect(b)).ok,false)});
+test("source identity tamper",async()=>{const b=await I.synthetic();b.sources[0].url="https://example.org/altered";assert.equal((await I.inspect(b)).ok,false)});
+test("duplicate ids rejected",async()=>{const b=await I.synthetic();b.evidence.push(b.evidence[0]);await assert.rejects(I.inspect(b),/Duplicate/)});
+test("invalid reference rejected",async()=>{const b=await I.synthetic();b.review_queue[0].a="missing";assert.equal((await I.inspect(b)).ok,false)});
+test("unicode code point compatibility",async()=>{const b=await I.synthetic(),s=b.sources[0],e=b.evidence[0];s.text="🌍 علم Evidence review";s.characters=Array.from(s.text).length;s.sha256=await I.sha(s.text);e.start=2;e.end=s.characters;e.excerpt=Array.from(s.text).slice(2).join("");e.id="E-"+(await I.sha(s.id+":"+s.sha256+":"+e.start+":"+e.end)).slice(0,16);b.review_queue[0].a=e.id;assert.equal((await I.inspect(b)).ok,true)});
+test("unsafe links rejected",()=>{for(const u of ["javascript:alert(1)","http://example.org","https://127.0.0.1/","https://user@example.org/","https://foo.internal/","https://example.org:81/"])assert.equal(I.safeURL(u),false)});
+test("review export excludes raw sources",async()=>{const b=await I.synthetic(),p=b.review_queue[0],d=new Map([[p.a+"|"+p.b,{status:"needs-expert",note:"Review methods"}]]),out=I.exportReview(b,d);assert.equal(out.decisions.length,1);assert.equal(out.sources,undefined);assert.equal(out.mode,"synthetic");assert.ok(!JSON.stringify(out).includes(b.sources[0].text))});
+test("malformed schema rejected",async()=>{await assert.rejects(I.inspect({schema:"bad"}),/schema/)});
