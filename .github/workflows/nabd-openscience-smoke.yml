@@ -1,0 +1,57 @@
+name: NABD OpenScience Firecrawl smoke test
+on:
+  push:
+    branches:
+      - research/nabd-openscience-intelligence
+    paths:
+      - .github/workflows/nabd-openscience-smoke.yml
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/research/nabd-openscience-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: research/nabd-openscience-intelligence
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact reviewed source
+        run: |
+          test "$(git hash-object nabd.py)" = "4119c91e43ae246d35b1f50bbe49145760b7335d"
+          test "$(git hash-object tests/test_nabd.py)" = "ae9e76e9ebb661b75b229d821f1283538413841c"
+          test "$(git hash-object tests/test_adversarial.py)" = "e0634edb56739262bdc7b5762d03cb19a161a85d"
+          test "$(git hash-object examples/synthetic.json)" = "929366e41ec6430bebb55392c2939b550d377db5"
+      - name: Offline regression tests
+        run: |
+          python3 -m unittest discover -s tests -v
+          python3 nabd.py demo --out "$RUNNER_TEMP/nabd-demo"
+          python3 nabd.py verify "$RUNNER_TEMP/nabd-demo"
+      - name: Bounded live Firecrawl test
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          from nabd import Firecrawl, build, verify
+          key = os.environ.get("FIRECRAWL_API_KEY")
+          if not key:
+              sys.exit("Secret missing or inaccessible.")
+          try:
+              fc = Firecrawl(key, ("who.int", "nih.gov", "plos.org", "europepmc.org"))
+              docs, failures, calls = fc.collect("offline medical education learning retention", 2)
+              bundle = build("offline medical education learning retention", docs, "live", failures, calls)
+              errors = verify(bundle)
+              print(f"API requests: {calls}; eligible sources: {len(bundle['sources'])}; evidence spans: {len(bundle['evidence'])}; rejected hits: {len(failures)}; integrity errors: {len(errors)}")
+              if not bundle["sources"] or not bundle["evidence"] or errors:
+                  sys.exit("Live pipeline not validated; no source material published.")
+              print("PASS: live retrieval and local evidence integrity; no scientific efficacy claim.")
+          except (ValueError, OSError, KeyError, TypeError) as exc:
+              msg = str(exc)
+              if msg.startswith("Firecrawl HTTP ") and msg.split()[2].rstrip(";").isdigit():
+                  print("Firecrawl HTTP status:", msg.split()[2].rstrip(";"))
+              sys.exit("Live test stopped safely; no response body or credential logged.")
+          PY
