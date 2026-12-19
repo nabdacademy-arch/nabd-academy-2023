@@ -8,6 +8,11 @@ const base=process.env.SEI_TEST_URL || "http://127.0.0.1:8768/scientific-evidenc
  const page=await browser.newPage({viewport,acceptDownloads:true});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  const response=await page.goto(base,{waitUntil:"domcontentloaded"});assert.equal(response.status(),200);
+ await page.locator(".reference-hero").evaluate(img=>img.decode());
+ assert.ok(await page.locator(".reference-hero").evaluate(img=>img.naturalWidth>0));
+ assert.equal(await page.locator(".cap").count(),4);
+ assert.equal(await page.locator(".preview-grid>article").count(),4);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.getByRole("link",{name:"Launch Evidence Observatory"}).click();
  await page.waitForFunction(()=>document.querySelector("#ni").textContent==="PASS");
  assert.equal(await page.locator("#ns").textContent(),"3");
