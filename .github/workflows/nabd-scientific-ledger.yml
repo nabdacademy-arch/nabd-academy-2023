@@ -1,0 +1,28 @@
+name: NABD Scientific Evidence Intelligence verification
+on:
+  push:
+    branches:
+      - research/nabd-openscience-intelligence
+    paths:
+      - .github/workflows/nabd-scientific-ledger.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: research/nabd-openscience-intelligence
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Python full regression
+        run: python3 -m unittest discover -s tests -v
+      - name: JavaScript regression
+        run: node --test observatory/integrity.test.js
+      - name: Synthetic versioning and correction lifecycle
+        run: |
+          python3 scientific_demo.py "$RUNNER_TEMP/scientific-ledger"
+          python3 scientific_ledger.py verify "$RUNNER_TEMP/scientific-ledger/ledger.json" --trusted-checkpoint "$RUNNER_TEMP/scientific-ledger/checkpoint.json"
