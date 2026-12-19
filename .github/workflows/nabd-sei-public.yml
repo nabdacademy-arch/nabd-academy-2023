@@ -1,0 +1,27 @@
+name: NABD SEI public browser check
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scientific-evidence/**'
+      - 'tests/nabd-sei-public.cjs'
+      - '.github/workflows/nabd-sei-public.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install browser runner
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Verify desktop and mobile browser workflows
+        run: |
+          python3 -m http.server 8768 --bind 127.0.0.1 > /tmp/nabd-sei-http.log 2>&1 &
+          sleep 2
+          node tests/nabd-sei-public.cjs
