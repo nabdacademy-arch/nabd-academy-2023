@@ -1,0 +1,46 @@
+name: NABD research reproducibility benchmark
+on:
+  push:
+    branches:
+      - research/nabd-openscience-intelligence
+    paths:
+      - .github/workflows/nabd-research-benchmark.yml
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: research/nabd-openscience-intelligence
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - run: node --test observatory/integrity.test.js
+      - name: Comparative synthetic benchmark
+        run: python3 research_benchmark.py "$RUNNER_TEMP/benchmark.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nabd-synthetic-benchmark
+          path: ${{ runner.temp }}/benchmark.json
+          retention-days: 30
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: research/nabd-openscience-intelligence
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Public correction metadata pilot
+        run: python3 crossref_pilot.py "$RUNNER_TEMP/crossref-pilot.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nabd-crossref-metadata-pilot
+          path: ${{ runner.temp }}/crossref-pilot.json
+          retention-days: 30
