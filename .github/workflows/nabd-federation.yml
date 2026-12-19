@@ -1,0 +1,26 @@
+name: NABD federation cryptographic verification
+on:
+  push:
+    branches:
+      - research/nabd-openscience-intelligence
+    paths:
+      - .github/workflows/nabd-federation.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: research/nabd-openscience-intelligence
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Cryptographic runtime
+        run: openssl version
+      - name: Python regression and real Ed25519 tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Browser integrity regression
+        run: node --test observatory/integrity.test.js
