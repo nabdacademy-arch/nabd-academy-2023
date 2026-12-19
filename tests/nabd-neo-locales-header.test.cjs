@@ -31,7 +31,7 @@ test("the ten locale files actually translate every original homepage phrase",()
  assert.ok(sourceMatch,"source text manifest missing");
  const manifest=JSON.parse(sourceMatch[1]);
  assert.deepEqual([...manifest].sort(),[...sources].sort(),"translation source manifest must cover exactly the homepage phrases, independent of their layout order");
- assert.equal(manifest.length,149);
+ assert.equal(manifest.length,150);
  for(const lang of locales){
   const file=JSON.parse(read("assets/i18n/neo-home/"+lang+".json"));
   assert.equal(file.lang,lang);
@@ -52,10 +52,12 @@ test("language support is self-hosted, no personal content is sent to external t
 test("responsive header uses earlier breakpoint and does not change other page components",()=>{
  const css=read("assets/css/nabd-neo-mobile-languages.css");
  assert.match(page,/href="assets\/css\/nabd-neo-mobile-languages\.css\?v=1"/);
- assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=6"/);
+ assert.match(page,/src="assets\/js\/nabd-neo-locale-data\.js\?v=7"/);
  assert.match(css,/@media\(max-width:1240px\)/);
  assert.match(css,/\.neo-site \.neo-nav\.neo-open/);
  assert.match(css,/\.neo-site \.neo-lang-menu:not\(\[hidden\]\)/);
  assert.match(css,/\.neo-site \.neo-brand/);
  assert.doesNotMatch(css,/neo-portrait|neo-programs|neo-hero-grid|neo-initiatives/);
 });
+
+test("owner-authorized independent SEI link is present and translated",()=>{assert.match(neo,/id="nabd-sei-home-entry" href="scientific-evidence\//);assert.ok(fs.existsSync(path.join(root,"scientific-evidence/index.html")));});

@@ -94,6 +94,9 @@ const base=process.env.NABD_TEST_URL||"http://127.0.0.1:8123/";
    if([320,390,1440].includes(width)){
     assert.equal(await page.locator("#neo-home-more").evaluate(el=>el.open),false,"Secondary services are collapsed by default");
     assert.equal(await page.locator(".ed-main .neo-hero-buttons a").count(),2,"Two primary hero actions");
+    assert.equal(await page.locator("#nabd-sei-home-entry").count(),1,"Independent SEI entry");
+    assert.equal(await page.locator("#nabd-sei-home-entry").getAttribute("href"),"scientific-evidence/");
+    assert.ok(await page.locator("#nabd-sei-home-entry").isVisible());
     assert.equal(await page.locator(".nabd-medical-dashboard .nabd-leadership").count(),0,"Founder portrait is not in the primary academic directory");
     await page.locator('#neo-home-more > summary').click();
     await page.locator("#neo-home-more .nabd-leadership").waitFor({state:"visible"});
