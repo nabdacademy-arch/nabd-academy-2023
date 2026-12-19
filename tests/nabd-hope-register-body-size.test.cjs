@@ -115,3 +115,14 @@ test('multilingual UTF-8 remains intact when network chunks split inside code po
   assert.ok(chunks.length > payload.length, 'fixture must include multi-byte UTF-8 characters');
   assert.equal(await readLimitedText(streamFrom(chunks), null, 12000), payload);
 });
+
+test('unsafe integer Content-Length values are rejected before reading the stream', async () => {
+  const { readLimitedText } = await helperPromise;
+  let touched = false;
+  const body = { getReader() { touched = true; throw new Error('must not read'); } };
+  await assert.rejects(
+    readLimitedText(body, '9007199254740992', 12000),
+    RangeError
+  );
+  assert.equal(touched, false);
+});
