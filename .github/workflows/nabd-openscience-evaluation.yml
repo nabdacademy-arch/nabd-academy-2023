@@ -1,0 +1,63 @@
+name: NABD OpenScience workspace and live evaluation
+on:
+  push:
+    branches:
+      - research/nabd-openscience-intelligence
+    paths:
+      - .github/workflows/nabd-openscience-evaluation.yml
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    if: github.run_attempt == 1 && github.ref == 'refs/heads/research/nabd-openscience-intelligence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        working-directory: research/nabd-openscience-intelligence
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Local regression and browser HTTP tests
+        run: |
+          test "$(git hash-object nabd.py)" = "4119c91e43ae246d35b1f50bbe49145760b7335d"
+          python3 -m unittest discover -s tests -v
+          python3 nabd.py demo --out "$RUNNER_TEMP/nabd-demo"
+          python3 nabd.py verify "$RUNNER_TEMP/nabd-demo"
+      - name: Two-query bounded engineering evaluation
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os, time, sys
+          from nabd import Firecrawl, build, verify
+          key = os.environ.get("FIRECRAWL_API_KEY")
+          if not key:
+              sys.exit("Secret unavailable.")
+          queries = ("offline medical education learning retention", "healthcare information access low resource settings")
+          passed = 0
+          calls_total = 0
+          sources_total = 0
+          spans_total = 0
+          for i, query in enumerate(queries, 1):
+              t = time.monotonic()
+              fc = Firecrawl(key, ("who.int", "nih.gov", "plos.org", "europepmc.org"))
+              try:
+                  docs, failures, calls = fc.collect(query, 2)
+                  b = build(query, docs, "live", failures, calls)
+                  errs = verify(b)
+                  n, m = len(b["sources"]), len(b["evidence"])
+                  ok = bool(n and m and not errs)
+                  passed += ok
+                  sources_total += n
+                  spans_total += m
+                  print(f"Query {i}: requests={calls}, sources={n}, spans={m}, rejected_hits={len(failures)}, integrity_errors={len(errs)}, elapsed_s={time.monotonic()-t:.2f}, pass={ok}")
+              except (ValueError, OSError, KeyError, TypeError, AttributeError):
+                  print(f"Query {i}: stopped safely; no remote text logged")
+              finally:
+                  calls_total += fc.calls
+          print(f"TOTAL queries_passed={passed}/2 requests={calls_total} sources={sources_total} spans={spans_total}")
+          if passed != len(queries):
+              sys.exit("Engineering evaluation incomplete; no scientific validity claim.")
+          PY
