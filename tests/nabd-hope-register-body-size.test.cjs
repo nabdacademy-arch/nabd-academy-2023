@@ -126,3 +126,26 @@ test('unsafe integer Content-Length values are rejected before reading the strea
   );
   assert.equal(touched, false);
 });
+
+
+test('reader cancellation is attempted when a stream yields a non-byte chunk', async () => {
+  const { readLimitedText } = await helperPromise;
+  let cancelled = false;
+  let released = false;
+  const body = {
+    getReader() {
+      return {
+        async read() { return { done: false, value: 'not bytes' }; },
+        async cancel(reason) {
+          cancelled = true;
+          assert.ok(reason instanceof TypeError);
+        },
+        releaseLock() { released = true; }
+      };
+    }
+  };
+
+  await assert.rejects(readLimitedText(body, null, 12000), TypeError);
+  assert.equal(cancelled, true);
+  assert.equal(released, true);
+});
