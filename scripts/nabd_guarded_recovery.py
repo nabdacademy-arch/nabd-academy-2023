@@ -53,12 +53,26 @@ def monitor_identity_issues(item):
 def is_active_owned_monitor(item):
     return not monitor_identity_issues(item)
 
+def monitor_diagnostic_ready(diagnostic):
+    # Treat provider JSON as untrusted: malformed nested shapes must fail closed.
+    if not isinstance(diagnostic, dict):
+        return False
+    startup = diagnostic.get("startup")
+    logs = diagnostic.get("logs")
+    return (
+        diagnostic.get("state") == "offline"
+        and diagnostic.get("installing") is False
+        and isinstance(startup, dict)
+        and startup.get("entryFile") == "nabd_monitor.py"
+        and isinstance(logs, list)
+        and any("NABD_CORTEX_MONITOR_V1_READY" in line
+                for line in logs if isinstance(line, str))
+    )
+
 def monitor_policy(item,first,second):
     return (is_active_owned_monitor(item)
-        and all(d.get("state")=="offline" and d.get("installing") is False
-                and d.get("startup",{}).get("entryFile")=="nabd_monitor.py"
-                and any("NABD_CORTEX_MONITOR_V1_READY" in s for s in d.get("logs",[]) if isinstance(s,str))
-                for d in (first,second)))
+        and monitor_diagnostic_ready(first)
+        and monitor_diagnostic_ready(second))
 def tests():
     now=datetime.now(timezone.utc); sha="a"*40
     failure={"status":"errored","commit":sha,"created_at":(now-timedelta(hours=1)).isoformat()}
@@ -89,6 +103,14 @@ def tests():
     assert not monitor_policy(dict(item,status="expired"),d,d)
     assert not monitor_policy(item,d,dict(d,logs=[]))
     assert not monitor_policy(item,d,dict(d,installing=True))
+    # Malformed or incomplete provider diagnostics must never authorize recovery.
+    for malformed in (None, [], "offline", 1, {"state":"offline"}, 
+                      {"state":"offline","installing":False,"startup":"nabd_monitor.py","logs":["NABD_CORTEX_MONITOR_V1_READY"]},
+                      {"state":"offline","installing":False,"startup":{"entryFile":"nabd_monitor.py"},"logs":"NABD_CORTEX_MONITOR_V1_READY"},
+                      {"state":"offline","installing":False,"startup":{"entryFile":"nabd_monitor.py"},"logs":[None, 7, {}]}):
+        assert not monitor_diagnostic_ready(malformed)
+        assert not monitor_policy(item,malformed,d)
+        assert not monitor_policy(item,d,malformed)
     print("Recovery policy tests passed")
 def pages():
     samples=[probe("/"),probe("/nabd-cortex.html")]
