@@ -41,10 +41,17 @@ def valid_monitor_id(value):
     # Match the safe opaque identifier format used by the provisioning workflow.
     return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]+", value) is not None
 
+def monitor_identity_issues(item):
+    # Emit fixed field names only, never credentials, IDs or provider response values.
+    if not isinstance(item, dict):
+        return ["response_shape"]
+    return [field for field, expected in (("owned", True),
+            ("name", "NABD-CORTEX-MONITOR"), ("status", "active"),
+            ("runtime", "python"))
+            if (item.get(field) is not True if field == "owned" else item.get(field) != expected)]
+
 def is_active_owned_monitor(item):
-    return (isinstance(item, dict) and item.get("owned") is True
-            and item.get("name")=="NABD-CORTEX-MONITOR"
-            and item.get("status")=="active" and item.get("runtime")=="python")
+    return not monitor_identity_issues(item)
 
 def monitor_policy(item,first,second):
     return (is_active_owned_monitor(item)
@@ -69,6 +76,10 @@ def tests():
         assert valid_monitor_id(ident)
     for ident in ("", ".", "..", "../abc", "a/b", "a%2Fb", "a?b", "a#b", "a\n", 123, None):
         assert not valid_monitor_id(ident)
+    assert monitor_identity_issues(None)==["response_shape"]
+    assert monitor_identity_issues(item)==[]
+    assert monitor_identity_issues(dict(item, owned=1))==["owned"]
+    assert monitor_identity_issues(dict(item, status="expired", runtime="node"))==["status","runtime"]
     assert not is_active_owned_monitor(None)
     assert not is_active_owned_monitor(dict(item, name="other"))
     assert not is_active_owned_monitor(dict(item, runtime="node"))
@@ -116,7 +127,8 @@ def monitor():
     if not valid_monitor_id(ident): raise SystemExit("Invalid monitor id")
     path="/deployments/"+ident
     current=api(BH,path,token)
-    if not is_active_owned_monitor(current): raise SystemExit("Monitor identity, ownership, runtime or status not verified; no mutation")
+    issues=monitor_identity_issues(current)
+    if issues: raise SystemExit("Monitor verification failed for: "+", ".join(issues)+"; no mutation")
     first=api(BH,path+"/diagnose",token)
     if first.get("state")=="running":
         print("Monitor running; no change"); return
