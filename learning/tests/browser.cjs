@@ -4,7 +4,10 @@ const {existsSync}=require('node:fs');
 const chromiumPath=existsSync('/usr/bin/chromium')?'/usr/bin/chromium':existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':'/usr/bin/chromium';
 (async()=>{
  const {PACKS}=await import('../zero-core.mjs');const pack=PACKS.learning;const {SYSTEMS}=await import('../knowledge-data.mjs');
- const browser=await chromium.launch({executablePath:chromiumPath,args:['--no-sandbox']});
+ // CI runners are headless and may expose no hardware GPU. Enable Chromium's
+ // software WebGL path so the real renderer is tested instead of timing out
+ // before the atlas controls are exercised.
+ const browser=await chromium.launch({executablePath:chromiumPath,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
  const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});const page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));await page.route('https://**/*',r=>r.abort());

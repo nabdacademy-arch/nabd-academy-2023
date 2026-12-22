@@ -1,5 +1,5 @@
 export const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function safeURL(value){try{const u=new URL(value);return u.protocol==='https:'?u.href:''}catch{return ''}}
+export function safeURL(value){try{if(typeof value!=='string'||/[\u0000-\u001f\u007f]/.test(value))return '';const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
 export function gradePractice(lesson,answers){
  const feedback=lesson.quiz.map(q=>({id:q.id,correct:Number.isInteger(answers[q.id])&&answers[q.id]===q.answer,explanation:q.explanation}));
  return {score:feedback.filter(x=>x.correct).length,total:feedback.length,feedback};
