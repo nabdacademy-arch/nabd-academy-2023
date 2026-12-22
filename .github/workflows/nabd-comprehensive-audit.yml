@@ -117,6 +117,7 @@ jobs:
             tests/update-password.test.cjs
             tests/nabd-hope-donation-gate.test.mjs
             tests/nabd-hope-register-body-size.test.cjs
+            tests/nabd-hope-register-content-type.test.mjs
             tests/nabd-hope-register-contract.test.cjs
             tests/homepage-identity-freeze.test.cjs
             tests/hope-csv-export-safety.test.cjs
