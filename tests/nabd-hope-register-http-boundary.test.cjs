@@ -99,3 +99,19 @@ test('NABD Hope registration rejects preflight requests from foreign origins', a
   assert.deepEqual(await response.json(), { error: 'ORIGIN_FORBIDDEN' });
   assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://nabdacademy-arch.github.io');
 });
+
+test('NABD Hope registration rejects declared oversized bodies at the HTTP handler boundary', async () => {
+  const response = await loadHandler()(new Request('https://local.test/register', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://nabdacademy-arch.github.io',
+      'Content-Type': 'application/json',
+      'Content-Length': '12001'
+    },
+    body: '{}'
+  }));
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: 'INVALID_INPUT' });
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
+});
