@@ -87,5 +87,5 @@ test('NABD Hope HTTP responses retain no-store and MIME-sniffing protections', a
   }));
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
-  assert.match(response.headers.get('Content-Type'), /^application\\/json;\\s*charset=utf-8$/);
+  assert.match(response.headers.get('Content-Type'), /^application\/json;\s*charset=utf-8$/);
 });
