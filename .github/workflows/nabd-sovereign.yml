@@ -1,0 +1,23 @@
+name: NABD SOVEREIGN council agent gateway
+on:
+  pull_request:
+    paths:
+      - 'services/nabd-sovereign/**'
+      - '.github/workflows/nabd-sovereign.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sovereign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check services/nabd-sovereign/server.mjs
+      - run: node --check services/nabd-sovereign/console.js
+      - run: node --test services/nabd-sovereign/*.test.mjs
