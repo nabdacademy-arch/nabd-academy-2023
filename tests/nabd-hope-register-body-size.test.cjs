@@ -149,3 +149,19 @@ test('reader cancellation is attempted when a stream yields a non-byte chunk', a
   assert.equal(cancelled, true);
   assert.equal(released, true);
 });
+
+
+test('invalid byte limits are rejected before acquiring the request stream', async () => {
+  const { readLimitedText } = await helperPromise;
+  for (const limit of [-1, 1.5, Number.MAX_SAFE_INTEGER + 1, NaN]) {
+    let touched = false;
+    const body = {
+      getReader() {
+        touched = true;
+        throw new Error('must not read');
+      }
+    };
+    await assert.rejects(readLimitedText(body, null, limit), TypeError);
+    assert.equal(touched, false);
+  }
+});
