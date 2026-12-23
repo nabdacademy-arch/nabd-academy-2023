@@ -119,6 +119,7 @@ jobs:
             tests/nabd-hope-register-body-size.test.cjs
             tests/nabd-hope-register-content-type.test.mjs
             tests/nabd-hope-register-contract.test.cjs
+            tests/nabd-hope-register-http-boundary.test.cjs
             tests/homepage-identity-freeze.test.cjs
             tests/hope-csv-export-safety.test.cjs
             tests/hope-body-cancel-failure.test.mjs
