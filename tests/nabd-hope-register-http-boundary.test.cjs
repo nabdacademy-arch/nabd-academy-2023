@@ -89,3 +89,13 @@ test('NABD Hope HTTP responses retain no-store and MIME-sniffing protections', a
   assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.match(response.headers.get('Content-Type'), /^application\/json;\s*charset=utf-8$/);
 });
+
+test('NABD Hope registration rejects preflight requests from foreign origins', async () => {
+  const response = await loadHandler()(new Request('https://local.test/register', {
+    method: 'OPTIONS',
+    headers: { Origin: 'https://attacker.example' }
+  }));
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: 'ORIGIN_FORBIDDEN' });
+  assert.equal(response.headers.get('Access-Control-Allow-Origin'), 'https://nabdacademy-arch.github.io');
+});
