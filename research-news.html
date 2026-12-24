@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="assets/css/research-center.css?v=4">
 <link rel="stylesheet" href="assets/css/nabd-institutional-nav.css?v=1">
 <link rel="stylesheet" href="assets/css/nabd-campus-interiors.css?v=1">
+<link rel="stylesheet" href="assets/css/research-radar.css?v=1">
 </head>
 <body class="sch-center ni-public ni-research nabd-research">
 <div class="sch-container">
@@ -15,9 +16,22 @@
 <nav class="sch-header-links"><a href="index.html">الرئيسية</a><a href="nabd-global-research.html">شبكة البحث العلمي</a><a href="research-manager.html">بوابة الباحث</a></nav></header>
 <main>
 <nav class="ni-crumbs" aria-label="مسار الصفحة"><a href="index.html">الرئيسية</a><span aria-hidden="true">‹</span><a href="login-portals.html">بوابات نبض</a><span aria-hidden="true">‹</span><strong>الأبحاث والنشر</strong></nav>
-<div class="sch-hero"><div class="ni-public-copy"><span class="sch-eyebrow">02 / RESEARCH &amp; PUBLICATIONS</span><h1>الأبحاث والنشر</h1><p>مساحة لعرض الأبحاث العلمية التي ينشرها الباحثون المصرّح لهم في أكاديمية نبض، مع ملخصات واضحة وملفات PDF للقراءة.</p><div class="sch-hero-actions"><a class="sch-btn sch-btn--gold" href="#research-papers">تصفح الأبحاث</a><a class="sch-btn sch-btn--muted" href="index.html">العودة للرئيسية</a></div></div><figure class="ni-public-art"><img src="assets/images/nabd-interior-research.webp" width="1050" height="700" alt="" fetchpriority="high" decoding="async"><figcaption>صورة توضيحية</figcaption></figure></div>
+<div class="sch-hero"><div class="ni-public-copy"><span class="sch-eyebrow">02 / RESEARCH &amp; PUBLICATIONS</span><h1>الأبحاث والنشر</h1><p>فرص بحثية دولية ودراسات طبية مختارة، إلى جانب أبحاث الباحثين المصرّح لهم في الأكاديمية وملفاتها الأصلية.</p><div class="sch-hero-actions"><a class="sch-btn sch-btn--gold" href="#research-radar">تصفح رادار الأبحاث</a><a class="sch-btn sch-btn--muted" href="#research-papers">أبحاث الأكاديمية</a><a class="sch-btn sch-btn--muted" href="index.html">العودة للرئيسية</a></div></div><figure class="ni-public-art"><img src="assets/images/nabd-interior-research.webp" width="1050" height="700" alt="" fetchpriority="high" decoding="async"><figcaption>صورة توضيحية</figcaption></figure></div>
+<section id="research-radar" class="rr-section" aria-labelledby="rr-heading" dir="rtl">
+  <div class="rr-heading"><div><span class="sch-eyebrow">NABD RESEARCH RADAR / 01</span><h2 id="rr-heading" class="sch-section-title">رادار نبض للأبحاث</h2><p>فرص بحثية ودراسات خارجية مختارة من مصادرها الرسمية. تحديث يومي آلي مع تاريخ التحقق والرابط الأصلي.</p></div><span class="rr-badge">رصد آلي · AI</span></div>
+  <div class="rr-tabs" role="tablist" aria-label="تبويبات رادار الأبحاث">
+    <button id="rr-tab-opportunity" role="tab" aria-selected="true" aria-controls="rr-panel-opportunity" tabindex="0" type="button">الفرص البحثية</button>
+    <button id="rr-tab-study" role="tab" aria-selected="false" aria-controls="rr-panel-study" tabindex="-1" type="button">أحدث الدراسات الطبية</button>
+  </div>
+  <label class="sch-field" for="rr-search"><span>ابحث في التبويب المختار</span><input type="search" id="rr-search" class="sch-search" placeholder="مثال: تدريب، تمويل، أشعة، صحة عامة" autocomplete="off"></label>
+  <p id="rr-count" role="status" aria-live="polite"></p>
+  <button type="button" id="rr-retry" class="sch-btn sch-btn--muted" hidden>إعادة المحاولة</button>
+  <div id="rr-panel-opportunity" role="tabpanel" aria-labelledby="rr-tab-opportunity" tabindex="0"><div class="rr-cards" id="rr-list-opportunity"><p class="sch-alert">جارٍ تحميل الفرص…</p></div></div>
+  <div id="rr-panel-study" role="tabpanel" aria-labelledby="rr-tab-study" tabindex="0" hidden><div class="rr-cards" id="rr-list-study"><p class="sch-alert">جارٍ تحميل الدراسات…</p></div></div>
+  <aside class="rr-note">المحتوى ملخصات تعليمية آلية لا تمثل أبحاثًا منشورة باسم نبض، ولا تحل محل قراءة البحث أو المشورة الطبية. تحقق من الشروط والرسوم لدى الجهة الرسمية. تُخفى الفرص المنتهية والمحتويات التي لم يُجدّد التحقق منها.</aside>
+</section>
 <section id="research-papers" aria-labelledby="res-news-heading">
-<h2 id="res-news-heading" class="sch-section-title">أحدث البحوث المنشورة</h2>
+<h2 id="res-news-heading" class="sch-section-title">أبحاث الأكاديمية المنشورة يدويًا</h2>
 <p class="sch-subtitle">Research Articles · NABD Academy</p>
 <div class="ni-filters"><label class="sch-field" for="res-search"><span>ابحث بعنوان البحث أو ملخصه أو اسم الباحث</span><input class="sch-search" type="search" id="res-search" placeholder="ابحث هنا…" autocomplete="off"></label><label for="res-order">ترتيب النشر<select id="res-order"><option value="new">الأحدث أولًا</option><option value="old">الأقدم أولًا</option></select></label></div>
 <p id="res-results-count" aria-live="polite"></p><p id="res-public-status" class="sch-alert" role="status" hidden></p>
@@ -30,5 +44,6 @@
 <script src="assets/js/config.js?v=12"></script>
 <script src="assets/js/supabase-client.js?v=12"></script>
 <script src="assets/js/research-center.js?v=5"></script>
+<script defer src="assets/js/research-radar.js?v=1"></script>
 <script defer data-nabd-institutional-nav src="assets/js/nabd-institutional-nav.js?v=1"></script>
 </body></html>
