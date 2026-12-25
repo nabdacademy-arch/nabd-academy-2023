@@ -1,0 +1,22 @@
+name: Page architecture audit
+on:
+  push:
+    paths:
+      - '**/*.html'
+      - 'scripts/audit-page-architecture.cjs'
+      - '.github/workflows/page-architecture-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/audit-page-architecture.cjs > page-architecture-report.json
+      - run: node -e "const r=require('./page-architecture-report.json'); console.log(JSON.stringify({pages:r.pages,affected:r.affected})); for(const p of r.results.filter(x=>x.missing.length)) console.log(p.page, p.missing)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: page-architecture-report
+          path: page-architecture-report.json
