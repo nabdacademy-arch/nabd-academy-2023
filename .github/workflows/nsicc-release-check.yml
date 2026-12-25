@@ -10,8 +10,14 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: node strategy/verify.cjs
       - run: node strategy/verify.cjs --live
+      - name: Install browser test tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nsicc-browser" --no-save --no-package-lock playwright@1.62.1
+          "$RUNNER_TEMP/nsicc-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify responsive bilingual UI and mocked backend
+        run: NODE_PATH="$RUNNER_TEMP/nsicc-browser/node_modules" node strategy/browser-verify.cjs
