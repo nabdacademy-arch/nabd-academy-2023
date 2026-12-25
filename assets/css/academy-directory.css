@@ -66,3 +66,31 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f0d3
  .directory-home{display:inline-flex;align-items:center}
  .directory-brand strong{font-size:.86rem}
 }
+
+/* Directory-only visual enhancement; existing navigation and access unchanged. */
+.directory-hero{margin-top:18px;padding:clamp(28px,5vw,64px);min-height:260px;border:1px solid #507078;border-radius:22px;background:linear-gradient(90deg,rgba(5,24,36,.88),rgba(5,24,36,.68)),url('../images/nabd-interior-campus.webp') center/cover;display:flex;flex-direction:column;justify-content:center}
+.directory-hero h1{color:#fff;text-shadow:0 2px 12px #081e2b}
+.directory-hero p{color:#e4f1f2}
+.directory-item{--accent:#66d9ce;--photo:url('../images/portal-learning-540.webp');position:relative;overflow:hidden;padding:0 18px 18px;gap:10px;border-color:color-mix(in srgb,var(--accent) 42%,#173342);background:linear-gradient(145deg,#163343,#0c2332);min-height:265px;box-shadow:0 8px 22px #0003}
+.directory-item::before{content:"";display:block;height:126px;flex:none;margin:0 -18px 4px;background-image:linear-gradient(0deg,#102b3a44,transparent),var(--photo);background-size:cover;background-position:center;border-bottom:3px solid var(--accent)}
+.directory-item[data-group="opportunities"]{--accent:#f6bd65;--photo:url('../images/nabd-interior-grants.webp')}
+.directory-item[data-group="research"]{--accent:#bba2ff;--photo:url('../images/nabd-interior-research.webp')}
+.directory-item[data-group="initiatives"]{--accent:#68d6a0;--photo:url('../images/nabd-future-campus.png')}
+.directory-item[data-group="management"]{--accent:#ff9c9c;--photo:url('../images/portal-faculty-780.webp')}
+.directory-item[data-group="governance"]{--accent:#80baff;--photo:url('../images/nabd-interior-campus-540.webp')}
+.directory-item[href*="lingua/"]{--photo:url('../images/lingua-centre-640.webp')}
+.directory-item[href*="radiology.html"]{--photo:url('../images/hero-medical.jpg')}
+.directory-item[href*="faculty-portal.html"],.directory-item[href*="lecturers.html"]{--photo:url('../images/portal-faculty-780.webp')}
+.directory-item-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#ffffff12;border:1px solid var(--accent);color:var(--accent);font-size:1.4rem}
+.directory-item-category{color:var(--accent);font-size:.76rem}
+.directory-item-title{font-size:1.08rem}
+.directory-item-desc{font-size:.88rem;color:#d2e2e8}
+.directory-item:hover{border-color:var(--accent);background:#193b4c}
+.directory-filter[data-filter="learning"]{border-color:#66d9ce;color:#9af1e7}
+.directory-filter[data-filter="opportunities"]{border-color:#f6bd65;color:#ffdb9d}
+.directory-filter[data-filter="research"]{border-color:#bba2ff;color:#d9caff}
+.directory-filter[data-filter="initiatives"]{border-color:#68d6a0;color:#a0f0c3}
+.directory-filter[data-filter="management"]{border-color:#ff9c9c;color:#ffc5c5}
+.directory-filter[data-filter="governance"]{border-color:#80baff;color:#b9d9ff}
+.directory-filter.active{color:#08212e;background:#a7e4d2;border-color:#a7e4d2}
+@media(max-width:530px){.directory-hero{min-height:220px;padding:24px 18px}.directory-item{min-height:245px}.directory-item::before{height:140px}.directory-filter{min-height:44px}.directory-grid{gap:16px}}
