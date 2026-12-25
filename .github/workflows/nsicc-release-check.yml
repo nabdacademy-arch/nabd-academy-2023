@@ -1,0 +1,17 @@
+name: NSICC release checks
+on:
+  pull_request:
+    paths:
+      - 'strategy/**'
+      - '.github/workflows/nsicc-release-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node strategy/verify.cjs
+      - run: node strategy/verify.cjs --live
