@@ -1,0 +1,2 @@
+pypdf==5.9.0
+# Optional managed PostgreSQL: install psycopg[binary] separately using a reviewed pinned release.
