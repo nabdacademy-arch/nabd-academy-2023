@@ -31,7 +31,7 @@ test("the ten locale files actually translate every original homepage phrase",()
  assert.ok(sourceMatch,"source text manifest missing");
  const manifest=JSON.parse(sourceMatch[1]);
  assert.deepEqual([...manifest].sort(),[...sources].sort(),"translation source manifest must cover exactly the homepage phrases, independent of their layout order");
- assert.equal(manifest.length,150);
+ assert.equal(manifest.length,152);
  for(const lang of locales){
   const file=JSON.parse(read("assets/i18n/neo-home/"+lang+".json"));
   assert.equal(file.lang,lang);
