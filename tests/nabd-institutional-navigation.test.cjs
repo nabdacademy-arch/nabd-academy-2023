@@ -28,7 +28,7 @@ test("exactly targeted internal pages load the isolated navigation assets",()=>{
 });
 test("the complete directory catalog links to real pages and has unique targets",()=>{
  assert.ok(Array.isArray(catalog));
- assert.equal(catalog.length,41);
+ assert.equal(catalog.length,47);
  const seen=new Set();
  for(const entry of catalog){
   const [page,ar,en,descAr,descEn,group,restricted,essential]=entry;
@@ -64,7 +64,7 @@ test("navigation is privacy-preserving, accessible, and staff access is not impl
 });
 
 test("inner navigation defaults to essential services with full catalog on demand",()=>{
- assert.equal(catalog.filter(e=>e[7]===1).length,8);
+ assert.equal(catalog.filter(e=>e[7]===1).length,10);
  assert.match(nav,/let showAll=false/);
  assert.match(nav,/a\.dataset\.essential=entry\.essential/);
  assert.match(nav,/Boolean\(query\)\|\|showAll\|\|a\.dataset\.essential==="1"/);
