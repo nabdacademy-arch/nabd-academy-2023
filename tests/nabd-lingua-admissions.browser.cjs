@@ -36,16 +36,16 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#academic-campus').isVisible(),false);
       await page.unroute(configPattern);
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); let placement=null; const waiver='NABD-'+ 'A'.repeat(32);
+      let otpCount=0, verifyCount=0, failOTP=false; let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); let placement=null; const waiver='NABD-'+ 'A'.repeat(32);
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type,prefer,x-upsert','access-control-allow-methods':'GET,POST,PATCH,PUT,OPTIONS'};
         if(method==='OPTIONS')return r.fulfill({status:204,headers});
         const send=(x,status=200)=>r.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(x)});
-        if(p.pathname.endsWith('/otp'))return send({});
+        if(p.pathname.endsWith('/otp')){otpCount++;return failOTP?send({},500):send({});}
         const fixture={access_token:'fixture-session',refresh_token:'fixture-refresh',expires_in:3600,user:{id,email:'test@example.invalid',email_confirmed_at:'2026-12-17'}};
-        if(p.pathname.endsWith('/verify'))return send(fixture);
+        if(p.pathname.endsWith('/verify')){verifyCount++;return send(fixture);}
         if(p.pathname.endsWith('/user')&&method==='PUT'){passwordSet=req.postDataJSON().password==='Fixture-password-123';return send(fixture.user);}
         if(p.pathname.endsWith('/token')){
           if(p.searchParams.get('grant_type')==='password')return passwordSet&&req.postDataJSON().password==='Fixture-password-123'?send(fixture):send({},400);
@@ -90,6 +90,29 @@ const server=http.createServer((req,res)=>{
         return send({});
       });
       await page.reload();
+      await page.locator('#direct-password-login').waitFor();
+      assert.match(await page.locator('#direct-password-login').innerText(),/دون رمز تحقق/);
+      await page.locator('#first-login').click();
+      await page.locator('#email').fill('test@example.invalid');
+      await page.locator('#otp-remember').check();
+      failOTP=true;
+      await page.locator('#email-form button[type=submit]').click();
+      await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('لم نتمكن'));
+      await page.locator('#back-password').click();
+      assert.equal(await page.locator('#login-email').inputValue(),'test@example.invalid');
+      assert.equal(await page.locator('#remember').isChecked(),true);
+      assert.equal(verifyCount,0);
+      await page.locator('#login-password').fill('wrong-password');
+      await page.locator('#direct-password-login').click();
+      await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('تعذّر'));
+      assert.equal(await page.locator('#profile').isVisible(),false);
+      failOTP=false;
+      await page.locator('#first-login').click();
+      await page.locator('#email-form button[type=submit]').click();
+      await page.locator('#otp-back-password').click();
+      assert.equal(await page.locator('#login-email').inputValue(),'test@example.invalid');
+      assert.equal(verifyCount,0);
+      assert.equal(await page.locator('#otp-form').isVisible(),false);
       await page.locator('#first-login').click();
       await page.locator('#email').fill('test@example.invalid');
       await page.locator('#otp-remember').check();
@@ -165,10 +188,12 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#issued-code').inputValue(),'');
       reviewer=false;state=null;stored=false;
       await page.goto(url);
+      const beforeDirect=[otpCount,verifyCount];
       await page.locator('#login-email').fill('test@example.invalid');
       await page.locator('#login-password').fill('Fixture-password-123');
-      await page.locator('#password-form button[type=submit]').click();
+      await page.locator('#direct-password-login').click();
       await page.locator('#display-name').fill('طالب إعفاء');
+      assert.deepEqual([otpCount,verifyCount],beforeDirect);
       await page.locator('#english-level').selectOption('a1');
       await page.locator('#goal').selectOption('study');
       await page.locator('#agree').check();
