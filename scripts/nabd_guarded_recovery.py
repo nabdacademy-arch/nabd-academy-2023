@@ -50,6 +50,27 @@ def monitor_identity_issues(item):
             ("runtime", "python"))
             if (item.get(field) is not True if field == "owned" else item.get(field) != expected)]
 
+def resolve_monitor_runtime(item, listed, startup):
+    """Use the documented startup endpoint only for an omitted detail runtime.
+    Never override conflicting values, and corroborate with the listing."""
+    if not isinstance(item, dict) or not isinstance(listed, dict):
+        return item
+    if item.get("runtime") is not None:
+        return item
+    if (listed.get("runtime") == "python"
+            and isinstance(startup, dict)
+            and startup.get("runtime") == "python"
+            and startup.get("entryFile") == "nabd_monitor.py"):
+        return dict(item, runtime="python")
+    return item
+
+def read_monitor_identity(path, token, listed):
+    current = api(BH, path, token)
+    if isinstance(current, dict) and current.get("runtime") is None:
+        startup = api(BH, path + "/startup", token)
+        return resolve_monitor_runtime(current, listed, startup)
+    return current
+
 def is_active_owned_monitor(item):
     return not monitor_identity_issues(item)
 
@@ -86,6 +107,15 @@ def tests():
     item={"owned":True,"name":"NABD-CORTEX-MONITOR","status":"active","runtime":"python"}
     d={"state":"offline","installing":False,"startup":{"entryFile":"nabd_monitor.py"},"logs":["NABD_CORTEX_MONITOR_V1_READY"]}
     assert monitor_policy(item,d,d)
+    omitted = {k:v for k,v in item.items() if k != "runtime"}
+    startup = {"runtime":"python","entryFile":"nabd_monitor.py"}
+    assert resolve_monitor_runtime(omitted,item,startup) == item
+    assert not is_active_owned_monitor(resolve_monitor_runtime(omitted,item,dict(startup,runtime="nodejs")))
+    assert not is_active_owned_monitor(resolve_monitor_runtime(omitted,dict(item,runtime="nodejs"),startup))
+    assert not is_active_owned_monitor(resolve_monitor_runtime(dict(item,runtime="nodejs"),item,startup))
+    assert not is_active_owned_monitor(resolve_monitor_runtime(omitted,item,dict(startup,entryFile="other.py")))
+    assert not is_active_owned_monitor(resolve_monitor_runtime(omitted,item,None))
+    assert not is_active_owned_monitor(resolve_monitor_runtime(dict(omitted,owned=False),item,startup))
     for ident in ("dep_abc-123", "abc-123", "12345", "f81d4fae-7dec-11d0-a765-00a0c91e6bf6"):
         assert valid_monitor_id(ident)
     for ident in ("", ".", "..", "../abc", "a/b", "a%2Fb", "a?b", "a#b", "a\n", 123, None):
@@ -148,7 +178,7 @@ def monitor():
     item=matches[0]; ident=item.get("id","")
     if not valid_monitor_id(ident): raise SystemExit("Invalid monitor id")
     path="/deployments/"+ident
-    current=api(BH,path,token)
+    current=read_monitor_identity(path,token,item)
     issues=monitor_identity_issues(current)
     if issues: raise SystemExit("Monitor verification failed for: "+", ".join(issues)+"; no mutation")
     first=api(BH,path+"/diagnose",token)
@@ -156,7 +186,7 @@ def monitor():
         print("Monitor running; no change"); return
     time.sleep(15)
     second=api(BH,path+"/diagnose",token)
-    current=api(BH,path,token)
+    current=read_monitor_identity(path,token,item)
     if not monitor_policy(current,first,second): raise SystemExit("No safe restart candidate; independent checks continue")
     result=api(BH,path+"/power",token,"POST",{"action":"start","waitSeconds":20})
     check=api(BH,path+"/diagnose",token)
