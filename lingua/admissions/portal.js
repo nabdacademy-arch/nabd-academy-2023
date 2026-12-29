@@ -66,7 +66,7 @@
   }
   function loginScreen(message){
     showOnly('password-form');show('process-panel',!directorMode);show('new-row',!directorMode && !!termsURL());
-    note(message|| (directorMode?'الدخول مخصص لحساب المراجع المخوّل فقط.':termsURL()?'سجّل الدخول أو أنشئ حسابًا مستقلًا لأول مرة.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول.'));
+    note(message|| (directorMode?'الدخول مخصص لحساب المراجع المخوّل فقط.':termsURL()?'الدخول المباشر بكلمة مرور المعهد لا يتطلب إرسال رمز تحقق.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول بكلمة المرور دون رمز.'));
   }
   function rpcFailure(e, fallback) {
     if (e.status === 429) return 'طلبات كثيرة. حاول بعد قليل.';
@@ -281,14 +281,21 @@
     $('login-password').value='';showOnly('email-form');show('new-row',!directorMode&&!!termsURL());
     note('أدخل بريدك لتأكيده ثم إنشاء كلمة مرور أو استعادتها.');$('email').focus();
   };
-  $('back-password').onclick=()=>{ $('login-email').value=$('email').value;loginScreen(); };
+  function directPasswordScreen(){
+    $('login-email').value=$('email').value.trim();
+    $('remember').checked=$('otp-remember').checked;
+    $('otp').value='';$('login-password').value='';
+    loginScreen();$('login-password').focus();
+  }
+  $('back-password').onclick=directPasswordScreen;
+  $('otp-back-password').onclick=directPasswordScreen;
   $('password-form').addEventListener('submit',locked($('password-form'),async()=>{
     const password=$('login-password').value;
     try{
       const value=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:$('login-email').value.trim(),password}});
       beginSession(value,$('remember').checked);
       await readProfile();
-    }catch(e){session=null;forget();loginScreen(rpcFailure(e,'تعذّر تسجيل الدخول. تحقق من بياناتك أو استخدم أول دخول / نسيت كلمة المرور.'));}
+    }catch(e){session=null;forget();loginScreen(rpcFailure(e,'تعذّر تسجيل الدخول بكلمة المرور. تأكد من بيانات حساب المعهد. إذا لم تكن لديك كلمة مرور مفعّلة، تواصل مع الإدارة أو استخدم استعادة كلمة المرور.'));}
     finally{$('login-password').value='';}
   }));
   $('email-form').addEventListener('submit',locked($('email-form'),async()=>{
@@ -424,7 +431,7 @@
     if(token)await api('/auth/v1/logout?scope=local',{method:'POST'},token).catch(()=>{});
   });
   async function init() {
-    if(directorMode){document.title='لوحة مدير معهد نبض | NABD LINGUA';set('account-title','دخول مدير المعهد');set('page-title','بوابة الإدارة المستقلة');set('portal-eyebrow','NABD LINGUA / DIRECTOR PORTAL');set('portal-description','بوابة إدارية خاصة بالمستخدمين المخوّلين. إدارة طلبات القبول والإعفاءات ومتابعة نتائج الطلاب.');show('director-entry',false);show('process-panel',false);}
+    if(directorMode){document.title='لوحة مدير معهد نبض | NABD LINGUA';set('account-title','دخول مدير المعهد');set('page-title','بوابة الإدارة المستقلة');set('portal-eyebrow','NABD LINGUA / DIRECTOR PORTAL');set('portal-description','بوابة إدارية خاصة بالمستخدمين المخوّلين. إدارة طلبات القبول والإعفاءات ومتابعة نتائج الطلاب.');show('director-entry',false);show('process-panel',false);set('password-help','الدخول بالبريد وكلمة المرور لحساب الإدارة المخوّل فقط. استعادة الحساب تتطلب إثبات ملكيته.');set('first-login','استعادة كلمة مرور الإدارة برمز البريد');}
     if(!config?.enabled){note(closed);return;}
     try {
       await readSettings();
