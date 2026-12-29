@@ -7,7 +7,7 @@
   const show = (id, enabled) => { $(id).hidden = !enabled; };
   const note = x => set('notice', x);
   const closed = 'التسجيل غير مفتوح حاليًا. يمكنك متابعة الدروس العامة دون حساب.';
-  const sections = ['password-form','email-form','otp-form','setup-password','profile','review'];
+  const sections = ['password-form','signup-form','email-form','otp-form','setup-password','profile','review'];
   const showOnly = id => { sections.forEach(x => show(x,x===id)); window.NABD_ACADEMIC?.close(); window.NABD_PLACEMENT?.close(); };
   const situation = { pending:'تم إرسال الطلب. إشعار الدفع والطلب قيد المراجعة.',approved:'تمت الموافقة على طلبك.',declined:'لم يُقبل الطلب. يحق لك استرداد كامل رسوم التسجيل بعد التحقق من التحويل.' };
   const goals = { study:'الدراسة', daily:'التواصل اليومي', work:'العمل', other:'هدف آخر' };
@@ -65,8 +65,8 @@
     return session.access_token;
   }
   function loginScreen(message){
-    showOnly('password-form');show('process-panel',!directorMode);show('new-row',!directorMode && !!termsURL());
-    note(message|| (directorMode?'الدخول مخصص لحساب المراجع المخوّل فقط.':termsURL()?'الدخول المباشر بكلمة مرور المعهد لا يتطلب إرسال رمز تحقق.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول بكلمة المرور دون رمز.'));
+    showOnly('password-form');show('process-panel',!directorMode);show('new-row',!directorMode && !!termsURL());show('direct-register',!directorMode && !!termsURL());
+    note(message|| (directorMode?'الدخول مخصص لحساب المراجع المخوّل فقط.':termsURL()?'سجّل الدخول أو أنشئ حسابًا جديدًا بالبريد وكلمة المرور دون رمز تحقق.':'التسجيل الجديد مغلق؛ يمكن لأصحاب حسابات المعهد الدخول بكلمة المرور دون رمز.'));
   }
   function rpcFailure(e, fallback) {
     if (e.status === 429) return 'طلبات كثيرة. حاول بعد قليل.';
@@ -276,6 +276,28 @@
       }
     } catch(e) {if(current())set('review-status',rpcFailure(e,'تعذّر تحميل الطلبات.'));}
   }
+  $('direct-register').onclick=()=>{
+    if(directorMode||!termsURL())return;
+    $('signup-email').value=$('login-email').value.trim();
+    $('signup-remember').checked=$('remember').checked;
+    $('signup-terms').href=termsURL();$('signup-password').value='';$('signup-repeat').value='';
+    showOnly('signup-form');note('أنشئ حسابًا مستقلًا دون انتظار رمز البريد.');$('signup-email').focus();
+  };
+  $('signup-back').onclick=()=>{
+    $('login-email').value=$('signup-email').value.trim();$('signup-form').reset();loginScreen();
+  };
+  $('signup-form').addEventListener('submit',locked($('signup-form'),async()=>{
+    if(directorMode||!termsURL()||!$('signup-consent').checked)return;
+    const address=$('signup-email').value.trim().toLowerCase(), pass=$('signup-password').value, keep=$('signup-remember').checked;
+    if(pass!==$('signup-repeat').value||pass.length<12||new TextEncoder().encode(pass).length>72){note('تأكد من تطابق كلمتي المرور ومن طول كلمة المرور.');return;}
+    try{
+      const created=await api('/functions/v1/lingua-self-register',{method:'POST',timeout:30000,body:{email:address,password:pass,consent:true,policy:'2026-12-29',terms_version:admissions.terms_version}});
+      if(created?.ok!==true)throw new Error('Signup not confirmed');
+      const value=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:address,password:pass}});
+      beginSession(value,keep);$('signup-form').reset();await readProfile();
+    }catch(e){session=null;forget();$('login-email').value=address;loginScreen(e.status===429?'طلبات كثيرة. حاول لاحقًا.':'تعذّر إنشاء الحساب أو إكمال الدخول. إذا كان لديك حساب أو تم إنشاؤه بالفعل، جرّب الدخول بكلمة المرور. لا يمكن استبدال حساب موجود.');}
+    finally{$('signup-password').value='';$('signup-repeat').value='';}
+  }));
   $('first-login').onclick=()=>{
     $('email').value=$('login-email').value.trim();$('otp-remember').checked=$('remember').checked;
     $('login-password').value='';showOnly('email-form');show('new-row',!directorMode&&!!termsURL());
