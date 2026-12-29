@@ -36,13 +36,14 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator('#academic-campus').isVisible(),false);
       await page.unroute(configPattern);
       await page.route(configPattern,r=>r.fulfill({contentType:'application/javascript',body:`window.NABD_LINGUA_ADMISSIONS={enabled:true,url:'${project}',key:'fixture',terms:{t:'terms-preview.html'}}`}));
-      let otpCount=0, verifyCount=0, failOTP=false; let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); let placement=null; const waiver='NABD-'+ 'A'.repeat(32);
+      let otpCount=0, verifyCount=0, failOTP=false, selfRegistrations=0; let state=null, stored=false, reviewer=false, passwordSet=false, refreshCount=0, waived=false, issued=false, issuedPercent=100; const learningRows=new Map(); let placement=null; const waiver='NABD-'+ 'A'.repeat(32);
       const res={fee_ils:50,fee_usd:17,fee_amount:null,currency:null,refund_policy:'استرداد كامل إذا لم يُقبل الطلب'};
       await page.route(project+'/**',async r=>{
         const req=r.request(), p=new URL(req.url()), method=req.method();
         const headers={'access-control-allow-origin':'*','access-control-allow-headers':'apikey,authorization,content-type,prefer,x-upsert','access-control-allow-methods':'GET,POST,PATCH,PUT,OPTIONS'};
         if(method==='OPTIONS')return r.fulfill({status:204,headers});
         const send=(x,status=200)=>r.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(x)});
+        if(p.pathname.endsWith('/lingua-self-register')){const d=req.postDataJSON();assert.equal(d.consent,true);assert.equal(d.policy,'2026-12-29');assert.equal(d.email,'test@example.invalid');assert.equal(d.password,'Fixture-password-123');selfRegistrations++;passwordSet=true;return send({ok:true},201);}
         if(p.pathname.endsWith('/otp')){otpCount++;return failOTP?send({},500):send({});}
         const fixture={access_token:'fixture-session',refresh_token:'fixture-refresh',expires_in:3600,user:{id,email:'test@example.invalid',email_confirmed_at:'2026-12-17'}};
         if(p.pathname.endsWith('/verify')){verifyCount++;return send(fixture);}
@@ -90,6 +91,18 @@ const server=http.createServer((req,res)=>{
         return send({});
       });
       await page.reload();
+      await page.locator('#direct-password-login').waitFor();
+      await page.locator('#direct-register').click();
+      await page.locator('#signup-email').fill('test@example.invalid');
+      await page.locator('#signup-password').fill('Fixture-password-123');
+      await page.locator('#signup-repeat').fill('Fixture-password-123');
+      await page.locator('#signup-consent').check();
+      await page.locator('#signup-form button[type=submit]').click();
+      await page.locator('#display-name').waitFor();
+      assert.equal(selfRegistrations,1);
+      assert.equal(otpCount,0);assert.equal(verifyCount,0);
+      await page.locator('#signout').click();
+      passwordSet=false;
       await page.locator('#direct-password-login').waitFor();
       assert.match(await page.locator('#direct-password-login').innerText(),/دون رمز تحقق/);
       await page.locator('#first-login').click();
