@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="520" viewBox="0 0 710 520" fill="none">
+<defs>
+<radialGradient id="sea" cx=".29" cy=".24" r=".85"><stop stop-color="#4eccc3"/><stop offset=".52" stop-color="#1d8f9a"/><stop offset="1" stop-color="#12435d"/></radialGradient>
+<linearGradient id="land" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#e5f8c5"/><stop offset="1" stop-color="#8ddbac"/></linearGradient>
+<linearGradient id="book" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fffdf2"/><stop offset="1" stop-color="#ddf4e8"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#54d2c2" stop-opacity=".27"/><stop offset="1" stop-color="#54d2c2" stop-opacity="0"/></radialGradient>
+<clipPath id="clip"><circle cx="354" cy="232" r="170"/></clipPath>
+<filter id="shadow" x="-35%" y="-35%" width="170%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#071a31" flood-opacity=".42"/></filter>
+<pattern id="dots" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#b5e9d6" opacity=".28"/></pattern>
+</defs>
+<ellipse cx="354" cy="250" rx="335" ry="248" fill="url(#glow)"/>
+<rect x="30" y="24" width="650" height="472" rx="36" fill="url(#dots)" opacity=".7"/>
+<g stroke="#8dd7d7" stroke-width="1.3"><ellipse cx="354" cy="232" rx="273" ry="118" transform="rotate(-27 354 232)" stroke-dasharray="5 8" opacity=".65"/><ellipse cx="354" cy="232" rx="260" ry="174" transform="rotate(29 354 232)" opacity=".3"/><circle cx="354" cy="232" r="192" opacity=".22"/></g>
+<g filter="url(#shadow)"><circle cx="354" cy="232" r="170" fill="url(#sea)" stroke="#c1fff0" stroke-opacity=".75" stroke-width="2"/>
+<g clip-path="url(#clip)">
+<g stroke="#d7fff1" stroke-opacity=".34" stroke-width="1.1"><ellipse cx="354" cy="232" rx="87" ry="170"/><ellipse cx="354" cy="232" rx="145" ry="170"/><ellipse cx="354" cy="232" rx="170" ry="72"/><ellipse cx="354" cy="232" rx="170" ry="128"/><path d="M184 232h340M354 62v340"/></g>
+<g fill="url(#land)" stroke="#e3ffdb" stroke-opacity=".3" stroke-width="1.3">
+<path d="m190 132 37-26 35-6 23 14 31-3 16 19-14 17-17 7-4 21-26 10-16 25 8 22 20 13-6 18-25-10-19-27-16-7-14-28-21-16z"/>
+<path d="m277 249 30 10 24 28-3 17-16 18-4 24-19 26-9-14 3-31-12-32-10-19z"/>
+<path d="m316 81 24-18 30 5 10 19-29 20-24-3z"/>
+<path d="m344 151 22-19 19 2 14-15 27-2 21-13 41 3 34 19 17 34-17 39-32-4-25 25-22-6-9 31-14-4-14-30-25-2-9-18-29 5-19-12z"/>
+<path d="m356 200 35-5 30 26-4 35-13 14-10 38-16 6-12-22 1-23-21-23-9-23z"/>
+<path d="m459 322 14-17 36 3 17 24-8 16-42 3-20-9z"/>
+<path d="m430 255 15 6 6 15-15-3zm-19 40 7-12 4 9-8 21z"/>
+</g>
+<path d="M220 196Q351 90 462 167Q394 300 304 285Q455 243 489 322" stroke="#ffdc90" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round"/>
+<g fill="#ffdf9a" stroke="#fff7d5" stroke-width="3"><circle cx="220" cy="196" r="5"/><circle cx="462" cy="167" r="5"/><circle cx="304" cy="285" r="5"/><circle cx="489" cy="322" r="5"/></g>
+</g>
+</g>
+<g fill="#f5cc82"><circle cx="105" cy="252" r="5"/><circle cx="571" cy="151" r="5"/><circle cx="550" cy="357" r="4"/><path d="M608 270v22m-11-11h22M129 86v16m-8-8h16" stroke="#f5cc82" stroke-width="2.5" stroke-linecap="round"/></g>
+<g filter="url(#shadow)">
+<rect x="45" y="100" width="137" height="62" rx="18" fill="#ecfaf3" transform="rotate(-8 45 100)"/><path d="m119 151 19 17 5-22" fill="#ecfaf3"/>
+<rect x="517" y="77" width="145" height="65" rx="17" fill="#f9d78d" transform="rotate(8 517 77)"/><path d="m544 138 7 22 21-17" fill="#f9d78d"/>
+<rect x="75" y="343" width="142" height="65" rx="18" fill="#d8defe" transform="rotate(-9 75 343)"/>
+<rect x="520" y="333" width="143" height="65" rx="18" fill="#fbe7de" transform="rotate(7 520 333)"/>
+</g>
+<g fill="#153b50" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="23"><text x="120" y="126" transform="rotate(-8 120 126)">مرحبًا</text><text x="586" y="121" transform="rotate(8 586 121)">Hola!</text><text x="151" y="379" transform="rotate(-9 151 379)">Привет</text><text x="591" y="375" transform="rotate(7 591 375)">你好</text></g>
+<g filter="url(#shadow)" stroke="#173e51" stroke-width="2.5" stroke-linejoin="round">
+<path d="M353 431c-44-30-89-42-142-24l-14 45c55-16 106-2 156 20 50-22 101-36 156-20l-14-45c-53-18-98-6-142 24z" fill="#68bbb1"/>
+<path d="M353 420c-39-26-89-42-142-27v51c53-14 101 4 142 28 41-24 89-42 142-28v-51c-53-15-103 1-142 27z" fill="url(#book)"/>
+<path d="M353 420v52M227 409c36-3 73 6 105 23m-105-11c36-3 73 6 105 23m147-35c-36-3-73 6-105 23m105-11c-36-3-73 6-105 23" stroke="#79a8a6" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>
