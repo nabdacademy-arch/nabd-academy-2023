@@ -141,6 +141,11 @@ def tests():
         assert not monitor_diagnostic_ready(malformed)
         assert not monitor_policy(item,malformed,d)
         assert not monitor_policy(item,d,malformed)
+    assert runtime_evidence(None) == "invalid-shape"
+    assert runtime_evidence({}) == "missing"
+    assert runtime_evidence({"runtime":"python"}) == "python"
+    assert runtime_evidence({"runtime":"Python"}) == "python-alias"
+    assert runtime_evidence({"runtime":"unexpected-private-value"}) == "other"
     print("Recovery policy tests passed")
 def pages():
     samples=[probe("/"),probe("/nabd-cortex.html")]
@@ -168,6 +173,48 @@ def pages():
         if [probe("/"),probe("/nabd-cortex.html")]==["up","up"]:
             print("Public routes recovered"); return
     raise SystemExit("Rebuild requested but recovery not yet verified")
+def runtime_evidence(payload):
+    """Report only bounded categories; never dump provider values or identifiers."""
+    if not isinstance(payload, dict):
+        return "invalid-shape"
+    if payload.get("runtime") is None:
+        return "missing"
+    if payload.get("runtime") == "python":
+        return "python"
+    if payload.get("runtime") in ("python3", "Python", "PYTHON"):
+        return "python-alias"
+    return "other"
+
+def monitor_inspect():
+    """Read-only diagnostic: never create, start, restart or modify a deployment."""
+    token = os.environ.get("BH_API_KEY")
+    if not token:
+        raise SystemExit("Host secret missing; no mutation")
+    result = api(BH, "/deployments", token)
+    rows = result.get("deployments") if isinstance(result, dict) else None
+    if not isinstance(rows, list):
+        raise SystemExit("Unexpected host response; no mutation")
+    matches = [r for r in rows if isinstance(r, dict) and r.get("name") == "NABD-CORTEX-MONITOR" and r.get("owned") is True]
+    if len(matches) != 1 or not valid_monitor_id(matches[0].get("id")):
+        raise SystemExit("Owned monitor not uniquely identified; no mutation")
+    listed = matches[0]
+    path = "/deployments/" + listed["id"]
+    detail = api(BH, path, token)
+    startup = api(BH, path + "/startup", token)
+    print("Runtime evidence: list=" + runtime_evidence(listed) + " detail=" + runtime_evidence(detail) + " startup=" + runtime_evidence(startup), flush=True)
+    print("Startup evidence: entry_matches=" + str(isinstance(startup, dict) and startup.get("entryFile") == "nabd_monitor.py") +
+          " command_matches=" + str(isinstance(startup, dict) and startup.get("startCommand") == "python3 -u nabd_monitor.py"), flush=True)
+    current = resolve_monitor_runtime(detail, listed, startup)
+    issues = monitor_identity_issues(current)
+    diagnostic = api(BH, path + "/diagnose", token)
+    state = diagnostic.get("state") if isinstance(diagnostic, dict) else None
+    permitted_states = ("running", "offline", "starting", "stopping", "installing")
+    print("Read-only diagnosis: state=" + (state if state in permitted_states else "unknown") +
+          " restart_evidence=" + str(monitor_diagnostic_ready(diagnostic)), flush=True)
+    if issues:
+        raise SystemExit("Monitor identity unverified: " + ", ".join(issues) + "; no mutation")
+    print("Monitor identity verified; read-only inspection complete; no mutation")
+
 def monitor():
     token=os.environ.get("BH_API_KEY")
     if not token: raise SystemExit("Host secret missing; independent checks unaffected")
@@ -198,6 +245,7 @@ if __name__=="__main__":
     try:
         if sys.argv[1]=="pages": pages()
         elif sys.argv[1]=="monitor": monitor()
+        elif sys.argv[1]=="inspect": monitor_inspect()
         elif sys.argv[1]!="test": raise SystemExit("Invalid command")
     except urllib.error.HTTPError as e:
         raise SystemExit("Recovery API HTTP "+str(e.code)) from None
