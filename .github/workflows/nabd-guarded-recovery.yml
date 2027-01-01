@@ -41,13 +41,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   auxiliary-recovery:
     needs: policy-tests
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '41 */4 * * *')
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '41 */4 * * *')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: python3 scripts/nabd_guarded_recovery.py monitor
+      - name: Inspect on push; guarded recovery only on existing recovery triggers
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python3 scripts/nabd_guarded_recovery.py inspect
+          else
+            python3 scripts/nabd_guarded_recovery.py monitor
+          fi
         env:
           BH_API_KEY: ${{ secrets.BOT_HOSTING_API_KEY }}
